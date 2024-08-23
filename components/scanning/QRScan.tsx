@@ -19,6 +19,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {ResultComponent} from './ResultComponent';
 import apiRequest from '../service/api/api.request';
 import {mastBlue, whiteBack} from '../../style/var_style';
+import {ScanBtn} from '../UI/ScanBtn';
 
 const QRScan = () => {
   const [modalInfo, setModalInfo] = useState(false);
@@ -75,7 +76,6 @@ const QRScan = () => {
       barcode.code = dm.dm;
       barcode.gtin = dm.gtin;
       barcode.status = dm.status;
-
       barcode.emission_date = dm.emission_date;
       const production = await apiRequest.getGtin(dm.gtin);
       barcode.production = production.name;
@@ -121,7 +121,7 @@ const QRScan = () => {
   const pressSnap = async () => {
     console.log(snapActive);
     setSnapActive(true);
-    // requestDm('0100071439457123215-:GcX0');
+    requestDm('0100071439457123215-:GcX093zoJf');
   };
   const upSnap = async () => {
     console.log(snapActive);
@@ -145,14 +145,11 @@ const QRScan = () => {
           )}
         </Pressable>
         {!autoCam ? (
-          <Pressable
+          <ScanBtn
+            press={snapActive}
             onPressIn={pressSnap}
             onPressOut={upSnap}
-            style={styles.btnCamContainer}>
-            <View style={styles.btnCam}>
-              <Text style={styles.btnSnap}>СКАНИРОВАТЬ</Text>
-            </View>
-          </Pressable>
+          />
         ) : (
           <></>
         )}
@@ -199,34 +196,6 @@ const styles = StyleSheet.create({
     // borderWidth: 1,
     borderRadius: 20,
     overflow: 'hidden',
-  },
-  btnCamContainer: {
-    width: '100%',
-    borderWidth: 2,
-    borderColor: mastBlue,
-    borderStyle: 'solid',
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    borderBottomLeftRadius: 50,
-    borderBottomRightRadius: 50,
-    height: 120,
-    overflow: 'hidden',
-  },
-  btnCam: {
-    // borderWidth: 1,
-    // borderColor: 'red',
-    // borderStyle: 'solid',
-    backgroundColor: mastBlue,
-    borderRadius: 20,
-    width: '101%',
-    height: 65,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  btnSnap: {
-    fontSize: 18,
-    color: whiteBack,
-    letterSpacing: 2,
   },
   messageContainer: {
     width: '100%',

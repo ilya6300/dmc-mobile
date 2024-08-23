@@ -33,13 +33,10 @@ export const Setting = ({blackTheme, setBlackTheme}) => {
       setConsoleModal(true);
       setSuccessPing(true);
     }
-  };
-
-  useEffect(() => {
     setTimeout(() => {
       !setConsoleModal ? setConsoleModal(true) : setConsoleModal(false);
-    }, 3000);
-  }, [setConsoleModal]);
+    }, 2000);
+  };
 
   const [nameInpt, setNameInpt] = useState('');
   const [bodyInpt, setBodyInpt] = useState('');

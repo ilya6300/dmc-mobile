@@ -9,24 +9,29 @@ export const ConteinerApp = props => {
       style={
         !props.blackTheme ? styles.containerAppWhite : styles.containerAppBlack
       }>
-      <View style={styles.titleContainer}>
-        <TouchableOpacity
-          onPress={props.onPress}
-          style={styles.menuElContainer}>
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(el => (
-            <View
-              style={
-                props.active
-                  ? styles.menuElementActive
-                  : !props.blackTheme
-                  ? styles.menuElementBlackTheme
-                  : styles.menuElementWhiteTheme
-              }
-              key={el}></View>
-          ))}
-        </TouchableOpacity>
-        <Text style={styles.title}>{props.name}</Text>
-      </View>
+      {props.headerVisible ? (
+        <View style={styles.titleContainer}>
+          <TouchableOpacity
+            onPress={props.onPress}
+            style={styles.menuElContainer}>
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(el => (
+              <View
+                style={
+                  props.active
+                    ? styles.menuElementActive
+                    : !props.blackTheme
+                    ? styles.menuElementBlackTheme
+                    : styles.menuElementWhiteTheme
+                }
+                key={el}></View>
+            ))}
+          </TouchableOpacity>
+          <Text style={styles.title}>{props.name}</Text>
+        </View>
+      ) : (
+        <></>
+      )}
+
       <View style={styles.childrenContainer}>{props.children}</View>
       <View style={styles.footerApp}>
         <DeviceInfoComponent />
@@ -53,6 +58,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingLeft: 15,
     paddingRight: 15,
+    position: 'relative',
   },
   menuElContainer: {
     width: 30,
@@ -89,6 +95,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     height: 60,
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
   title: {
     fontSize: 25,
@@ -102,6 +110,6 @@ const styles = StyleSheet.create({
   childrenContainer: {
     flex: 1,
     width: '100%',
-    height: '100%',
+    // height: '100%',
   },
 });

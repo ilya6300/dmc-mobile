@@ -4,11 +4,18 @@ import {Setting} from './components/setting/Setting';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {ConteinerApp} from './components/ConteinerApp';
 import {Menu} from './components/menu/Menu';
+import Tasks from './components/tasks/Tasks';
 
 const App = () => {
+  const [headerVisible, setHeaderVisible] = useState(true);
+  const [menu, setMenu] = useState(false);
+  const [location, setLocation] = useState('Настройки');
+  const [settings, setSettings] = useState(false);
+  const [infoDM, setInfoDM] = useState(false);
+  const [tasksFlag, setTasksFlag] = useState(true);
+
   const [blackTheme, setBlackTheme] = useState();
   const getStoreData = async (name, value) => {
-    console.log(name, await AsyncStorage.getItem(name));
     try {
       if ((await AsyncStorage.getItem(name)) === null) {
         await AsyncStorage.setItem(name, value);
@@ -19,10 +26,6 @@ const App = () => {
   };
 
   const chekBlackTheme = async () => {
-    console.log(
-      'chekBlackTheme',
-      typeof (await AsyncStorage.getItem('black_theme')),
-    );
     if ((await AsyncStorage.getItem('black_theme')) === 'true') {
       setBlackTheme(true);
     } else {
@@ -48,23 +51,26 @@ const App = () => {
 
   const selectMenu = e => {
     console.log(e);
-    if (e.id === 1) {
-      setScanning(true);
+    if (e.event === 'info') {
+      setInfoDM(true);
       setSettings(false);
+      setTasksFlag(false);
       setLocation('Информация по коду');
     }
-    if (e.id === 2) {
-      setScanning(false);
+    if (e.event === 'setting') {
+      setInfoDM(false);
       setSettings(true);
+      setTasksFlag(false);
       setLocation('Настройки');
+    }
+    if (e.event === 'tasks') {
+      setInfoDM(false);
+      setSettings(false);
+      setTasksFlag(true);
+      setLocation('Задания');
     }
     setMenu(false);
   };
-
-  const [menu, setMenu] = useState(true);
-  const [location, setLocation] = useState('Настройки');
-  const [settings, setSettings] = useState(false);
-  const [scanning, setScanning] = useState(false);
 
   const handlerMenu = () => {
     setMenu(!menu ? true : false);
@@ -75,9 +81,11 @@ const App = () => {
       blackTheme={blackTheme}
       name={location}
       onPress={handlerMenu}
-      active={menu}>
+      active={menu}
+      headerVisible={headerVisible}>
       {settings ? <Setting blackTheme={blackTheme} /> : <></>}
-      {scanning ? <QRScan /> : <></>}
+      {infoDM ? <QRScan /> : <></>}
+      {tasksFlag ? <Tasks setHeaderVisible={setHeaderVisible} /> : <></>}
       {menu ? <Menu selectMenu={selectMenu} /> : <></>}
     </ConteinerApp>
   );

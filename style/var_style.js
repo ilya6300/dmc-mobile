@@ -1,3 +1,5 @@
 export const blackBack = 'black';
 export const whiteBack = 'white';
 export const mastBlue = '#2196f3';
+export const tasksGreen = '#28ad0d';
+export const error = '#df2727';

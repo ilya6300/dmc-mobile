@@ -6,11 +6,18 @@ export const Menu = ({selectMenu, blackTheme}) => {
   const collectionMenu = [
     {
       id: 1,
-      name: 'Сканирование',
+      name: 'Информация по коду',
+      event: 'info',
     },
     {
       id: 2,
       name: 'Настройки',
+      event: 'setting',
+    },
+    {
+      id: 3,
+      name: 'Сканирование',
+      event: 'tasks',
     },
   ];
 
