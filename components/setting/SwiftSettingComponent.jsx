@@ -1,44 +1,35 @@
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Switch,
-  StyleSheet,
-  Alert,
-} from 'react-native';
+import {TouchableOpacity, Switch, StyleSheet} from 'react-native';
 import React, {useEffect, useState} from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import async_state from '../service/state/async_state';
+import {MyText} from '../UI/MyText';
 
 export const SwiftSettingComponent = props => {
   const [isEnabled, setIsEnabled] = useState(false);
 
   const checkSwitch = async () => {
-    setIsEnabled(
-      (await AsyncStorage.getItem(String(props.async_name))) === 'true'
-        ? true
-        : false,
-    );
-    console.log(await AsyncStorage.getItem(props.async_name));
+    if (
+      async_state[`${props.async_name}`] === 'true' ||
+      async_state[`${props.async_name}`] === true
+    ) {
+      setIsEnabled(true);
+    } else {
+      setIsEnabled(false);
+    }
   };
   useEffect(() => {
     checkSwitch();
   }, []);
 
   const toggleSwitch = async () => {
-    if (props.async_name === 'scan_camera') {
-      return Alert.alert(
-        'Не выполнено',
-        'В данной версии приложения, отключить функцию сканирования с помощью внутренней камеры невозможно.',
-      );
-    }
-    const boolean = !isEnabled ? true : false;
-    setIsEnabled(boolean);
-    await AsyncStorage.setItem(String(props.async_name), String(boolean));
+    let bool;
+    !isEnabled ? (bool = true) : (bool = false);
+    setIsEnabled(bool);
+    async_state.getStoreData(props.async_name, bool);
   };
 
   return (
     <TouchableOpacity onPress={toggleSwitch} style={styles.containerSwitch}>
-      <Text style={styles.textSwift}>{props.name}</Text>
+      <MyText style={styles.textSwift}>{props.name}</MyText>
       <Switch
         thumbColor={isEnabled ? '#2196f3' : '#f4f3f4'}
         trackColor={isEnabled ? '#767577' : '#81b0ff'}
@@ -57,7 +48,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   textSwift: {
-    color: 'black',
     fontSize: 17,
     width: '80%',
   },

@@ -1,19 +1,20 @@
-import {Text, StyleSheet, TouchableOpacity} from 'react-native';
+import { StyleSheet, TouchableOpacity} from 'react-native';
 import React, {useState} from 'react';
+import {MyText} from '../UI/MyText';
 
 const OptionsComponent = props => {
   const [body, setBody] = useState(props.parameter.body);
 
   return (
     <TouchableOpacity style={styles.containerOption}>
-      <Text onPress={() => props.showInput(props.parameter)}>
+      <MyText onPress={() => props.showInput(props.parameter)}>
         {props.parameter.name}
-      </Text>
-      <Text
+      </MyText>
+      <MyText
         onPress={() => props.showInput(props.parameter)}
         style={styles.textCls}>
         {body}
-      </Text>
+      </MyText>
     </TouchableOpacity>
   );
 };
@@ -28,7 +29,6 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
   },
   textCls: {
-    color: 'black',
     height: 25,
     fontSize: 17,
   },

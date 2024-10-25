@@ -1,13 +1,6 @@
-import {
-  View,
-  Text,
-  ScrollView,
-  RefreshControl,
-  ActivityIndicator,
-} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import {ScrollView, RefreshControl, ActivityIndicator} from 'react-native';
+import React, {useEffect} from 'react';
 import {ItemTasks} from './ItemTasks';
-import apiRequest from '../service/api/api.request';
 
 const ListTasks = ({
   tasks,
@@ -15,17 +8,20 @@ const ListTasks = ({
   tasksPaginations,
   goTask,
   onRefresh,
-  refresh,
+  getStartTasks,
+  countPage,
 }) => {
-  //   if (loadingTasks) {
+  useEffect(() => {
+    console.log(countPage);
+    getStartTasks();
+  }, []);
+
   return (
     <ScrollView
       onMomentumScrollEnd={tasksPaginations}
       refreshControl={
         <RefreshControl refreshing={false} onRefresh={onRefresh} />
       }>
-      {/* <Text>{countPage}</Text> */}
-      {/* <Text> {JSON.stringify(tasks)}</Text> */}
       {tasks.map(task => (
         <ItemTasks task={task} key={task.taskid} goTask={goTask} />
       ))}
@@ -36,7 +32,6 @@ const ListTasks = ({
       )}
     </ScrollView>
   );
-  //   }
 };
 
 export default ListTasks;

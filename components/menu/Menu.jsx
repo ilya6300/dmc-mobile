@@ -1,8 +1,11 @@
 import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
 import React from 'react';
 import {blackBack, whiteBack} from '../../style/var_style';
+import state from '../service/state/state';
+import async_state from '../service/state/async_state';
+import {observer} from 'mobx-react-lite';
 
-export const Menu = ({selectMenu, blackTheme}) => {
+export const Menu = observer(({selectMenu}) => {
   const collectionMenu = [
     {
       id: 1,
@@ -16,57 +19,50 @@ export const Menu = ({selectMenu, blackTheme}) => {
     },
     {
       id: 3,
-      name: 'Сканирование',
+      name: 'Сериализация',
       event: 'tasks',
+    },
+    {
+      id: 4,
+      name: 'Агрегация',
+      event: 'agregation',
     },
   ];
 
   return (
     <View
-      style={
-        !blackTheme
-          ? styles.containerMenuWhiteTheme
-          : styles.containerMenuBlackTheme
-      }>
+      style={[
+        styles.containerMenu,
+        {backgroundColor: !async_state.black_theme ? whiteBack : blackBack},
+      ]}>
       {collectionMenu.map(c => (
         <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
           <Text
-            style={
-              !blackTheme
-                ? styles.itemMenuWhiteTheme
-                : styles.itemMenuBlackTheme
-            }>
+            style={[
+              styles.itemMenu,
+              {color: !async_state.black_theme ? blackBack : whiteBack},
+            ]}>
             {c.name}
           </Text>
         </TouchableOpacity>
       ))}
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
-  containerMenuWhiteTheme: {
-    backgroundColor: whiteBack,
-    paddingTop: 30,
+  containerMenu: {
+    zIndex: 99,
+    paddingTop: 20,
+    paddingLeft: 10,
     gap: 18,
-    width: '100%',
+    width: state.wDisplay,
     height: '101%',
     position: 'absolute',
+    top: 0,
+    left: 0,
   },
-  containerMenuBlackTheme: {
-    backgroundColor: blackBack,
-    paddingTop: 30,
-    gap: 18,
-    width: '105%',
-    height: '105%',
-    position: 'absolute',
-  },
-  itemMenuWhiteTheme: {
+  itemMenu: {
     fontSize: 24,
-    color: blackBack,
-  },
-  itemMenuBlackTheme: {
-    fontSize: 24,
-    color: whiteBack,
   },
 });

@@ -1,6 +1,7 @@
-import {View, Text, StyleSheet} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import React, {useEffect, useState} from 'react';
 import DeviceInfo from 'react-native-device-info';
+import {MyText} from '../UI/MyText';
 
 export const DeviceInfoComponent = () => {
   const [device, setDevice] = useState('');
@@ -13,7 +14,7 @@ export const DeviceInfoComponent = () => {
   }, []);
   return (
     <View style={styles.containerIDClient}>
-      <Text>ID клиента {device}</Text>
+      <MyText>ID клиента {device}</MyText>
     </View>
   );
 };

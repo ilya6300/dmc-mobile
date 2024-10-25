@@ -1,116 +1,88 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-import {
-  Alert,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import React, {useEffect, useLayoutEffect, useState} from 'react';
+import {StyleSheet, View} from 'react-native';
+import React, {useEffect, useState} from 'react';
 import {
   Camera,
   Code,
+  CodeScannerFrame,
   useCameraDevice,
   useCameraPermission,
   useCodeScanner,
 } from 'react-native-vision-camera';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {ResultComponent} from './ResultComponent';
-import apiRequest from '../service/api/api.request';
-import {mastBlue, whiteBack} from '../../style/var_style';
 import {ScanBtn} from '../UI/ScanBtn';
+import async_state from '../service/state/async_state';
+import state from '../service/state/state';
 
-const QRScan = () => {
-  const [modalInfo, setModalInfo] = useState(false);
-  const [autoCam, setAutoCam] = useState<any>();
-  const [message, setMessgae] = useState<any>('');
+const QRScan = props => {
+  const [history, setHistory] = useState('');
   const [snapActive, setSnapActive] = useState(false);
-
+  const [scanFrame, setScanFrame] = useState<CodeScannerFrame>({
+    height: 1,
+    width: 1,
+  });
   const device = useCameraDevice('back');
 
   const {hasPermission, requestPermission} = useCameraPermission();
   useEffect(() => {
+    console.log(layoutCamDimesions);
     requestPermission();
   }, [hasPermission]);
 
-  const checkAutoCam = async () => {
-    try {
-      if (String(await AsyncStorage.getItem('auto_camera')) === 'true') {
-        setAutoCam(true);
-      } else {
-        setAutoCam(false);
-      }
-    } catch (e) {
-      console.log(e);
-    }
-  };
+  const [codeCollections, setCodeCollections] = useState([]);
 
-  useLayoutEffect(() => {
-    checkAutoCam();
+  useEffect(() => {
+    setCodeCollections([]);
   }, []);
 
-  const [result, setResult] = useState<Object>();
-
-  const barcode = {
-    type: '',
-    code: '',
-    gtin: '',
-    production: '',
-    status: '',
-    dateProduction: '',
-    dateSer: '',
-    emission_date: '',
-    task: '',
-    date_task: '',
-    status_task: '',
-    agregate: '',
-  };
-
-  const requestDm = async (dm_id: string) => {
-    const dm = await apiRequest.dmInfo(dm_id);
-    if (JSON.stringify(dm) === '{}') {
-      return setMessgae(`КМ "${dm_id}" - отсутствует в базе!`);
-    }
-    try {
-      barcode.code = dm.dm;
-      barcode.gtin = dm.gtin;
-      barcode.status = dm.status;
-      barcode.emission_date = dm.emission_date;
-      const production = await apiRequest.getGtin(dm.gtin);
-      barcode.production = production.name;
-      if (dm.taskid !== null) {
-        barcode.task = dm.taskid;
-        const task = await apiRequest.getTask(dm.taskid);
-        barcode.dateProduction = task.mandate;
-        barcode.date_task = task.date;
-        barcode.status_task = task.status;
-      } else {
-        barcode.task = 'КМ не привязана к заданию';
-      }
-    } catch (e) {
-      console.log(e);
-    } finally {
-      console.log('Результат: ', barcode);
-      setResult(barcode);
-      setModalInfo(true);
-    }
-  };
-
   const codeScanner = useCodeScanner({
-    codeTypes: ['qr', 'ean-13', 'data-matrix'],
-    onCodeScanned: (codes: Code[]) => {
+    codeTypes: ['qr', 'ean-13', 'data-matrix', 'code-128'],
+    onCodeScanned: (codes: Code[], frame: CodeScannerFrame) => {
+      if (!snapActive && !async_state.auto_camera) {
+        return;
+      }
+      setScanFrame(frame);
+      console.log(codes[0]);
       try {
+        if (String(codes[0].value) === history) {
+          return;
+        }
+        setHistory(String(codes[0].value));
+        let dm_id;
         if (String(codes[0].type) === 'data-matrix') {
           try {
-            requestDm(String(codes[0].value));
+            let dm_id_fnc1;
+            const fnc1 = String(codes[0].value).match(/^./);
+            if (
+              String(fnc1).charCodeAt(0) === 29 ||
+              String(fnc1).charCodeAt(0) === 232
+            ) {
+              dm_id_fnc1 = String(codes[0].value).replace(/^./, '');
+            } else {
+              dm_id_fnc1 = String(codes[0].value);
+            }
+            setScanBorder({
+              x: codes[0].frame.x * (layoutCamDimesions.w / scanFrame.height),
+              y: codes[0].frame.y * (layoutCamDimesions.h / scanFrame.width),
+              w:
+                codes[0].frame.width *
+                (layoutCamDimesions.w / scanFrame.height),
+              h:
+                codes[0].frame.height *
+                (layoutCamDimesions.w / scanFrame.height),
+              visible: true,
+            });
+            dm_id = dm_id_fnc1.replace(/93.*/g, '');
+            if (codeCollections.includes(String(codes[0].value))) {
+              props.scanFunc(dm_id, true);
+              return state.writeScanMessage(
+                `КМ "${dm_id}" - уже отсканирован!`,
+              );
+            } else {
+              setCodeCollections([...codeCollections, String(codes[0].value)]);
+            }
+            props.scanFunc(dm_id);
           } catch (e) {
             console.log(e);
           }
-        } else {
-          setMessgae(
-            `тип: ${String(codes[0].type)}, код: ${String(codes[0].value)}`,
-          );
         }
       } catch (e) {
         console.log(e);
@@ -118,33 +90,79 @@ const QRScan = () => {
     },
   });
 
+  const [scanBorder, setScanBorder] = useState({
+    x: 0,
+    y: 0,
+    w: 0,
+    h: 0,
+    visible: false,
+  });
+
+  useEffect(() => {
+    setTimeout(() => {
+      setScanBorder({
+        visible: false,
+      });
+    }, 200);
+  }, [scanBorder.visible]);
+
   const pressSnap = async () => {
-    console.log(snapActive);
     setSnapActive(true);
-    requestDm('0100071439457123215-:GcX093zoJf');
   };
   const upSnap = async () => {
-    console.log(snapActive);
     setSnapActive(false);
   };
 
-  if (device == null) return Alert.alert('Камера не найдена');
+  const [layoutCamDimesions, setLayoutCamDimesions] = useState({});
+
+  const camDimesions = layout => {
+    const {x, y, width, height} = layout;
+    setLayoutCamDimesions({
+      x: x,
+      y: y,
+      w: width,
+      h: height,
+    });
+  };
+
+  if (!async_state.scan_camera) {
+    return;
+  }
+  if (device == null) {
+    return;
+  }
+
   if (hasPermission) {
-    return !modalInfo ? (
+    return (
       <View style={styles.camContainer}>
-        <Pressable style={styles.camBorder}>
-          {(snapActive && !autoCam) || autoCam ? (
-            <Camera
-              style={styles.cam1}
-              device={device}
-              isActive={true}
-              codeScanner={codeScanner}
-            />
+        <View style={styles.cam}>
+          {scanBorder.visible ? (
+            <View
+              style={{
+                position: 'absolute',
+                borderWidth: 2,
+                borderStyle: 'solid',
+                borderColor: props.color,
+                zIndex: 999,
+                overflow: 'hidden',
+                left: scanBorder.x - 5,
+                top: scanBorder.y - 5,
+                width: scanBorder.w + 10,
+                height: scanBorder.h + 10,
+              }}></View>
           ) : (
-            <Camera style={styles.cam1} device={device} isActive={true} />
+            <></>
           )}
-        </Pressable>
-        {!autoCam ? (
+          <Camera
+            onLayout={e => camDimesions(e.nativeEvent.layout)}
+            style={styles.cam1}
+            device={device}
+            isActive={true}
+            codeScanner={codeScanner}
+          />
+        </View>
+        <View style={styles.childrenContainer}>{props.children}</View>
+        {async_state.auto_camera === false ? (
           <ScanBtn
             press={snapActive}
             onPressIn={pressSnap}
@@ -153,28 +171,21 @@ const QRScan = () => {
         ) : (
           <></>
         )}
-        <View style={styles.messageContainer}>
-          <Text>{message}</Text>
-        </View>
       </View>
-    ) : (
-      <ResultComponent
-        // setResult={setResult}
-        result={result}
-        setModalInfo={setModalInfo}
-      />
     );
   }
 };
 
 const styles = StyleSheet.create({
-  cam1: {
+  cam: {
     width: '100%',
+    position: 'absolute',
     height: '100%',
-    // flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#b8b8b800',
   },
+  cam1: {width: '102%', flex: 1},
   modalContainerScanning: {
     flex: 1,
     alignItems: 'center',
@@ -182,24 +193,14 @@ const styles = StyleSheet.create({
   },
   camContainer: {
     flex: 1,
-    width: '100%',
-    // position: 'relative',
-    gap: 30,
+    width: state.wDisplay,
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: '15%',
-    // paddingBottom: '5%',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: '#b8b8b800',
   },
-  camBorder: {
-    width: '97%',
-    height: '60%',
-    // borderWidth: 1,
-    borderRadius: 20,
-    overflow: 'hidden',
-  },
-  messageContainer: {
-    width: '100%',
-    height: '20%',
+  childrenContainer: {
+    width: '90%',
   },
 });
 

@@ -1,5 +1,102 @@
-class asyncState {
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {req} from '../api/api.config';
+import {Appearance} from 'react-native';
 
-    
+class asyncState {
+  getStoreDataStart = async (name, value) => {
+    try {
+      if ((await AsyncStorage.getItem(name)) === null) {
+        await AsyncStorage.setItem(name, String(value));
+        return (this[`${name}`] = value);
+      } else if ((await AsyncStorage.getItem(name)) === 'true') {
+        this[`${name}`] = true;
+      } else if ((await AsyncStorage.getItem(name)) === 'false') {
+        this[`${name}`] = false;
+      } else {
+        this[`${name}`] = await AsyncStorage.getItem(name);
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  getStoreTheme = async theme => {
+    const colortheme = Appearance.getColorScheme();
+    const getthemeDevice = async () => {
+      if (colortheme === 'light') {
+        this.getStoreData('black_theme', false);
+        this.black_theme = false;
+      } else {
+        this.getStoreData('black_theme', true);
+        this.black_theme = true;
+      }
+    };
+    try {
+      if (
+        (await AsyncStorage.getItem('mode_theme')) === null ||
+        theme === 'system'
+      ) {
+        await AsyncStorage.setItem('mode_theme', 'system');
+        await getthemeDevice();
+        return (this.mode_theme = 'system');
+      }
+      if (theme === 'light') {
+        await AsyncStorage.setItem('mode_theme', 'light');
+        this.getStoreData('black_theme', false);
+        return (this.mode_theme = 'system');
+      }
+      if (theme === 'dark') {
+        await AsyncStorage.setItem('mode_theme', 'dark');
+        this.getStoreData('black_theme', true);
+        return (this.mode_theme = 'system');
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  getStoreData = async (name, value) => {
+    this[`${name}`] = value;
+    await AsyncStorage.setItem(name, String(value));
+    await this.setUrlServer();
+  };
+
+  setUrlServer = async () => {
+    this.url = `http://${this.server}:${this.port}/api/v2/`;
+    req.defaults.baseURL = this.url;
+  };
+
+  url = '';
+  _loaded = false;
+  server = '10.76.10.102';
+  port = '8025';
+  api_port;
+  tsd;
+  control_scan_agrigate = true;
+  scan_camera = this.getStoreDataStart('scan_camera', false);
+  auto_camera = false;
+  auto_task_complite = true;
+  black_theme = null;
+  mode_theme = null;
+
+  checkSettings = async () => {
+    try {
+      await this.getStoreDataStart('server', '10.76.10.102');
+      await this.getStoreDataStart('port', '8025');
+      await this.getStoreDataStart('api_port', 'Не указано');
+      await this.getStoreDataStart('tsd', 'Имя ТСД');
+      await this.getStoreDataStart('control_scan_agrigate', true);
+      await this.getStoreDataStart('scan_camera', false);
+      await this.getStoreDataStart('auto_camera', false);
+      await this.getStoreDataStart('auto_task_complite', false);
+      await this.getStoreDataStart('black_theme', false);
+      await this.setUrlServer();
+      await this.getStoreTheme();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      this._loaded = true;
+    }
+  };
 }
 export default new asyncState();

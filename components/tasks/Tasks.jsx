@@ -3,6 +3,10 @@ import ListTasks from './ListTasks';
 import apiRequest from '../service/api/api.request';
 import {Serialization} from './Serialization';
 import {TaskStart} from './TaskStart';
+import {Button, StyleSheet, View} from 'react-native';
+import {showNavigationBar} from 'react-native-navigation-bar-color';
+import {ModalMessage} from '../UI/ModalMessage';
+import state from '../service/state/state';
 
 const Tasks = ({setHeaderVisible}) => {
   const [task, setTask] = useState(null);
@@ -18,7 +22,9 @@ const Tasks = ({setHeaderVisible}) => {
   const getTasks = async () => {
     try {
       const oldTasks = tasks;
-      const res = await apiRequest.getAllTasks(5, countPage);
+      const res =
+        await apiRequest.getAllTasks(`size=${5}&number=${countPage}&where_filter=WHERE%20tasks.line%20is%20not%20null%20AND%20tasks.status%20in%20(6,%207)
+        `);
       if (res.length === 0) {
         return;
       }
@@ -36,31 +42,42 @@ const Tasks = ({setHeaderVisible}) => {
   const onRefresh = async () => {
     try {
       setLoadingTasks(true);
-      setTasks([]);
-      setLoadingTasks(true);
+      getStartTasks();
       setCountPage(0);
-    } catch (e) {
-    } finally {
-      setTimeout(async () => {
-        // await getTasks();
-        //   setLoadingTasks(false);
-        //   setLoadingTasks(true);
-      }, 2500);
-    }
+    } catch (e) {}
+    // finally {
+    //   setTimeout(async () => {
+    //     // await getTasks();
+    //     //   setLoadingTasks(false);
+    //     //   setLoadingTasks(true);
+    //   }, 2500);
+    // }
 
     // console.log('refreshing');
   };
 
   const getStartTasks = async () => {
     try {
-      await getTasks();
+      const res =
+        await apiRequest.getAllTasks(`size=${5}&number=${0}&where_filter=WHERE%20tasks.line%20is%20not%20null%20AND%20tasks.status%20in%20(6,%207)
+      `);
+      setTasks(res);
+      setCountPage(1);
     } catch (e) {
       console.error(e);
     }
   };
+  // useEffect(() => {
+  //   getStartTasks();
+  // }, [countPage === 0]);
+
   useEffect(() => {
-    getStartTasks();
-  }, [countPage === 0]);
+    // if (tasksDano) {
+    //   state.visibleMessageServer(true, 'Задание завершено автоматически!');
+    // }
+    showNavigationBar();
+    setTaskDano(false);
+  }, []);
 
   const tasksPaginations = async () => {
     setLoadingTasks(true);
@@ -77,16 +94,28 @@ const Tasks = ({setHeaderVisible}) => {
     setAutoOpenTask(false);
   };
 
+  const openTaskStart = () => {
+    setSerialization(false);
+    setAutoOpenTask(true);
+  };
+
+  const [tasksDano, setTaskDano] = useState(false);
+
   if (!serialization && !autoOpenTask) {
     return (
-      <ListTasks
-        tasks={tasks}
-        loadingTasks={loadingTasks}
-        tasksPaginations={tasksPaginations}
-        goTask={goTask}
-        refresh={loadingTasks}
-        onRefresh={onRefresh}
-      />
+      <View style={styles.containerTasks}>
+        <Button onPress={openTaskStart} title="Отсканировать марку" />
+        <ListTasks
+          tasks={tasks}
+          loadingTasks={loadingTasks}
+          tasksPaginations={tasksPaginations}
+          goTask={goTask}
+          refresh={loadingTasks}
+          onRefresh={onRefresh}
+          getStartTasks={getStartTasks}
+          countPage={countPage}
+        />
+      </View>
     );
   } else if (!serialization && autoOpenTask) {
     return (
@@ -111,9 +140,19 @@ const Tasks = ({setHeaderVisible}) => {
         setDmHistory={setDmHistory}
         autoScanBuffer={autoScanBuffer}
         autoFlag={autoFlag}
+        setCountPage={setCountPage}
+        setTaskDano={setTaskDano}
+        setAutoFlag={setAutoFlag}
       />
     );
   }
 };
 
 export default Tasks;
+
+const styles = StyleSheet.create({
+  containerTasks: {
+    flex: 1,
+    gap: 20,
+  },
+});

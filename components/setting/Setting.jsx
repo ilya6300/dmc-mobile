@@ -1,11 +1,11 @@
 import {
   View,
-  Text,
   StyleSheet,
   Button,
   TextInput,
-  Alert,
   ScrollView,
+  Modal,
+  Text,
   Pressable,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
@@ -14,28 +14,25 @@ import OptionsComponent from './OptionsComponent';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {SwiftSettingComponent} from './SwiftSettingComponent';
 import apiRequest from '../service/api/api.request';
+import async_state from '../service/state/async_state';
+import state from '../service/state/state';
+import {MyText} from '../UI/MyText';
+import {observer} from 'mobx-react-lite';
 
-export const Setting = ({blackTheme, setBlackTheme}) => {
+export const Setting = observer(({setAutoOpenSettings}) => {
   const [modalInpt, setModalInpt] = useState(false);
   const [isLoadin, setIsLoading] = useState(false);
-  const [successPing, setSuccessPing] = useState(false);
-  const [consoleModal, setConsoleModal] = useState(true);
-  const [consoleMessages, setConsoleMessages] = useState();
+  const [modalTheme, setModalTheme] = useState(false);
 
   const checkConnection = async () => {
-    console.log('await apiRequest.testServer()', await apiRequest.testServer());
     if ((await apiRequest.testServer()) !== undefined) {
-      setConsoleMessages('Успешное подключение к серверу!');
-      setConsoleModal(true);
-      setSuccessPing(true);
+      state.visibleMessageServer(true, 'Успешное подключение к серверу!');
     } else {
-      setConsoleMessages('Ошибка! Подключение к серверу отсутвует!');
-      setConsoleModal(true);
-      setSuccessPing(true);
+      state.visibleMessageServer(
+        true,
+        'Ошибка! Подключение к серверу отсутвует!',
+      );
     }
-    setTimeout(() => {
-      !setConsoleModal ? setConsoleModal(true) : setConsoleModal(false);
-    }, 2000);
   };
 
   const [nameInpt, setNameInpt] = useState('');
@@ -80,7 +77,6 @@ export const Setting = ({blackTheme, setBlackTheme}) => {
     checkConnection();
     connectionParameters.forEach(async p => {
       p.body = await checkStoreData(p.nameStorage);
-      // setBlackTheme(await checkStoreData('black_theme'));
       setTimeout(() => {
         setConnectionParameters(connectionParameters);
         setIsLoading(true);
@@ -98,8 +94,11 @@ export const Setting = ({blackTheme, setBlackTheme}) => {
   const storeData = async (name, value) => {
     try {
       await AsyncStorage.setItem(name, value);
+      async_state.server = await AsyncStorage.getItem(name);
     } catch (e) {
       console.log(e);
+    } finally {
+      async_state.setUrlServer();
     }
   };
   const changeOptions = async e => {
@@ -121,20 +120,17 @@ export const Setting = ({blackTheme, setBlackTheme}) => {
     setModalInpt(false);
   };
 
+  const setTheme = async theme => {
+    await async_state.getStoreTheme(theme);
+    setModalTheme(false);
+    setAutoOpenSettings(true);
+  };
+
   return (
     <View style={styles.containerSettings}>
       <View style={styles.btnConnect}>
         <Button onPress={checkConnection} title="Проверка связи" />
       </View>
-      {consoleModal && successPing ? (
-        <Pressable
-          onPress={() => setConsoleModal(false)}
-          style={styles.messageServer}>
-          <Text style={styles.messageServerText}>{consoleMessages}</Text>
-        </Pressable>
-      ) : (
-        <></>
-      )}
       <ScrollView style={styles.ScrollView}>
         <SubMenuSetting body="Настройки подключения" />
         {isLoadin ? (
@@ -154,7 +150,7 @@ export const Setting = ({blackTheme, setBlackTheme}) => {
               />
               <SwiftSettingComponent
                 async_name="scan_camera"
-                name="Использовать камеру для сканерования"
+                name="Использовать камеру для сканирования"
               />
               <SwiftSettingComponent
                 async_name="auto_camera"
@@ -166,10 +162,42 @@ export const Setting = ({blackTheme, setBlackTheme}) => {
                 name="Автоматически завершать задание"
               />
               <SubMenuSetting body="Настройки приложения" />
-              <SwiftSettingComponent
-                async_name="black_theme"
-                name="Тёмная тема"
-              />
+              <Modal
+                onRequestClose={() => {
+                  setModalTheme(!modalTheme);
+                }}
+                transparent={true}
+                animationType="slide"
+                visible={modalTheme}>
+                <Pressable
+                  onPress={() => {
+                    setModalTheme(!modalTheme);
+                  }}
+                  style={styles.modalThemeContainer}>
+                  <Pressable style={styles.modalVisibleThemeContainer}>
+                    <Text
+                      onPress={() => setTheme('light')}
+                      style={[styles.textSelectedTheme, {color: 'white'}]}>
+                      Светлая
+                    </Text>
+                    <Text
+                      onPress={() => setTheme('dark')}
+                      style={[styles.textSelectedTheme, {color: 'white'}]}>
+                      Тёмная
+                    </Text>
+                    <Text
+                      onPress={() => setTheme('system')}
+                      style={[styles.textSelectedTheme, {color: 'white'}]}>
+                      Системная
+                    </Text>
+                  </Pressable>
+                </Pressable>
+              </Modal>
+              <MyText
+                style={styles.textSelectedTheme}
+                onPress={() => setModalTheme(true)}>
+                Тема приложения
+              </MyText>
             </View>
           ) : (
             <View style={styles.myModal}>
@@ -194,7 +222,7 @@ export const Setting = ({blackTheme, setBlackTheme}) => {
       </ScrollView>
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   containerSettings: {
@@ -207,15 +235,14 @@ const styles = StyleSheet.create({
     height: '100%',
     flex: 1,
     alignItems: 'center',
-    paddingTop: '15%',
-    backgroundColor: 'white',
+    // backgroundColor: 'white',
   },
   inpCls: {
     borderBottomWidth: 1,
     borderStyle: 'solid',
+    color: 'black',
   },
   inptContainer: {
-    width: '80%',
     paddingBottom: 35,
     paddingTop: 35,
     paddingLeft: 15,
@@ -233,24 +260,27 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: 20,
   },
-  messageServer: {
-    position: 'absolute',
-    top: 50,
-    backgroundColor: '#000000d6',
-    padding: 20,
-    borderRadius: 20,
-    width: '100%',
-    zIndex: 99,
-    // marginLeft: '6%',
-  },
-  messageServerText: {
-    color: 'white',
-    fontSize: 17,
-    textAlign: 'center',
-  },
   btnConnect: {
     marginBottom: 25,
     borderRadius: 8,
     overflow: 'hidden',
+  },
+  modalThemeContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  modalVisibleThemeContainer: {
+    height: 250,
+    width: '99%',
+    backgroundColor: '#000000d6',
+    justifyContent: 'center',
+    gap: 30,
+    paddingLeft: 15,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+  },
+  textSelectedTheme: {
+    fontSize: 18,
   },
 });

@@ -13,10 +13,14 @@
     "@react-native-async-storage/async-storage": "^1.24.0",
     "@react-navigation/native": "^6.1.18",
     "axios": "^1.7.4",
+    "mobx-react": "^9.1.1",
+    "mobx-react-lite": "^4.0.7",
     "react": "18.2.0",
     "react-native": "0.74.5",
+    "react-native-broadcast-receiver": "^0.5.0",
     "react-native-device-info": "^11.1.0",
     "react-native-navigation-bar-color": "^2.0.2",
+    "react-native-sound-player": "^0.14.3",
     "react-native-vision-camera": "^4.5.1"
   },
   "devDependencies": {

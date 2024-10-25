@@ -1,50 +1,48 @@
-import {View, Text, Pressable, StyleSheet} from 'react-native';
+import {View, Pressable, StyleSheet} from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {mastBlue, whiteBack} from '../../style/var_style';
+import state from '../service/state/state';
 
 export const ScanBtn = props => {
-  const [valueBtn, setValueBtn] = useState('');
+  const [valueBtn, setValueBtn] = useState(65);
   useEffect(() => {
     if (props.press) {
-      setValueBtn('СКАНИРОВАНИЕ');
+      setValueBtn(58);
     } else {
-      setValueBtn('СКАНИРОВАТЬ');
+      setValueBtn(65);
     }
   }, [props.press]);
-  return (
-    <Pressable
-      onPressIn={props.onPressIn}
-      onPressOut={props.onPressOut}
-      style={styles.btnCamContainer}>
-      <View style={styles.btnCam}>
-        <Text style={styles.btnSnap}>{valueBtn}</Text>
-      </View>
-    </Pressable>
-  );
+  if (state.btn_cam_vivible || state.scan_camera) {
+    return (
+      <Pressable
+        onPressIn={props.onPressIn}
+        onPressOut={props.onPressOut}
+        style={styles.btnCamContainer}>
+        <View
+          style={[styles.btnCam, {width: valueBtn, height: valueBtn}]}></View>
+      </Pressable>
+    );
+  }
 };
 
 const styles = StyleSheet.create({
   btnCamContainer: {
-    width: '100%',
+    width: 80,
     borderWidth: 2,
     borderColor: mastBlue,
     borderStyle: 'solid',
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    borderBottomLeftRadius: 50,
-    borderBottomRightRadius: 50,
-    height: 110,
+    borderRadius: 50,
+    height: 80,
     overflow: 'hidden',
     backgroundColor: '#2196f333',
+    marginBottom: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   btnCam: {
     backgroundColor: mastBlue,
-    borderRadius: 20,
-    width: '101%',
-    height: 60,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: 50,
   },
   btnSnap: {
     fontSize: 18,

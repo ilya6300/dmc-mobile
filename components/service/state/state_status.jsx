@@ -1,0 +1,224 @@
+class stateStatus {
+  status_dm = [
+    {
+      name: 'EMITTED',
+      status: 10,
+      info: 'Эмитирован (Загружен из ЧЗ)',
+    },
+    {
+      name: 'PRINTED',
+      status: 20,
+      info: 'Распечатан',
+    },
+    {
+      name: 'VERIFIED',
+      status: 30,
+      info: 'Верифицирован (Сериализован)',
+    },
+    {
+      name: 'EXPORTED',
+      status: 40,
+      info: 'Выгружен во внешнюю систему',
+    },
+    {
+      name: 'DISCARDED',
+      status: 50,
+      info: 'Отбракован',
+    },
+    {
+      name: 'APPLIED',
+      status: 60,
+      info: 'Нанесён (Отчёт о нанесении принят ЧЗ)',
+    },
+    {
+      name: 'AGGREGATED',
+      status: 70,
+      info: 'Код агрегирован',
+    },
+    {
+      name: 'INTRODUCED',
+      status: 80,
+      info: 'Введён в оборот',
+    },
+    {
+      name: 'WRITTEN_OFF',
+      status: 90,
+      info: 'Списан',
+    },
+    {
+      name: 'RETIRED',
+      status: 100,
+      info: 'Выбыл',
+    },
+    {
+      name: 'DISAGGREGATION',
+      status: 110,
+      info: 'Разагрегирован',
+    },
+  ];
+
+  status_task = [
+    {
+      name: 'CREATING',
+      status: -1,
+      info: 'Новое задание',
+    },
+    {
+      name: 'NEW',
+      status: 0,
+      info: 'Задание создано',
+    },
+    {
+      name: 'WAIT_FOR_DM',
+      status: 1,
+      info: 'В ожидании КМ',
+    },
+    {
+      name: 'READY',
+      status: 2,
+      info: 'Передайте задание в работу',
+    },
+    {
+      name: 'READY_TO_PRINT',
+      status: 3,
+      info: 'Готово к печати',
+    },
+    {
+      name: 'PRINTING',
+      status: 4,
+      info: 'Идёт печать кодов маркировки',
+    },
+    {
+      name: 'DONE_PRINTING',
+      status: 5,
+      info: 'Печать кодов завершена',
+    },
+    {
+      name: 'READY_FOR_SERIALIZATION',
+      status: 6,
+      info: 'Готово к сериализации на линии',
+    },
+    {
+      name: 'SERIALIZING',
+      status: 7,
+      info: 'Идёт процесс сериализации на линии',
+    },
+    {
+      name: 'DONE_SERIALIZING',
+      status: 8,
+      info: 'Сериализация на линии завершена',
+    },
+    {
+      name: 'READY_FOR_APPLY',
+      status: 9,
+      info: 'Требуется отправить отчёт о нанесении КМ',
+    },
+    {
+      name: 'SENT_FOR_APPLY',
+      status: 10,
+      info: 'Отчёт о нанесении КМ передан в ЧЗ',
+    },
+    {
+      name: 'APPLIED',
+      status: 11,
+      info: 'Отчёт о нанесении КМ принят. Проверка статусов КМ',
+    },
+    {
+      name: 'READY_FOR_INTRODUCE',
+      status: 12,
+      info: 'Можно передать данные для ввода в оборот',
+    },
+    {
+      name: 'SENT_FOR_INTRODUCE',
+      status: 13,
+      info: 'Данные о вводе в оборот переданы в ЧЗ',
+    },
+    {
+      name: 'INTRODUCED',
+      status: 14,
+      info: 'КМ введены в оборот. Проверка статусов КМ',
+    },
+    {
+      name: 'READY_FOR_AGGREGATION',
+      status: 15,
+      info: 'Можно передать данные по агрегатам',
+    },
+    {
+      name: 'SENT_AGGREGATION',
+      status: 16,
+      info: 'Данные агрегатов переданы в ЧЗ',
+    },
+    {
+      name: 'AGGREGATED',
+      status: 17,
+      info: 'Агрегаты сформированы в ЧЗ. Проверка статусов кодов',
+    },
+    {
+      name: 'WRITE_OFF',
+      status: 21,
+      info: 'Передаём списание отбракованных КМ',
+    },
+    {
+      name: 'SENT_WRITE_OFF',
+      status: 22,
+      info: 'Списание отбракованных КМ передано в ЧЗ',
+    },
+    {
+      name: 'WRITTEN_OFF',
+      status: 23,
+      info: 'КМ Списаны. Проверка статусов кодов',
+    },
+    {
+      name: 'READY_FOR_MANUAL_AGGREGATION',
+      status: 60,
+      info: 'Готово к ручной сборке агрегатов',
+    },
+    {
+      name: 'AGGREGATING',
+      status: 61,
+      info: 'Идёт процесс сборки агрегатов',
+    },
+    {
+      name: 'DONE_AGGREGATING',
+      status: 62,
+      info: 'Сборка агрегатов завершена',
+    },
+    {
+      name: 'CULLING',
+      status: 70,
+      info: 'Идёт процесс отбраковки',
+    },
+    {
+      name: 'DONE_CULLING',
+      status: 75,
+      info: 'Процесс отбраковки завершён',
+    },
+    {
+      name: 'DATA_EXPORT',
+      status: 80,
+      info: 'Выгрузка данных',
+    },
+    {
+      name: 'CLEANUP',
+      status: 90,
+      info: 'Освобождение неиспользованных КМ',
+    },
+    {
+      name: 'DELETING',
+      status: 98,
+      info: 'Удаление задания',
+    },
+    {
+      name: 'FINISHED',
+      status: 99,
+      info: 'абота с заданием завершена',
+    },
+    {
+      name: 'DELETED',
+      status: 100,
+      info: 'Удалено',
+    },
+  ];
+}
+
+export default new stateStatus();

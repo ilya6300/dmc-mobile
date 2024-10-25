@@ -1,14 +1,27 @@
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  StatusBar,
+} from 'react-native';
+import React from 'react';
 import {blackBack, mastBlue, whiteBack} from '../style/var_style';
 import {DeviceInfoComponent} from './device/DeviceInfo';
+import state from './service/state/state';
+import {ModalMessage} from './UI/ModalMessage';
+import {observer} from 'mobx-react-lite';
+import {ModalserverPing} from './UI/ModalserverPing';
+import async_state from './service/state/async_state';
 
-export const ConteinerApp = props => {
+export const ConteinerApp = observer(props => {
   return (
     <View
-      style={
-        !props.blackTheme ? styles.containerAppWhite : styles.containerAppBlack
-      }>
+      style={[
+        styles.containerApp,
+        {backgroundColor: !async_state.black_theme ? whiteBack : blackBack},
+      ]}>
+      <StatusBar hidden={true} />
       {props.headerVisible ? (
         <View style={styles.titleContainer}>
           <TouchableOpacity
@@ -19,9 +32,14 @@ export const ConteinerApp = props => {
                 style={
                   props.active
                     ? styles.menuElementActive
-                    : !props.blackTheme
-                    ? styles.menuElementBlackTheme
-                    : styles.menuElementWhiteTheme
+                    : [
+                        styles.menuElement,
+                        {
+                          backgroundColor: !async_state.black_theme
+                            ? blackBack
+                            : whiteBack,
+                        },
+                      ]
                 }
                 key={el}></View>
             ))}
@@ -31,34 +49,23 @@ export const ConteinerApp = props => {
       ) : (
         <></>
       )}
-
+      {state.server_msg_modal ? <ModalMessage /> : <></>}
       <View style={styles.childrenContainer}>{props.children}</View>
+      {state.server_ping ? <ModalserverPing /> : <></>}
       <View style={styles.footerApp}>
         <DeviceInfoComponent />
       </View>
-      {/* <Text>ID клиента</Text> */}
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
-  containerAppWhite: {
-    backgroundColor: whiteBack,
+  containerApp: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingLeft: 15,
     paddingRight: 15,
-    position: 'relative',
-  },
-  containerAppBlack: {
-    backgroundColor: blackBack,
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingLeft: 15,
-    paddingRight: 15,
-    position: 'relative',
   },
   menuElContainer: {
     width: 30,
@@ -69,25 +76,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignContent: 'space-between',
   },
-  menuElement: {
-    width: 8,
-    height: 8,
-    backgroundColor: 'black',
-  },
   menuElementActive: {
     width: 8,
     height: 8,
     backgroundColor: '#2196f3',
   },
-  menuElementWhiteTheme: {
+  menuElement: {
     width: 8,
     height: 8,
-    backgroundColor: whiteBack,
-  },
-  menuElementBlackTheme: {
-    width: 8,
-    height: 8,
-    backgroundColor: blackBack,
   },
   titleContainer: {
     width: '100%',
@@ -95,8 +91,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     height: 60,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   title: {
     fontSize: 25,
@@ -110,6 +104,8 @@ const styles = StyleSheet.create({
   childrenContainer: {
     flex: 1,
     width: '100%',
-    // height: '100%',
+    position: 'relative',
+    height: '100%',
+    padding: 2,
   },
 });
