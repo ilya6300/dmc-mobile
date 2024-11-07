@@ -8,7 +8,7 @@ export const GrayInfo = props => {
     <Text
       style={[
         styles.infoText,
-        {color: !async_state.black_theme ? blackBack : whiteBack},
+        {color: !async_state.black_theme ? '#575555e8' : whiteBack},
       ]}>
       {props.text}
     </Text>
@@ -18,5 +18,8 @@ export const GrayInfo = props => {
 const styles = StyleSheet.create({
   infoText: {
     fontSize: 20,
+    fontWeight: 600,
+    letterSpacing: 1.01,
+    fontFamily: 'Arial',
   },
 });

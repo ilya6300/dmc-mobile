@@ -10,6 +10,7 @@ import state_status from '../service/state/state_status';
 import state from '../service/state/state';
 import {tasksGreen} from '../../style/var_style';
 import {ResultAggregate} from './ResultAggregate';
+import state_aggregation from '../service/state/state_aggregation';
 
 const DMInfo = () => {
   const [modalInfo, setModalInfo] = useState(false);
@@ -32,7 +33,8 @@ const DMInfo = () => {
     task: '',
     date_task: '',
     status_task: '',
-    agregate: '',
+    aggregate: '',
+    status_dm: '',
   };
 
   const requestDm = async dm_id => {
@@ -40,8 +42,9 @@ const DMInfo = () => {
     if (state.server_status !== 200) {
       return;
     }
-    if (JSON.stringify(dm) !== '{}') {
+    if (dm !== null && JSON.stringify(dm) !== '{}') {
       try {
+        console.log('----------------', dm);
         barcode.code = dm.dm;
         barcode.gtin = dm.gtin;
         const _dm_status = state_status.status_dm.find(
@@ -63,6 +66,11 @@ const DMInfo = () => {
         } else {
           barcode.task = 'КМ не привязана к заданию';
         }
+        if (dm.aggregate !== null) {
+          barcode.aggregate = dm.aggregate;
+        } else {
+          barcode.aggregate = 'Не в агрегате';
+        }
       } catch (e) {
         console.log(e);
       } finally {
@@ -73,17 +81,29 @@ const DMInfo = () => {
         setModalInfo(true);
       }
     } else {
-      const agrregate = await state.createListAgrehate(dm_id);
-      if (agrregate !== null) {
-        setResult(dm_id);
-        setAggregateFlag(true);
-        return setModalInfo(true);
-      } else {
-        setMessgae(dm_id);
-        return state.visibleMessageServer(
-          true,
-          `КМ "${dm_id}" - отсутствует в базе!`,
-        );
+      try {
+        const aggregate = await state_aggregation.createListAgrehate(dm_id);
+        const aggregatInfo = await apiRequest.getAggregationID(dm_id);
+        console.log('aggregate----------------', aggregate, aggregatInfo);
+        if (aggregate !== null) {
+          barcode.code = dm_id;
+          const _dm_status_task = state_status.status_dm.find(
+            s => aggregatInfo.status === s.status,
+          );
+          console.log('11111111111111111', _dm_status_task);
+          barcode.status_dm = _dm_status_task.info;
+          setResult(barcode);
+          setAggregateFlag(true);
+          return setModalInfo(true);
+        } else {
+          setMessgae(dm_id);
+          return state.visibleMessageServer(
+            true,
+            `КМ "${dm_id}" - отсутствует в базе!`,
+          );
+        }
+      } catch (e) {
+        console.error(e);
       }
     }
   };
@@ -95,7 +115,6 @@ const DMInfo = () => {
             <Text style={styles.scanInfo}>
               Отсканируйте, код маркировки для получения информации по нему
             </Text>
-
             <View style={styles.messageContainer}>
               <Text>{message}</Text>
             </View>

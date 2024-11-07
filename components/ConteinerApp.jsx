@@ -13,6 +13,8 @@ import {ModalMessage} from './UI/ModalMessage';
 import {observer} from 'mobx-react-lite';
 import {ModalserverPing} from './UI/ModalserverPing';
 import async_state from './service/state/async_state';
+import state_funcional from './service/state/state_funcional';
+import {SelectStartPage} from './setting/SelectStartPage';
 
 export const ConteinerApp = observer(props => {
   return (
@@ -52,7 +54,14 @@ export const ConteinerApp = observer(props => {
       {state.server_msg_modal ? <ModalMessage /> : <></>}
       <View style={styles.childrenContainer}>{props.children}</View>
       {state.server_ping ? <ModalserverPing /> : <></>}
-      <View style={styles.footerApp}>
+      <View
+        style={[
+          styles.footerApp,
+          {
+            backgroundColor: !async_state.black_theme ? whiteBack : blackBack,
+            color: async_state.black_theme ? whiteBack : blackBack,
+          },
+        ]}>
         <DeviceInfoComponent />
       </View>
     </View>
@@ -98,8 +107,13 @@ const styles = StyleSheet.create({
     color: mastBlue,
   },
   footerApp: {
-    height: 20,
-    margin: 20,
+    zIndex: 99,
+    margin: 0,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 30,
+    width: state.wDisplay,
   },
   childrenContainer: {
     flex: 1,

@@ -1,7 +1,8 @@
 import {View, Button, StyleSheet, ScrollView} from 'react-native';
 import React from 'react';
 import {MyText} from '../UI/MyText';
-import state from '../service/state/state';
+// import state from '../service/state/state';
+import state_aggregation from '../service/state/state_aggregation';
 
 export const ResultAggregate = ({setModalInfo, setAggregateFlag, result}) => {
   const closeResultContainer = () => {
@@ -10,21 +11,33 @@ export const ResultAggregate = ({setModalInfo, setAggregateFlag, result}) => {
   };
   return (
     <View style={styles.resultContainerScanning}>
-      <MyText style={styles.textMargin}>Код агрегата - {result}</MyText>
+      <MyText style={styles.textMargin}>Код агрегата - {result.code}</MyText>
       <MyText style={styles.textMargin}>
-        Уровень агрегации: {state.agregationCollection.level}
+        GTIN: {state_aggregation.aggregationCollection.gtin}
       </MyText>
       <MyText style={styles.textMargin}>
-        Комплектность: {state.agregationCollection.group.length} из{' '}
-        {state.agregationCollection.size}
-        {state.agregationCollection.group.length ===
-        state.agregationCollection.size
+        Уровень агрегации: {state_aggregation.aggregationCollection.level}
+      </MyText>
+      <MyText style={styles.textMargin}>
+        Упаковка: {state_aggregation.aggregationCollection.aggr_name}
+      </MyText>
+      <MyText style={styles.textMargin}>
+        Статус агрегата: {result.status_dm}
+      </MyText>
+      <MyText style={styles.textMargin}>
+        Номер задания: {state_aggregation.aggregationCollection.task}
+      </MyText>
+      <MyText style={styles.textMargin}>
+        Комплектность: {state_aggregation.aggregationCollection.group.length} из
+        {state_aggregation.aggregationCollection.size}
+        {state_aggregation.aggregationCollection.group.length ===
+        state_aggregation.aggregationCollection.size
           ? ' (собрано)'
           : ' (некомплект)'}
       </MyText>
       <MyText>Список КМ в агрегате: </MyText>
       <ScrollView style={styles.infoContainer}>
-        {state.agregationCollection.group.map(a => (
+        {state_aggregation.aggregationCollection.group.map(a => (
           <MyText>{a.dm}</MyText>
         ))}
       </ScrollView>

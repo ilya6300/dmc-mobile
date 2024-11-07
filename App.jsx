@@ -8,24 +8,60 @@ import Tasks from './components/tasks/Tasks';
 import async_state from './components/service/state/async_state';
 import {AgregationStart} from './components/agregation/AgregationStart';
 import state from './components/service/state/state';
-import {Appearance, Image, StyleSheet, View} from 'react-native';
+import {
+  Appearance,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import logo_load from './android/app/src/icons/logo.jpg';
 import {AutoPatch} from './components/service/service_components/AutoPatch';
+import RePrinting from './components/printing/RePrinting';
+import state_aggregation from './components/service/state/state_aggregation';
+import state_funcional from './components/service/state/state_funcional';
+import {observer} from 'mobx-react-lite';
+import {SelectStartPage} from './components/setting/SelectStartPage';
 
-const App = () => {
+const App = observer(() => {
   const [headerVisible, setHeaderVisible] = useState(true);
   const [menu, setMenu] = useState(false);
-  const [location, setLocation] = useState('Сериализация');
+  const [aggregateMenu, setAggregateMenu] = useState(false);
+  const [location, setLocation] = useState('');
   const [settings, setSettings] = useState(false);
   const [infoDM, setInfoDM] = useState(false);
-  const [tasksFlag, setTasksFlag] = useState(true);
+  const [tasksFlag, setTasksFlag] = useState(false);
   const [agregationFlag, setAgregationFlag] = useState(false);
+  const [printing, setPrinting] = useState(false);
   const [autoOpenSettings, setAutoOpenSettings] = useState(false);
 
   useEffect(() => {
     selectMenu('setting');
     setAutoOpenSettings(false);
   }, [autoOpenSettings]);
+
+  // const [startCollection, setStartCollection] = useState(null);
+
+  const getStartPage = async () => {
+    try {
+      state_funcional.getStartPageList();
+      setTimeout(() => {
+        const page = state_funcional.collectionMenu.find(
+          p => p.start_active === true,
+        );
+        if (page) {
+          selectMenu(page);
+        }
+      }, 200);
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  useEffect(() => {
+    getStore();
+  }, []);
 
   // const [blackTheme, setBlackTheme] = useState();
   // const chekBlackTheme = async () => {};
@@ -35,15 +71,19 @@ const App = () => {
   const [loaded, setLoaded] = useState(false);
 
   const checkLoad = () => {
-    const loadId = setInterval(() => {
-      console.log('state.loaded ===> ', async_state._loaded);
-      if (async_state._loaded === true) {
-        setLoaded(true);
-        clearInterval(loadId);
-      }
-    }, 500);
+    try {
+      const loadId = setInterval(() => {
+        console.log('state.loaded ===> ', async_state._loaded);
+        getStartPage();
+        if (async_state._loaded === true) {
+          setLoaded(true);
+          clearInterval(loadId);
+        }
+      }, 250);
+    } catch (e) {
+      console.error(e);
+    }
   };
-
   useEffect(() => {
     const taimer = checkLoad();
     return () => taimer;
@@ -53,36 +93,47 @@ const App = () => {
     await async_state.checkSettings();
   };
 
-  const movePage = (info, setting, task, agregation, name) => {
+  const movePage = (info, setting, task, agregation, print, name) => {
     setInfoDM(info);
     setSettings(setting);
     setTasksFlag(task);
     setAgregationFlag(agregation);
+    setPrinting(print);
     setLocation(name);
   };
 
-  useEffect(() => {
-    // if (colortheme === 'light') {
-    //   async_state.getStoreData('black_theme', false);
-    // } else {
-    //   async_state.getStoreData('black_theme', true);
-    // }
-    getStore();
-  }, []);
-
   const selectMenu = e => {
-    console.log(e);
+    console.log('э2323232322', e);
+    state_aggregation.setTypeAggregation('');
     if (e.event === 'info') {
-      movePage(true, false, false, false, 'Информация по коду');
+      movePage(true, false, false, false, false, 'Информация по коду');
     }
     if (e.event === 'setting') {
-      movePage(false, true, false, false, 'Настройки');
+      movePage(false, true, false, false, false, 'Настройки');
     }
     if (e.event === 'tasks') {
-      movePage(false, false, true, false, 'Сериализация');
+      movePage(false, false, true, false, false, 'Сериализация');
     }
     if (e.event === 'agregation') {
-      movePage(false, false, false, true, 'Агрегация');
+      return setAggregateMenu(true);
+    }
+    if (e.event === 'printing') {
+      movePage(false, false, false, false, true, 'Повтор печати');
+      console.log('Повтор печати');
+    }
+    if (e.event === 'agregationExit') {
+      return setAggregateMenu(false);
+    }
+    if (e.event === 'agregationNew') {
+      movePage(false, false, false, true, false, 'Сбор агрегата');
+      state_aggregation.setTypeAggregation('new');
+      setAggregateMenu(false);
+    }
+    if (e.event === 'agregationPatch') {
+      movePage(false, false, false, true, false, 'Изменить агрегат');
+      state_aggregation.setTypeAggregation('patch');
+      console.log('Изменить агрегат');
+      setAggregateMenu(false);
     }
     setMenu(false);
     state.setBtnCamVisible(true);
@@ -104,16 +155,20 @@ const App = () => {
         <Image style={styles.logo} source={logo_load} />
       </View>
     );
-  } else {
+  } else if (loaded && !state_funcional.visible_start_select) {
     return (
       <View style={styles.loadContainer}>
-        <AutoPatch />
+        {/* <AutoPatch /> */}
         <ConteinerApp
           name={location}
           onPress={handlerMenu}
           active={menu}
           headerVisible={headerVisible}>
-          {menu ? <Menu selectMenu={selectMenu} /> : <></>}
+          {menu ? (
+            <Menu selectMenu={selectMenu} aggregateMenu={aggregateMenu} />
+          ) : (
+            <></>
+          )}
           {settings ? (
             <Setting setAutoOpenSettings={setAutoOpenSettings} />
           ) : (
@@ -121,6 +176,7 @@ const App = () => {
           )}
           {infoDM ? <DMInfo /> : <></>}
           {tasksFlag ? <Tasks setHeaderVisible={setHeaderVisible} /> : <></>}
+          {printing ? <RePrinting /> : <></>}
           {agregationFlag ? (
             <AgregationStart
               setHeaderVisible={setHeaderVisible}
@@ -132,8 +188,10 @@ const App = () => {
         </ConteinerApp>
       </View>
     );
+  } else {
+    return <SelectStartPage selectMenu={selectMenu} />;
   }
-};
+});
 
 export default App;
 

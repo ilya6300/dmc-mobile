@@ -1,8 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {req} from '../api/api.config';
+import {req, reqAggr} from '../api/api.config';
 import {Appearance} from 'react-native';
+import {makeAutoObservable} from 'mobx';
 
 class asyncState {
+  constructor() {
+    makeAutoObservable(this);
+  }
+
   getStoreDataStart = async (name, value) => {
     try {
       if ((await AsyncStorage.getItem(name)) === null) {
@@ -59,6 +64,7 @@ class asyncState {
     this[`${name}`] = value;
     await AsyncStorage.setItem(name, String(value));
     await this.setUrlServer();
+    await this.setUrlAggregation();
   };
 
   setUrlServer = async () => {
@@ -66,7 +72,13 @@ class asyncState {
     req.defaults.baseURL = this.url;
   };
 
+  setUrlAggregation = async () => {
+    this.url_aggr = `http://${this.server}:${Number(this.port) + 1}/api/v2/`;
+    reqAggr.defaults.baseURL = this.url_aggr;
+  };
+
   url = '';
+  url_aggr = '';
   _loaded = false;
   server = '10.76.10.102';
   port = '8025';
@@ -76,6 +88,7 @@ class asyncState {
   scan_camera = this.getStoreDataStart('scan_camera', false);
   auto_camera = false;
   auto_task_complite = true;
+  control_print_aggregation = true;
   black_theme = null;
   mode_theme = null;
 
@@ -89,8 +102,10 @@ class asyncState {
       await this.getStoreDataStart('scan_camera', false);
       await this.getStoreDataStart('auto_camera', false);
       await this.getStoreDataStart('auto_task_complite', false);
+      await this.getStoreDataStart('control_print_aggregation', true);
       await this.getStoreDataStart('black_theme', false);
       await this.setUrlServer();
+      await this.setUrlAggregation();
       await this.getStoreTheme();
     } catch (e) {
       console.error(e);

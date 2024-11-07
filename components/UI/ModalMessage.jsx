@@ -1,8 +1,10 @@
 import {Text, Pressable, StyleSheet} from 'react-native';
 import React from 'react';
 import state from '../service/state/state';
+import {observer} from 'mobx-react-lite';
+import {error} from '../../style/var_style';
 
-export const ModalMessage = () => {
+export const ModalMessage = observer(() => {
   const closedModal = async () => {
     await state.visibleMessageServer(false);
   };
@@ -11,7 +13,7 @@ export const ModalMessage = () => {
       <Text style={styles.messageServerText}>{state.server_message}</Text>
     </Pressable>
   );
-};
+});
 
 const styles = StyleSheet.create({
   messageServer: {
@@ -22,9 +24,12 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     width: '100%',
     zIndex: 999,
+    borderStyle: 'solid',
+    borderWidth: 1,
+    borderColor: error,
   },
   messageServerText: {
-    color: 'white',
+    color: error,
     fontSize: 17,
     textAlign: 'center',
   },

@@ -18,6 +18,7 @@ import async_state from '../service/state/async_state';
 import state from '../service/state/state';
 import {MyText} from '../UI/MyText';
 import {observer} from 'mobx-react-lite';
+import state_funcional from '../service/state/state_funcional';
 
 export const Setting = observer(({setAutoOpenSettings}) => {
   const [modalInpt, setModalInpt] = useState(false);
@@ -161,7 +162,17 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                 async_name="auto_task_complite"
                 name="Автоматически завершать задание"
               />
+              <SubMenuSetting body="Настройки агрегирования" />
+              <SwiftSettingComponent
+                async_name="control_print_aggregation"
+                name="Контролировать печать агрегата"
+              />
               <SubMenuSetting body="Настройки приложения" />
+              <MyText
+                onPress={() => state_funcional.setVisibleSelectFlag(true)}
+                style={styles.textSwift}>
+                Изменить стартовую страницу
+              </MyText>
               <Modal
                 onRequestClose={() => {
                   setModalTheme(!modalTheme);
@@ -282,5 +293,10 @@ const styles = StyleSheet.create({
   },
   textSelectedTheme: {
     fontSize: 18,
+  },
+  textSwift: {
+    fontSize: 17,
+    width: '100%',
+    height: 50,
   },
 });

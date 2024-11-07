@@ -1,0 +1,55 @@
+import {View, Text, Alert, BackHandler, StyleSheet} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import state from '../service/state/state';
+
+export const BackHandlerComponent = () => {
+  const [visibleMessage, setVisibleMessage] = useState(false);
+  useEffect(() => {
+    const backAction = () => {
+      setVisibleMessage(true);
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction,
+    );
+    return () => backHandler.remove();
+  }, []);
+
+  useEffect(() => {
+    setTimeout(() => {
+      setVisibleMessage(false);
+    }, 3000);
+  }, [visibleMessage]);
+
+  if (visibleMessage) {
+    return (
+      <View style={styles.visibleContainer}>
+        <Text style={styles.textMsg}>
+          Во время выполнения задания, выход из приложения запрещён
+        </Text>
+      </View>
+    );
+  }
+};
+
+const styles = StyleSheet.create({
+  visibleContainer: {
+    zIndex: 999,
+    width: '100%',
+    position: 'absolute',
+    // height: 40,
+    bottom: 0,
+    left: 0,
+    backgroundColor: '#000000d6',
+    paddingTop: 8,
+    paddingBottom: 8,
+    paddingLeft: 12,
+    paddingRight: 12,
+    borderRadius: 8,
+  },
+  textMsg: {
+    color: 'white',
+  },
+});

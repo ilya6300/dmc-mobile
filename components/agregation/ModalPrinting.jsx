@@ -1,0 +1,115 @@
+import {View, StyleSheet, Button, Image} from 'react-native';
+import React from 'react';
+import {observer} from 'mobx-react-lite';
+import async_state from '../service/state/async_state';
+import {blackBack, whiteBack} from '../../style/var_style';
+import {MyText} from '../UI/MyText';
+import state from '../service/state/state';
+import apiRequest from '../service/api/api.request';
+import state_aggregation from '../service/state/state_aggregation';
+import QRScan from '../scanning/QRScan';
+import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import printingProgress from '../images/printing_progress.gif';
+
+export const ModalPrinting = observer(
+  ({setModalPrinterFlag, nextAggregationFunc}) => {
+    const repetPrinting = async () => {
+      state.setPrintingInProgress(true);
+      await apiRequest.tsdPrinting(
+        state_aggregation.aggregationCollection.printing_date,
+      );
+      console.log('Печать');
+    };
+
+    const CompleteInfo = observer(() => {
+      return (
+        <View style={styles.containerInfo}>
+          {/* <View> */}
+          <MyText style={styles.infoTextHeader}>
+            Контрольное окно печати агрегата.
+          </MyText>
+          <MyText style={styles.infoText}>
+            Этикетка агрегата отправлена на печать. Проверьте, пожалуйста,
+            принтер и подтвердите, что этикетка успешно распечатана.
+          </MyText>
+          {/* </View> */}
+          <Button onPress={repetPrinting} title="Распечатать повторно" />
+        </View>
+      );
+    });
+
+    const completePrinting = aggr_id => {
+      if (aggr_id !== state_aggregation.aggregationCollection.aggr_dm) {
+        return state.visibleMessageServer(
+          true,
+          'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего агрегата. Если КМ не распечатан или потерян, распечатайте повторно',
+        );
+      }
+      nextAggregationFunc();
+      state_aggregation.setModalPrinterFlag(false);
+
+      // setModalPrinterFlag(false);
+    };
+
+    return (
+      <View style={styles.containerModalPrint}>
+        {state.printing_in_progress ? (
+          <>
+            <Image style={styles.imgPrinting} source={printingProgress} />
+            {/* <Button
+              onPress={() => console.log(state.printing_in_progress)}
+              title="Напечатать повторно"
+            /> */}
+          </>
+        ) : (
+          <>
+            {async_state.scan_camera ? (
+              <QRScan scanFunc={completePrinting}>
+                <CompleteInfo />
+              </QRScan>
+            ) : (
+              <View>
+                <BroadcastReceiverScaner scanFunc={completePrinting} />
+                <CompleteInfo />
+              </View>
+            )}
+            {/* <Button onPress={completePrinting} title="Напечатать повторно" /> */}
+          </>
+        )}
+      </View>
+    );
+  },
+);
+
+const styles = StyleSheet.create({
+  containerModalPrint: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    // justifyContent: 'center',
+    backgroundColor: !async_state.black_theme ? whiteBack : blackBack,
+  },
+  containerInfo: {
+    // position: 'absolute',
+    // top: 0,
+    gap: 30,
+    display: 'flex',
+    justifyContent: 'space-around',
+    // height: '100%',
+  },
+  imgPrinting: {
+    width: 170,
+    height: 190,
+    opacity: 0.3,
+  },
+  infoTextHeader: {
+    backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
+    borderRadius: 8,
+    fontSize: 22,
+  },
+  infoText: {
+    backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
+    borderRadius: 8,
+    fontSize: 19,
+  },
+});

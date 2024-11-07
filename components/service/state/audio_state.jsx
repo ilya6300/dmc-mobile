@@ -8,5 +8,9 @@ class audio_state {
   soundError = async () => {
     SoundPlayer.playSoundFile('error', 'wav');
   };
+
+  soundNoConnection = async () => {
+    SoundPlayer.playSoundFile('no_connection', 'mp3');
+  };
 }
 export default new audio_state();

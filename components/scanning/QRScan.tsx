@@ -1,4 +1,4 @@
-import {StyleSheet, View} from 'react-native';
+import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
   Camera,
@@ -11,6 +11,7 @@ import {
 import {ScanBtn} from '../UI/ScanBtn';
 import async_state from '../service/state/async_state';
 import state from '../service/state/state';
+import rebootCamIcon from '../images/icon_reboot_cam.png';
 
 const QRScan = props => {
   const [history, setHistory] = useState('');
@@ -22,6 +23,7 @@ const QRScan = props => {
   const device = useCameraDevice('back');
 
   const {hasPermission, requestPermission} = useCameraPermission();
+  const [reboot, setReboot] = useState(true);
   useEffect(() => {
     console.log(layoutCamDimesions);
     requestPermission();
@@ -125,6 +127,14 @@ const QRScan = props => {
     });
   };
 
+  const rebootRequestCamIn = () => {
+    setReboot(false);
+  };
+  const rebootRequestCamOut = () => {
+    state.visibleMessageServer(true, 'Камера перезагружается, подождите...');
+    setReboot(true);
+  };
+
   if (!async_state.scan_camera) {
     return;
   }
@@ -135,39 +145,53 @@ const QRScan = props => {
   if (hasPermission) {
     return (
       <View style={styles.camContainer}>
-        <View style={styles.cam}>
-          {scanBorder.visible ? (
-            <View
-              style={{
-                position: 'absolute',
-                borderWidth: 2,
-                borderStyle: 'solid',
-                borderColor: props.color,
-                zIndex: 999,
-                overflow: 'hidden',
-                left: scanBorder.x - 5,
-                top: scanBorder.y - 5,
-                width: scanBorder.w + 10,
-                height: scanBorder.h + 10,
-              }}></View>
-          ) : (
-            <></>
-          )}
-          <Camera
-            onLayout={e => camDimesions(e.nativeEvent.layout)}
-            style={styles.cam1}
-            device={device}
-            isActive={true}
-            codeScanner={codeScanner}
-          />
-        </View>
-        <View style={styles.childrenContainer}>{props.children}</View>
-        {async_state.auto_camera === false ? (
-          <ScanBtn
-            press={snapActive}
-            onPressIn={pressSnap}
-            onPressOut={upSnap}
-          />
+        <Pressable
+          onPressIn={rebootRequestCamIn}
+          onPressOut={rebootRequestCamOut}
+          style={styles.rebootCam}>
+          <Image style={styles.rebootIcon} source={rebootCamIcon} />
+          {/* <Text style={{color: 'red'}}>Cam</Text> */}
+        </Pressable>
+        {reboot ? (
+          <>
+            <View style={styles.cam}>
+              {scanBorder.visible ? (
+                <View
+                  style={{
+                    position: 'absolute',
+                    borderWidth: 2,
+                    borderStyle: 'solid',
+                    borderColor: props.color,
+                    zIndex: 999,
+                    overflow: 'hidden',
+                    left: scanBorder.x - 5,
+                    top: scanBorder.y - 5,
+                    width: scanBorder.w + 10,
+                    height: scanBorder.h + 10,
+                  }}></View>
+              ) : (
+                <></>
+              )}
+
+              <Camera
+                onLayout={e => camDimesions(e.nativeEvent.layout)}
+                style={styles.cam1}
+                device={device}
+                isActive={true}
+                codeScanner={codeScanner}
+              />
+            </View>
+            <View style={styles.childrenContainer}>{props.children}</View>
+            {async_state.auto_camera === false ? (
+              <ScanBtn
+                press={snapActive}
+                onPressIn={pressSnap}
+                onPressOut={upSnap}
+              />
+            ) : (
+              <></>
+            )}
+          </>
         ) : (
           <></>
         )}
@@ -192,6 +216,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   camContainer: {
+    position: 'relative',
     flex: 1,
     width: state.wDisplay,
     alignItems: 'center',
@@ -201,6 +226,21 @@ const styles = StyleSheet.create({
   },
   childrenContainer: {
     width: '90%',
+  },
+  rebootCam: {
+    fontSize: 16,
+    color: 'red',
+    position: 'absolute',
+    top: 2,
+    right: 2,
+    zIndex: 888,
+    width: 26,
+    height: 20,
+    opacity: 0.5,
+  },
+  rebootIcon: {
+    width: '100%',
+    height: '100%',
   },
 });
 

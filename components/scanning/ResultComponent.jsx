@@ -32,7 +32,7 @@ export const ResultComponent = ({setModalInfo, result, setDMFlag}) => {
         <MyText style={styles.textMargin}>
           Статус задания: {result.status_task}
         </MyText>
-        <MyText style={styles.textMargin}>Агрегат: {result.agregate} </MyText>
+        <MyText style={styles.textMargin}>Агрегат: {result.aggregate} </MyText>
       </ScrollView>
       <Button onPress={closeResultContainer} title="Закрыть" />
     </View>

@@ -6,62 +6,111 @@ import {Agregation} from './Agregation';
 import state from '../service/state/state';
 import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
 import async_state from '../service/state/async_state';
+import {observer} from 'mobx-react-lite';
+import state_aggregation from '../service/state/state_aggregation';
+import {AggregationPatch} from './AggregationPatch';
 
-export const AgregationStart = ({setHeaderVisible, setLocation}) => {
-  const [agregation, setAgregation] = useState(false);
+export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
+  const [agregationNew, setAgregationNew] = useState(false);
+  const [agregationPatch, setAgregationPatch] = useState(false);
   const [agrCode, setAgrCode] = useState('');
-  const [agrCollection, setAgrCollection] = useState([]);
 
   const openAgregation = async dm_id => {
-    // Alert.alert(dm_id);
-    const res = await state.createListAgrehate(dm_id);
+    let _dm_id;
+    if (_dm_id === dm_id) {
+      return;
+    }
+    _dm_id = dm_id;
+    setTimeout(() => {
+      _dm_id = '';
+    }, 1500);
+    const res = await state_aggregation.createListAgrehate(dm_id);
     if (state.server_status !== 200) {
       return;
     }
     console.log('res agr', res);
     if (res === null) {
-      return state.visibleMessageServer(
-        true,
-        `Код агрегации "${dm_id}" - отсутствует в базе!`,
-      );
+      return;
     }
-    setAgrCollection(res);
+    if (state_aggregation.aggr_dm_status === false) {
+      return;
+    } else if (state_aggregation.type_aggretion === 'new') {
+      setAgregationPatch(false);
+      setAgregationNew(true);
+    } else {
+      setAgregationNew(false);
+      setAgregationPatch(true);
+    }
     setAgrCode(dm_id);
-    setAgregation(true);
   };
   useEffect(() => {
-    setLocation('Агрегация');
+    state_aggregation.resetCountAggr();
+    if (state_aggregation.type_aggretion === 'new') {
+      setLocation('Сбор агрегата');
+    }
+    if (state_aggregation.type_aggretion === 'patch') {
+      setLocation('Изменить агрегат');
+    }
   }, []);
 
-  if (!agregation) {
+  if (!agregationNew && !agregationPatch) {
     return (
       <View style={styles.containerAgregation}>
         {async_state.scan_camera ? (
           <QRScan scanFunc={openAgregation}>
-            <Text style={styles.infoText}>
-              Отсканируйте код агрегации, начала сбора агрегации
-            </Text>
+            {state_aggregation.type_aggretion === 'new' ? (
+              <Text style={styles.infoText}>
+                Отсканируйте код агрегации, начала сбора агрегации
+              </Text>
+            ) : (
+              <Text style={styles.infoText}>
+                Отсканируйте код агрегата, чтобы изменить уже существующий
+                состав (Отбраковать, изьять, добавить).
+              </Text>
+            )}
           </QRScan>
         ) : (
           <View style={styles.containerScaner}>
             <BroadcastReceiverScaner scanFunc={openAgregation} />
-            <GrayInfo text="Отсканируйте код агрегации, начала сбора агрегации" />
+            {state_aggregation.type_aggretion === 'new' ? (
+              <GrayInfo text="Отсканируйте код агрегации, начала сбора агрегации" />
+            ) : (
+              <GrayInfo
+                text="Отсканируйте код агрегата, чтобы изменить уже существующий
+                состав (Отбраковать, изьять, добавить)."
+              />
+            )}
           </View>
         )}
       </View>
     );
-  } else {
+  }
+  if (agregationNew) {
     return (
       <Agregation
         agrCode={agrCode}
-        agrCollection={agrCollection}
-        setAgrCollection={setAgrCollection}
+        // agrCollection={agrCollection}
+        // setAgrCollection={setAgrCollection}
         setHeaderVisible={setHeaderVisible}
-        setAgregation={setAgregation}
+        setAgregationNew={setAgregationNew}
+        setAgrCode={setAgrCode}
       />
     );
   }
-};
+
+  if (agregationPatch) {
+    return (
+      <AggregationPatch
+        agrCode={agrCode}
+        // agrCollection={agrCollection}
+        // setAgrCollection={setAgrCollection}
+        setHeaderVisible={setHeaderVisible}
+        setAgregationPatch={setAgregationPatch}
+        setAgrCode={setAgrCode}
+      />
+    );
+  }
+});
 
 const styles = StyleSheet.create({
   containerAgregation: {

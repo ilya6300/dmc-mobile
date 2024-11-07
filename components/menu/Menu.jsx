@@ -1,11 +1,11 @@
 import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
-import React from 'react';
+import React, {useState} from 'react';
 import {blackBack, whiteBack} from '../../style/var_style';
 import state from '../service/state/state';
 import async_state from '../service/state/async_state';
 import {observer} from 'mobx-react-lite';
 
-export const Menu = observer(({selectMenu}) => {
+export const Menu = observer(({selectMenu, aggregateMenu}) => {
   const collectionMenu = [
     {
       id: 1,
@@ -27,6 +27,29 @@ export const Menu = observer(({selectMenu}) => {
       name: 'Агрегация',
       event: 'agregation',
     },
+    {
+      id: 5,
+      name: 'Повтор печати',
+      event: 'printing',
+    },
+  ];
+
+  const collectionMenuAggregation = [
+    {
+      id: 1,
+      name: 'Сбор агрегата',
+      event: 'agregationNew',
+    },
+    {
+      id: 2,
+      name: 'Изменение агрегата',
+      event: 'agregationPatch',
+    },
+    {
+      id: 3,
+      name: 'Выйти из агрегации',
+      event: 'agregationExit',
+    },
   ];
 
   return (
@@ -35,17 +58,29 @@ export const Menu = observer(({selectMenu}) => {
         styles.containerMenu,
         {backgroundColor: !async_state.black_theme ? whiteBack : blackBack},
       ]}>
-      {collectionMenu.map(c => (
-        <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
-          <Text
-            style={[
-              styles.itemMenu,
-              {color: !async_state.black_theme ? blackBack : whiteBack},
-            ]}>
-            {c.name}
-          </Text>
-        </TouchableOpacity>
-      ))}
+      {!aggregateMenu
+        ? collectionMenu.map(c => (
+            <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
+              <Text
+                style={[
+                  styles.itemMenu,
+                  {color: !async_state.black_theme ? blackBack : whiteBack},
+                ]}>
+                {c.name}
+              </Text>
+            </TouchableOpacity>
+          ))
+        : collectionMenuAggregation.map(c => (
+            <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
+              <Text
+                style={[
+                  styles.itemMenu,
+                  {color: !async_state.black_theme ? blackBack : whiteBack},
+                ]}>
+                {c.name}
+              </Text>
+            </TouchableOpacity>
+          ))}
     </View>
   );
 });
@@ -61,8 +96,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     left: 0,
+    // backgroundColor: 'red',
   },
   itemMenu: {
     fontSize: 24,
+  },
+  aggr_container: {
+    gap: 18,
   },
 });

@@ -1,22 +1,24 @@
 import {StyleSheet, ScrollView} from 'react-native';
-import React, {useEffect} from 'react';
+import React from 'react';
 import {ItemCheckDm} from './ItemCheckDm';
+import {observer} from 'mobx-react-lite';
+import state_aggregation from '../service/state/state_aggregation';
+import state from '../service/state/state';
 
-export const ListChecAgrDm = ({agrCollection}) => {
-  useEffect(() => {
-    console.log(agrCollection);
-  }, []);
+export const ListChecAgrDm = observer(() => {
   return (
     <ScrollView style={styles.containerListAgregate}>
-      {agrCollection.map(agrdm => (
+      {state_aggregation.aggregationCollection.group.map(agrdm => (
         <ItemCheckDm agrdm={agrdm} key={agrdm.dm} />
       ))}
     </ScrollView>
   );
-};
+});
 
 const styles = StyleSheet.create({
   containerListAgregate: {
     width: '100%',
+    height: state.hDisplay / 1.8,
+    marginBottom: 10,
   },
 });

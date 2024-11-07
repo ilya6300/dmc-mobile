@@ -14,215 +14,320 @@ import async_state from '../service/state/async_state';
 import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
 import audio_state from '../service/state/audio_state';
 import {MyText} from '../UI/MyText';
+import {observer} from 'mobx-react-lite';
+import state_aggregation from '../service/state/state_aggregation';
+import {ProgressBarSeccess} from '../UI/ProgressBarSeccess';
+import {ModalPrinting} from './ModalPrinting';
+import {BackHandlerComponent} from '../UI/BackHandlerComponent';
 
-export const Agregation = ({
-  agrCode,
-  agrCollection,
-  setAgrCollection,
-  setHeaderVisible,
-  setAgregation,
-}) => {
-  const [countCheck, setCountCheck] = useState(0);
-  const [collectionIsFinished, setCollectionIsFinished] = useState(false);
-  const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
-  const [newDm, setNewDm] = useState(false);
-  const [valueDM, setValueDM] = useState('');
-  const [duble, setDuble] = useState('');
-  const [dubleAgregate, setDubleAgregate] = useState(agrCode);
-  const [message, setMessage] = useState('');
+export const Agregation = observer(
+  ({agrCode, setHeaderVisible, setAgregationNew, setAgrCode}) => {
+    // const [countCheck, setCountCheck] = useState(0);
+    // let count_aggr = 0;
+    const [collectionIsFinished, setCollectionIsFinished] = useState(false);
+    const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
+    // const [newDm, setNewDm] = useState(false);
+    const [valueDM, setValueDM] = useState('');
+    const [duble, setDuble] = useState('');
+    const [dubleAgregate, setDubleAgregate] = useState(agrCode);
+    const [message, setMessage] = useState('');
+    const [clsMsg, setClsMsg] = useState('');
+    // const [modalPrinterFlag, setModalPrinterFlag] = useState(false);
+    // const [countAggregation, setCountAggregation] = useState(0);
 
-  const checkDM = async dm_id => {
-    if (dm_id === dubleAgregate) {
-      return;
-    }
-    setValueDM(dm_id);
-    if (agrCollection.find(dm => dm.dm === dm_id)) {
-      const dmID = agrCollection.find(dm => dm.dm === dm_id);
-      if (!dmID.check) {
-        setDuble(dm_id);
-        dmID.check = true;
-        setAgrCollection([...agrCollection], dmID);
-        setCountCheck(count => count + 1);
-        setMessage(`КМ ${dm_id} проверена в агрегате`);
-        audio_state.soundSeccess();
-      } else {
-        if (duble !== dm_id) {
-          audio_state.soundError();
-          return setMessage(`КМ ${dm_id} уже отсканирован ранее`);
-        } else {
-          audio_state.soundError();
-          return setMessage(`Упс! ${dm_id}`);
-        }
+    const scanSeccess = messages => {
+      audio_state.soundSeccess();
+      setClsMsg(tasksGreen);
+      setMessage(messages);
+    };
+
+    const scanError = messages => {
+      audio_state.soundError();
+      setClsMsg(error);
+      setMessage(messages);
+    };
+
+    const nextAggregationFunc = async () => {
+      state_aggregation.nextAggregation();
+      // await apiRequest.buildAggregate();
+      // state_aggregation.resetCountAggr();
+      // state_aggregation.clearGroupAggregation();
+      setMessage('');
+    };
+
+    const checkDM = async dm_id => {
+      if (dm_id === dubleAgregate) {
+        return;
       }
-    } else {
-      if (countCheck + 1 < state.agregationCollection.size) {
+      if (state_aggregation.modal_printer_flag) {
+        return;
+      }
+      setValueDM(dm_id);
+      if (
+        state_aggregation.aggregationCollection.group.find(
+          dm => dm.dm === dm_id,
+        )
+      ) {
+        const dmID = state_aggregation.aggregationCollection.group.find(
+          dm => dm.dm === dm_id,
+        );
+        // КМ есть в списке агрегата
+        if (!dmID.check) {
+          setDuble(dm_id);
+          state_aggregation.editDMGroup(dmID);
+          scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
+        } else if (dmID.check) {
+          return scanError(`КМ ${dm_id} уже отсканирован ранее`);
+        }
+      } else {
         await checkNewDM(dm_id);
       }
-    }
-    if (countCheck + 1 === state.agregationCollection.size) {
+      // console.log(
+      //   'state_aggregation.aggregationCollection.complete_size_aggregat',
+      //   state_aggregation.aggregationCollection.complete_size_aggregat,
+      // );
+      if (
+        state_aggregation.aggregation_counter ===
+        state_aggregation.aggregationCollection.size
+      ) {
+        if (
+          state_aggregation.aggregationCollection.amount /
+            state_aggregation.aggregationCollection.size ===
+          state_aggregation.aggregationCollection.complete_size_aggregat
+        ) {
+          state_aggregation.printCodeAggregation();
+          setCollectionIsFinished(true);
+        } else {
+          state_aggregation.printCodeAggregation();
+        }
+      }
+    };
+
+    const checkNewDM = async dm_id => {
+      let _dm;
+      if (state_aggregation.aggregationCollection.level === 0) {
+        _dm = await apiRequest.dmInfo(dm_id);
+        if (_dm.gtin !== state_aggregation.aggregationCollection.gtin) {
+          return scanError(`GTIN ${dm_id} не соответствует заданию!`);
+        } else if (_dm.aggregate !== null) {
+          return scanError(`КМ ${dm_id} находится в другом агрегате!`);
+        }
+      } else {
+        _dm = await apiRequest.getAggregationID(dm_id);
+        if (_dm.parent_id !== null) {
+          return scanError(`КМ ${dm_id} находится в другом агрегате!`);
+        }
+      }
+      console.log(' $ 4 $ $ $ 4 _______________________', _dm, dm_id);
+      if (_dm.status === 50) {
+        return scanError(`КМ ${dm_id} помечена как брак`);
+      } else {
+        // setTimeout(() => {
+        if (
+          state_aggregation.aggregation_counter ===
+          state_aggregation.aggregationCollection.size
+        ) {
+          return;
+        } else {
+          setMessage();
+          scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
+          state_aggregation.addDMGroup({dm: dm_id, check: true, new: true});
+        }
+        // }, 1000);
+      }
+    };
+
+    const closedFinishedModal = () => {
+      state_aggregation.setModalPrinterFlag(false);
+      state_aggregation.resetCountAggr();
       setCollectionIsFinished(false);
-      setCollectionIsFinished(true);
-    }
-  };
+      setHeaderVisible(true);
+      setAgregationNew(false);
+      // setAgrCode('');
+      showNavigationBar();
+    };
 
-  const checkNewDM = async dm_id => {
-    const dm = await apiRequest.dmInfo(dm_id);
-    if (dm.status === 50) {
-      audio_state.soundError();
-      return setMessage(`КМ ${dm_id} помечена как брак`);
-    } else {
-      setNewDm(true);
-    }
-  };
+    const finished = () => {
+      if (
+        state_aggregation.aggregation_counter !==
+        state_aggregation.aggregationCollection.size
+      ) {
+        setDiscrepancyFinished(true);
+      } else {
+        closedFinishedModal();
+      }
+    };
 
-  const addNewDM = async () => {
-    try {
-      const res = await apiRequest.patchDM(valueDM, {aggregate: agrCode});
-      setAgrCollection([...agrCollection, {dm: valueDM, check: true}]);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setCountCheck(count => count + 1);
-      setNewDm(false);
-    }
-  };
+    const continueAgregation = async () => {
+      setDiscrepancyFinished(false);
+      setCollectionIsFinished(false);
+    };
 
-  const closedFinishedModal = () => {
-    setCollectionIsFinished(false);
-    setHeaderVisible(true);
-    setAgregation(false);
-    showNavigationBar();
-  };
+    useEffect(() => {
+      setHeaderVisible(false);
+      hideNavigationBar();
+      if (state_aggregation.auto_flag_aggregation) {
+        state_aggregation.incrementCountAggr();
+      }
+    }, []);
 
-  const finished = () => {
-    if (countCheck !== state.agregationCollection.size) {
-      setDiscrepancyFinished(true);
-    } else {
-      closedFinishedModal();
-    }
-  };
+    const completeAggrigate = async () => {
+      try {
+        state_aggregation.printCodeAggregation();
+        setDiscrepancyFinished(false);
+        // closedFinishedModal();
+      } catch (e) {
+        console.error(e);
+      }
+    };
 
-  const continueAgregation = async () => {
-    setDiscrepancyFinished(false);
-    setCollectionIsFinished(false);
-  };
+    const AgregateInfo = observer(() => {
+      return (
+        <View style={styles.containerAgregateInfo}>
+          <BackHandlerComponent />
+          <ProgressBarSeccess>
+            <MyText style={styles.agregateText}>
+              {state_aggregation.aggregationCollection.aggr_dm !== ''
+                ? 'Проверено '
+                : 'Собрано '}
+              {state_aggregation.aggregation_counter} / из{' '}
+              {state_aggregation.aggregationCollection.size}
+            </MyText>
+          </ProgressBarSeccess>
+          {state_aggregation.aggregationCollection.aggr_dm === '' ? (
+            <MyText style={styles.agregationText}>
+              Собрано "{state_aggregation.aggregationCollection.aggr_name}"{' '}
+              {state_aggregation.aggregationCollection.complete_size_aggregat}{' '}
+              из{' '}
+              {state_aggregation.aggregationCollection.amount /
+                state_aggregation.aggregationCollection.size}
+            </MyText>
+          ) : (
+            <></>
+          )}
 
-  useEffect(() => {
-    setHeaderVisible(false);
-    hideNavigationBar();
-  }, []);
-
-  const ungroupDm = async () => {
-    try {
-      agrCollection.forEach(a => {
-        if (!a.check) {
-          apiRequest.patchDM(a.dm, {aggregate: null});
-        }
-      });
-    } catch (e) {
-      console.log(e);
-    } finally {
-      closedFinishedModal();
-    }
-  };
-
-  const aupdateDefectDm = async () => {
-    try {
-      agrCollection.forEach(a => {
-        if (!a.check) {
-          apiRequest.patchDM(a.dm, {aggregate: null, status: 50});
-        }
-      });
-    } catch (e) {
-      console.error(e);
-    } finally {
-      closedFinishedModal();
-    }
-  };
-
-  const AgregateInfo = () => {
-    return (
-      <View>
-        <MyText style={styles.agregateText}>
-          Проверено {countCheck} / из {state.agregationCollection.size}
-        </MyText>
-        <ListChecAgrDm agrCollection={agrCollection} />
-      </View>
-    );
-  };
-
-  if (!collectionIsFinished && !discrepancyFinished && !newDm) {
-    return (
-      <View style={styles.containerAgregation}>
-        <View style={styles.buttonContainerSerialization}>
-          <Button color={tasksGreen} title="Завершить" onPress={finished} />
-          <Button title=" Прервать " onPress={closedFinishedModal} />
+          <MyText style={{color: clsMsg}}>{message}</MyText>
+          <ListChecAgrDm />
         </View>
-        <Text style={{color: !async_state.black_theme ? 'black' : 'white'}}>
-          Агрегация {agrCode}
-        </Text>
-        {async_state.scan_camera ? (
-          <QRScan scanFunc={checkDM}>
-            <AgregateInfo />
-          </QRScan>
-        ) : (
-          <View>
-            <BroadcastReceiverScaner scanFunc={checkDM} />
-            <AgregateInfo />
+      );
+    });
+
+    if (!collectionIsFinished && !discrepancyFinished) {
+      return (
+        <View style={styles.containerAgregation}>
+          <View style={styles.buttonContainerSerialization}>
+            <Button color={tasksGreen} title="Завершить" onPress={finished} />
+            <Button title="   Прервать   " onPress={closedFinishedModal} />
           </View>
-        )}
-      </View>
-    );
-  }
-  if (collectionIsFinished && !discrepancyFinished && !newDm) {
-    return (
-      <View style={styles.containerAgregationFinished}>
-        <GrayInfo text="Агрегирорание проверено. Завершить задание?" />
-        <View style={styles.buttonContainerSerialization}>
-          <Button color={tasksGreen} title="Завершить" onPress={finished} />
-          <Button title=" Прервать " onPress={finished} />
+          {state_aggregation.modal_printer_flag ? (
+            <ModalPrinting
+              nextAggregationFunc={nextAggregationFunc}
+              // setModalPrinterFlag={setModalPrinterFlag}
+            />
+          ) : (
+            <>
+              <View>
+                {state_aggregation.aggregationCollection.printing_date !==
+                null ? (
+                  <Button
+                    title="Повтор печати"
+                    onPress={async () =>
+                      await apiRequest.tsdPrinting(
+                        state_aggregation.aggregationCollection.printing_date,
+                      )
+                    }
+                  />
+                ) : (
+                  <></>
+                )}
+              </View>
+              {state_aggregation.aggregationCollection.aggr_gtin !== '' ? (
+                <Text
+                  style={{color: !async_state.black_theme ? 'black' : 'white'}}>
+                  Агрегация {state_aggregation.aggregationCollection.aggr_dm}.
+                  Задание
+                  {state_aggregation.aggregationCollection.task}
+                </Text>
+              ) : (
+                <Text
+                  style={{color: !async_state.black_theme ? 'black' : 'white'}}>
+                  Агрегация. Задание{' '}
+                  {state_aggregation.aggregationCollection.task}
+                </Text>
+              )}
+
+              {async_state.scan_camera &&
+              !state_aggregation.modal_printer_flag ? (
+                <>
+                  {state.loadingPage ? (
+                    <QRScan scanFunc={checkDM}>
+                      <AgregateInfo />
+                    </QRScan>
+                  ) : (
+                    <></>
+                  )}
+                </>
+              ) : (
+                <View style={{height: '85%'}}>
+                  {!state_aggregation.modal_printer_flag ? (
+                    <BroadcastReceiverScaner scanFunc={checkDM} />
+                  ) : (
+                    <></>
+                  )}
+                  <AgregateInfo />
+                </View>
+              )}
+            </>
+          )}
         </View>
-      </View>
-    );
-  }
-  if (discrepancyFinished && !newDm) {
-    return (
-      <View style={styles.containerAgregationFinished}>
-        <GrayInfo text="При агрегирование отсканированы не все марки. Как закрыть агрегацию?" />
-        <View style={styles.infoContainer}>
-          <MyText style={styles.infoText}>
-            <Text style={{color: tasksGreen}}>Изъять</Text> - неотсканированные
-            марки будут изъяты из текущего агрегата
-          </MyText>
-          <MyText style={styles.infoText}>
-            <Text style={{color: error}}>Отбраковать</Text> - неотсканированные
-            марки будут помечены как брак и изъяты из текущего агрегата
-          </MyText>
-          <MyText style={styles.infoText}>
-            <Text style={{color: mastBlue}}>Продолжить</Text> - закрыть данное
-            сообщение и продолжить работу с агрегированием
-          </MyText>
+      );
+    }
+    if (collectionIsFinished && !discrepancyFinished) {
+      return (
+        <View style={styles.containerAgregationFinished}>
+          <GrayInfo text="Агрегирорание проверено. Завершить задание?" />
+          <View style={styles.buttonContainerSerialization}>
+            <Button color={tasksGreen} title="Завершить" onPress={finished} />
+            <Button title="   Прервать   " onPress={finished} />
+          </View>
         </View>
-        <View style={styles.buttonContainerSerialization}>
-          <Button color={tasksGreen} title="  Изъять  " onPress={ungroupDm} />
-          <Button title="Отбраковать" color={error} onPress={aupdateDefectDm} />
-          <Button title="Продолжить" onPress={continueAgregation} />
+      );
+    }
+    if (discrepancyFinished) {
+      return (
+        <View style={styles.containerAgregationFinished}>
+          <GrayInfo text="При агрегирование отсканированы не все марки. Как закрыть агрегацию?" />
+          <View style={styles.infoContainer}>
+            {state_aggregation.aggregation_counter !==
+            state_aggregation.aggregationCollection.size ? (
+              <MyText style={styles.infoText}>
+                <Text style={{color: tasksGreen}}>Собрать</Text> - агрегат
+                собран не полностью {state_aggregation.aggregation_counter} из{' '}
+                {state_aggregation.aggregationCollection.size}. Если вы уверены,
+                что хотите закрыть неполный агрегат, нажмите - "Собрать"
+              </MyText>
+            ) : (
+              <MyText style={styles.infoText}>
+                <Text style={{color: tasksGreen}}>Собрать</Text> - собрать
+                агрегат
+              </MyText>
+            )}
+          </View>
+          <View style={styles.buttonContainerSerialization}>
+            <View style={styles.subContainerBtn}>
+              <Button
+                color={tasksGreen}
+                title="     Собрать     "
+                onPress={completeAggrigate}
+              />
+              <Button title="Продолжить" onPress={continueAgregation} />
+            </View>
+          </View>
         </View>
-      </View>
-    );
-  }
-  if (newDm) {
-    return (
-      <View style={styles.containerAgregationFinished}>
-        <Text>Добавить КМ {valueDM} в текущую группу агрегата?</Text>
-        <View style={styles.buttonContainerSerialization}>
-          <Button onPress={addNewDM} color={tasksGreen} title="Добавить" />
-          <Button onPress={() => setNewDm(false)} title=" Закрыть " />
-        </View>
-      </View>
-    );
-  }
-};
+      );
+    }
+  },
+);
 
 const styles = StyleSheet.create({
   containerAgregationFinished: {
@@ -232,17 +337,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
   containerAgregation: {
-    marginTop: '15%',
-    flex: 1,
+    // marginTop: '15%',
+    // flex: 1,
     width: '100%',
+    height: '100%',
     alignItems: 'center',
     gap: 10,
   },
-  camContainer: {
-    height: '50%',
-    width: '100%',
-    alignItems: 'center',
+  containerAgregateInfo: {
+    height: '100%',
   },
+  // camContainer: {
+  //   height: '50%',
+  //   width: '100%',
+  //   alignItems: 'center',
+  // },
   buttonContainerSerialization: {
     flexDirection: 'row',
     width: '100%',
@@ -255,10 +364,19 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   agregateText: {
-    marginBottom: 20,
-    color: 'white',
-    backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
+    // backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
     padding: 5,
     borderRadius: 4,
+  },
+  subContainerBtn: {
+    width: '100%',
+    // margin: 5,
+    display: 'flex',
+    // gap: 1,
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+  },
+  agregationText: {
+    backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
   },
 });

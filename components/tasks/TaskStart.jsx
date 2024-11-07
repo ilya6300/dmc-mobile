@@ -1,4 +1,4 @@
-import {View, StyleSheet, Button, Text} from 'react-native';
+import {View, StyleSheet, Button, Text, Image} from 'react-native';
 import React from 'react';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
@@ -17,10 +17,11 @@ export const TaskStart = ({
   openListTasks,
 }) => {
   const beginAutoSerialization = async dm_id => {
-    const dm = await apiRequest.dmInfo(dm_id);
-    setAutoScanBuffer(dm_id);
-    setDmHistory(dm_id);
     try {
+      const dm = await apiRequest.dmInfo(dm_id);
+      setAutoScanBuffer(dm_id);
+      setDmHistory(dm_id);
+
       if (state.server_status !== 200) {
         return;
       }
@@ -30,11 +31,18 @@ export const TaskStart = ({
           `КМ "${dm_id}" - отсутствует в базе!`,
         );
       }
+      console.log('dm.status', dm.status);
+      if (dm.status > 30) {
+        return state.visibleMessageServer(
+          true,
+          `КМ "${dm_id}" уже сериализован`,
+        );
+      }
       const task = await apiRequest.getTask(dm.taskid);
       setTask(task);
       setAutoFlag(true);
     } catch (e) {
-      console.log(e);
+      console.error(e);
     } finally {
       setAutoOpenTask(false);
       setSerialization(true);

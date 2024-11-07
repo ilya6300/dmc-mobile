@@ -91,7 +91,11 @@ const Tasks = ({setHeaderVisible}) => {
   };
 
   const openListTasks = async () => {
-    setAutoOpenTask(false);
+    const testServer = await apiRequest.testServer();
+    console.log(testServer);
+    if (testServer) {
+      setAutoOpenTask(false);
+    }
   };
 
   const openTaskStart = () => {
