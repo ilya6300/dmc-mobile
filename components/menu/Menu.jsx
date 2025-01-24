@@ -12,25 +12,31 @@ export const Menu = observer(({selectMenu, aggregateMenu}) => {
       name: 'Информация по коду',
       event: 'info',
     },
+
     {
       id: 2,
-      name: 'Настройки',
-      event: 'setting',
-    },
-    {
-      id: 3,
       name: 'Сериализация',
       event: 'tasks',
     },
     {
-      id: 4,
+      id: 3,
       name: 'Агрегация',
       event: 'agregation',
+    },
+    {
+      id: 4,
+      name: 'Отбраковка',
+      event: 'defect',
     },
     {
       id: 5,
       name: 'Повтор печати',
       event: 'printing',
+    },
+    {
+      id: 6,
+      name: 'Настройки',
+      event: 'setting',
     },
   ];
 
@@ -47,6 +53,11 @@ export const Menu = observer(({selectMenu, aggregateMenu}) => {
     },
     {
       id: 3,
+      name: 'Проверка агрегата',
+      event: 'agregationCheck',
+    },
+    {
+      id: 4,
       name: 'Выйти из агрегации',
       event: 'agregationExit',
     },

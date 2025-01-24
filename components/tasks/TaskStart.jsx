@@ -15,36 +15,55 @@ export const TaskStart = ({
   setAutoFlag,
   setDmHistory,
   openListTasks,
+  dmHistory,
 }) => {
   const beginAutoSerialization = async dm_id => {
+    console.log(dm_id);
+    let temp_history = dm_id;
     try {
+      if (!state.scan_allowed) {
+        return;
+      }
+      state.setScanAllowed(false);
       const dm = await apiRequest.dmInfo(dm_id);
       setAutoScanBuffer(dm_id);
       setDmHistory(dm_id);
-
       if (state.server_status !== 200) {
+        state.setScanAllowed(true);
         return;
-      }
-      if (JSON.stringify(dm) === '{}') {
+      } else if (JSON.stringify(dm) === '{}' || dm === undefined) {
+        state.setScanAllowed(true);
         return state.visibleMessageServer(
           true,
           `КМ "${dm_id}" - отсутствует в базе!`,
         );
-      }
-      console.log('dm.status', dm.status);
-      if (dm.status > 30) {
+      } else if (dm.status >= 30) {
+        state.setScanAllowed(true);
         return state.visibleMessageServer(
           true,
           `КМ "${dm_id}" уже сериализован`,
         );
+      } else {
+        const task = await apiRequest.getTask(dm.taskid);
+        setTimeout(() => {
+          setTask(task);
+          setAutoFlag(true);
+          setAutoOpenTask(false);
+          setSerialization(true);
+        }, 500);
       }
-      const task = await apiRequest.getTask(dm.taskid);
-      setTask(task);
-      setAutoFlag(true);
-      setAutoOpenTask(false);
-      setSerialization(true);
+      console.log(dm.status);
+
+      // setTimeout(setAutoFlag(true), 500);
     } catch (e) {
+      state.setScanAllowed(true);
       console.error(e);
+    } finally {
+      setTimeout(() => {
+        if (dmHistory === temp_history) {
+          setDmHistory('');
+        }
+      }, 3000);
     }
   };
 

@@ -6,6 +6,7 @@ import apiRequest from '../service/api/api.request';
 import {error, tasksGreen} from '../../style/var_style';
 import state from '../service/state/state';
 import {observer} from 'mobx-react-lite';
+import {PingServer} from '../service/service_components/PingServer';
 
 export const DeviceInfoComponent = observer(() => {
   const [device, setDevice] = useState('');
@@ -14,29 +15,19 @@ export const DeviceInfoComponent = observer(() => {
     setDevice(deviceInfo);
   };
 
-  const pingServer = async () => {
-    const ping = await apiRequest.testServer();
-    console.log('ping r=>', ping);
-  };
-  // setInterval(pingServer, 60000);
+  // const pingServer = async () => {
+  //   const ping = await apiRequest.testServer();
+  //   // console.log('ping r=>', ping);
+  // };
+  // // setInterval(pingServer, 60000);
   useEffect(() => {
-    pingServer();
+    // pingServer();
     getDevice();
   }, []);
   return (
     <View style={styles.containerIDClient}>
       <MyText>ID клиента {device}</MyText>
-      <View style={styles.onlineContainer}>
-        <MyText>{state.pingName}</MyText>
-        <View
-          style={[
-            styles.indicatorOnline,
-            {
-              backgroundColor: state.pingIndicator,
-              borderColor: state.pingBorder,
-            },
-          ]}></View>
-      </View>
+      <PingServer />
     </View>
   );
 });
@@ -50,17 +41,17 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 10,
   },
-  indicatorOnline: {
-    width: 15,
-    height: 15,
-    borderWidth: 2,
-    borderStyle: 'solid',
-    borderRadius: 50,
-  },
-  onlineContainer: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
+  // indicatorOnline: {
+  //   width: 15,
+  //   height: 15,
+  //   borderWidth: 2,
+  //   borderStyle: 'solid',
+  //   borderRadius: 50,
+  // },
+  // onlineContainer: {
+  //   display: 'flex',
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  //   gap: 10,
+  // },
 });

@@ -19,6 +19,7 @@ import state from '../service/state/state';
 import {MyText} from '../UI/MyText';
 import {observer} from 'mobx-react-lite';
 import state_funcional from '../service/state/state_funcional';
+import {mastBlue} from '../../style/var_style';
 
 export const Setting = observer(({setAutoOpenSettings}) => {
   const [modalInpt, setModalInpt] = useState(false);
@@ -55,16 +56,16 @@ export const Setting = observer(({setAutoOpenSettings}) => {
     {
       id: 2,
       name: 'Порт сервера:',
-      body: '5566',
+      body: '8025',
       nameStorage: 'port',
       placeholder: 'Введите порт подключения',
     },
     {
       id: 3,
-      name: 'Api порт сервера:',
-      body: 'Не указано',
-      nameStorage: 'api_port',
-      placeholder: 'Введите api порт сервера',
+      name: 'Порт станции печати:',
+      body: '8033',
+      nameStorage: 'port_print_station',
+      placeholder: 'Введите порт станции печати',
     },
     {
       id: 4,
@@ -147,10 +148,6 @@ export const Setting = observer(({setAutoOpenSettings}) => {
               ))}
               <SubMenuSetting body="Настройки сканирования" />
               <SwiftSettingComponent
-                async_name="control_scan_agrigate"
-                name="Контрольное сканирование"
-              />
-              <SwiftSettingComponent
                 async_name="scan_camera"
                 name="Использовать камеру для сканирования"
               />
@@ -167,6 +164,15 @@ export const Setting = observer(({setAutoOpenSettings}) => {
               <SwiftSettingComponent
                 async_name="control_print_aggregation"
                 name="Контролировать печать агрегата"
+              />
+              <SwiftSettingComponent
+                style={{height: 'fit-content', marginBottom: 15}}
+                async_name="mode_scan_unit"
+                name={
+                  async_state.mode_scan_unit
+                    ? 'Режим работы c отсканированными кодами'
+                    : 'Режим работы с не отсканированными кодами'
+                }
               />
               <SubMenuSetting body="Настройки приложения" />
               <MyText
@@ -213,7 +219,7 @@ export const Setting = observer(({setAutoOpenSettings}) => {
             </View>
           ) : (
             <View style={styles.myModal}>
-              <Text>{nameInpt}</Text>
+              <MyText>{nameInpt}</MyText>
               <View style={styles.inptContainer}>
                 <TextInput
                   style={styles.inpCls}
@@ -243,25 +249,30 @@ const styles = StyleSheet.create({
   },
   myModal: {
     zIndex: 2,
-    width: '100%',
-    height: '100%',
+    // width: '100%',
+    // height: '100%',
     flex: 1,
     alignItems: 'center',
+    // justifyContent: 'center',
     // backgroundColor: 'white',
   },
   inpCls: {
     borderBottomWidth: 1,
     borderStyle: 'solid',
-    color: 'black',
+    // color: 'black',
+    fontSize: 20,
+    fontWeight: '600',
+    color: mastBlue,
   },
   inptContainer: {
+    width: state.wDisplay - 60,
     paddingBottom: 35,
     paddingTop: 35,
     paddingLeft: 15,
     paddingRight: 15,
-    backgroundColor: 'white',
+    // backgroundColor: 'white',
     borderRadius: 12,
-    marginTop: '30%',
+    marginTop: '15%',
     borderStyle: 'solid',
     borderWidth: 1,
     borderColor: '#2196f3',
@@ -269,7 +280,7 @@ const styles = StyleSheet.create({
   btnContainer: {
     marginTop: 20,
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
     gap: 20,
   },
   btnConnect: {

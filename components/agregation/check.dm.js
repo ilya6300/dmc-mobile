@@ -1,0 +1,78 @@
+import apiRequest from '../service/api/api.request';
+import state from '../service/state/state';
+import state_aggregation from '../service/state/state_aggregation';
+
+class checkDM {
+  result = {
+    _dm: null,
+    error: null,
+    isError: false,
+  };
+  updateResult = async message => {
+    state.setScanAllowed(true);
+    this.result.error = message;
+    this.result.isError = true;
+    console.log('return this.result', this.result);
+  };
+
+  checkAggregation = async dm_id => {
+    this.result = {
+      _dm: null,
+      error: null,
+      isError: false,
+    };
+    this.result._dm = await apiRequest.dmInfo(dm_id);
+    console.log(this.result._dm, 'this.result._dm res');
+    if (
+      state_aggregation.aggregationCollection.level === 0 &&
+      JSON.stringify(this.result._dm) !== '{}' &&
+      this.result._dm !== undefined
+    ) {
+      //   this.result._dm = await apiRequest.dmInfo(dm_id);r
+      if (
+        this.result._dm.gtin !== state_aggregation.aggregationCollection.gtin
+      ) {
+        await this.updateResult(`GTIN ${dm_id} не соответствует заданию!`);
+        return this.result;
+      } else if (this.result._dm.aggregate !== null) {
+        await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
+        return this.result;
+      }
+    } else {
+      this.result._dm = await apiRequest.getAggregationID(dm_id);
+      if (JSON.stringify(this.result._dm) === '{}') {
+        await this.updateResult(`КМ ${dm_id} не найдена в БД`);
+        return this.result;
+      }
+      console.log(this.result._dm, 'this.result._dm');
+
+      if (
+        state_aggregation.aggregationCollection.level - 1 !==
+        this.result._dm.level
+      ) {
+        await this.updateResult(`Неподходящий уровень агрегата`);
+        return this.result;
+      } else if (this.result._dm.parent_id !== null) {
+        await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
+        return this.result;
+      }
+    }
+    if (this.result._dm.status > 30 && this.result._dm.status !== 50) {
+      await this.updateResult(
+        `Неподходящий статус. Статус: ${this.result._dm.status}`,
+      );
+      return this.result;
+    } else if (this.result._dm.status === 50) {
+      await this.updateResult(`КМ ${dm_id} помечена как брак`);
+      return this.result;
+    } else if (
+      state_aggregation.aggregationCollection.task !== this.result._dm.taskid
+    ) {
+      await this.updateResult(`КМ ${dm_id} несоответсвует заданию!`);
+      return this.result;
+    } else {
+      return this.result;
+    }
+  };
+}
+export default new checkDM();

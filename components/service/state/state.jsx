@@ -18,6 +18,7 @@ class State {
   pingName = '';
   pingIndicator = '#929090e6';
   pingBorder = '#6c6c6ce6';
+  dm = '';
 
   server_msg_modal = false;
   server_message = '';
@@ -26,11 +27,34 @@ class State {
   loading_border_server_ping = 0;
   printing_in_progress = false;
   loadingPage = false;
-  // scan_allowed = true;
+  error_ping = false;
+  scan_allowed = true;
+  audio_error = true;
 
-  // setScanAllowed = boolean => {
-  //   this.scan_allowed = boolean;
-  // };
+  setParameters = (parametr, value) => {
+    this[`${parametr}`] = value;
+  };
+
+  setScanAllowed = boolean => {
+    this.scan_allowed = boolean;
+  };
+
+  setErrorPing = async boolean => {
+    this.error_ping = boolean;
+    if (this.error_ping) {
+      setTimeout(async () => {
+        console.log('false');
+        const ping = await apiRequest.testServer();
+        console.log(ping);
+      }, 5000);
+    } else {
+      setTimeout(async () => {
+        console.log('true');
+        const ping = await apiRequest.testServer();
+        console.log(ping);
+      }, 60000);
+    }
+  };
 
   setPingIndicator = async ok => {
     if (ok) {
@@ -50,8 +74,8 @@ class State {
     this.loadingPage = boolean;
   };
 
-  setPrintingInProgress = bollean => {
-    this.printing_in_progress = bollean;
+  setPrintingInProgress = boolean => {
+    this.printing_in_progress = boolean;
   };
 
   setRePrinting = boolean => {
@@ -75,20 +99,27 @@ class State {
     }, 5000);
   };
 
-  visibleMessageServer = async (bollean, message) => {
+  visibleMessageServer = async (boolean, message) => {
     runInAction(() => {
-      this.server_msg_modal = bollean;
-      if (bollean) {
+      if (boolean) {
+        this.server_msg_modal = boolean;
+        if (boolean) {
+          this.server_message = message;
+          setTimeout(async () => {
+            runInAction((this.server_msg_modal = false));
+          }, 5000);
+        }
+      } else if (message !== undefined && !boolean) {
+        this.server_msg_modal = true;
         this.server_message = message;
-        setTimeout(async () => {
-          runInAction((this.server_msg_modal = false));
-        }, 3000);
+      } else {
+        this.server_msg_modal = false;
       }
     });
   };
 
-  serverPing = async bollean => {
-    this.server_ping = bollean;
+  serverPing = async boolean => {
+    this.server_ping = boolean;
   };
 
   setBtnCamVisible = boolean => {

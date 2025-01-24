@@ -1,9 +1,9 @@
 import {View, Text, StyleSheet, Button} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useLayoutEffect, useState} from 'react';
 import {ListChecAgrDm} from './ListChecAgrDm';
 import state from '../service/state/state';
 import QRScan from '../scanning/QRScan';
-import {error, mastBlue, tasksGreen} from '../../style/var_style';
+import {error, tasksGreen} from '../../style/var_style';
 import {GrayInfo} from '../UI/GrayInfo';
 import {
   hideNavigationBar,
@@ -19,17 +19,19 @@ import state_aggregation from '../service/state/state_aggregation';
 import {ProgressBarSeccess} from '../UI/ProgressBarSeccess';
 import {ModalPrinting} from './ModalPrinting';
 import {BackHandlerComponent} from '../UI/BackHandlerComponent';
+import checkDm from './check.dm';
 
 export const Agregation = observer(
-  ({agrCode, setHeaderVisible, setAgregationNew, setAgrCode}) => {
+  ({agrCode, setHeaderVisible, setAgregationNew}) => {
     // const [countCheck, setCountCheck] = useState(0);
     // let count_aggr = 0;
     const [collectionIsFinished, setCollectionIsFinished] = useState(false);
     const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
     // const [newDm, setNewDm] = useState(false);
-    const [valueDM, setValueDM] = useState('');
-    const [duble, setDuble] = useState('');
-    const [dubleAgregate, setDubleAgregate] = useState(agrCode);
+    // const [valueDM, setValueDM] = useState('');
+    let valueDM = agrCode;
+    // const [duble, setDuble] = useState('');
+    // const [dubleAgregate, setDubleAgregate] = useState(agrCode);
     const [message, setMessage] = useState('');
     const [clsMsg, setClsMsg] = useState('');
     // const [modalPrinterFlag, setModalPrinterFlag] = useState(false);
@@ -47,93 +49,78 @@ export const Agregation = observer(
       setMessage(messages);
     };
 
-    const nextAggregationFunc = async () => {
-      state_aggregation.nextAggregation();
-      // await apiRequest.buildAggregate();
-      // state_aggregation.resetCountAggr();
-      // state_aggregation.clearGroupAggregation();
-      setMessage('');
-    };
+    const responsHandler = async (res, dm_id) => {
+      console.log('checkDm.checkAggregation', res);
+      if (!res.isError) {
+        setMessage();
+        scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
+        state_aggregation.addDMGroup({dm: dm_id, check: true, new: true});
+        state.setScanAllowed(true);
 
-    const checkDM = async dm_id => {
-      if (dm_id === dubleAgregate) {
-        return;
-      }
-      if (state_aggregation.modal_printer_flag) {
-        return;
-      }
-      setValueDM(dm_id);
-      if (
-        state_aggregation.aggregationCollection.group.find(
-          dm => dm.dm === dm_id,
-        )
-      ) {
-        const dmID = state_aggregation.aggregationCollection.group.find(
-          dm => dm.dm === dm_id,
-        );
-        // КМ есть в списке агрегата
-        if (!dmID.check) {
-          setDuble(dm_id);
-          state_aggregation.editDMGroup(dmID);
-          scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-        } else if (dmID.check) {
-          return scanError(`КМ ${dm_id} уже отсканирован ранее`);
-        }
-      } else {
-        await checkNewDM(dm_id);
-      }
-      // console.log(
-      //   'state_aggregation.aggregationCollection.complete_size_aggregat',
-      //   state_aggregation.aggregationCollection.complete_size_aggregat,
-      // );
-      if (
-        state_aggregation.aggregation_counter ===
-        state_aggregation.aggregationCollection.size
-      ) {
-        if (
-          state_aggregation.aggregationCollection.amount /
-            state_aggregation.aggregationCollection.size ===
-          state_aggregation.aggregationCollection.complete_size_aggregat
-        ) {
-          state_aggregation.printCodeAggregation();
-          setCollectionIsFinished(true);
-        } else {
-          state_aggregation.printCodeAggregation();
-        }
-      }
-    };
-
-    const checkNewDM = async dm_id => {
-      let _dm;
-      if (state_aggregation.aggregationCollection.level === 0) {
-        _dm = await apiRequest.dmInfo(dm_id);
-        if (_dm.gtin !== state_aggregation.aggregationCollection.gtin) {
-          return scanError(`GTIN ${dm_id} не соответствует заданию!`);
-        } else if (_dm.aggregate !== null) {
-          return scanError(`КМ ${dm_id} находится в другом агрегате!`);
-        }
-      } else {
-        _dm = await apiRequest.getAggregationID(dm_id);
-        if (_dm.parent_id !== null) {
-          return scanError(`КМ ${dm_id} находится в другом агрегате!`);
-        }
-      }
-      console.log(' $ 4 $ $ $ 4 _______________________', _dm, dm_id);
-      if (_dm.status === 50) {
-        return scanError(`КМ ${dm_id} помечена как брак`);
-      } else {
-        // setTimeout(() => {
         if (
           state_aggregation.aggregation_counter ===
           state_aggregation.aggregationCollection.size
         ) {
-          return;
-        } else {
-          setMessage();
-          scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-          state_aggregation.addDMGroup({dm: dm_id, check: true, new: true});
+          completeAggrigate();
         }
-        // }, 1000);
+      } else {
+        return scanError(`${res.error}`);
+      }
+    };
+
+    const nextAggregationFunc = async () => {
+      state_aggregation.nextAggregation();
+      setMessage('');
+    };
+
+    const checkNewDM = async dm_id => {
+      if (!state.scan_allowed) {
+        return;
+      }
+      if (dm_id === valueDM) {
+        state.setScanAllowed(true);
+        return;
+      }
+      const dmID = state_aggregation.aggregationCollection.group.find(
+        dm => dm.dm === dm_id,
+      );
+      if (
+        state_aggregation.aggregation_counter ===
+        state_aggregation.aggregationCollection.size
+      ) {
+        state.setScanAllowed(true);
+        return scanError(`Агрегат собран.`);
+      }
+      if (dmID) {
+        if (dmID.check) {
+          console.log(dmID);
+          state.setScanAllowed(true);
+          return scanError(`КМ ${dm_id} уже в списке!`);
+        }
+      }
+      valueDM = dm_id;
+
+      try {
+        const res = await checkDm.checkAggregation(dm_id);
+        await responsHandler(res, dm_id);
+        // console.log('checkDm.checkAggregation', res);
+        // if (!res.isError) {
+        //   setMessage();
+        //   scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
+        //   state_aggregation.addDMGroup({dm: dm_id, check: true, new: true});
+        //   state.setScanAllowed(true);
+
+        //   if (
+        //     state_aggregation.aggregation_counter ===
+        //     state_aggregation.aggregationCollection.size
+        //   ) {
+        //     completeAggrigate();
+        //   }
+        // } else {
+        //   return scanError(`${res.error}`);
+        // }
+      } catch (e) {
+        console.error(e);
       }
     };
 
@@ -148,14 +135,7 @@ export const Agregation = observer(
     };
 
     const finished = () => {
-      if (
-        state_aggregation.aggregation_counter !==
-        state_aggregation.aggregationCollection.size
-      ) {
-        setDiscrepancyFinished(true);
-      } else {
-        closedFinishedModal();
-      }
+      setDiscrepancyFinished(true);
     };
 
     const continueAgregation = async () => {
@@ -163,7 +143,7 @@ export const Agregation = observer(
       setCollectionIsFinished(false);
     };
 
-    useEffect(() => {
+    useLayoutEffect(() => {
       setHeaderVisible(false);
       hideNavigationBar();
       if (state_aggregation.auto_flag_aggregation) {
@@ -187,16 +167,13 @@ export const Agregation = observer(
           <BackHandlerComponent />
           <ProgressBarSeccess>
             <MyText style={styles.agregateText}>
-              {state_aggregation.aggregationCollection.aggr_dm !== ''
-                ? 'Проверено '
-                : 'Собрано '}
-              {state_aggregation.aggregation_counter} / из{' '}
+              Собрано {state_aggregation.aggregation_counter} / из{' '}
               {state_aggregation.aggregationCollection.size}
             </MyText>
           </ProgressBarSeccess>
           {state_aggregation.aggregationCollection.aggr_dm === '' ? (
             <MyText style={styles.agregationText}>
-              Собрано "{state_aggregation.aggregationCollection.aggr_name}"{' '}
+              Собрано "{state_aggregation.aggregationCollection.pack_name}"{' '}
               {state_aggregation.aggregationCollection.complete_size_aggregat}{' '}
               из{' '}
               {state_aggregation.aggregationCollection.amount /
@@ -260,7 +237,7 @@ export const Agregation = observer(
               !state_aggregation.modal_printer_flag ? (
                 <>
                   {state.loadingPage ? (
-                    <QRScan scanFunc={checkDM}>
+                    <QRScan scanFunc={checkNewDM}>
                       <AgregateInfo />
                     </QRScan>
                   ) : (
@@ -270,7 +247,7 @@ export const Agregation = observer(
               ) : (
                 <View style={{height: '85%'}}>
                   {!state_aggregation.modal_printer_flag ? (
-                    <BroadcastReceiverScaner scanFunc={checkDM} />
+                    <BroadcastReceiverScaner scanFunc={checkNewDM} />
                   ) : (
                     <></>
                   )}
@@ -296,7 +273,7 @@ export const Agregation = observer(
     if (discrepancyFinished) {
       return (
         <View style={styles.containerAgregationFinished}>
-          <GrayInfo text="При агрегирование отсканированы не все марки. Как закрыть агрегацию?" />
+          {/* <GrayInfo text="При агрегирование отсканированы не все марки. Как закрыть агрегацию?" /> */}
           <View style={styles.infoContainer}>
             {state_aggregation.aggregation_counter !==
             state_aggregation.aggregationCollection.size ? (

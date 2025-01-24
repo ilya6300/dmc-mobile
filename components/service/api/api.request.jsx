@@ -3,6 +3,8 @@ import state from '../state/state';
 import state_aggregation from '../state/state_aggregation';
 import {req, reqAggr} from './api.config';
 import audio_state from '../state/audio_state';
+import async_state from '../state/async_state';
+import {error} from '../../../style/var_style';
 
 class apiRequest {
   testServer = async () => {
@@ -44,17 +46,45 @@ class apiRequest {
     }
   };
 
-  getAllTasks = async url => {
+  getAllTasks = async countPage => {
     try {
-      const res = await req(`tasks/unified_query?${url}`);
+      const allManualLine = await req(
+        'lines/?size=100&number=0&is_manual=True',
+      );
+      const resManualLine = JSON.parse(allManualLine.request._response).data[
+        'response'
+      ];
+      let lines = '';
+      resManualLine.forEach(line => {
+        lines += `lines=${line.lineid}&`;
+      });
+      const res = await req(
+        `tasks/unified_query?size=5&number=${countPage}&${lines}statuses=6&statuses=7`,
+      );
+      console.log('linelineline', res.data['data']);
       return res.data['data']['response'];
     } catch (e) {
       console.error(e);
     }
   };
+
+  getAllTasksCreateAggregate = async url => {
+    try {
+      const res = await req(`tasks/unified_query${url}`);
+      console.log(
+        '-+-+-+ getAllTasksCreateAggregate -+-+-+',
+        res.data['data']['response'],
+      );
+      return res.data['data']['response'];
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   getTask = async task => {
     try {
       const res = await req(`tasks/unified_query?tasks=${task}`);
+      console.log('==== getTask ====', res.data.data.response[0]);
       return res.data['data']['response'][0];
     } catch (e) {
       console.error('getTask', e);
@@ -68,11 +98,30 @@ class apiRequest {
       );
       console.log(res);
       if (res.status === 200 && event === 'verified') {
-        this.updateCountTask(obj.taskid, event);
+        await this.updateCountTask(obj.taskid, event);
         await state.writeScanMessage(`КМ "${dm_id}" - успешно отсканирован`);
       }
       console.log('---------patchDM----------', res.data);
       return res.status;
+    } catch (e) {
+      console.error(e);
+      state.setScanAllowed(true);
+    }
+  };
+
+  postDM = async obj => {
+    try {
+      const res = await req.post('dm', obj);
+      console.log('=== dm ===>', res);
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  patchListDM = async obj => {
+    try {
+      const res = await req.patch('dm/list_dm', obj);
+      console.log('patchListDM', res.data);
     } catch (e) {
       console.error(e);
     }
@@ -98,12 +147,16 @@ class apiRequest {
     }
   };
 
+  getFactoryID = async () => {
+    const res = await req('factory_numbers');
+    return res.data.data.response;
+  };
+
   getAggregateList = async agrid => {
     try {
       const res = await req(
         `dm?size=${state.size_response}&aggregate=${encodeURIComponent(agrid)}`,
       );
-      // console.log('!!!!!!!!! !!!!!!!!   !!!!!!!!!!!!', res.data['data']);
       return res.data['data']['response'];
     } catch (e) {
       console.error('getTask', e);
@@ -117,7 +170,6 @@ class apiRequest {
           state.size_response
         }&number=0&parent_id=${encodeURIComponent(agrid)}`,
       );
-      // console.log('!!!!!!!!! !!!!!!!!   !!!!!!!!!!!!', res.data['data']);
       return res.data['data']['response'];
     } catch (e) {
       console.error(e);
@@ -147,6 +199,15 @@ class apiRequest {
       console.error(e);
     }
   };
+  // Не работает
+  // upDateAggregationListID = async obj => {
+  //   try {
+  //     const resAggr = await req.patch('aggregate/list_unit_id', obj);
+  //     console.log('resAggr.data', resAggr.data);
+  //   } catch (e) {
+  //     console.error(e);
+  //   }
+  // };
 
   getAggregateLevel = async agrid => {
     const res = await this.getAggregationID(agrid);
@@ -205,7 +266,11 @@ class apiRequest {
     const res = await reqAggr.post(
       `codegen/dmc?aggregation_level=${state_aggregation.aggregationCollection.level}&product_gtin=${state_aggregation.aggregationCollection.gtin}&line_id=${state_aggregation.aggregationCollection.line}`,
     );
-    console.log(`'res.data['data'].code'`, res.data['data'].code);
+    console.log(
+      `'res.data['data'] codegenAggrDmc'`,
+      res.data['data'],
+      `codegen/dmc?aggregation_level=${state_aggregation.aggregationCollection.level}&product_gtin=${state_aggregation.aggregationCollection.gtin}&line_id=${state_aggregation.aggregationCollection.line}`,
+    );
     return res.data['data'].code;
   };
 
@@ -213,7 +278,11 @@ class apiRequest {
     const res = await reqAggr.post(
       `codegen/sscc?aggregation_level=${state_aggregation.aggregationCollection.level}`,
     );
-    console.log("res.data['data'].code", res.data['data'].code);
+    console.log(
+      "res.data['data'].code",
+      'codegenAggrSscc',
+      res.data['data'].code,
+    );
     return res.data['data'].code;
   };
 
@@ -221,31 +290,33 @@ class apiRequest {
     const res = await reqAggr.post(
       `codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
     );
+    console.log('codegenAggrKigu');
     return res.data['data'].code;
   };
 
   tsdPrinting = async print => {
     try {
-      console.log('http://10.76.8.46:8033/api/v1/printing print', print);
       const res = await axios.post(
-        `http://10.76.8.46:8033/api/v1/printing`,
+        `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
         print,
       );
-      console.log('http://10.76.8.46:8033/api/v1/printing res', res);
+      console.log(' === tsdPrinting ====>', JSON.parse(res));
     } catch (e) {
-      console.error('http://10.76.8.46:8033/api/v1/printing error', e);
       if (axios.isAxiosError(e)) {
         const err = e.toJSON();
+        console.error(' errrrrrr', err, e.request._response);
         if (err.status === 404) {
+          state.visibleMessageServer(true, 'Ошибка! 404');
           return;
-        }
-        if (e.code === 'ERR_NETWORK') {
-          audio_state.soundNoConnection();
-          state.setServerStatus(0);
-          return state.visibleMessageServer(
-            true,
-            'Ошибка! Подключение к серверу отсутвует!',
+        } else if (err.status === 422) {
+          state.visibleMessageServer(
+            false,
+            'Печать невозможна! Убедитесь, установлен ли у вас редактор этикеток DMC!',
           );
+        } else if (err.message === 'Network Error') {
+          state.visibleMessageServer(false, 'printing Network Error');
+        } else {
+          state.visibleMessageServer(true, String(e.request._response));
         }
       }
     } finally {
@@ -255,15 +326,21 @@ class apiRequest {
   };
 
   postAggregation = async () => {
+    let errorPost;
+    console.log('bbbbbbbbbbbbbbbbbbbbb', 1);
     const dateZ = new Date();
     const dateString = JSON.stringify(dateZ);
     const date = dateString.replace(/.d*Z/g, '');
     console.log(JSON.parse(date));
     try {
+      console.log('bbbbbbbbbbbbbbbbbbbbb', 2);
       const res = await axios.post(
-        'http://10.76.10.102:8025/api/v2/aggregate',
+        `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
         {
-          unit_id: state_aggregation.aggregationCollection.aggr_dm,
+          unit_id: state_aggregation.aggregationCollection.aggr_dm.replace(
+            /(93.*)|(91.*)|(92.*)/g,
+            '',
+          ),
           level: state_aggregation.aggregationCollection.level,
           taskid: state_aggregation.aggregationCollection.task,
           emission_date: JSON.parse(date),
@@ -271,46 +348,117 @@ class apiRequest {
           datetime: JSON.parse(date),
         },
       );
-      // console.log('bbbbbbbbbbbbbbbbbbbbb', res);
+      console.log('bbbbbbbbbbbbbbbbbpost', res);
       return res.status;
     } catch (e) {
       if (axios.isAxiosError(e)) {
-        console.log(e.message, e.response);
+        console.log('postAggregation ****', e.response.status);
+        errorPost = e.response.status;
       }
+    } finally {
+      if (errorPost === 400) {
+        const res = await this.patchAggregate(
+          state_aggregation.aggregationCollection.aggr_dm,
+          {status: 30},
+        );
+      }
+    }
+  };
+
+  patchAggregate = async (aggr_dm, data) => {
+    try {
+      const res = await req.patch(
+        `aggregate/unit_id?unit_id=${encodeURIComponent(
+          aggr_dm.replace(/(93.*)|(91.*)|(92.*)/g, ''),
+        )}`,
+        data,
+      );
+    } catch (e) {
       console.error(e);
     }
   };
 
   buildAggregate = async (group, aggregat) => {
     try {
-      // if (!old_aggregate) {
-      //   await this.postAggregation();
-      // }
-
       const content_dm = [];
       group.forEach(a => {
-        // if (a.new === true) {
         content_dm.push(a.dm);
-        // }
-      });
-      console.log({
-        level: state_aggregation.aggregationCollection.level,
-        parent: aggregat,
-        content: content_dm,
       });
       const res = await req.post('build_aggregate/', {
         level: state_aggregation.aggregationCollection.level,
         parent: aggregat,
         content: content_dm,
       });
-      console.log(
-        '=========++++++++++++++===========',
-        state_aggregation.aggregationCollection,
-        content_dm,
-      );
-      console.log(res.data);
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  // Получить юникодшаблона
+  getCodeTemplate = async (id, printer, type) => {
+    try {
+      // const res = await axios(
+      //   `http://${async_state.server}:${async_state.port_print_station}/api/v1/trial_printing/get_template/${id}`,
+      // );
+      state.serverPing(true);
+      console.log(id, printer, type, 'getCodeTemplate');
+      const res = await axios.post(
+        `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing/str_template`,
+        {
+          template: {
+            id_template: id,
+            is_update: true,
+          },
+          setting_printer: {
+            host: printer.ip !== undefined ? printer.ip : printer.host,
+            port: printer.port,
+            type_printer: type,
+            number_labels: 1,
+            printer_resolution: printer.dpi,
+          },
+        },
+      );
+      console.log('getCodeTemplate res', res.data);
+      return res.data.data;
+    } catch (e) {
+      console.error('getCodeTemplate errr', e);
+      state.serverPing(false);
+      if (axios.isAxiosError(e)) {
+        const err = e.toJSON();
+        console.error(err);
+        console.error('message', err.message);
+        if (err.message === 'Network Error') {
+          state.visibleMessageServer(
+            false,
+            'Печать невозможна! Не установлен редактор этикеток DMC!',
+          );
+        }
+        // if (err.message === 'Network Error') {
+        //   state.visibleMessageServer(
+        //     false,
+        //     'Печать невозможна! Не установлен редактор этикеток DMC!',
+        //   );
+        // }
+      }
+    }
+  };
+  crptStatus = async id => {
+    try {
+      const res = await req(`crpt_code_status/?code=${encodeURIComponent(id)}`);
+      return res.data.data[`${id}`][0];
+    } catch (e) {
+      console.error(e);
+      return 'Не удалось получить статус';
+    }
+  };
+
+  getUnusedPrinters = async () => {
+    try {
+      const printers = await req('printers/?unused=true&size=100&number=0');
+      console.log('getUnusedPrinters', printers.data.data.response);
+      return printers.data.data.response;
+    } catch (e) {
+      console.log(error);
     }
   };
 }

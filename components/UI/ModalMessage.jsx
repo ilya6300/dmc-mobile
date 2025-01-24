@@ -11,7 +11,7 @@ export const ModalMessage = observer(() => {
   };
   return (
     <Pressable onPress={closedModal} style={styles.messageServer}>
-      <MyText style={styles.messageServerText}>{state.server_message}</MyText>
+      <Text style={styles.messageServerText}>{state.server_message}</Text>
     </Pressable>
   );
 });

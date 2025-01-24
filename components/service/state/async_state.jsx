@@ -74,6 +74,7 @@ class asyncState {
 
   setUrlAggregation = async () => {
     this.url_aggr = `http://${this.server}:${Number(this.port) + 1}/api/v2/`;
+    // this.url_aggr = `http://${this.server}:${this.port_print_station}/api/v2/`;
     reqAggr.defaults.baseURL = this.url_aggr;
   };
 
@@ -82,27 +83,32 @@ class asyncState {
   _loaded = false;
   server = '10.76.10.102';
   port = '8025';
-  api_port;
+  port_print_station = '8033';
+  printer_reprinting = JSON.stringify({name: null});
   tsd;
-  control_scan_agrigate = true;
   scan_camera = this.getStoreDataStart('scan_camera', false);
   auto_camera = false;
   auto_task_complite = true;
   control_print_aggregation = true;
   black_theme = null;
   mode_theme = null;
+  mode_scan_unit = true; // Изменение агрегата. true - отсканировать один код, чтобы её изъять. false - отсканировать список код и изъять остальные
 
   checkSettings = async () => {
     try {
       await this.getStoreDataStart('server', '10.76.10.102');
       await this.getStoreDataStart('port', '8025');
-      await this.getStoreDataStart('api_port', 'Не указано');
+      await this.getStoreDataStart('port_print_station', '8033');
+      await this.getStoreDataStart(
+        'printer_reprinting',
+        JSON.stringify({name: null}),
+      );
       await this.getStoreDataStart('tsd', 'Имя ТСД');
-      await this.getStoreDataStart('control_scan_agrigate', true);
       await this.getStoreDataStart('scan_camera', false);
       await this.getStoreDataStart('auto_camera', false);
       await this.getStoreDataStart('auto_task_complite', false);
       await this.getStoreDataStart('control_print_aggregation', true);
+      await this.getStoreDataStart('mode_scan_unit', true);
       await this.getStoreDataStart('black_theme', false);
       await this.setUrlServer();
       await this.setUrlAggregation();

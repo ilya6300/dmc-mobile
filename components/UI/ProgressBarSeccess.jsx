@@ -8,6 +8,13 @@ import async_state from '../service/state/async_state';
 export const ProgressBarSeccess = observer(props => {
   const [cell, setCell] = useState(props.cell);
 
+  const calcUnits = () => {
+    const unitCollection = state_aggregation.aggregationCollection.group.filter(
+      dm => !dm.check || dm.new,
+    );
+    return unitCollection.length;
+  };
+
   return (
     <View
       style={{
@@ -27,9 +34,15 @@ export const ProgressBarSeccess = observer(props => {
       <View
         style={{
           width:
-            (100 / state_aggregation.aggregationCollection.size) *
-              state_aggregation.aggregation_counter +
-            '%',
+            !async_state.mode_scan_unit ||
+            (async_state.mode_scan_unit &&
+              state_aggregation.type_aggretion !== 'patch')
+              ? (100 / state_aggregation.aggregationCollection.size) *
+                  state_aggregation.aggregation_counter +
+                '%'
+              : (100 / state_aggregation.aggregationCollection.size) *
+                  calcUnits() +
+                '%',
           height: '100%',
           backgroundColor: tasksGreen,
           color: 'white',

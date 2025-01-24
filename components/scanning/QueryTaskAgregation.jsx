@@ -1,5 +1,5 @@
 import {View, Text, StyleSheet, Button} from 'react-native';
-import React from 'react';
+import React, {useEffect} from 'react';
 import {MyText} from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import {observer} from 'mobx-react-lite';
@@ -13,32 +13,49 @@ export const QueryTaskAgregation = observer(
     task,
     setLoadingPage,
     setAutoFlag,
+    serialization,
   }) => {
+    useEffect(() => {
+      console.log(' QueryTASK task ======> ', task);
+      if (!autoFlag) {
+        state_aggregation.getInfoThisAggregate(task.taskid);
+      }
+    }, []);
+
     const yesAggr = async () => {
       try {
+        console.log('autoFlag ====>', autoFlag, task);
         if (autoFlag) {
           await state_aggregation.createListAgrehate(autoScanBuffer);
-          state_aggregation.addDMGroup({dm: autoScanBuffer, check: true});
-          // setTimeout(() => {
-          console.log('arregationActive');
-          setAggregationActive(true);
-          setLoadingPage(true);
-          setQuery(false);
-          setAutoFlag(false);
-          // }, 300);
-        } else {
-          state_aggregation.getInfoThisAggregate(task.taskid);
+          await state_aggregation.addDMGroup({
+            dm: autoScanBuffer,
+            check: true,
+          });
         }
+        // else {
+        //   state_aggregation.getInfoThisAggregate(task.taskid);
+        // }
       } catch (e) {
         console.error('xxxxxxxxxxxxxx', e);
       }
+
+      setAutoFlag(false);
+      setTimeout(() => {
+        setAggregationActive(true);
+        setLoadingPage(true);
+        setQuery(false);
+      }, 400);
     };
 
-    const noAggr = () => {
+    const noAggr = async () => {
       setLoadingPage(true);
       setQuery(false);
       setAggregationActive(false);
       setAutoFlag(false);
+      await state_aggregation.createListAgrehate(autoScanBuffer);
+      if (autoFlag) {
+        state_aggregation.getInfoThisAggregate(task.taskid);
+      }
     };
 
     return (

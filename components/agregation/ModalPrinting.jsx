@@ -28,6 +28,13 @@ export const ModalPrinting = observer(
           <MyText style={styles.infoTextHeader}>
             Контрольное окно печати агрегата.
           </MyText>
+          <MyText>
+            host принтера:
+            {state_aggregation.aggregationCollection.printing_date !== null
+              ? `${state_aggregation.aggregationCollection.printing_date.setting_printer.host} порт принтера ${async_state.port_print_station}`
+              : 'не удалось получить принтер'}
+          </MyText>
+          <Image style={styles.imgPrinting} source={printingProgress} />
           <MyText style={styles.infoText}>
             Этикетка агрегата отправлена на печать. Проверьте, пожалуйста,
             принтер и подтвердите, что этикетка успешно распечатана.
@@ -56,17 +63,26 @@ export const ModalPrinting = observer(
         {state.printing_in_progress ? (
           <>
             <Image style={styles.imgPrinting} source={printingProgress} />
+            <MyText>
+              host принтера:
+              {state_aggregation.aggregationCollection.printing_date !== null
+                ? `${state_aggregation.aggregationCollection.printing_date.setting_printer.host} порт принтера ${async_state.port_print_station}`
+                : 'не удалось получить принтер'}
+            </MyText>
             <Button onPress={repetPrinting} title="Напечатать повторно" />
           </>
         ) : (
           <>
             {async_state.scan_camera ? (
-              <QRScan scanFunc={completePrinting}>
+              <QRScan aggregat_check_print={true} scanFunc={completePrinting}>
                 <CompleteInfo />
               </QRScan>
             ) : (
               <View>
-                <BroadcastReceiverScaner scanFunc={completePrinting} />
+                <BroadcastReceiverScaner
+                  aggregat_check_print={true}
+                  scanFunc={completePrinting}
+                />
                 <CompleteInfo />
               </View>
             )}
@@ -83,13 +99,13 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     alignItems: 'center',
-    // justifyContent: 'center',
+    justifyContent: 'center',
     backgroundColor: !async_state.black_theme ? whiteBack : blackBack,
   },
   containerInfo: {
     // position: 'absolute',
     // top: 0,
-    gap: 30,
+    gap: 5,
     display: 'flex',
     justifyContent: 'space-around',
     // height: '100%',
@@ -107,6 +123,6 @@ const styles = StyleSheet.create({
   infoText: {
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
     borderRadius: 8,
-    fontSize: 19,
+    fontSize: 16,
   },
 });

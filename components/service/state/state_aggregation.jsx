@@ -2,6 +2,7 @@ import {makeAutoObservable} from 'mobx';
 import apiRequest from '../api/api.request';
 import state from './state';
 import async_state from './async_state';
+import state_variable from './state_variable';
 
 class StateAggregation {
   constructor() {
@@ -19,7 +20,7 @@ class StateAggregation {
     aggr_gtin: '',
     aggr_dm: '',
     gtin: '',
-    aggr_name: '',
+    pack_name: '',
     amount: 0,
     level: 0,
     task: 0,
@@ -41,7 +42,7 @@ class StateAggregation {
       aggr_gtin: '',
       aggr_dm: '',
       gtin: '',
-      aggr_name: '',
+      pack_name: '',
       amount: 0,
       level: 0,
       task: 0,
@@ -109,6 +110,7 @@ class StateAggregation {
   };
 
   addDMGroup = async el => {
+    // console.log('el ======>', el);
     this.aggregation_counter = this.aggregation_counter + 1;
     this.aggregationCollection.group = [
       ...this.aggregationCollection.group,
@@ -116,62 +118,83 @@ class StateAggregation {
     ];
   };
 
-  // setAggrDmSatus = bollean => {
-  //   this.aggr_dm_status = bollean;
-  // };
+  getDimensions = async task => {
+    this.resetStructurListAggr();
+    for (let key in task.dimensions) {
+      console.log('key item', task.dimensions[key], key);
+      this.updateStructureListAggr({
+        level: key,
+        name: task.dimensions[key].name,
+        template: task.dimensions[key].template,
+      });
+    }
+  };
 
   getInfoThisAggregate = async taskID => {
     try {
       const resTask = await apiRequest.getTask(taskID);
-      // console.log(9, resTask);
+      console.log('resTaskresTaskresTaskresTask', resTask);
+      const resSize = await apiRequest.getAllTasksCreateAggregate(
+        `?size=1&number=0&tasks=${encodeURIComponent(taskID)}`,
+      );
       this.tasks = resTask;
       this.aggregationCollection.gtin = resTask.product.gtin;
       this.aggregationCollection.amount = resTask.amount;
       this.aggregationCollection.line = resTask.line.id;
-      // console.log(this.aggregationCollection.group);
-      console.log('$$$$$$$$$$', resTask);
-
-      const resSize = await apiRequest.getAllTasks(
-        `?size=1&number=0&tasks=${taskID}`,
-      );
-      // console.log(
-      //   'resSize[0].dimensions[`${this.aggregationCollection.level}`]',
-      //   resSize[0].dimensions[`${this.aggregationCollection.level}`],
-      // );
+      this.aggregationCollection.mandate = resTask.mandate;
+      this.aggregationCollection.product_name = resTask.product.name;
+      this.aggregationCollection.lifetime = resTask.product.lifetime;
+      this.aggregationCollection.lifetime_unit = resTask.product.lifetime_unit;
+      this.aggregationCollection.assortment_number =
+        resTask.product.assortment_number;
+      this.aggregationCollection.shift_number = resTask.shift_number;
+      this.aggregationCollection.stock_number = resTask.stock_number;
+      this.aggregationCollection.boiler_number = resTask.boiler_number;
+      this.aggregationCollection.factory = resTask.product.factory_number_id;
+      this.aggregationCollection.product = resTask.product.short_name;
+      this.aggregationCollection.additional_text =
+        resTask.product.additional_text;
+      this.aggregationCollection.ean13barcode =
+        resTask.product.barcode !== '' || resTask.product.barcode !== null
+          ? resTask.product.barcode
+          : resTask.product.gtin.replace(/^0/, '');
+      this.aggregationCollection.dimensions = resTask.dimensions;
+      this.aggregationCollection.beer_volume_ml =
+        resTask.product.beer_volume_ml;
       if (
         resSize[0].dimensions[`${this.aggregationCollection.level}`] ===
         undefined
       ) {
-        console.log(1);
-        console.log('resSize[0]', resSize[0].dimensions);
         state.visibleMessageServer(
           true,
           'Это последний уровень агегации, последующая сборка невозожна.',
         );
-        console.log(2);
-
         return null;
       }
-      this.aggregationCollection.aggr_name =
+      this.aggregationCollection.pack_name =
         resSize[0].dimensions[`${this.aggregationCollection.level}`].name;
       if (resSize.length === 0) {
-        console.log(3);
-
         return null;
       }
       for (let key in resSize[0].dimensions) {
         if (resSize[0].dimensions.hasOwnProperty(key)) {
+          console.log('resSize[0].dimensions[key]', resSize[0].dimensions[key]);
           if (Number(key) === this.aggregationCollection.level) {
             this.aggregationCollection.size = resSize[0].dimensions[key].size;
           }
-          console.log(4);
         }
       }
       this.aggregationCollection.size =
         resSize[0].dimensions[this.aggregationCollection.level].size;
       this.agregationLoading = true;
-      console.log(10);
-
+      // console.log(
+      //   'this.aggregationCollection.size',
+      //   this.aggregationCollection.size,
+      // );
+      console.log(
+        this.aggregationCollection.level,
+        'aggregationCollection.level =INFO==>',
+      );
       return this.aggregationCollection.group;
     } catch (e) {
       console.error(e);
@@ -180,47 +203,35 @@ class StateAggregation {
     }
   };
 
-  createListAgrehate = async agrid => {
-    // this.setAggrDmSatus(true);
-    // console.log(agrid);
+  createListAgrehate = async (agrid, autoAdd) => {
+    // this.aggregationCollection.group = [];
+    console.log('agrid');
     this.resetCountAggr();
     this.agregationLoading = false;
     this.resetaggregationCollection();
     try {
       const resLevel = await apiRequest.getAggregateLevel(agrid);
-      console.log(1);
+      console.log(' ===== resLevel =====', resLevel);
       if (resLevel === null) {
-        console.log(2);
         return null;
       }
-      console.log(3);
-      console.log(resLevel, '---------------');
-      if (this.type_aggretion !== 'new') {
+      if (
+        this.type_aggretion !== 'new' &&
+        this.type_aggretion !== 'serialization'
+      ) {
         if (resLevel.unit_id === undefined) {
-          // console.log(
-          //   'resLevel.unit_id',
-          //   resLevel.unit_id,
-          //   resLevel.unit_id === undefined,
-          // );
+          console.log('log1');
           this.aggregationCollection.level = 0;
-          // if (resLevel.aggregate !== null && this.type_aggretion === 'new') {
-          //   state.visibleMessageServer(true, 'КМ уже находится в агрегате.');
-          //   return null;
-          // }
+        } else {
+          this.aggregationCollection.level = resLevel.level;
+          this.aggregationCollection.aggr_gtin = resLevel.unit_id;
+          console.log('log1', resLevel.level);
         }
-        console.log(4);
-        this.aggregationCollection.aggr_gtin = resLevel.unit_id;
-        // this.aggregationCollection.level = resLevel.level;
       } else if (
         this.type_aggretion === 'serialization' ||
         this.type_aggretion === 'new'
       ) {
         if (resLevel.unit_id === undefined) {
-          // console.log(
-          //   'resLevel.unit_id',
-          //   resLevel.unit_id,
-          //   resLevel.unit_id === undefined,
-          // );
           this.aggregationCollection.level = 0;
           if (resLevel.aggregate !== null) {
             state.visibleMessageServer(true, 'КМ уже находится в агрегате.');
@@ -229,11 +240,11 @@ class StateAggregation {
         } else {
           this.aggregationCollection.level = resLevel.level + 1;
         }
-        console.log(5);
       }
+
+      // this.aggregationCollection.level = resLevel.level; // Нельзя из за сериализации
       this.aggregationCollection.task = resLevel.taskid;
       if (this.type_aggretion !== 'new') {
-        console.log(6);
         const res = await apiRequest.getAggregateList(agrid);
         if (res.length !== 0) {
           res.forEach(a => {
@@ -242,6 +253,7 @@ class StateAggregation {
               {dm: a.dm, check: false},
             ];
           });
+          console.log('getAggregateList', res);
           this.aggregationCollection.gtin = res[0].gtin;
         } else {
           const aggr_res = await apiRequest.getAllAggregates(agrid);
@@ -252,15 +264,17 @@ class StateAggregation {
             ];
           });
         }
-        console.log(7);
         this.auto_flag_aggregation = false;
       } else {
-        console.log(8);
         if (resLevel.dm !== undefined) {
           this.aggregationCollection.group = [
             ...this.aggregationCollection.group,
             {dm: resLevel.dm, check: true},
           ];
+          // } else if (autoAdd === true) {
+          //   console.log('createListAgrehate 15');
+
+          //   await this.addDMGroup(agrid);
         } else {
           this.aggregationCollection.group = [
             ...this.aggregationCollection.group,
@@ -269,57 +283,12 @@ class StateAggregation {
         }
 
         this.auto_flag_aggregation = true;
-        // if (resLevel.gtin !== undefined) {
-        //   this.aggregationCollection.gtin = resLevel.gtin;
-        // }
+        console.log(
+          this.aggregationCollection.level,
+          'aggregationCollection.level ===>',
+        );
       }
-
       return this.getInfoThisAggregate(this.aggregationCollection.task);
-      // const resTask = await apiRequest.getTask(this.aggregationCollection.task);
-      // // console.log(9, resTask);
-      // this.tasks = resTask;
-      // this.aggregationCollection.gtin = resTask.product.gtin;
-      // this.aggregationCollection.amount = resTask.amount;
-      // this.aggregationCollection.line = resTask.line.id;
-      // // console.log(this.aggregationCollection.group);
-      // // console.log('$$$$$$$$$$', resTask);
-
-      // const resSize = await apiRequest.getAllTasks(
-      //   `?size=1&number=0&tasks=${this.aggregationCollection.task}`,
-      // );
-      // // console.log(
-      // //   'resSize[0].dimensions[`${this.aggregationCollection.level}`]',
-      // //   resSize[0].dimensions[`${this.aggregationCollection.level}`],
-      // // );
-      // if (
-      //   resSize[0].dimensions[`${this.aggregationCollection.level}`] ===
-      //   undefined
-      // ) {
-      //   console.log('resSize[0]', resSize[0].dimensions);
-      //   state.visibleMessageServer(
-      //     true,
-      //     'Это последний уровень агегации, последующая сборка невозожна.',
-      //   );
-      //   return null;
-      // }
-      // this.aggregationCollection.aggr_name =
-      //   resSize[0].dimensions[`${this.aggregationCollection.level}`].name;
-      // if (resSize.length === 0) {
-      //   return null;
-      // }
-      // for (let key in resSize[0].dimensions) {
-      //   if (resSize[0].dimensions.hasOwnProperty(key)) {
-      //     if (Number(key) === this.aggregationCollection.level) {
-      //       this.aggregationCollection.size = resSize[0].dimensions[key].size;
-      //     }
-      //   }
-      // }
-      // this.aggregationCollection.size =
-      //   resSize[0].dimensions[this.aggregationCollection.level].size;
-      // this.agregationLoading = true;
-      // console.log(10);
-
-      // return this.aggregationCollection.group;
     } catch (e) {
       console.error('eeeee resLevel', e);
     }
@@ -330,60 +299,59 @@ class StateAggregation {
       const templateProduction = await apiRequest.getGtin(
         this.aggregationCollection.gtin,
       );
-      // console.log(' templateProduction ', templateProduction.template_id);
+      console.log('templateProduction', templateProduction);
       return templateProduction.template_id;
     } catch (e) {
       console.error(e);
     }
   };
 
-  checkVariable = (variable, value) => {
-    const regString = new RegExp(`{${variable}}`);
-    if (
-      this.aggregationCollection.printing_date.template_str.template.match(
-        regString,
-      )
-    ) {
-      this.aggregationCollection.printing_date.template_str.variable[
-        `${variable}`
-      ] = value;
-      return true;
-    } else {
-      false;
-    }
-  };
-
-  getLine = async () => {
+  getLine = async reprinting => {
     const line = await apiRequest.getLine(this.aggregationCollection.line);
-    // console.log(
-    //   ' * * * * * * * * * * * * * line * * * * * * * * * * *',
-    //   line,
-    //   this.aggregationCollection.level,
-    // );
+    console.log(
+      ' * * * * *222* * * * line * * * * * * * * * * *',
+      line,
+      this.aggregationCollection.level,
+    );
     let lineID;
     lineID = line.aggregation_levels.find(
       l => l.level === this.aggregationCollection.level,
     );
     if (lineID === undefined) {
+      console.log(11111);
       let count_lvl = this.aggregationCollection.level;
       while (lineID === undefined) {
-        lineID = line.aggregation_levels.find(l => l.level === count_lvl - 1);
+        lineID = line.aggregation_levels.find(l => l.level === count_lvl);
+        count_lvl = count_lvl - 1;
       }
     }
     console.log(
-      ' * * * * * * * * * * * * * lineID * * * * * * * * * * *',
+      ' * * * * * * 111 * * * * lineID * * * * * * * * * * *',
       lineID,
     );
     if (lineID) {
       let lang_printer = '';
       this.aggregationCollection.aggregation_components = lineID;
-      const printer = lineID.printers[0];
-      console.log('<========= printer line ======>', printer);
+      let printer = null;
+      if (!reprinting) {
+        printer = lineID.printers[0];
+      } else {
+        console.log(
+          ' ==== async_state.printer_reprinting ====',
+          JSON.parse(async_state.printer_reprinting),
+        );
+        printer = JSON.parse(async_state.printer_reprinting);
+        // this.aggregationCollection.printing_date.setting_printer.host =
+        //   printer.host;
+      }
+
+      console.log(
+        '<========= printer line ======>',
+        printer,
+        lineID.template.template,
+      );
       let template;
       const resTemplate = await this.getTemplate();
-      if (resTemplate === null || resTemplate === undefined) {
-        template = lineID.template;
-      }
       if (
         printer.type !== 0 &&
         printer.type !== 4 &&
@@ -399,14 +367,55 @@ class StateAggregation {
       } else if (printer.type === 0 || printer.type === 9) {
         lang_printer = 'ezpl';
       }
+      if (resTemplate === null || resTemplate === undefined) {
+        const templateDimensionsID = this.structure_list_aggregation.find(
+          d => Number(d.level) === Number(this.aggregationCollection.level),
+        );
+        console.log(
+          'templateDimensionsID templateDimensionsID',
+          templateDimensionsID,
+        );
+        let templateDimensions;
+        if (
+          templateDimensionsID &&
+          templateDimensionsID.template.template !== ''
+        ) {
+          templateDimensions = templateDimensionsID.template.template;
+          console.log(' ==== templateDimensions == 1 ==', templateDimensions);
+          if (templateDimensions !== '') {
+            console.log(' ==== templateDimensions == 2 ==', templateDimensions);
+            template = templateDimensionsID.template.template;
+          }
+        } else {
+          const regIdLbEditor = /labeleditor_/;
+          if (regIdLbEditor.test(lineID.template.template)) {
+            const regID = lineID.template.template.match(/\d*$/);
+            console.log(
+              'labeleditor_labeleditor_ labeleditor_, regID',
+              Number(regID),
+            );
+            const stringCodeTemplate = await apiRequest.getCodeTemplate(
+              Number(regID),
+              printer,
+              lang_printer,
+            );
+            template = stringCodeTemplate;
+            console.log('stringCodeTemplate', stringCodeTemplate);
+          } else {
+            template = lineID.template.template;
+          }
+        }
+        // Проверка на шаблон версии редактора этикеток labeleditor_
+      }
+
       console.log('= = = =  = = = = lineID = = = = = = = = = = =', lineID);
       this.aggregationCollection.printing_date = {
         template_str: {
-          template: template.template,
+          template: template,
           variable: {},
         },
         setting_printer: {
-          host: printer.ip,
+          host: printer.ip !== undefined ? printer.ip : printer.host,
           port: 9100,
           type_printer: lang_printer,
           number_labels: 1,
@@ -415,12 +424,18 @@ class StateAggregation {
       };
       console.log('  $$$$$$$$$$ $$$$$$$$$$$$$', this.tasks, '$$$$$$$$$$$$$$');
       const gtin0Line = this.tasks.dimensions['0'].gtin;
-      const regGtin = /^01/;
+      const regGtin = /^0\d{13}/;
       const kigu = regGtin.test(gtin0Line);
-      if (lineID.generator_type === 0 && kigu && gtin0Line.length === 14) {
+      console.log('&&&&&&&==&&&&', kigu, gtin0Line, this.tasks.dimensions);
+      if (
+        lineID.generator_type === 0 &&
+        kigu &&
+        this.aggregationCollection.level === 0
+      ) {
         return 9;
+      } else {
+        return lineID.generator_type;
       }
-      return lineID.generator_type;
     }
   };
 
@@ -428,9 +443,6 @@ class StateAggregation {
     try {
       state.setPrintingInProgress(true);
       const line = await this.getLine();
-      // console.log('-------------------- line -------------------------');
-      // console.log(line);
-      // console.log('-------------------- line -------------------------');
       if (line === 0) {
         console.log('dmc');
         // console.log('codegen/dmc');
@@ -444,15 +456,11 @@ class StateAggregation {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu();
       }
       console.log(
-        'this.aggregationCollection.aggr_dm',
-        this.aggregationCollection.aggr_dm,
-      );
-      this.checkVariable('barcode', this.aggregationCollection.aggr_dm);
-      await apiRequest.tsdPrinting(this.aggregationCollection.printing_date);
-      console.log(
-        ' ------ ----- printing_date ----- ------',
+        'this.aggregationCollesdsdction.printing_date',
         this.aggregationCollection.printing_date,
       );
+      await state_variable.writeVariable();
+      await apiRequest.tsdPrinting(this.aggregationCollection.printing_date);
     } catch (e) {
       console.error(e);
     } finally {
@@ -465,6 +473,7 @@ class StateAggregation {
       }
       this.setCompleteSizeAggregation();
       this.resetCountAggr();
+      state.setScanAllowed(true);
     }
   };
 
@@ -473,12 +482,44 @@ class StateAggregation {
     try {
       state.setRePrinting(true);
       await this.createListAgrehate(dm_id, true);
+      this.aggregationCollection.aggr_dm = dm_id;
       setTimeout(async () => {
-        console.log('this.aggregationCollection', this.aggregationCollection);
-        await this.getLine();
-        this.checkVariable('barcode', dm_id);
+        await this.getLine(true);
+        console.log(
+          'this.aggregationCollection.printing_date',
+          this.aggregationCollection.printing_date,
+        );
+        await state_variable.writeVariable();
+        // const printerState = JSON.parse(async_state.printer_reprinting);
+        // let lang_printer = '';
+        // if (
+        //   printerState.type !== 0 &&
+        //   printerState.type !== 4 &&
+        //   printerState.type !== 8 &&
+        //   printerState.type !== 9
+        // ) {
+        //   return state.visibleMessageServer(
+        //     true,
+        //     'Работа с данным принтером не поддерживается. В текущей версии реализована работа с TSC (tspl) и Godex (ezpl)',
+        //   );
+        // } else if (printerState.type === 4 || printerState.type === 8) {
+        //   lang_printer = 'tspl';
+        // } else if (printerState.type === 0 || printerState.type === 9) {
+        //   lang_printer = 'ezpl';
+        // }
+        // this.aggregationCollection.printing_date.setting_printer.type_printer =
+        //   lang_printer;
+        // this.aggregationCollection.printing_date.setting_printer.host =
+        //   printerState.host;
+        // this.aggregationCollection.printing_date.setting_printer.port =
+        //   printerState.port;
+        // this.aggregationCollection.printing_date.setting_printer.dpi =
+        //   printerState.dpi;
+        // console.log(
+        //   '==== ===== ====> ',
+        //   this.aggregationCollection.printing_date,
+        // );
         await apiRequest.tsdPrinting(this.aggregationCollection.printing_date);
-        console.log(this.aggregationCollection.printing_date);
       }, 1000);
     } catch (e) {
       console.error(e);
@@ -492,7 +533,7 @@ class StateAggregation {
       await apiRequest.postAggregation();
       await apiRequest.buildAggregate(
         this.aggregationCollection.group,
-        this.aggregationCollection.aggr_dm,
+        this.aggregationCollection.aggr_dm.replace(/(93.*)|(91.*)|(93.*)/g, ''),
       );
       this.resetCountAggr();
       this.clearGroupAggregation();

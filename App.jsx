@@ -23,6 +23,7 @@ import state_aggregation from './components/service/state/state_aggregation';
 import state_funcional from './components/service/state/state_funcional';
 import {observer} from 'mobx-react-lite';
 import {SelectStartPage} from './components/setting/SelectStartPage';
+import {DefectComponent} from './components/defect/DefectComponent';
 
 const App = observer(() => {
   const [headerVisible, setHeaderVisible] = useState(true);
@@ -33,13 +34,14 @@ const App = observer(() => {
   const [infoDM, setInfoDM] = useState(false);
   const [tasksFlag, setTasksFlag] = useState(false);
   const [agregationFlag, setAgregationFlag] = useState(false);
+  const [defectFlag, setDefectFlag] = useState(false);
   const [printing, setPrinting] = useState(false);
-  const [autoOpenSettings, setAutoOpenSettings] = useState(false);
+  // const [autoOpenSettings, setAutoOpenSettings] = useState(false);
 
-  useEffect(() => {
-    selectMenu('setting');
-    setAutoOpenSettings(false);
-  }, [autoOpenSettings]);
+  // useEffect(() => {
+  //   selectMenu('setting');
+  //   setAutoOpenSettings(false);
+  // }, [autoOpenSettings]);
 
   // const [startCollection, setStartCollection] = useState(null);
 
@@ -93,12 +95,13 @@ const App = observer(() => {
     await async_state.checkSettings();
   };
 
-  const movePage = (info, setting, task, agregation, print, name) => {
+  const movePage = (info, setting, task, agregation, print, defect, name) => {
     setInfoDM(info);
     setSettings(setting);
     setTasksFlag(task);
     setAgregationFlag(agregation);
     setPrinting(print);
+    setDefectFlag(defect);
     setLocation(name);
   };
 
@@ -106,33 +109,40 @@ const App = observer(() => {
     console.log('э2323232322', e);
     state_aggregation.setTypeAggregation('');
     if (e.event === 'info') {
-      movePage(true, false, false, false, false, 'Информация по коду');
+      movePage(true, false, false, false, false, false, 'Информация по коду');
     }
     if (e.event === 'setting') {
-      movePage(false, true, false, false, false, 'Настройки');
+      movePage(false, true, false, false, false, false, 'Настройки');
     }
     if (e.event === 'tasks') {
-      movePage(false, false, true, false, false, 'Сериализация');
+      movePage(false, false, true, false, false, false, 'Сериализация');
     }
     if (e.event === 'agregation') {
       return setAggregateMenu(true);
     }
+    if (e.event === 'defect') {
+      movePage(false, false, false, false, false, true, 'Отбраковка');
+    }
     if (e.event === 'printing') {
-      movePage(false, false, false, false, true, 'Повтор печати');
+      movePage(false, false, false, false, true, false, 'Повтор печати');
       console.log('Повтор печати');
     }
     if (e.event === 'agregationExit') {
       return setAggregateMenu(false);
     }
     if (e.event === 'agregationNew') {
-      movePage(false, false, false, true, false, 'Сбор агрегата');
+      movePage(false, false, false, true, false, false, 'Сбор агрегата');
       state_aggregation.setTypeAggregation('new');
       setAggregateMenu(false);
     }
     if (e.event === 'agregationPatch') {
-      movePage(false, false, false, true, false, 'Изменить агрегат');
+      movePage(false, false, false, true, false, false, 'Изменить агрегат');
       state_aggregation.setTypeAggregation('patch');
-      console.log('Изменить агрегат');
+      setAggregateMenu(false);
+    }
+    if (e.event === 'agregationCheck') {
+      movePage(false, false, false, true, false, false, 'Проверить агрегат');
+      state_aggregation.setTypeAggregation('check');
       setAggregateMenu(false);
     }
     setMenu(false);
@@ -170,7 +180,9 @@ const App = observer(() => {
             <></>
           )}
           {settings ? (
-            <Setting setAutoOpenSettings={setAutoOpenSettings} />
+            <Setting
+            // setAutoOpenSettings={setAutoOpenSettings}
+            />
           ) : (
             <></>
           )}
@@ -185,6 +197,7 @@ const App = observer(() => {
           ) : (
             <></>
           )}
+          {defectFlag ? <DefectComponent /> : <></>}
         </ConteinerApp>
       </View>
     );

@@ -8,7 +8,7 @@ import {GrayInfo} from '../UI/GrayInfo';
 import {BroadcastReceiverScaner} from './BroadcastReceiverScaner';
 import state_status from '../service/state/state_status';
 import state from '../service/state/state';
-import {tasksGreen} from '../../style/var_style';
+import {mastBlue, tasksGreen} from '../../style/var_style';
 import {ResultAggregate} from './ResultAggregate';
 import state_aggregation from '../service/state/state_aggregation';
 
@@ -21,28 +21,29 @@ const DMInfo = () => {
   const [dmFlag, setDMFlag] = useState(false);
   const [aggregateFlag, setAggregateFlag] = useState(false);
 
-  const barcode = {
-    type: '',
-    code: '',
-    gtin: '',
-    production: '',
-    status: '',
-    dateProduction: '',
-    dateSer: '',
-    emission_date: '',
-    task: '',
-    date_task: '',
-    status_task: '',
-    aggregate: '',
-    status_dm: '',
-  };
-
   const requestDm = async dm_id => {
     const dm = await apiRequest.dmInfo(dm_id);
+    const barcode = {
+      type: '',
+      code: '',
+      gtin: '',
+      production: '',
+      status: '',
+      dateProduction: '',
+      dateSer: '',
+      emission_date: '',
+      task: '',
+      date_task: '',
+      status_task: '',
+      aggregate: '',
+      status_dm: '',
+      crpt_status: undefined,
+    };
     if (state.server_status !== 200) {
       return;
     }
-    if (dm !== null && JSON.stringify(dm) !== '{}') {
+    setModalInfo(false);
+    if (JSON.stringify(dm) !== '{}' && dm !== undefined) {
       try {
         console.log('----------------', dm);
         barcode.code = dm.dm;
@@ -74,17 +75,41 @@ const DMInfo = () => {
       } catch (e) {
         console.log(e);
       } finally {
-        console.log('Результат: ', barcode);
         setMessgae(dm_id);
         setDMFlag(true);
         setResult(barcode);
         setModalInfo(true);
+        // const crpt = await apiRequest.crptStatus(dm_id);
+        // barcode.crpt_status = crpt;
+        console.log('Результат: ', barcode);
       }
     } else {
       try {
-        const aggregate = await state_aggregation.createListAgrehate(dm_id);
+        const barcode = {
+          type: '',
+          code: '',
+          gtin: '',
+          production: '',
+          status: '',
+          dateProduction: '',
+          dateSer: '',
+          emission_date: '',
+          task: '',
+          date_task: '',
+          status_task: '',
+          aggregate: '',
+          status_dm: '',
+          crpt_status: undefined,
+        };
         const aggregatInfo = await apiRequest.getAggregationID(dm_id);
+        const aggregate = await state_aggregation.createListAgrehate(dm_id);
         console.log('aggregate----------------', aggregate, aggregatInfo);
+        if (aggregatInfo === undefined) {
+          return state.visibleMessageServer(
+            true,
+            `КМ "${dm_id}" - отсутствует в базе!`,
+          );
+        }
         if (aggregate !== null) {
           barcode.code = dm_id;
           const _dm_status_task = state_status.status_dm.find(
@@ -92,11 +117,17 @@ const DMInfo = () => {
           );
           console.log('11111111111111111', _dm_status_task);
           barcode.status_dm = _dm_status_task.info;
+          barcode.aggregate = aggregatInfo.parent_id;
           setResult(barcode);
           setAggregateFlag(true);
           return setModalInfo(true);
         } else {
           setMessgae(dm_id);
+          const gs = //;
+          const datamatrix = gs.test(dm_id);
+          if (!datamatrix) {
+            return;
+          }
           return state.visibleMessageServer(
             true,
             `КМ "${dm_id}" - отсутствует в базе!`,
@@ -116,7 +147,7 @@ const DMInfo = () => {
               Отсканируйте, код маркировки для получения информации по нему
             </Text>
             <View style={styles.messageContainer}>
-              <Text>{message}</Text>
+              <Text style={styles.messageContainerText}>{message}</Text>
             </View>
           </QRScan>
         ) : (
@@ -124,7 +155,7 @@ const DMInfo = () => {
             <BroadcastReceiverScaner scanFunc={requestDm} />
             <GrayInfo text="Отсканируйте, код маркировки для получения информации по нему" />
             <View style={styles.messageContainer}>
-              <Text>{message}</Text>
+              <Text style={styles.messageContainerText}>{message}</Text>
             </View>
           </View>
         )}
@@ -163,7 +194,13 @@ const styles = StyleSheet.create({
   },
   messageContainer: {
     width: '100%',
-    height: '20%',
+    // height: '20%',
+    paddingTop: 25,
+  },
+  messageContainerText: {
+    fontSize: 20,
+    color: mastBlue,
+    textAlign: 'center',
   },
   scanInfo: {
     color: 'white',

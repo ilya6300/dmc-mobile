@@ -22,9 +22,7 @@ const Tasks = ({setHeaderVisible}) => {
   const getTasks = async () => {
     try {
       const oldTasks = tasks;
-      const res =
-        await apiRequest.getAllTasks(`size=${5}&number=${countPage}&where_filter=WHERE%20tasks.line%20is%20not%20null%20AND%20tasks.status%20in%20(6,%207)
-        `);
+      const res = await apiRequest.getAllTasks(countPage + 1);
       if (res.length === 0) {
         return;
       }
@@ -42,9 +40,11 @@ const Tasks = ({setHeaderVisible}) => {
   const onRefresh = async () => {
     try {
       setLoadingTasks(true);
-      getStartTasks();
       setCountPage(0);
-    } catch (e) {}
+      getStartTasks();
+    } catch (e) {
+      console.error(e);
+    }
     // finally {
     //   setTimeout(async () => {
     //     // await getTasks();
@@ -58,11 +58,11 @@ const Tasks = ({setHeaderVisible}) => {
 
   const getStartTasks = async () => {
     try {
-      const res =
-        await apiRequest.getAllTasks(`size=${5}&number=${0}&where_filter=WHERE%20tasks.line%20is%20not%20null%20AND%20tasks.status%20in%20(6,%207)
-      `);
+      const res = await apiRequest.getAllTasks(countPage);
       setTasks(res);
-      setCountPage(1);
+      // setTimeout(() => {
+      //   setCountPage(1);
+      // }, 200);
     } catch (e) {
       console.error(e);
     }
@@ -128,6 +128,7 @@ const Tasks = ({setHeaderVisible}) => {
         setAutoOpenTask={setAutoOpenTask}
         setSerialization={setSerialization}
         setTask={setTask}
+        dmHistory={dmHistory}
         setDmHistory={setDmHistory}
         setAutoFlag={setAutoFlag}
         openListTasks={openListTasks}

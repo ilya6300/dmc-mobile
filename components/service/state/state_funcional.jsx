@@ -29,6 +29,12 @@ class stateFuncional {
     },
     {
       id: 3,
+      name: 'Проверка агрегата',
+      event: 'agregationCheck',
+      start_active: false,
+    },
+    {
+      id: 4,
       name: 'Сбор агрегата',
       event: 'agregationNew',
       start_active: false,
@@ -37,6 +43,12 @@ class stateFuncional {
       id: 4,
       name: 'Изменение агрегата',
       event: 'agregationPatch',
+      start_active: false,
+    },
+    {
+      id: 4,
+      name: 'Отбраковка',
+      event: 'defect',
       start_active: false,
     },
     {

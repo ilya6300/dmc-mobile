@@ -10,17 +10,21 @@ export const req = axios.create({
 req.interceptors.request.use(config => {
   if (config.url !== 'dmc_db_version') {
     state.serverPing(true);
-    console.log('< ////// req.interceptors.request', config);
+    // console.log('< ////// req.interceptors.request', config);
   }
   return config;
 });
 
 req.interceptors.response.use(
   config => {
-    console.log('< ////// req.interceptors.response', config.config);
+    console.log('< ////// req.interceptors.response', config.config.url);
     state.setServerStatus(config.status);
     state.serverPing(false);
     state.setPingIndicator(true);
+    if (config.status === 200 && config.config.url === 'dmc_db_version') {
+      state.setErrorPing(false);
+      state.setParameters('audio_error', true);
+    }
     return config;
   },
   e => {
@@ -28,11 +32,17 @@ req.interceptors.response.use(
     if (axios.isAxiosError(e)) {
       const err = e.toJSON();
       if (err.status === 404) {
+        console.log(err);
         return;
       }
       if (e.code === 'ERR_NETWORK') {
         state.setPingIndicator(false);
-        audio_state.soundNoConnection();
+        console.log('err_network');
+        state.setErrorPing(true);
+        if (state.audio_error) {
+          audio_state.soundNoConnection();
+          state.setParameters('audio_error', false);
+        }
         state.setServerStatus(0);
         return state.visibleMessageServer(
           true,
@@ -63,7 +73,7 @@ reqAggr.interceptors.response.use(
     if (axios.isAxiosError(e)) {
       const err = e.toJSON();
       if (err.status === 404) {
-        return;
+        return state.visibleMessageServer(true, 'Объект не найден в БД');
       }
       if (e.code === 'ERR_NETWORK') {
         audio_state.soundNoConnection();

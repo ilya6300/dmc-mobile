@@ -1,4 +1,10 @@
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+} from 'react-native';
 import React from 'react';
 import state_funcional from '../service/state/state_funcional';
 import {MyText} from '../UI/MyText';
@@ -20,17 +26,19 @@ export const SelectStartPage = observer(({selectMenu}) => {
         {backgroundColor: !async_state.black_theme ? whiteBack : blackBack},
       ]}>
       <MyText style={styles.itemTitle}>Выберите стартовую страницу</MyText>
-      {state_funcional.collectionMenu.map(item => (
-        <TouchableOpacity
-          onPress={() => setPage(item)}
-          style={[
-            styles.itemContainer,
-            {backgroundColor: item.start_active ? mastBlue : '#b2b2b26b'},
-          ]}
-          key={item.id}>
-          <MyText style={styles.itemText}>{item.name}</MyText>
-        </TouchableOpacity>
-      ))}
+      <ScrollView style={styles.itemElemets}>
+        {state_funcional.collectionMenu.map(item => (
+          <TouchableOpacity
+            onPress={() => setPage(item)}
+            style={[
+              styles.itemContainer,
+              {backgroundColor: item.start_active ? mastBlue : '#b2b2b26b'},
+            ]}
+            key={item.id}>
+            <MyText style={styles.itemText}>{item.name}</MyText>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
     </View>
   );
 });
@@ -49,7 +57,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   itemTitle: {
-    position: 'absolute',
+    // position: 'absolute',
     top: 0,
     fontSize: 24,
     margin: 10,
@@ -57,5 +65,10 @@ const styles = StyleSheet.create({
   },
   itemText: {
     fontSize: 22,
+  },
+  itemElemets: {
+    height: '95%,',
+    width: '100%',
+    marginLeft: 12,
   },
 });

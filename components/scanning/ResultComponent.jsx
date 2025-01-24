@@ -1,8 +1,14 @@
 import {View, StyleSheet, ScrollView, Button} from 'react-native';
 import React from 'react';
 import {MyText} from '../UI/MyText';
+import {observer} from 'mobx-react-lite';
+import crptApi from '../service/api/crpt.api';
+import {LoaderBlueRow} from '../UI/LoaderBlueRow';
 
-export const ResultComponent = ({setModalInfo, result, setDMFlag}) => {
+export const ResultComponent = observer(({setModalInfo, result, setDMFlag}) => {
+  // useEffect(() => {
+  //   crptApi.getCrptStatus(result.code);
+  // }, []);
   const closeResultContainer = () => {
     setDMFlag(false);
     setModalInfo(false);
@@ -12,10 +18,13 @@ export const ResultComponent = ({setModalInfo, result, setDMFlag}) => {
       <ScrollView style={styles.infoContainer}>
         <MyText style={styles.textMargin}>Код маркировки: {result.code}</MyText>
         <MyText style={styles.textMargin}>GTIN: {result.gtin} </MyText>
+        <MyText style={styles.textMargin}>Агрегат: {result.aggregate} </MyText>
         <MyText style={styles.textMargin}>
           Продукция: {result.production}
         </MyText>
         <MyText style={styles.textMargin}>Статус: {result.status} </MyText>
+
+        <LoaderBlueRow />
         <MyText style={styles.textMargin}>
           Дата производства: {result.dateProduction}
         </MyText>
@@ -32,12 +41,11 @@ export const ResultComponent = ({setModalInfo, result, setDMFlag}) => {
         <MyText style={styles.textMargin}>
           Статус задания: {result.status_task}
         </MyText>
-        <MyText style={styles.textMargin}>Агрегат: {result.aggregate} </MyText>
       </ScrollView>
       <Button onPress={closeResultContainer} title="Закрыть" />
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   resultContainerScanning: {

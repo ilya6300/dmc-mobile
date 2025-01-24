@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   subMenu: {
     color: '#625e5ee0',
     fontSize: 16,
-    textAlign: 'right',
+    textAlign: 'center',
     width: '100%',
     marginBottom: 25,
   },

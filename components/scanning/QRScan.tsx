@@ -47,6 +47,7 @@ const QRScan = props => {
         if (String(codes[0].value) === history) {
           return;
         }
+        state.setParameters('dm', String(codes[0].value));
         setHistory(String(codes[0].value));
         let dm_id;
         if (String(codes[0].type) === 'data-matrix') {
@@ -72,7 +73,14 @@ const QRScan = props => {
                 (layoutCamDimesions.w / scanFrame.height),
               visible: true,
             });
-            dm_id = dm_id_fnc1.replace(/93.*/g, '');
+            if (!props.aggregat_check_print) {
+              dm_id = dm_id_fnc1.replace(/(93.*)|(91.*)|(92.*)/g, '');
+            }
+            const liderZeros = String(dm_id.match(/^00/));
+            console.log('liderZeros', liderZeros);
+            if (dm_id.length === 20 && liderZeros === null) {
+              dm_id = dm_id.replace(/^00/, '');
+            }
             if (codeCollections.includes(String(codes[0].value))) {
               props.scanFunc(dm_id, true);
               return state.writeScanMessage(
@@ -81,6 +89,7 @@ const QRScan = props => {
             } else {
               setCodeCollections([...codeCollections, String(codes[0].value)]);
             }
+
             props.scanFunc(dm_id);
           } catch (e) {
             console.log(e);

@@ -28,7 +28,9 @@ export const SwiftSettingComponent = props => {
   };
 
   return (
-    <TouchableOpacity onPress={toggleSwitch} style={styles.containerSwitch}>
+    <TouchableOpacity
+      onPress={toggleSwitch}
+      style={[styles.containerSwitch, props.style]}>
       <MyText style={styles.textSwift}>{props.name}</MyText>
       <Switch
         thumbColor={isEnabled ? '#2196f3' : '#f4f3f4'}
