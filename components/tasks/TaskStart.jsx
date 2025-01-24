@@ -41,11 +41,10 @@ export const TaskStart = ({
       const task = await apiRequest.getTask(dm.taskid);
       setTask(task);
       setAutoFlag(true);
-    } catch (e) {
-      console.error(e);
-    } finally {
       setAutoOpenTask(false);
       setSerialization(true);
+    } catch (e) {
+      console.error(e);
     }
   };
 

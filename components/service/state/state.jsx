@@ -1,6 +1,7 @@
 import apiRequest from '../api/api.request';
 import {Dimensions} from 'react-native';
 import {makeAutoObservable, runInAction} from 'mobx';
+import {error, tasksGreen} from '../../../style/var_style';
 
 class State {
   constructor() {
@@ -14,6 +15,9 @@ class State {
   status_task = 0;
   wDisplay = Dimensions.get('window').width;
   hDisplay = Dimensions.get('window').height;
+  pingName = '';
+  pingIndicator = '#929090e6';
+  pingBorder = '#6c6c6ce6';
 
   server_msg_modal = false;
   server_message = '';
@@ -27,6 +31,20 @@ class State {
   // setScanAllowed = boolean => {
   //   this.scan_allowed = boolean;
   // };
+
+  setPingIndicator = async ok => {
+    if (ok) {
+      console.log(1);
+      this.pingName = 'server ok!';
+      this.pingIndicator = tasksGreen;
+      this.pingBorder = tasksGreen;
+    } else {
+      console.log(2);
+      this.pingName = 'server error';
+      this.pingIndicator = error;
+      this.pingBorder = error;
+    }
+  };
 
   setLoadingPage = boolean => {
     this.loadingPage = boolean;

@@ -12,20 +12,23 @@ export const QueryTaskAgregation = observer(
     autoFlag,
     task,
     setLoadingPage,
+    setAutoFlag,
   }) => {
-    const yesAggr = () => {
+    const yesAggr = async () => {
       try {
-        setQuery(false);
         if (autoFlag) {
-          state_aggregation.createListAgrehate(autoScanBuffer);
-          // state_aggregation.addDMGroup({dm: autoScanBuffer, check: true});
-          setTimeout(() => {
-            setAggregationActive(true);
-          }, 300);
+          await state_aggregation.createListAgrehate(autoScanBuffer);
+          state_aggregation.addDMGroup({dm: autoScanBuffer, check: true});
+          // setTimeout(() => {
+          console.log('arregationActive');
+          setAggregationActive(true);
+          setLoadingPage(true);
+          setQuery(false);
+          setAutoFlag(false);
+          // }, 300);
         } else {
           state_aggregation.getInfoThisAggregate(task.taskid);
         }
-        setLoadingPage(true);
       } catch (e) {
         console.error('xxxxxxxxxxxxxx', e);
       }
@@ -35,6 +38,7 @@ export const QueryTaskAgregation = observer(
       setLoadingPage(true);
       setQuery(false);
       setAggregationActive(false);
+      setAutoFlag(false);
     };
 
     return (

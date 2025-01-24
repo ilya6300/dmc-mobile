@@ -22,6 +22,7 @@ import {QueryTaskAgregation} from '../scanning/QueryTaskAgregation';
 import state_aggregation from '../service/state/state_aggregation';
 import {ModalPrinting} from '../agregation/ModalPrinting';
 import {BackHandlerComponent} from '../UI/BackHandlerComponent';
+import {ModalExitSerialization} from '../UI/ModalExitSerialization';
 
 export const Serialization = observer(
   ({
@@ -38,6 +39,7 @@ export const Serialization = observer(
     // );
 
     const [query, setQuery] = useState(true);
+    const [queryClosed, setQueryClosed] = useState(false);
     const [arregationActive, setAggregationActive] = useState(false);
     const [modalPrinting, setModalPrinting] = useState(false);
     const [loadingPage, setLoadingPage] = useState(false);
@@ -51,7 +53,7 @@ export const Serialization = observer(
         state_aggregation.setTypeAggregation('serialization');
         hideNavigationBar();
         if (autoFlag) {
-          setAutoFlag(false);
+          // setAutoFlag(false);
           serialization(autoScanBuffer);
         }
       } catch (e) {
@@ -73,6 +75,7 @@ export const Serialization = observer(
     };
 
     const interruptTask = async () => {
+      setQueryClosed(true);
       await updateClosedTask(6);
     };
     const [clsBarcodeColor, setClsBarcodeColor] = useState(tasksGreen);
@@ -240,15 +243,15 @@ export const Serialization = observer(
                           ''
                             ? 'Упаковка'
                             : state_aggregation.aggregationCollection.aggr_name}
-                          :{' '}
+                          :
                         </MyText>
                       </View>
                       <View>
                         <MyText>
                           <MyText style={styles.taskSerializationTextAmount}>
                             {state_aggregation.aggregation_counter}
-                          </MyText>{' '}
-                          из{' '}
+                          </MyText>
+                          из
                           <MyText style={styles.taskSerializationTextAmount}>
                             {state_aggregation.aggregationCollection.size}
                           </MyText>
@@ -259,7 +262,7 @@ export const Serialization = observer(
                   <MyText>
                     <View>
                       <MyText style={styles.taskSerializationText}>
-                        собрано упаковок:{' '}
+                        собрано упаковок:
                       </MyText>
                     </View>
                     <View style={styles.taskSerializationTextAmount}>
@@ -297,10 +300,18 @@ export const Serialization = observer(
           autoFlag={autoFlag}
           task={task}
           setLoadingPage={setLoadingPage}
+          setAutoFlag={setAutoFlag}
         />
       );
     }
-
+    if (queryClosed) {
+      return (
+        <ModalExitSerialization
+          interruptTask={interruptTask}
+          setQueryClosed={setQueryClosed}
+        />
+      );
+    }
     if (loadingPage) {
       return (
         <View style={styles.containerSerialization}>
@@ -310,7 +321,10 @@ export const Serialization = observer(
               title="Завершить"
               color={tasksGreen}
             />
-            <Button onPress={interruptTask} title="   Прервать   " />
+            <Button
+              onPress={() => setQueryClosed(true)}
+              title="   Прервать   "
+            />
           </View>
           {loadingTasks ? (
             <View>
@@ -420,12 +434,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   containerSerializationVerification: {
-    // marginTop: 3,
-    // width: '50%',
     width: state.wDisplay / 2.2,
   },
   containerSerializationDefects: {
-    // width: '50%',
     width: state.wDisplay / 2.2,
     marginTop: 1,
   },

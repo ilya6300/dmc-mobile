@@ -6,7 +6,7 @@ import audio_state from '../state/audio_state';
 
 class apiRequest {
   testServer = async () => {
-    const res = await req(`dm/dm?dm_id=${'dm_id'}`, {timeout: 2000});
+    const res = await req('dmc_db_version', {timeout: 2000});
     return res.data.success;
   };
 
@@ -184,13 +184,14 @@ class apiRequest {
         state_aggregation.type_aggretion === 'new' &&
         res.parent_id !== null
       ) {
+        console.log('res 2 res 2');
         state.visibleMessageServer(
           true,
           `КМ ${res.unit_id} уже находится в агрегате.`,
         );
         return null;
       }
-      console.log('res 2 res 2', res);
+      console.log('res 3 res 3');
       return res;
     }
     // } catch (e) {
@@ -225,11 +226,14 @@ class apiRequest {
 
   tsdPrinting = async print => {
     try {
+      console.log('http://10.76.8.46:8033/api/v1/printing print', print);
       const res = await axios.post(
         `http://10.76.8.46:8033/api/v1/printing`,
         print,
       );
+      console.log('http://10.76.8.46:8033/api/v1/printing res', res);
     } catch (e) {
+      console.error('http://10.76.8.46:8033/api/v1/printing error', e);
       if (axios.isAxiosError(e)) {
         const err = e.toJSON();
         if (err.status === 404) {

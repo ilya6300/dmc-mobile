@@ -95,7 +95,8 @@ export const Setting = observer(({setAutoOpenSettings}) => {
   const storeData = async (name, value) => {
     try {
       await AsyncStorage.setItem(name, value);
-      async_state.server = await AsyncStorage.getItem(name);
+      console.log(name, value);
+      async_state[`${name}`] = await AsyncStorage.getItem(name);
     } catch (e) {
       console.log(e);
     } finally {

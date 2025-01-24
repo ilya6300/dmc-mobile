@@ -129,7 +129,7 @@ class StateAggregation {
       this.aggregationCollection.amount = resTask.amount;
       this.aggregationCollection.line = resTask.line.id;
       // console.log(this.aggregationCollection.group);
-      // console.log('$$$$$$$$$$', resTask);
+      console.log('$$$$$$$$$$', resTask);
 
       const resSize = await apiRequest.getAllTasks(
         `?size=1&number=0&tasks=${taskID}`,
@@ -142,16 +142,21 @@ class StateAggregation {
         resSize[0].dimensions[`${this.aggregationCollection.level}`] ===
         undefined
       ) {
+        console.log(1);
         console.log('resSize[0]', resSize[0].dimensions);
         state.visibleMessageServer(
           true,
           'Это последний уровень агегации, последующая сборка невозожна.',
         );
+        console.log(2);
+
         return null;
       }
       this.aggregationCollection.aggr_name =
         resSize[0].dimensions[`${this.aggregationCollection.level}`].name;
       if (resSize.length === 0) {
+        console.log(3);
+
         return null;
       }
       for (let key in resSize[0].dimensions) {
@@ -159,6 +164,7 @@ class StateAggregation {
           if (Number(key) === this.aggregationCollection.level) {
             this.aggregationCollection.size = resSize[0].dimensions[key].size;
           }
+          console.log(4);
         }
       }
       this.aggregationCollection.size =
@@ -364,14 +370,15 @@ class StateAggregation {
         lineID = line.aggregation_levels.find(l => l.level === count_lvl - 1);
       }
     }
-    // console.log(
-    //   ' * * * * * * * * * * * * * lineID * * * * * * * * * * *',
-    //   lineID,
-    // );
+    console.log(
+      ' * * * * * * * * * * * * * lineID * * * * * * * * * * *',
+      lineID,
+    );
     if (lineID) {
       let lang_printer = '';
       this.aggregationCollection.aggregation_components = lineID;
       const printer = lineID.printers[0];
+      console.log('<========= printer line ======>', printer);
       let template;
       const resTemplate = await this.getTemplate();
       if (resTemplate === null || resTemplate === undefined) {
@@ -406,6 +413,7 @@ class StateAggregation {
           printer_resolution: 300,
         },
       };
+      console.log('  $$$$$$$$$$ $$$$$$$$$$$$$', this.tasks, '$$$$$$$$$$$$$$');
       const gtin0Line = this.tasks.dimensions['0'].gtin;
       const regGtin = /^01/;
       const kigu = regGtin.test(gtin0Line);

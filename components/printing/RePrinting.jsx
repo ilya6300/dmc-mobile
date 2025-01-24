@@ -51,7 +51,13 @@ const RePrinting = observer(() => {
       state_aggregation.resetStructurListAggr();
       const resDm = await defineDM(dm_id);
       const task_dimensions = await apiRequest.getTask(resDm.dm.taskid);
-      //   console.log('* * * * * * * * * * *', resDm);
+      if (task_dimensions === undefined) {
+        return state.visibleMessageServer(
+          true,
+          'Задание удалено, повторная печать невозможна!',
+        );
+      }
+      console.log('* * * * * * * * * * *', resDm, task_dimensions);
       for (let key in task_dimensions.dimensions) {
         console.log('key item', task_dimensions.dimensions[key]);
         state_aggregation.updateStructureListAggr({

@@ -8,14 +8,19 @@ export const req = axios.create({
 });
 
 req.interceptors.request.use(config => {
-  state.serverPing(true);
+  if (config.url !== 'dmc_db_version') {
+    state.serverPing(true);
+    console.log('< ////// req.interceptors.request', config);
+  }
   return config;
 });
 
 req.interceptors.response.use(
   config => {
+    console.log('< ////// req.interceptors.response', config.config);
     state.setServerStatus(config.status);
     state.serverPing(false);
+    state.setPingIndicator(true);
     return config;
   },
   e => {
@@ -26,6 +31,7 @@ req.interceptors.response.use(
         return;
       }
       if (e.code === 'ERR_NETWORK') {
+        state.setPingIndicator(false);
         audio_state.soundNoConnection();
         state.setServerStatus(0);
         return state.visibleMessageServer(

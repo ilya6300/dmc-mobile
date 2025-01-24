@@ -56,10 +56,7 @@ export const ModalPrinting = observer(
         {state.printing_in_progress ? (
           <>
             <Image style={styles.imgPrinting} source={printingProgress} />
-            {/* <Button
-              onPress={() => console.log(state.printing_in_progress)}
-              title="Напечатать повторно"
-            /> */}
+            <Button onPress={repetPrinting} title="Напечатать повторно" />
           </>
         ) : (
           <>
