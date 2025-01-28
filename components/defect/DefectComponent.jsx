@@ -43,7 +43,7 @@ export const DefectComponent = () => {
     setDmValue(dm_id);
     let res = await apiRequest.dmInfo(dm_id);
     console.log('scanDefected', res);
-    if (JSON.stringify(res) !== '{}' || res !== undefined) {
+    if (JSON.stringify(res) !== '{}' && res !== undefined) {
       setDmDefected(true);
     } else {
       res = await apiRequest.getAggregationID(dm_id);

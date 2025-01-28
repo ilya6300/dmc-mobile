@@ -23,6 +23,8 @@ import state_aggregation from '../service/state/state_aggregation';
 import {ModalPrinting} from '../agregation/ModalPrinting';
 import {BackHandlerComponent} from '../UI/BackHandlerComponent';
 import {ModalExitSerialization} from '../UI/ModalExitSerialization';
+import PublicCss from '../../style/PublicCss';
+import {GrayInfo} from '../UI/GrayInfo';
 
 export const Serialization = observer(
   ({
@@ -40,6 +42,7 @@ export const Serialization = observer(
 
     const [query, setQuery] = useState(true);
     const [queryClosed, setQueryClosed] = useState(false);
+    const [closedModalFlag, setClosedModalFlag] = useState(false);
     const [arregationActive, setAggregationActive] = useState(false);
     // const [modalPrinting, setModalPrinting] = useState(false);
     const [loadingPage, setLoadingPage] = useState(false);
@@ -82,11 +85,10 @@ export const Serialization = observer(
       setHeaderVisible(true);
       apiRequest.updateTask(task.taskid, {status: statusNumber});
     };
-    const completeTask = async () => {
-      'completeTask completeTask';
-      await updateClosedTask(8);
-      setTaskDano(true);
-    };
+    // const completeTask = async () => {
+    // 'completeTask completeTask';
+    // setClosedModalFlag(true);
+    // };
 
     const interruptTask = async () => {
       setQueryClosed(true);
@@ -234,28 +236,28 @@ export const Serialization = observer(
         if (patch_res === 200) {
           scanSeccess();
           const completeTasks = async () => {
-            console.log(
-              task.amount,
-              state.count_verification,
-              async_state.auto_task_complite,
-              state_aggregation.modal_printer_flag,
-            );
+            // console.log(
+            //   task.amount,
+            //   state.count_verification,
+            //   async_state.auto_task_complite,
+            //   state_aggregation.modal_printer_flag,
+            // );
             if (task.amount === state.count_verification) {
               if (
                 async_state.auto_task_complite &&
                 !state_aggregation.modal_printer_flag
               ) {
-                console.log(
-                  async_state.auto_task_complite,
-                  // modalPrinting,
-                  state_aggregation.modal_printer_flag,
-                  'auto complete',
-                );
+                // console.log(
+                //   async_state.auto_task_complite,
+                //   // modalPrinting,
+                //   state_aggregation.modal_printer_flag,
+                //   'auto complete',
+                // );
                 state.visibleMessageServer(
                   true,
                   'Задание завершено автоматически!',
                 );
-                await completeTask();
+                await closedTasks();
               }
             }
           };
@@ -301,6 +303,33 @@ export const Serialization = observer(
         state.setScanAllowed(true);
         console.error(e);
       }
+    };
+
+    const closedTasks = async () => {
+      await updateClosedTask(8);
+      setTaskDano(true);
+    };
+
+    const ClosedModal = () => {
+      // if (task.amount === state.count_verification) {
+      return (
+        <View style={PublicCss.styles.modalContainer}>
+          {task.amount === state.count_verification ? (
+            <GrayInfo text="Задание полностью собрано, завершить?" />
+          ) : (
+            <GrayInfo text="Задание собрано не польностью, вы уверены , что хотите завершить его?" />
+          )}
+
+          <View style={PublicCss.styles.btnContainer}>
+            <Button onPress={closedTasks} title="   Завершить   " />
+            <Button
+              onPress={() => setClosedModalFlag(false)}
+              title="      Вернуться      "
+            />
+          </View>
+        </View>
+      );
+      // }
     };
 
     const SerialisationInfo = observer(() => {
@@ -406,6 +435,9 @@ export const Serialization = observer(
         />
       );
     }
+    if (closedModalFlag) {
+      return <ClosedModal />;
+    }
     if (queryClosed) {
       return (
         <ModalExitSerialization
@@ -419,7 +451,7 @@ export const Serialization = observer(
         <View style={styles.containerSerialization}>
           <View style={styles.buttonContainerSerialization}>
             <Button
-              onPress={completeTask}
+              onPress={() => setClosedModalFlag(true)}
               title="Завершить"
               color={tasksGreen}
             />

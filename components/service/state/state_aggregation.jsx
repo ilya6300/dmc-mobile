@@ -72,9 +72,12 @@ class StateAggregation {
     this.modal_printer_flag = boolean;
   };
 
-  setCompleteSizeAggregation = () => {
+  setCompleteSizeAggregation = async () => {
     this.aggregationCollection.complete_size_aggregat =
       this.aggregationCollection.complete_size_aggregat + 1;
+    // await apiRequest.upDateAggregationID(this.aggregationCollection.aggr_dm, {
+    //   number_in_task: this.aggregationCollection.complete_size_aggregat,
+    // });
   };
 
   resetCountAggr = () => {

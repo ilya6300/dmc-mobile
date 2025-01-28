@@ -234,12 +234,26 @@ class stateVariable {
 
     // Расчитать количество штучного количетсва в агрегате
     const allUnits = () => {
+      let thisLevel;
+      let count;
+      if (
+        state_aggregation.type_aggretion === 'new' &&
+        state_aggregation.type_aggretion === 'serialization'
+      ) {
+        thisLevel = state_aggregation.aggregationCollection.level - 1;
+        count = state_aggregation.aggregation_counter;
+      } else {
+        thisLevel = state_aggregation.aggregationCollection.level;
+        count = 1;
+      }
+
       console.log(
         'state_aggregation.aggregationCollection.dimensions',
         state_aggregation.aggregationCollection.dimensions,
+        thisLevel,
+        state_aggregation.aggregation_counter,
       );
-      let thisLevel = state_aggregation.aggregationCollection.level - 1;
-      let count = state_aggregation.aggregation_counter;
+
       while (thisLevel >= 0) {
         for (let key in state_aggregation.aggregationCollection.dimensions) {
           if (
@@ -268,14 +282,24 @@ class stateVariable {
     };
 
     const getCount = async () => {
-      const count = await apiRequest.getAggregationID(
-        state_aggregation.aggregationCollection.aggr_dm,
-      );
-      console.log('allunits ===', count.number_in_task);
-      if (count.number_in_task !== null) {
-        return count.number_in_task;
+      console.log('this.type_aggretdddion', state_aggregation.type_aggretion);
+      if (
+        state_aggregation.type_aggretion !== 'new' &&
+        state_aggregation.type_aggretion !== 'serialization'
+      ) {
+        const count = await apiRequest.getAggregationID(
+          state_aggregation.aggregationCollection.aggr_dm,
+        );
+        console.log('allunits ===', count.number_in_task);
+        if (count.number_in_task !== null) {
+          return count.number_in_task;
+        } else {
+          return '';
+        }
       } else {
-        return '';
+        return (
+          state_aggregation.aggregationCollection.complete_size_aggregat + 1
+        );
       }
     };
     // console.log(

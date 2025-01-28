@@ -311,7 +311,8 @@ class apiRequest {
         } else if (err.status === 422) {
           state.visibleMessageServer(
             false,
-            'Печать невозможна! Убедитесь, установлен ли у вас редактор этикеток DMC!',
+            // 'Печать невозможна! Убедитесь, установлен ли у вас редактор этикеток DMC!',
+            e.request._response.message,
           );
         } else if (err.message === 'Network Error') {
           state.visibleMessageServer(false, 'printing Network Error');
@@ -346,20 +347,28 @@ class apiRequest {
           emission_date: JSON.parse(date),
           status: 30,
           datetime: JSON.parse(date),
+          number_in_task:
+            state_aggregation.aggregationCollection.complete_size_aggregat,
         },
       );
       console.log('bbbbbbbbbbbbbbbbbpost', res);
       return res.status;
     } catch (e) {
+      console.log('eeeeeagreeee', e);
       if (axios.isAxiosError(e)) {
         console.log('postAggregation ****', e.response.status);
         errorPost = e.response.status;
       }
     } finally {
+      console.log('errorPost errorPost errorPost', errorPost);
       if (errorPost === 400) {
         const res = await this.patchAggregate(
           state_aggregation.aggregationCollection.aggr_dm,
-          {status: 30},
+          {
+            status: 30,
+            number_in_task:
+              state_aggregation.aggregationCollection.complete_size_aggregat,
+          },
         );
       }
     }
@@ -455,10 +464,63 @@ class apiRequest {
   getUnusedPrinters = async () => {
     try {
       const printers = await req('printers/?unused=true&size=100&number=0');
-      console.log('getUnusedPrinters', printers.data.data.response);
+      // console.log('getUnusedPrinters', printers.data.data.response);
       return printers.data.data.response;
     } catch (e) {
       console.log(error);
+    }
+  };
+
+  pingRePrinter = async () => {
+    try {
+      const printer = JSON.parse(async_state.printer_reprinting);
+      state.serverPing(true);
+      console.log('printeeeeeer', printer.type);
+      let lang_printer = '';
+      if (
+        printer.type !== 0 &&
+        printer.type !== 4 &&
+        printer.type !== 8 &&
+        printer.type !== 9
+      ) {
+        return state.visibleMessageServer(
+          true,
+          'Работа с данным принтером не поддерживается. В текущей версии реализована работа с TSC (tspl) и Godex (ezpl)',
+        );
+      } else if (printer.type === 4 || printer.type === 8) {
+        lang_printer = 'tspl';
+      } else if (printer.type === 0 || printer.type === 9) {
+        lang_printer = 'ezpl';
+      }
+      console.log(213123213213213);
+      const res = await axios.post(
+        `http://${async_state.server}:${async_state.port_print_station}/api/v1/trial_printing/ping`,
+        {
+          host: printer.host,
+          port: printer.port,
+          type_printer: lang_printer,
+        },
+      );
+      console.log('reeeeeeees', res.data);
+      if (res.data.success) {
+        if (res.data.data !== 'Готов к работе') {
+          state.visibleMessageServer(true, `Ошибка принтера. ${res.data.data}`);
+        } else {
+          state.visibleMessageServer(
+            true,
+            `Ответ от принтера. ${res.data.data}`,
+          );
+        }
+      }
+      return res.data.data;
+    } catch (e) {
+      console.error(e);
+      return state.visibleMessageServer(
+        true,
+        'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети',
+      );
+    } finally {
+      state.serverPing(false);
     }
   };
 }
