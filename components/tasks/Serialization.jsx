@@ -141,7 +141,7 @@ export const Serialization = observer(
           return;
         }
         useDM = [...useDM, dm_id];
-        if (state.count_verification >= task.amount) {
+        if (state.count_verification >= task.amount && !task.use_printed_dm) {
           state.setScanAllowed(true);
           return;
         }
@@ -242,7 +242,10 @@ export const Serialization = observer(
             //   async_state.auto_task_complite,
             //   state_aggregation.modal_printer_flag,
             // );
-            if (task.amount === state.count_verification) {
+            if (
+              task.amount === state.count_verification &&
+              !task.use_printed_dm
+            ) {
               if (
                 async_state.auto_task_complite &&
                 !state_aggregation.modal_printer_flag
