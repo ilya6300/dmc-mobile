@@ -31,7 +31,7 @@ export const SwiftSettingComponent = props => {
     <TouchableOpacity
       onPress={toggleSwitch}
       style={[styles.containerSwitch, props.style]}>
-      <MyText style={styles.textSwift}>{props.name}</MyText>
+      <MyText style={[styles.textSwift, props.styleText]}>{props.name}</MyText>
       <Switch
         thumbColor={isEnabled ? '#2196f3' : '#f4f3f4'}
         trackColor={isEnabled ? '#767577' : '#81b0ff'}

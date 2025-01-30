@@ -25,6 +25,7 @@ import {BackHandlerComponent} from '../UI/BackHandlerComponent';
 import {ModalExitSerialization} from '../UI/ModalExitSerialization';
 import PublicCss from '../../style/PublicCss';
 import {GrayInfo} from '../UI/GrayInfo';
+import {ModeAggregatePrinter} from '../agregation/ModeAggregatePrinter';
 
 export const Serialization = observer(
   ({
@@ -36,10 +37,6 @@ export const Serialization = observer(
     setTaskDano,
     setAutoFlag,
   }) => {
-    // const [couterVerification, setCouterVerification] = useState(
-    //   state.count_verification,
-    // );
-
     const [query, setQuery] = useState(true);
     const [queryClosed, setQueryClosed] = useState(false);
     const [closedModalFlag, setClosedModalFlag] = useState(false);
@@ -62,20 +59,9 @@ export const Serialization = observer(
         setQuery(false);
         setLoadingPage(true);
       }
+      state_aggregation.aggregationCollection.task = task.taskid;
+      console.log(task, 'effect task');
     }, []);
-
-    // useEffect(() => {
-    // console.log(' == task ==> ', task.use_printed_dm);
-
-    //   try {
-    //     if (autoFlag) {
-    //       // setAutoFlag(false);
-    //       serialization(autoScanBuffer);
-    //     }
-    //   } catch (e) {
-    //     console.error(e);
-    //   }
-    // }, []);
 
     const [loadingTasks, setLoadingTasks] = useState(false);
     const updateClosedTask = async statusNumber => {
@@ -85,10 +71,6 @@ export const Serialization = observer(
       setHeaderVisible(true);
       apiRequest.updateTask(task.taskid, {status: statusNumber});
     };
-    // const completeTask = async () => {
-    // 'completeTask completeTask';
-    // setClosedModalFlag(true);
-    // };
 
     const interruptTask = async () => {
       setQueryClosed(true);
@@ -107,35 +89,21 @@ export const Serialization = observer(
     };
     let useDM = [];
 
-    // const [blockInterval, setBlockInterval] = useState(false);
-
-    // useEffect(() => {
-    //   setTimeout(() => {
-    //     setBlockInterval(false);
-    //   }, 1000);
-    // }, [blockInterval]);
-
     const serialization = async (dm_id, dubleCam) => {
       try {
-        // setAutoFlag(false);
-        // setTimeout(() => setAutoFlag(false), 1500);
         if (useDM.includes(dm_id)) {
           state.setScanAllowed(true);
           return;
         }
-        console.log('serialization 1');
         if (arregationActive) {
           if (
             state_aggregation.aggregation_counter ===
             state_aggregation.aggregationCollection.size
           ) {
-            // setTimeout(() => {
             state.setScanAllowed(true);
-            // }, 1000);
             return;
           }
         }
-        console.log('serialization 2');
         if (state_aggregation.modal_printer_flag) {
           state.setScanAllowed(true);
           return;
@@ -147,15 +115,8 @@ export const Serialization = observer(
         }
         let dmScan = null;
         // Сценарий с типографскими КМ
-        //раскомментировать if (task.use_printed_dm)
         if (task.use_printed_dm) {
           const validateDM = String(dm_id.match(task.product.gtin));
-          console.log(
-            ' ===== validateDM =====>',
-            validateDM,
-            dm_id,
-            task.product.gtin,
-          );
           if (validateDM !== null) {
             const tail = String(state.dm.match(/.*/)).replace(//, '');
             const numberTail = Number(tail.match(/^\d\d/));
@@ -176,24 +137,20 @@ export const Serialization = observer(
               // dm_8005: 'string', сиги
               crpt_template_idx: task.product.crpt_template_idx,
               dm: dm_id, // убрать хвост
+              aggregate: null,
             };
             await apiRequest.postDM(dmScan);
-            console.log('tail tail tail', tail, state.dm, dmScan);
           }
-          //
         }
         if (dmScan === null) {
           dmScan = await apiRequest.dmInfo(dm_id);
         }
-        console.log(' ====== dmScan =====', dmScan);
         if (JSON.stringify(dmScan) === '{}' || dmScan === undefined) {
           if (!task.use_printed_dm) {
             state.setScanAllowed(true);
             return scanError(`КМ "${dm_id}" - отсутствует в базе!`);
           } else {
             const validateDM = dm_id.match(task.gtin);
-            console.log(' ===== validateDM =====>', validateDM);
-            // vali add
           }
         }
         if (dmScan.gtin !== task.product.gtin) {
@@ -202,9 +159,6 @@ export const Serialization = observer(
         }
         if (dmScan.taskid !== task.taskid && !task.use_printed_dm) {
           state.setScanAllowed(true);
-          // return scanError(
-          //   `КМ "${dm_id}" - привязан к заданию ${dmScan.taskid}`,
-          // );
         }
         if (dmScan.status === 30) {
           state.setScanAllowed(true);
@@ -226,22 +180,14 @@ export const Serialization = observer(
           taskid: task.taskid,
           status: 30,
         };
-        console.log('!state.scan_allowed =====>>>>', state.scan_allowed);
         if (!state.scan_allowed) {
           return;
         }
         state.setScanAllowed(false);
         const patch_res = await apiRequest.patchDM(dm_id, updateDM, 'verified');
-        console.log('patch_res', patch_res);
         if (patch_res === 200) {
           scanSeccess();
           const completeTasks = async () => {
-            // console.log(
-            //   task.amount,
-            //   state.count_verification,
-            //   async_state.auto_task_complite,
-            //   state_aggregation.modal_printer_flag,
-            // );
             if (
               task.amount === state.count_verification &&
               !task.use_printed_dm
@@ -250,12 +196,6 @@ export const Serialization = observer(
                 async_state.auto_task_complite &&
                 !state_aggregation.modal_printer_flag
               ) {
-                // console.log(
-                //   async_state.auto_task_complite,
-                //   // modalPrinting,
-                //   state_aggregation.modal_printer_flag,
-                //   'auto complete',
-                // );
                 state.visibleMessageServer(
                   true,
                   'Задание завершено автоматически!',
@@ -282,18 +222,14 @@ export const Serialization = observer(
                     state_aggregation.aggregationCollection.size !==
                   state_aggregation.aggregationCollection.complete_size_aggregat
                 ) {
-                  state_aggregation.printCodeAggregation();
+                  await state_aggregation.printCodeAggregation();
                 } else {
                   state_aggregation.setCompleteSizeAggregation();
-                  state_aggregation.printCodeAggregation();
+                  await state_aggregation.printCodeAggregation();
                   state_aggregation.resetCountAggr();
                 }
               }
             }
-            // console.log(
-            //   'state_aggregation.aggregationCollection',
-            //   state_aggregation.aggregationCollection.group,
-            // );
           } else {
             state.setScanAllowed(true);
             await completeTasks();
@@ -470,6 +406,12 @@ export const Serialization = observer(
           ) : (
             <></>
           )}
+          {arregationActive ? (
+            <ModeAggregatePrinter height={state.hDisplay * 0.6} />
+          ) : (
+            <></>
+          )}
+
           <View style={styles.containerSerializationTaskNumber}>
             <View style={{width: '50%', flexDirection: 'row'}}>
               <Text

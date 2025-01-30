@@ -111,8 +111,8 @@ const styles = StyleSheet.create({
     // height: '100%',
   },
   imgPrinting: {
-    width: 170,
-    height: 190,
+    width: 120,
+    height: 130,
     opacity: 0.3,
   },
   infoTextHeader: {

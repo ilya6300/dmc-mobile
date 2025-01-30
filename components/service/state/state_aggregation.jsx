@@ -121,6 +121,13 @@ class StateAggregation {
     ];
   };
 
+  removeDMGroup = async el => {
+    console.log(el, this.aggregationCollection.group);
+    this.aggregation_counter = this.aggregation_counter - 1;
+    return (this.aggregationCollection.group =
+      this.aggregationCollection.group.filter(dm => dm.dm !== el));
+  };
+
   getDimensions = async task => {
     this.resetStructurListAggr();
     for (let key in task.dimensions) {
@@ -164,6 +171,8 @@ class StateAggregation {
       this.aggregationCollection.dimensions = resTask.dimensions;
       this.aggregationCollection.beer_volume_ml =
         resTask.product.beer_volume_ml;
+      this.aggregationCollection.complete_size_aggregat =
+        resTask.aggregates[this.aggregationCollection.level].verified;
       if (
         resSize[0].dimensions[`${this.aggregationCollection.level}`] ===
         undefined
@@ -247,6 +256,7 @@ class StateAggregation {
 
       // this.aggregationCollection.level = resLevel.level; // Нельзя из за сериализации
       this.aggregationCollection.task = resLevel.taskid;
+
       if (this.type_aggretion !== 'new') {
         const res = await apiRequest.getAggregateList(agrid);
         if (res.length !== 0) {
@@ -336,7 +346,7 @@ class StateAggregation {
       let lang_printer = '';
       this.aggregationCollection.aggregation_components = lineID;
       let printer = null;
-      if (!reprinting) {
+      if (!reprinting && !async_state.printer_free) {
         printer = lineID.printers[0];
       } else {
         console.log(
@@ -446,14 +456,16 @@ class StateAggregation {
     try {
       state.setPrintingInProgress(true);
       const line = await this.getLine();
+      console.log(
+        'this.aggregationCollection printCodeAggregation',
+        this.aggregationCollection,
+      );
       if (line === 0) {
         console.log('dmc');
-        // console.log('codegen/dmc');
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc();
       } else if (line === 2) {
         console.log('sscc');
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrSscc();
-        // console.log('codegen/sscc');
       } else if (line === 9) {
         console.log('kigu');
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu();
@@ -464,8 +476,11 @@ class StateAggregation {
       );
       await state_variable.writeVariable();
       await apiRequest.tsdPrinting(this.aggregationCollection.printing_date);
+      await apiRequest.patchAggrCount({
+        verified: this.aggregationCollection.complete_size_aggregat + 1,
+      });
     } catch (e) {
-      console.error(e);
+      console.error('printCodeAggregation', e);
     } finally {
       if (async_state.control_print_aggregation) {
         console.log('Контролирую печать кода');
@@ -493,35 +508,6 @@ class StateAggregation {
           this.aggregationCollection.printing_date,
         );
         await state_variable.writeVariable();
-        // const printerState = JSON.parse(async_state.printer_reprinting);
-        // let lang_printer = '';
-        // if (
-        //   printerState.type !== 0 &&
-        //   printerState.type !== 4 &&
-        //   printerState.type !== 8 &&
-        //   printerState.type !== 9
-        // ) {
-        //   return state.visibleMessageServer(
-        //     true,
-        //     'Работа с данным принтером не поддерживается. В текущей версии реализована работа с TSC (tspl) и Godex (ezpl)',
-        //   );
-        // } else if (printerState.type === 4 || printerState.type === 8) {
-        //   lang_printer = 'tspl';
-        // } else if (printerState.type === 0 || printerState.type === 9) {
-        //   lang_printer = 'ezpl';
-        // }
-        // this.aggregationCollection.printing_date.setting_printer.type_printer =
-        //   lang_printer;
-        // this.aggregationCollection.printing_date.setting_printer.host =
-        //   printerState.host;
-        // this.aggregationCollection.printing_date.setting_printer.port =
-        //   printerState.port;
-        // this.aggregationCollection.printing_date.setting_printer.dpi =
-        //   printerState.dpi;
-        // console.log(
-        //   '==== ===== ====> ',
-        //   this.aggregationCollection.printing_date,
-        // );
         await apiRequest.tsdPrinting(this.aggregationCollection.printing_date);
       }, 1000);
     } catch (e) {

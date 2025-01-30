@@ -20,6 +20,9 @@ import {ProgressBarSeccess} from '../UI/ProgressBarSeccess';
 import {ModalPrinting} from './ModalPrinting';
 import {BackHandlerComponent} from '../UI/BackHandlerComponent';
 import checkDm from './check.dm';
+import {SwiftSettingComponent} from '../setting/SwiftSettingComponent';
+import {ListPrinters} from './ListPrinters';
+import {ModeAggregatePrinter} from './ModeAggregatePrinter';
 
 export const Agregation = observer(
   ({agrCode, setHeaderVisible, setAgregationNew}) => {
@@ -171,17 +174,13 @@ export const Agregation = observer(
               {state_aggregation.aggregationCollection.size}
             </MyText>
           </ProgressBarSeccess>
-          {state_aggregation.aggregationCollection.aggr_dm === '' ? (
-            <MyText style={styles.agregationText}>
-              Собрано "{state_aggregation.aggregationCollection.pack_name}"{' '}
-              {state_aggregation.aggregationCollection.complete_size_aggregat}{' '}
-              из{' '}
-              {state_aggregation.aggregationCollection.amount /
-                state_aggregation.aggregationCollection.size}
-            </MyText>
-          ) : (
-            <></>
-          )}
+
+          <MyText style={styles.agregationText}>
+            Собрано "{state_aggregation.aggregationCollection.pack_name}"{' '}
+            {state_aggregation.aggregationCollection.complete_size_aggregat} из{' '}
+            {state_aggregation.aggregationCollection.amount /
+              state_aggregation.aggregationCollection.size}
+          </MyText>
 
           <MyText style={{color: clsMsg}}>{message}</MyText>
           <ListChecAgrDm />
@@ -218,6 +217,7 @@ export const Agregation = observer(
                   <></>
                 )}
               </View>
+              <ModeAggregatePrinter height={state.hDisplay * 0.61} />
               {state_aggregation.aggregationCollection.aggr_gtin !== '' ? (
                 <Text
                   style={{color: !async_state.black_theme ? 'black' : 'white'}}>

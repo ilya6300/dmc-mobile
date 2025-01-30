@@ -109,6 +109,18 @@ class apiRequest {
     }
   };
 
+  patchAggrCount = async obj => {
+    try {
+      const res = await req.patch(
+        `/task_aggr_count_data/?taskid=${state_aggregation.aggregationCollection.task}&level=${state_aggregation.aggregationCollection.level}`,
+        obj,
+      );
+      console.log(res.data);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   postDM = async obj => {
     try {
       const res = await req.post('dm', obj);
@@ -287,11 +299,15 @@ class apiRequest {
   };
 
   codegenAggrKigu = async () => {
-    const res = await reqAggr.post(
-      `codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
-    );
-    console.log('codegenAggrKigu');
-    return res.data['data'].code;
+    try {
+      const res = await reqAggr.post(
+        `codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
+      );
+      console.log('codegenAggrKigu');
+      return res.data['data'].code;
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   tsdPrinting = async print => {
@@ -327,51 +343,90 @@ class apiRequest {
   };
 
   postAggregation = async () => {
-    let errorPost;
-    console.log('bbbbbbbbbbbbbbbbbbbbb', 1);
-    const dateZ = new Date();
-    const dateString = JSON.stringify(dateZ);
-    const date = dateString.replace(/.d*Z/g, '');
-    console.log(JSON.parse(date));
-    try {
-      console.log('bbbbbbbbbbbbbbbbbbbbb', 2);
-      const res = await axios.post(
-        `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
-        {
-          unit_id: state_aggregation.aggregationCollection.aggr_dm.replace(
-            /(93.*)|(91.*)|(92.*)/g,
-            '',
-          ),
-          level: state_aggregation.aggregationCollection.level,
-          taskid: state_aggregation.aggregationCollection.task,
-          emission_date: JSON.parse(date),
+    // let errorPost;
+    const aggr = state_aggregation.aggregationCollection.aggr_dm.replace(
+      /(93.*)|(91.*)|(92.*)/g,
+      '',
+    );
+    const checkAggrIDinBD = await this.getAggregationID(aggr);
+
+    if (checkAggrIDinBD) {
+      try {
+        const res = await this.patchAggregate(aggr, {
           status: 30,
-          datetime: JSON.parse(date),
           number_in_task:
             state_aggregation.aggregationCollection.complete_size_aggregat,
-        },
-      );
-      console.log('bbbbbbbbbbbbbbbbbpost', res);
-      return res.status;
-    } catch (e) {
-      console.log('eeeeeagreeee', e);
-      if (axios.isAxiosError(e)) {
-        console.log('postAggregation ****', e.response.status);
-        errorPost = e.response.status;
+        });
+        console.log(res, 'postAggregation res checkAggrIDinBD');
+      } catch (e) {
+        console.error(e);
       }
-    } finally {
-      console.log('errorPost errorPost errorPost', errorPost);
-      if (errorPost === 400) {
-        const res = await this.patchAggregate(
-          state_aggregation.aggregationCollection.aggr_dm,
+    } else {
+      try {
+        const dateZ = new Date();
+        const dateString = JSON.stringify(dateZ);
+        const date = dateString.replace(/.d*Z/g, '');
+        console.log(JSON.parse(date));
+        const res = await axios.post(
+          `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
           {
+            unit_id: aggr,
+            level: state_aggregation.aggregationCollection.level,
+            taskid: state_aggregation.aggregationCollection.task,
+            emission_date: JSON.parse(date),
             status: 30,
+            datetime: JSON.parse(date),
             number_in_task:
               state_aggregation.aggregationCollection.complete_size_aggregat,
           },
         );
+        console.log('bbbbbbbbbbbbbbbbbpost', res);
+      } catch (e) {
+        console.error(e);
       }
     }
+    // console.log('bbbbbbbbbbbbbbbbbbbbb', 1);
+    // const dateZ = new Date();
+    // const dateString = JSON.stringify(dateZ);
+    // const date = dateString.replace(/.d*Z/g, '');
+    // console.log(JSON.parse(date));
+    // try {
+    //   console.log('bbbbbbbbbbbbbbbbbbbbb', 2);
+    //   // const res = await axios.post(
+    //   //   `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
+    //   //   {
+    //   //     unit_id: aggr,
+    //   //     level: state_aggregation.aggregationCollection.level,
+    //   //     taskid: state_aggregation.aggregationCollection.task,
+    //   //     emission_date: JSON.parse(date),
+    //   //     status: 30,
+    //   //     datetime: JSON.parse(date),
+    //   //     number_in_task:
+    //   //       state_aggregation.aggregationCollection.complete_size_aggregat,
+    //   //   },
+    //   // );
+    //   // console.log('bbbbbbbbbbbbbbbbbpost', res);
+    //   return res.status;
+    // } catch (e) {
+    //   console.log('eeeeeagreeee', e);
+    //   if (axios.isAxiosError(e)) {
+    //     console.log('postAggregation ****', JSON.stringify(e));
+    //     errorPost = e.response.status;
+    //   }
+    // }
+    // finally {
+    //   console.log('errorPost errorPost errorPost', errorPost);
+    //   if (errorPost === 400) {
+    //     const res = await this.patchAggregate(
+    //       state_aggregation.aggregationCollection.aggr_dm,
+    //       {
+    //         status: 30,
+    //         number_in_task:
+    //           state_aggregation.aggregationCollection.complete_size_aggregat,
+    //       },
+    //     );
+    //   }
+    // }
   };
 
   patchAggregate = async (aggr_dm, data) => {

@@ -73,6 +73,7 @@ reqAggr.interceptors.response.use(
     if (axios.isAxiosError(e)) {
       const err = e.toJSON();
       if (err.status === 404) {
+        console.log('err 404', err);
         return state.visibleMessageServer(true, 'Объект не найден в БД');
       }
       if (e.code === 'ERR_NETWORK') {

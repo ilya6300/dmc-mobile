@@ -17,59 +17,60 @@ import apiRequest from '../service/api/api.request';
 import {observer} from 'mobx-react-lite';
 import {mastBlue, whiteBack} from '../../style/var_style';
 import {req} from '../service/api/api.config';
+import {ListPrinters} from '../agregation/ListPrinters';
 
 const RePrinting = observer(() => {
   const [defineVisible, setDefineVisible] = useState(false);
   const [dmState, setDmState] = useState(null);
-  const [listPrintersFlag, setlistPrintersFlag] = useState(false);
-  const [listPrinters, setListPrinters] = useState([]);
+  // const [listPrintersFlag, setlistPrintersFlag] = useState(false);
+  // const [listPrinters, setListPrinters] = useState([]);
   // const [dmID, setDmID] = useState(null);
 
-  const getListPrinter = async () => {
-    const res = await apiRequest.getUnusedPrinters();
-    console.log(res);
-    console.log(
-      'JSON.parse(async_state.prfffinter_reprinting)',
-      typeof async_state.printer_reprinting,
-    );
-    const printerStateID = res.find(
-      p => p.id === JSON.parse(async_state.printer_reprinting).id,
-    );
-    console.log(
-      'printerStateID ====',
-      printerStateID,
-      async_state.printer_reprinting,
-    );
-    if (!printerStateID) {
-      await async_state.getStoreData(
-        'printer_reprinting',
-        JSON.stringify({name: null}),
-      );
-      setlistPrintersFlag(true);
-    }
-    setListPrinters(res);
-  };
+  // const getListPrinter = async () => {
+  //   const res = await apiRequest.getUnusedPrinters();
+  //   console.log(res);
+  //   console.log(
+  //     'JSON.parse(async_state.prfffinter_reprinting)',
+  //     typeof async_state.printer_reprinting,
+  //   );
+  //   const printerStateID = res.find(
+  //     p => p.id === JSON.parse(async_state.printer_reprinting).id,
+  //   );
+  //   console.log(
+  //     'printerStateID ====',
+  //     printerStateID,
+  //     async_state.printer_reprinting,
+  //   );
+  //   if (!printerStateID) {
+  //     await async_state.getStoreData(
+  //       'printer_reprinting',
+  //       JSON.stringify({name: null}),
+  //     );
+  //     setlistPrintersFlag(true);
+  //   }
+  //   setListPrinters(res);
+  // };
 
-  const selectedPrinter = async e => {
-    // console.log('selectedPrinter', JSON.stringify(e));
-    await async_state.getStoreData('printer_reprinting', JSON.stringify(e));
-    setlistPrintersFlag(false);
-  };
+  // const selectedPrinter = async e => {
+  //   // console.log('selectedPrinter', JSON.stringify(e));
+  //   await async_state.getStoreData('printer_reprinting', JSON.stringify(e));
+  //   setlistPrintersFlag(false);
+  // };
 
-  useLayoutEffect(() => {
-    console.log(
-      'async_state.printer_reprinting sdsd',
-      typeof async_state.printer_reprinting,
-      // JSON.parse(async_state.printer_reprinting),
-    );
-    getListPrinter();
-    // const printerStateID =
-    if (async_state.printer_reprinting === '{"name":null}') {
-      // const p = JSON.parse(async_state.printer_reprinting);
-      // console.log('printer_reprinting', p, typeof p);
-      setlistPrintersFlag(true);
-    }
-  }, []);
+  // useLayoutEffect(() => {
+  //   console.log(
+  //     'async_state.printer_reprinting sdsd',
+  //     typeof async_state.printer_reprinting,
+  //     // JSON.parse(async_state.printer_reprinting),
+  //   );
+  //   getListPrinter();
+  //   // const printerStateID =
+  //   if (async_state.printer_reprinting === '{"name":null}') {
+  //     // const p = JSON.parse(async_state.printer_reprinting);
+  //     // console.log('printer_reprinting', p, typeof p);
+  //     setlistPrintersFlag(true);
+  //   }
+  // }, []);
 
   const defineDM = async dm_id => {
     //Определить вид КМ
@@ -201,13 +202,14 @@ const RePrinting = observer(() => {
     setDefineVisible(false);
   };
 
-  const testPrint = async () => {
-    await apiRequest.pingRePrinter();
-  };
+  // const testPrint = async () => {
+  //   await apiRequest.pingRePrinter();
+  // };
 
   return (
     <View>
-      <View>
+      <ListPrinters height={state.hDisplay * 0.75} />
+      {/* <View>
         {async_state.printer_reprinting === '{"name":null}' ? (
           <Text
             style={styles.namePrinter}
@@ -253,7 +255,7 @@ const RePrinting = observer(() => {
         </ScrollView>
       ) : (
         <></>
-      )}
+      )} */}
       {!defineVisible ? (
         <View style={styles.containerRe}>
           {async_state.scan_camera ? (

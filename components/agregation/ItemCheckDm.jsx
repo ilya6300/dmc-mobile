@@ -1,4 +1,11 @@
-import {Text, StyleSheet} from 'react-native';
+import {
+  Text,
+  StyleSheet,
+  Animated,
+  PanResponder,
+  View,
+  TouchableOpacity,
+} from 'react-native';
 import React from 'react';
 import {observer} from 'mobx-react-lite';
 import {error} from '../../style/var_style';
@@ -6,22 +13,62 @@ import async_state from '../service/state/async_state';
 import state_aggregation from '../service/state/state_aggregation';
 
 export const ItemCheckDm = observer(props => {
+  const transleteX = new Animated.Value(0);
+
+  const panResponder = PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderMove: (_, gestureState) => {
+      if (gestureState.dx < 0) {
+        transleteX.setValue(gestureState.dx);
+      }
+    },
+    onPanResponderRelease: (_, gestureState) => {
+      if (gestureState.dx < -50) {
+        console.log('Сдвиг!');
+        Animated.spring(transleteX, {
+          toValue: -100,
+          useNativeDriver: true,
+        }).start();
+      } else {
+        Animated.spring(transleteX, {
+          toValue: 0,
+          useNativeDriver: true,
+        }).start();
+      }
+    },
+  });
+
   return (
-    <Text
-      style={
-        !props.agrdm.check
-          ? styles.containerItemAgrDm
-          : !async_state.mode_scan_unit && props.agrdm.check
-          ? styles.containerItemAgrDmCheck
-          : async_state.mode_scan_unit &&
-            props.agrdm.check &&
-            !props.agrdm.new &&
-            state_aggregation.type_aggretion === 'patch'
-          ? styles.containerItemAgrDmErrorColor
-          : styles.containerItemAgrDmCheck
-      }>
-      {props.agrdm.dm}
-    </Text>
+    <View style={styles.itemContainer}>
+      <Animated.View
+        style={{
+          flex: 1,
+          transform: [{translateX: transleteX}],
+        }}>
+        <Text
+          {...panResponder.panHandlers}
+          style={
+            !props.agrdm.check
+              ? styles.containerItemAgrDm
+              : !async_state.mode_scan_unit && props.agrdm.check
+              ? styles.containerItemAgrDmCheck
+              : async_state.mode_scan_unit &&
+                props.agrdm.check &&
+                !props.agrdm.new &&
+                state_aggregation.type_aggretion === 'patch'
+              ? styles.containerItemAgrDmErrorColor
+              : styles.containerItemAgrDmCheck
+          }>
+          {props.agrdm.dm}
+        </Text>
+        <TouchableOpacity
+          onPress={() => state_aggregation.removeDMGroup(props.agrdm.dm)}
+          style={styles.btnDelete}>
+          <Text style={styles.btnDeleteText}>Удалить</Text>
+        </TouchableOpacity>
+      </Animated.View>
+    </View>
   );
 });
 
@@ -40,7 +87,6 @@ const styles = StyleSheet.create({
   containerItemAgrDmCheck: {
     backgroundColor: '#28ad0d96',
     borderColor: '#28ad0d96',
-
     borderWidth: 1,
     marginBottom: 2,
     paddingTop: 5,
@@ -59,5 +105,21 @@ const styles = StyleSheet.create({
     paddingLeft: 4,
     borderRadius: 3,
     color: 'white',
+  },
+  itemContainer: {
+    width: '100%',
+  },
+  btnDelete: {
+    position: 'absolute',
+    right: -100,
+    backgroundColor: 'red',
+    width: 85,
+    height: '95%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  btnDeleteText: {
+    color: 'white',
+    fontWeight: 'bold',
   },
 });
