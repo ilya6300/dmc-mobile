@@ -491,6 +491,10 @@ class apiRequest {
         const err = e.toJSON();
         console.error(err);
         console.error('message', err.message);
+        state.visibleMessageServer(
+          false,
+          `Ошибка от от сервера: ${err.message}. Настройки принтера: ${err.config.data}`,
+        );
         if (err.message === 'Network Error') {
           state.visibleMessageServer(
             false,
@@ -547,7 +551,6 @@ class apiRequest {
       } else if (printer.type === 0 || printer.type === 9) {
         lang_printer = 'ezpl';
       }
-      console.log(213123213213213);
       const res = await axios.post(
         `http://${async_state.server}:${async_state.port_print_station}/api/v1/trial_printing/ping`,
         {
@@ -556,7 +559,7 @@ class apiRequest {
           type_printer: lang_printer,
         },
       );
-      console.log('reeeeeeees', res.data);
+      console.log('reeeeeeees pingRePrinter', res.data);
       if (res.data.success) {
         if (res.data.data !== 'Готов к работе') {
           state.visibleMessageServer(true, `Ошибка принтера. ${res.data.data}`);
@@ -569,7 +572,7 @@ class apiRequest {
       }
       return res.data.data;
     } catch (e) {
-      console.error(e);
+      console.error('pingRePrinter', e);
       return state.visibleMessageServer(
         true,
         'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети',

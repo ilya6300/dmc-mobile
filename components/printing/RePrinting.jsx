@@ -202,60 +202,9 @@ const RePrinting = observer(() => {
     setDefineVisible(false);
   };
 
-  // const testPrint = async () => {
-  //   await apiRequest.pingRePrinter();
-  // };
-
   return (
     <View>
       <ListPrinters height={state.hDisplay * 0.75} />
-      {/* <View>
-        {async_state.printer_reprinting === '{"name":null}' ? (
-          <Text
-            style={styles.namePrinter}
-            onPress={() => setlistPrintersFlag(!listPrintersFlag)}>
-            Выберите принтер
-          </Text>
-        ) : (
-          <View style={styles.namePrintingContainer}>
-            <Text
-              style={styles.namePrinter}
-              onPress={() => setlistPrintersFlag(!listPrintersFlag)}>
-              Принтер:
-              {JSON.parse(async_state.printer_reprinting).name}
-            </Text>
-            <Text style={styles.namePrinter} onPress={testPrint}>
-              ТЕСТ
-            </Text>
-          </View>
-        )}
-      </View>
-      {listPrintersFlag ? (
-        <ScrollView>
-          {listPrinters.map(p => (
-            <Pressable
-              onPress={() => selectedPrinter(p)}
-              style={styles.listPrinterComponent}
-              key={p.id}>
-              <Text
-                style={[
-                  styles.listPrinterComponentText,
-                  styles.listPrinterComponentTextName,
-                ]}>
-                Имя: {p.name}
-              </Text>
-              <Text style={styles.listPrinterComponentText}>
-                host: {p.host}
-              </Text>
-              <Text style={styles.listPrinterComponentText}>
-                port: {p.port}
-              </Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-      ) : (
-        <></>
-      )} */}
       {!defineVisible ? (
         <View style={styles.containerRe}>
           {async_state.scan_camera ? (

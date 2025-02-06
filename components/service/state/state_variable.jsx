@@ -317,7 +317,7 @@ class stateVariable {
       state_aggregation.aggregationCollection.pack_name,
     );
     // package_size
-    this.checkVariable('package_size', getDimensions().size);
+    // this.checkVariable('package_size', getDimensions().size);
     // mandate
     this.checkVariable(
       'mandate',
