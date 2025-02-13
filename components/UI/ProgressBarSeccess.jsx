@@ -1,13 +1,11 @@
-import {View, Text} from 'react-native';
-import React, {useState} from 'react';
+import {View} from 'react-native';
+import React from 'react';
 import {tasksGreen} from '../../style/var_style';
 import state_aggregation from '../service/state/state_aggregation';
 import {observer} from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
 
 export const ProgressBarSeccess = observer(props => {
-  const [cell, setCell] = useState(props.cell);
-
   const calcUnits = () => {
     const unitCollection = state_aggregation.aggregationCollection.group.filter(
       dm => !dm.check || dm.new,
@@ -19,7 +17,7 @@ export const ProgressBarSeccess = observer(props => {
     <View
       style={{
         zIndex: 2,
-        width: '100%',
+        width: '100% !important',
         height: 30,
         borderColor: !async_state.black_theme ? '#00000030' : '#d6d6d6c7',
         borderWidth: 1,
@@ -29,14 +27,14 @@ export const ProgressBarSeccess = observer(props => {
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: 4,
-        overflow: 'hidden',
       }}>
       <View
         style={{
           width:
             !async_state.mode_scan_unit ||
             (async_state.mode_scan_unit &&
-              state_aggregation.type_aggretion !== 'patch')
+              state_aggregation.type_aggretion !== 'patch' &&
+              state_aggregation.type_aggretion !== 'speed')
               ? (100 / state_aggregation.aggregationCollection.size) *
                   state_aggregation.aggregation_counter +
                 '%'

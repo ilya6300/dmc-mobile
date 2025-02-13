@@ -20,7 +20,6 @@ export const DefectComponent = () => {
   };
 
   const defectedAggr = async (obj_dm, obj_aggr, boolean) => {
-    console.log(aggregate);
     if (aggregate.level === 0) {
       const listDM = await apiRequest.getAggregateList(aggregate.unit_id);
       listDM.forEach(async dm => {
@@ -42,7 +41,6 @@ export const DefectComponent = () => {
   const scanDefected = async dm_id => {
     setDmValue(dm_id);
     let res = await apiRequest.dmInfo(dm_id);
-    console.log('scanDefected', res);
     if (JSON.stringify(res) !== '{}' && res !== undefined) {
       setDmDefected(true);
     } else {
@@ -174,14 +172,12 @@ const styles = StyleSheet.create({
   },
   buttonContainerSerialization: {
     flexDirection: 'row',
-    // gap: 100,
     justifyContent: 'space-between',
   },
   defectContainer: {
     flex: 1,
     gap: 10,
     width: '100%',
-    // alignItems: 'center',
     justifyContent: 'center',
   },
 });

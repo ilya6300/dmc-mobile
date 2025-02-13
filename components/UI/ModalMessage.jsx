@@ -3,7 +3,6 @@ import React from 'react';
 import state from '../service/state/state';
 import {observer} from 'mobx-react-lite';
 import {error} from '../../style/var_style';
-import {MyText} from './MyText';
 
 export const ModalMessage = observer(() => {
   const closedModal = async () => {

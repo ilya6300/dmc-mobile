@@ -1,7 +1,7 @@
 import {StyleSheet, Text} from 'react-native';
 import React from 'react';
 import async_state from '../service/state/async_state';
-import {blackBack, whiteBack} from '../../style/var_style';
+import {whiteBack} from '../../style/var_style';
 
 export const GrayInfo = props => {
   return (

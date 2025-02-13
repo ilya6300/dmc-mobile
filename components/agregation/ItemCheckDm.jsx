@@ -19,13 +19,12 @@ export const ItemCheckDm = observer(props => {
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponder: () => true,
     onPanResponderMove: (_, gestureState) => {
-      if (gestureState.dx < 0) {
+      if (gestureState.dx < 0 && state_aggregation.type_aggretion === 'new') {
         transleteX.setValue(gestureState.dx);
       }
     },
     onPanResponderRelease: (_, gestureState) => {
-      if (gestureState.dx < -50) {
-        console.log('Сдвиг!');
+      if (gestureState.dx < -50 && state_aggregation.type_aggretion === 'new') {
         Animated.spring(transleteX, {
           toValue: -100,
           useNativeDriver: true,
@@ -49,7 +48,7 @@ export const ItemCheckDm = observer(props => {
         <Text
           {...panResponder.panHandlers}
           style={
-            !props.agrdm.check
+            !props.agrdm.check && !state_aggregation.type_aggretion === 'speed'
               ? styles.containerItemAgrDm
               : !async_state.mode_scan_unit && props.agrdm.check
               ? styles.containerItemAgrDmCheck

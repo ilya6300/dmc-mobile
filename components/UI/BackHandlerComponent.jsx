@@ -1,6 +1,5 @@
-import {View, Text, Alert, BackHandler, StyleSheet} from 'react-native';
+import {View, Text, BackHandler, StyleSheet} from 'react-native';
 import React, {useEffect, useState} from 'react';
-import state from '../service/state/state';
 
 export const BackHandlerComponent = () => {
   const [visibleMessage, setVisibleMessage] = useState(false);
@@ -39,7 +38,6 @@ const styles = StyleSheet.create({
     zIndex: 999,
     width: '100%',
     position: 'absolute',
-    // height: 40,
     bottom: 0,
     left: 0,
     backgroundColor: '#000000d6',

@@ -1,4 +1,4 @@
-import {View, StyleSheet, Button, Text, Image} from 'react-native';
+import {View, StyleSheet, Button, Text} from 'react-native';
 import React from 'react';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
@@ -18,7 +18,6 @@ export const TaskStart = ({
   dmHistory,
 }) => {
   const beginAutoSerialization = async dm_id => {
-    console.log(dm_id);
     let temp_history = dm_id;
     try {
       if (!state.scan_allowed) {
@@ -52,9 +51,6 @@ export const TaskStart = ({
           setSerialization(true);
         }, 500);
       }
-      console.log(dm.status);
-
-      // setTimeout(setAutoFlag(true), 500);
     } catch (e) {
       state.setScanAllowed(true);
       console.error(e);

@@ -1,4 +1,4 @@
-import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
+import {Image, Pressable, StyleSheet, View} from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {
   Camera,
@@ -25,7 +25,6 @@ const QRScan = props => {
   const {hasPermission, requestPermission} = useCameraPermission();
   const [reboot, setReboot] = useState(true);
   useEffect(() => {
-    console.log(layoutCamDimesions);
     requestPermission();
   }, [hasPermission]);
 
@@ -42,7 +41,6 @@ const QRScan = props => {
         return;
       }
       setScanFrame(frame);
-      console.log(codes[0]);
       try {
         if (String(codes[0].value) === history) {
           return;
@@ -77,7 +75,6 @@ const QRScan = props => {
               dm_id = dm_id_fnc1.replace(/(93.*)|(91.*)|(92.*)/g, '');
             }
             const liderZeros = String(dm_id.match(/^00/));
-            console.log('liderZeros', liderZeros);
             if (dm_id.length === 20 && liderZeros === null) {
               dm_id = dm_id.replace(/^00/, '');
             }
@@ -92,11 +89,11 @@ const QRScan = props => {
 
             props.scanFunc(dm_id);
           } catch (e) {
-            console.log(e);
+            console.error(e);
           }
         }
       } catch (e) {
-        console.log(e);
+        console.error(e);
       }
     },
   });
@@ -159,7 +156,6 @@ const QRScan = props => {
           onPressOut={rebootRequestCamOut}
           style={styles.rebootCam}>
           <Image style={styles.rebootIcon} source={rebootCamIcon} />
-          {/* <Text style={{color: 'red'}}>Cam</Text> */}
         </Pressable>
         {reboot ? (
           <>

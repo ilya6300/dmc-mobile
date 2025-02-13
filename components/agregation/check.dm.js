@@ -12,7 +12,6 @@ class checkDM {
     state.setScanAllowed(true);
     this.result.error = message;
     this.result.isError = true;
-    console.log('return this.result', this.result);
   };
 
   checkAggregation = async dm_id => {
@@ -22,13 +21,11 @@ class checkDM {
       isError: false,
     };
     this.result._dm = await apiRequest.dmInfo(dm_id);
-    console.log(this.result._dm, 'this.result._dm res');
     if (
       state_aggregation.aggregationCollection.level === 0 &&
       JSON.stringify(this.result._dm) !== '{}' &&
       this.result._dm !== undefined
     ) {
-      //   this.result._dm = await apiRequest.dmInfo(dm_id);r
       if (
         this.result._dm.gtin !== state_aggregation.aggregationCollection.gtin
       ) {
@@ -44,8 +41,6 @@ class checkDM {
         await this.updateResult(`КМ ${dm_id} не найдена в БД`);
         return this.result;
       }
-      console.log(this.result._dm, 'this.result._dm');
-
       if (
         state_aggregation.aggregationCollection.level - 1 !==
         this.result._dm.level

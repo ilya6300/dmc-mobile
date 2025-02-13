@@ -3,7 +3,6 @@ import React, {useLayoutEffect, useState} from 'react';
 import {error, mastBlue, tasksGreen} from '../../style/var_style';
 import {MyText} from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
-// import {GrayInfo} from '../UI/GrayInfo';
 import async_state from '../service/state/async_state';
 import {
   hideNavigationBar,
@@ -21,6 +20,7 @@ import {ModalLogicVerification} from '../UI/ModalLogicVerification';
 import state from '../service/state/state';
 import {ModeAgregationComponent} from './ModeAgregationComponent';
 import checkDm from './check.dm';
+import PublicCss from '../../style/PublicCss';
 
 export const AggregationPatch = observer(
   ({agrCode, setHeaderVisible, setAgregationPatch, setAgrCode}) => {
@@ -47,7 +47,6 @@ export const AggregationPatch = observer(
       setCollectionIsFinished(false);
       setHeaderVisible(true);
       setAgregationPatch(false);
-      // setAgrCode('');
       showNavigationBar();
     };
 
@@ -60,7 +59,6 @@ export const AggregationPatch = observer(
       const newDM = state_aggregation.aggregationCollection.group.find(
         dm => dm.new === true,
       );
-      console.log(newDM, 'newDM');
       if (
         state_aggregation.aggregation_counter !==
           state_aggregation.aggregationCollection.size ||
@@ -87,7 +85,6 @@ export const AggregationPatch = observer(
           newGroupDm,
           state_aggregation.aggregationCollection.aggr_gtin,
         );
-        // state_aggregation.printCodeAggregation();
         setDiscrepancyFinished(false);
         closedFinishedModal();
       } catch (e) {
@@ -192,7 +189,6 @@ export const AggregationPatch = observer(
     };
 
     const checkDM = async dm_id => {
-      console.log(0);
       if (dm_id === dubleAgregate) {
         return;
       }
@@ -240,7 +236,6 @@ export const AggregationPatch = observer(
       }
     };
     const responsHandler = async (res, dm_id) => {
-      console.log('checkDm.checkAggregation', res);
       if (!res.isError) {
         setMessage();
         scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
@@ -261,48 +256,6 @@ export const AggregationPatch = observer(
     const checkNewDM = async dm_id => {
       const res = await checkDm.checkAggregation(dm_id);
       await responsHandler(res, dm_id);
-      // const _dm = await apiRequest.dmInfo(dm_id);
-      // if (JSON.stringify(_dm) !== '{}') {
-      //   if (_dm.status === 50) {
-      //     return scanError(`КМ ${dm_id} помечена как брак`);
-      //   } else if (_dm.gtin !== state_aggregation.aggregationCollection.gtin) {
-      //     return scanError(`GTIN ${dm_id} не соответствует заданию!`);
-      //   } else if (_dm.aggregate !== null && _dm.aggregate !== '') {
-      //     console.log(_dm, '_dm.aggregate');
-      //     return scanError(`КМ ${dm_id} находится в другом агрегате!`);
-      //   } else {
-      //     setMessage();
-      //     scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-      //     state_aggregation.addDMGroup({dm: dm_id, check: true, new: true});
-      //   }
-      // } else {
-      //   try {
-      //     const _aggr = await apiRequest.getAggregationID(dm_id);
-      //     const task = await apiRequest.getTask(_aggr.taskid);
-      //     console.log(
-      //       task.product.gtin,
-      //       state_aggregation.aggregationCollection.gtin,
-      //     );
-      //     if (_aggr.status === 50) {
-      //       return scanError(`КМ ${dm_id} помечена как брак`);
-      //     } else if (
-      //       task.product.gtin !== state_aggregation.aggregationCollection.gtin
-      //     ) {
-      //       return scanError(
-      //         `GTIN ${task.product.barcode} не соответствует заданию!`,
-      //       );
-      //     } else if (_aggr.parent_id !== null && _aggr.parent_id !== '') {
-      //       console.log(_aggr, '_dm.aggregate');
-      //       return scanError(`КМ ${dm_id} находится в другом агрегате!`);
-      //     } else {
-      //       setMessage();
-      //       scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-      //       state_aggregation.addDMGroup({dm: dm_id, check: true, new: true});
-      //     }
-      //   } catch (e) {
-      //     console.error(e);
-      //   }
-      // }
     };
 
     if (discrepancyFinished) {
@@ -316,7 +269,6 @@ export const AggregationPatch = observer(
           ) : (
             <></>
           )}
-          {/* <GrayInfo text="При агрегирование отсканированы не все марки. Как закрыть агрегацию?" /> */}
           <View style={styles.infoContainer}>
             <MyText style={styles.infoText}>
               <Text style={{color: tasksGreen}}>Пересобрать</Text> - добавить
@@ -359,15 +311,12 @@ export const AggregationPatch = observer(
       );
     } else {
       return (
-        <View style={styles.containerAgregation}>
+        <View style={PublicCss.styles.containerAgregation}>
           <View style={styles.buttonContainerSerialization}>
             <Button color={tasksGreen} title="Действия" onPress={finished} />
             <Button title="   Выйти   " onPress={closedFinishedModal} />
           </View>
-          <ModeAgregationComponent
-            // modeScan={modeScan}
-            swiftModeAggr={swiftModeAggr}
-          />
+          <ModeAgregationComponent swiftModeAggr={swiftModeAggr} />
           <Text style={{color: !async_state.black_theme ? 'black' : 'white'}}>
             Агрегация {state_aggregation.aggregationCollection.aggr_gtin}.
             Задание
@@ -383,7 +332,6 @@ export const AggregationPatch = observer(
               / из {state_aggregation.aggregationCollection.size}
             </MyText>
           </ProgressBarSeccess>
-          {/* )} */}
 
           {async_state.scan_camera && !state_aggregation.modal_printer_flag ? (
             <>
@@ -423,7 +371,6 @@ const styles = StyleSheet.create({
   },
 
   agregateText: {
-    // backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
     padding: 5,
     borderRadius: 4,
   },
@@ -442,7 +389,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     justifyContent: 'space-between',
-    gap: 10,
   },
   infoText: {
     fontSize: 20,

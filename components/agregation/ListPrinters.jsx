@@ -3,7 +3,6 @@ import React, {useLayoutEffect, useState} from 'react';
 import async_state from '../service/state/async_state';
 import {mastBlue, whiteBack} from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
-import state from '../service/state/state';
 
 export const ListPrinters = props => {
   const styles = StyleSheet.create({
@@ -46,18 +45,8 @@ export const ListPrinters = props => {
 
   const getListPrinter = async () => {
     const res = await apiRequest.getUnusedPrinters();
-    console.log(res);
-    console.log(
-      'JSON.parse(async_state.prfffinter_reprinting)',
-      typeof async_state.printer_reprinting,
-    );
     const printerStateID = res.find(
       p => p.id === JSON.parse(async_state.printer_reprinting).id,
-    );
-    console.log(
-      'printerStateID ====',
-      printerStateID,
-      async_state.printer_reprinting,
     );
     if (!printerStateID) {
       await async_state.getStoreData(
@@ -70,22 +59,13 @@ export const ListPrinters = props => {
   };
 
   const selectedPrinter = async e => {
-    // console.log('selectedPrinter', JSON.stringify(e));
     await async_state.getStoreData('printer_reprinting', JSON.stringify(e));
     setlistPrintersFlag(false);
   };
 
   useLayoutEffect(() => {
-    console.log(
-      'async_state.printer_reprinting sdsd',
-      typeof async_state.printer_reprinting,
-      // JSON.parse(async_state.printer_reprinting),
-    );
     getListPrinter();
-    // const printerStateID =
     if (async_state.printer_reprinting === '{"name":null}') {
-      // const p = JSON.parse(async_state.printer_reprinting);
-      // console.log('printer_reprinting', p, typeof p);
       setlistPrintersFlag(true);
     }
   }, []);

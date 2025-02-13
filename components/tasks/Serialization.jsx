@@ -1,12 +1,5 @@
-import {
-  View,
-  Text,
-  Button,
-  StyleSheet,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
-import React, {useEffect, useLayoutEffect, useState} from 'react';
+import {View, Text, Button, StyleSheet, ActivityIndicator} from 'react-native';
+import React, {useEffect, useState} from 'react';
 import {hideNavigationBar} from 'react-native-navigation-bar-color';
 import {blackBack, error, tasksGreen, whiteBack} from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
@@ -14,7 +7,6 @@ import async_state from '../service/state/async_state';
 import QRScan from '../scanning/QRScan';
 import state from '../service/state/state';
 import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
-// import SoundPlayer from 'react-native-sound-player';
 import audio_state from '../service/state/audio_state';
 import {observer} from 'mobx-react-lite';
 import {MyText} from '../UI/MyText';
@@ -41,7 +33,6 @@ export const Serialization = observer(
     const [queryClosed, setQueryClosed] = useState(false);
     const [closedModalFlag, setClosedModalFlag] = useState(false);
     const [arregationActive, setAggregationActive] = useState(false);
-    // const [modalPrinting, setModalPrinting] = useState(false);
     const [loadingPage, setLoadingPage] = useState(false);
 
     useEffect(() => {
@@ -60,7 +51,6 @@ export const Serialization = observer(
         setLoadingPage(true);
       }
       state_aggregation.aggregationCollection.task = task.taskid;
-      console.log(task, 'effect task');
     }, []);
 
     const [loadingTasks, setLoadingTasks] = useState(false);
@@ -210,9 +200,7 @@ export const Serialization = observer(
             if (dmScan.aggregate !== null) {
               scanError(`КМ "${dm_id}" находится уже в другом агрегате`);
             } else {
-              // if (autoFlag) {
               state_aggregation.addDMGroup({dm: dm_id, check: true});
-              // }
               if (
                 state_aggregation.aggregation_counter ===
                 state_aggregation.aggregationCollection.size
@@ -250,7 +238,6 @@ export const Serialization = observer(
     };
 
     const ClosedModal = () => {
-      // if (task.amount === state.count_verification) {
       return (
         <View style={PublicCss.styles.modalContainer}>
           {task.amount === state.count_verification ? (
@@ -503,7 +490,6 @@ const styles = StyleSheet.create({
   containerSerializationName: {
     fontSize: 17,
     textAlign: 'center',
-    // color: 'white',
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
     padding: 5,
     borderRadius: 8,
@@ -525,9 +511,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   taskSerializationText: {
-    // color: 'white',
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
-    // padding: 5,
     borderRadius: 8,
     fontSize: 16,
   },
@@ -545,7 +529,6 @@ const styles = StyleSheet.create({
     fontSize: 55,
   },
   containerInfo: {
-    // flex: 1,
     height: '80%',
     justifyContent: 'space-between',
   },

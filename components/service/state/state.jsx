@@ -43,15 +43,11 @@ class State {
     this.error_ping = boolean;
     if (this.error_ping) {
       setTimeout(async () => {
-        console.log('false');
-        const ping = await apiRequest.testServer();
-        console.log(ping);
+        await apiRequest.testServer();
       }, 5000);
     } else {
       setTimeout(async () => {
-        console.log('true');
-        const ping = await apiRequest.testServer();
-        console.log(ping);
+        await apiRequest.testServer();
       }, 60000);
     }
   };
@@ -80,23 +76,6 @@ class State {
 
   setRePrinting = boolean => {
     this.re_printing = boolean;
-  };
-
-  animationLoadingLineBorder = async () => {
-    const taimer = setInterval(() => {
-      if (this.loading_border_server_ping < 97) {
-        runInAction(() => {
-          this.loading_border_server_ping = this.loading_border_server_ping + 3;
-        });
-      } else {
-        runInAction(() => {
-          this.loading_border_server_ping = 0;
-        });
-      }
-    }, 200);
-    setTimeout(() => {
-      clearTimeout(taimer);
-    }, 5000);
   };
 
   visibleMessageServer = async (boolean, message) => {

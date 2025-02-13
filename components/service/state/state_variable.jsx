@@ -3,13 +3,6 @@ import state_aggregation from './state_aggregation';
 
 class stateVariable {
   checkVariable = (variable, value) => {
-    console.log(
-      'checkVariable ===> ',
-      variable,
-      value,
-      state_aggregation.aggregationCollection.printing_date.template_str
-        .template,
-    );
     const regString = new RegExp(`{${variable}}`);
     if (
       state_aggregation.aggregationCollection.printing_date.template_str.template.match(
@@ -26,7 +19,6 @@ class stateVariable {
   };
 
   writeVariable = async () => {
-    console.log(state_aggregation.aggregationCollection);
     // Сокращает год до 2х знаков
     const createSDate = date => {
       const d = new Date(date).toLocaleDateString();
@@ -100,7 +92,6 @@ class stateVariable {
     const getWeight = async () => {
       let weight = 0;
       state_aggregation.aggregationCollection.group.forEach(dm => {
-        console.log(dm.dm);
         const tail = String(dm.dm.match(/93.*310\d{7}$/));
         if (tail !== 'null') {
           const weight_dm_virgule = String(tail.match(/\d{7}$/));
@@ -110,17 +101,8 @@ class stateVariable {
           const fractional = weight_dm.slice(0, 6 - virgule);
           const weight_unit = Number(integer + '.' + fractional);
           weight = weight + weight_unit;
-          console.log(
-            weight_dm,
-            virgule,
-            integer,
-            fractional,
-            weight_unit,
-            typeof weight_unit,
-          );
         }
       });
-      console.log('вес', String(weight).slice(0, 7));
       return String(weight).slice(0, 7);
     };
     // Вес 3103
@@ -144,34 +126,20 @@ class stateVariable {
           const zero = ''.padEnd(virgule, '0');
           const weight_gramm = weight_dm + zero;
           weight = weight + Number(weight_gramm);
-          console.log(weight_dm, virgule, zero);
         }
       });
-      console.log('вес граммы', weight);
       return weight;
     };
-    // Количество штучной продукции в агрегате
-    // const packageSizeUnits = async () => {
-    // if (state_aggregation.aggregationCollection.level === 1) {
-
-    // }
-    // };
     // EAN 13
     const generatorEAN13 = async () => {
       const weight_gramm = await getWeightGramm();
-      //   console.log('weight_gramm', String(weight_gramm).slice(-5));
       const ean13nocontroll =
-        '22' +
-        // state_aggregation.aggregationCollection.assortment_number.slice(-5)
-        '12054064' +
-        String(weight_gramm).slice(-5);
+        '22' + '12054064' + String(weight_gramm).slice(-5);
       const ean13nocontrollArray = ean13nocontroll.split('');
-      console.log('ean13nocontroll', ean13nocontroll, ean13nocontrollArray);
       let even = 0;
       let odd = 0;
       const calcEven = number => {
         even += Number(ean13nocontrollArray[number]);
-        console.log(number, ean13nocontrollArray[number]);
       };
       const calcOdd = number => {
         odd += Number(ean13nocontrollArray[number]);
@@ -192,14 +160,6 @@ class stateVariable {
         return Math.ceil(val / 10) * 10;
       }
       const control = MyRound10(odd + even * 3) - (odd + even * 3);
-      console.log(
-        odd,
-        even,
-        'сумма',
-        MyRound10(odd + even * 3),
-        odd + even * 3,
-        control,
-      );
       const ean13controll = ean13nocontroll + control;
       return ean13controll;
     };
@@ -216,9 +176,6 @@ class stateVariable {
           state_aggregation.aggregationCollection.dimensions.hasOwnProperty(key)
         ) {
           if (Number(key) === state_aggregation.aggregationCollection.level) {
-            // console.log(
-            //   state_aggregation.aggregationCollection.dimensions[key],
-            // );
             level.gtin =
               state_aggregation.aggregationCollection.dimensions[key].gtin;
             level.name =
@@ -228,7 +185,6 @@ class stateVariable {
           }
         }
       }
-      console.log(level);
       return level;
     };
 
@@ -246,14 +202,6 @@ class stateVariable {
         thisLevel = state_aggregation.aggregationCollection.level;
         count = 1;
       }
-
-      console.log(
-        'state_aggregation.aggregationCollection.dimensions',
-        state_aggregation.aggregationCollection.dimensions,
-        thisLevel,
-        state_aggregation.aggregation_counter,
-      );
-
       while (thisLevel >= 0) {
         for (let key in state_aggregation.aggregationCollection.dimensions) {
           if (
@@ -261,13 +209,6 @@ class stateVariable {
               key,
             )
           ) {
-            console.log(
-              'resSize[0].dimensions[key]',
-              state_aggregation.aggregationCollection.dimensions[key],
-              key,
-              Number(key),
-              thisLevel,
-            );
             if (Number(key) === thisLevel) {
               count =
                 count *
@@ -282,7 +223,6 @@ class stateVariable {
     };
 
     const getCount = async () => {
-      console.log('this.type_aggretdddion', state_aggregation.type_aggretion);
       if (
         state_aggregation.type_aggretion !== 'new' &&
         state_aggregation.type_aggretion !== 'serialization'
@@ -290,7 +230,6 @@ class stateVariable {
         const count = await apiRequest.getAggregationID(
           state_aggregation.aggregationCollection.aggr_dm,
         );
-        console.log('allunits ===', count.number_in_task);
         if (count.number_in_task !== null) {
           return count.number_in_task;
         } else {
@@ -302,10 +241,6 @@ class stateVariable {
         );
       }
     };
-    // console.log(
-    //   state_aggregation.aggregationCollection.level,
-    //   '===== > writeVariable =====>',
-    // );
     // barcode
     this.checkVariable(
       'barcode',
@@ -316,8 +251,6 @@ class stateVariable {
       'pack_name',
       state_aggregation.aggregationCollection.pack_name,
     );
-    // package_size
-    // this.checkVariable('package_size', getDimensions().size);
     // mandate
     this.checkVariable(
       'mandate',

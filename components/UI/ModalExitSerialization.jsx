@@ -1,7 +1,5 @@
-import {View, Text, StyleSheet, Button} from 'react-native';
+import {View, StyleSheet, Button} from 'react-native';
 import React from 'react';
-import async_state from '../service/state/async_state';
-import {blackBack, whiteBack} from '../../style/var_style';
 import {GrayInfo} from './GrayInfo';
 
 export const ModalExitSerialization = ({setQueryClosed, interruptTask}) => {

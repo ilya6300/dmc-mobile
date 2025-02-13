@@ -96,16 +96,14 @@ export const Setting = observer(({setAutoOpenSettings}) => {
   const storeData = async (name, value) => {
     try {
       await AsyncStorage.setItem(name, value);
-      console.log(name, value);
       async_state[`${name}`] = await AsyncStorage.getItem(name);
     } catch (e) {
-      console.log(e);
+      console.error(e);
     } finally {
       async_state.setUrlServer();
     }
   };
   const changeOptions = async e => {
-    console.log(e);
     setBodyInpt(e);
   };
 
@@ -173,6 +171,10 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                     ? 'Режим работы c отсканированными кодами'
                     : 'Режим работы с не отсканированными кодами'
                 }
+              />
+              <SwiftSettingComponent
+                async_name="check_modal_speed_aggr"
+                name="Контроль изменений при быстрой агрегации"
               />
               <SubMenuSetting body="Настройки приложения" />
               <MyText
@@ -249,17 +251,12 @@ const styles = StyleSheet.create({
   },
   myModal: {
     zIndex: 2,
-    // width: '100%',
-    // height: '100%',
     flex: 1,
     alignItems: 'center',
-    // justifyContent: 'center',
-    // backgroundColor: 'white',
   },
   inpCls: {
     borderBottomWidth: 1,
     borderStyle: 'solid',
-    // color: 'black',
     fontSize: 20,
     fontWeight: '600',
     color: mastBlue,
@@ -270,7 +267,6 @@ const styles = StyleSheet.create({
     paddingTop: 35,
     paddingLeft: 15,
     paddingRight: 15,
-    // backgroundColor: 'white',
     borderRadius: 12,
     marginTop: '15%',
     borderStyle: 'solid',

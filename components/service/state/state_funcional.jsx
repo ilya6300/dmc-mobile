@@ -10,7 +10,6 @@ class stateFuncional {
   start_page = '';
 
   setVisibleSelectFlag = boolean => {
-    console.log(1);
     this.visible_start_select = boolean;
   };
 
@@ -46,13 +45,19 @@ class stateFuncional {
       start_active: false,
     },
     {
-      id: 4,
+      id: 5,
+      name: 'Быстр. изм. агрегата',
+      event: 'agregationCheckSpeed',
+      start_active: false,
+    },
+    {
+      id: 6,
       name: 'Отбраковка',
       event: 'defect',
       start_active: false,
     },
     {
-      id: 5,
+      id: 7,
       name: 'Повтор печати',
       event: 'printing',
       start_active: false,
@@ -60,7 +65,6 @@ class stateFuncional {
   ];
 
   getStartPageList = async () => {
-    // console.log('1111111', await AsyncStorage.getItem('start_page'));
     if ((await AsyncStorage.getItem('start_page')) === null) {
       return this.setVisibleSelectFlag(true);
     }
@@ -83,7 +87,6 @@ class stateFuncional {
     });
     this.setVisibleSelectFlag(false);
     await AsyncStorage.setItem('start_page', e.event);
-    console.log('0000000', await AsyncStorage.getItem('start_page'));
   };
 }
 

@@ -20,25 +20,16 @@ import {ProgressBarSeccess} from '../UI/ProgressBarSeccess';
 import {ModalPrinting} from './ModalPrinting';
 import {BackHandlerComponent} from '../UI/BackHandlerComponent';
 import checkDm from './check.dm';
-import {SwiftSettingComponent} from '../setting/SwiftSettingComponent';
-import {ListPrinters} from './ListPrinters';
 import {ModeAggregatePrinter} from './ModeAggregatePrinter';
+import PublicCss from '../../style/PublicCss';
 
 export const Agregation = observer(
   ({agrCode, setHeaderVisible, setAgregationNew}) => {
-    // const [countCheck, setCountCheck] = useState(0);
-    // let count_aggr = 0;
     const [collectionIsFinished, setCollectionIsFinished] = useState(false);
     const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
-    // const [newDm, setNewDm] = useState(false);
-    // const [valueDM, setValueDM] = useState('');
     let valueDM = agrCode;
-    // const [duble, setDuble] = useState('');
-    // const [dubleAgregate, setDubleAgregate] = useState(agrCode);
     const [message, setMessage] = useState('');
     const [clsMsg, setClsMsg] = useState('');
-    // const [modalPrinterFlag, setModalPrinterFlag] = useState(false);
-    // const [countAggregation, setCountAggregation] = useState(0);
 
     const scanSeccess = messages => {
       audio_state.soundSeccess();
@@ -53,7 +44,6 @@ export const Agregation = observer(
     };
 
     const responsHandler = async (res, dm_id) => {
-      console.log('checkDm.checkAggregation', res);
       if (!res.isError) {
         setMessage();
         scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
@@ -96,7 +86,6 @@ export const Agregation = observer(
       }
       if (dmID) {
         if (dmID.check) {
-          console.log(dmID);
           state.setScanAllowed(true);
           return scanError(`КМ ${dm_id} уже в списке!`);
         }
@@ -106,22 +95,6 @@ export const Agregation = observer(
       try {
         const res = await checkDm.checkAggregation(dm_id);
         await responsHandler(res, dm_id);
-        // console.log('checkDm.checkAggregation', res);
-        // if (!res.isError) {
-        //   setMessage();
-        //   scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-        //   state_aggregation.addDMGroup({dm: dm_id, check: true, new: true});
-        //   state.setScanAllowed(true);
-
-        //   if (
-        //     state_aggregation.aggregation_counter ===
-        //     state_aggregation.aggregationCollection.size
-        //   ) {
-        //     completeAggrigate();
-        //   }
-        // } else {
-        //   return scanError(`${res.error}`);
-        // }
       } catch (e) {
         console.error(e);
       }
@@ -133,7 +106,6 @@ export const Agregation = observer(
       setCollectionIsFinished(false);
       setHeaderVisible(true);
       setAgregationNew(false);
-      // setAgrCode('');
       showNavigationBar();
     };
 
@@ -158,7 +130,6 @@ export const Agregation = observer(
       try {
         state_aggregation.printCodeAggregation();
         setDiscrepancyFinished(false);
-        // closedFinishedModal();
       } catch (e) {
         console.error(e);
       }
@@ -190,18 +161,16 @@ export const Agregation = observer(
 
     if (!collectionIsFinished && !discrepancyFinished) {
       return (
-        <View style={styles.containerAgregation}>
+        <View style={PublicCss.styles.containerAgregation}>
           <View style={styles.buttonContainerSerialization}>
             <Button color={tasksGreen} title="Завершить" onPress={finished} />
             <Button title="   Прервать   " onPress={closedFinishedModal} />
           </View>
+          <ModeAggregatePrinter height={state.hDisplay * 0.61} />
           {state_aggregation.modal_printer_flag ? (
-            <ModalPrinting
-              nextAggregationFunc={nextAggregationFunc}
-              // setModalPrinterFlag={setModalPrinterFlag}
-            />
+            <ModalPrinting nextAggregationFunc={nextAggregationFunc} />
           ) : (
-            <>
+            <View>
               <View>
                 {state_aggregation.aggregationCollection.printing_date !==
                 null ? (
@@ -217,7 +186,6 @@ export const Agregation = observer(
                   <></>
                 )}
               </View>
-              <ModeAggregatePrinter height={state.hDisplay * 0.61} />
               {state_aggregation.aggregationCollection.aggr_gtin !== '' ? (
                 <Text
                   style={{color: !async_state.black_theme ? 'black' : 'white'}}>
@@ -254,7 +222,7 @@ export const Agregation = observer(
                   <AgregateInfo />
                 </View>
               )}
-            </>
+            </View>
           )}
         </View>
       );
@@ -273,7 +241,6 @@ export const Agregation = observer(
     if (discrepancyFinished) {
       return (
         <View style={styles.containerAgregationFinished}>
-          {/* <GrayInfo text="При агрегирование отсканированы не все марки. Как закрыть агрегацию?" /> */}
           <View style={styles.infoContainer}>
             {state_aggregation.aggregation_counter !==
             state_aggregation.aggregationCollection.size ? (
@@ -314,8 +281,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
   containerAgregation: {
-    // marginTop: '15%',
-    // flex: 1,
     width: '100%',
     height: '100%',
     alignItems: 'center',
@@ -324,11 +289,6 @@ const styles = StyleSheet.create({
   containerAgregateInfo: {
     height: '100%',
   },
-  // camContainer: {
-  //   height: '50%',
-  //   width: '100%',
-  //   alignItems: 'center',
-  // },
   buttonContainerSerialization: {
     flexDirection: 'row',
     width: '100%',
@@ -341,15 +301,12 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   agregateText: {
-    // backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
     padding: 5,
     borderRadius: 4,
   },
   subContainerBtn: {
     width: '100%',
-    // margin: 5,
     display: 'flex',
-    // gap: 1,
     justifyContent: 'space-between',
     flexDirection: 'row',
   },

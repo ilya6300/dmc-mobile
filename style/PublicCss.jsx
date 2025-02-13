@@ -1,4 +1,6 @@
 import {StyleSheet} from 'react-native';
+import state from '../components/service/state/state';
+import async_state from '../components/service/state/async_state';
 
 class PublicCss {
   styles = StyleSheet.create({
@@ -13,6 +15,25 @@ class PublicCss {
       width: '100%',
       flexDirection: 'row',
       justifyContent: 'space-evenly',
+    },
+    containerAgregation: {
+      width: '100%',
+      height: '100%',
+      // alignItems: 'center',
+      gap: 10,
+    },
+    modalContainerTop: {
+      position: 'absolute',
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 50,
+      zIndex: 99,
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: async_state.black_theme ? 'black' : 'white',
     },
   });
 }

@@ -1,23 +1,14 @@
 import React, {useEffect, useState} from 'react';
 import DMInfo from './components/scanning/DMInfo';
 import {Setting} from './components/setting/Setting';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {ConteinerApp} from './components/ConteinerApp';
 import {Menu} from './components/menu/Menu';
 import Tasks from './components/tasks/Tasks';
 import async_state from './components/service/state/async_state';
 import {AgregationStart} from './components/agregation/AgregationStart';
 import state from './components/service/state/state';
-import {
-  Appearance,
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {Image, StyleSheet, View} from 'react-native';
 import logo_load from './android/app/src/icons/logo.jpg';
-import {AutoPatch} from './components/service/service_components/AutoPatch';
 import RePrinting from './components/printing/RePrinting';
 import state_aggregation from './components/service/state/state_aggregation';
 import state_funcional from './components/service/state/state_funcional';
@@ -36,14 +27,6 @@ const App = observer(() => {
   const [agregationFlag, setAgregationFlag] = useState(false);
   const [defectFlag, setDefectFlag] = useState(false);
   const [printing, setPrinting] = useState(false);
-  // const [autoOpenSettings, setAutoOpenSettings] = useState(false);
-
-  // useEffect(() => {
-  //   selectMenu('setting');
-  //   setAutoOpenSettings(false);
-  // }, [autoOpenSettings]);
-
-  // const [startCollection, setStartCollection] = useState(null);
 
   const getStartPage = async () => {
     try {
@@ -57,7 +40,7 @@ const App = observer(() => {
         }
       }, 200);
     } catch (e) {
-      console.log(e);
+      console.error(e);
     }
   };
 
@@ -65,17 +48,11 @@ const App = observer(() => {
     getStore();
   }, []);
 
-  // const [blackTheme, setBlackTheme] = useState();
-  // const chekBlackTheme = async () => {};
-
-  // const colortheme = Appearance.getColorScheme();
-
   const [loaded, setLoaded] = useState(false);
 
   const checkLoad = () => {
     try {
       const loadId = setInterval(() => {
-        console.log('state.loaded ===> ', async_state._loaded);
         getStartPage();
         if (async_state._loaded === true) {
           setLoaded(true);
@@ -106,7 +83,6 @@ const App = observer(() => {
   };
 
   const selectMenu = e => {
-    console.log('э2323232322', e);
     state_aggregation.setTypeAggregation('');
     if (e.event === 'info') {
       movePage(true, false, false, false, false, false, 'Информация по коду');
@@ -125,7 +101,6 @@ const App = observer(() => {
     }
     if (e.event === 'printing') {
       movePage(false, false, false, false, true, false, 'Повтор печати');
-      console.log('Повтор печати');
     }
     if (e.event === 'agregationExit') {
       return setAggregateMenu(false);
@@ -143,6 +118,11 @@ const App = observer(() => {
     if (e.event === 'agregationCheck') {
       movePage(false, false, false, true, false, false, 'Проверить агрегат');
       state_aggregation.setTypeAggregation('check');
+      setAggregateMenu(false);
+    }
+    if (e.event === 'agregationCheckSpeed') {
+      movePage(false, false, false, true, false, false, 'Быстрое изменение');
+      state_aggregation.setTypeAggregation('speed');
       setAggregateMenu(false);
     }
     setMenu(false);
@@ -168,7 +148,6 @@ const App = observer(() => {
   } else if (loaded && !state_funcional.visible_start_select) {
     return (
       <View style={styles.loadContainer}>
-        {/* <AutoPatch /> */}
         <ConteinerApp
           name={location}
           onPress={handlerMenu}
@@ -179,13 +158,7 @@ const App = observer(() => {
           ) : (
             <></>
           )}
-          {settings ? (
-            <Setting
-            // setAutoOpenSettings={setAutoOpenSettings}
-            />
-          ) : (
-            <></>
-          )}
+          {settings ? <Setting /> : <></>}
           {infoDM ? <DMInfo /> : <></>}
           {tasksFlag ? <Tasks setHeaderVisible={setHeaderVisible} /> : <></>}
           {printing ? <RePrinting /> : <></>}

@@ -1,7 +1,6 @@
-import {View, StyleSheet} from 'react-native';
+import {View, StyleSheet, Text} from 'react-native';
 import React, {useEffect, useLayoutEffect, useState} from 'react';
 import {mastBlue} from '../../style/var_style';
-import state from '../service/state/state';
 import {MyText} from './MyText';
 import crptApi from '../service/api/crpt.api';
 
@@ -17,7 +16,6 @@ export const LoaderBlueRow = ({dm}) => {
         clearInterval(timerLoader);
       }
       if (widthLine < 100) {
-        console.log(widthLine);
         widthLine++;
       } else {
         widthLine = 0;
@@ -30,12 +28,10 @@ export const LoaderBlueRow = ({dm}) => {
   const styles = StyleSheet.create({
     containerCRPT: {
       flexDirection: 'row',
-      // justifyContent: 'center',
       alignItems: 'center',
       gap: 10,
     },
     containerLine: {
-      // backgroundColor: mastBlue,
       height: 5,
       width: '50%',
       position: 'relative',
@@ -44,7 +40,6 @@ export const LoaderBlueRow = ({dm}) => {
       backgroundColor: mastBlue,
       height: 5,
       width: `${width}%`,
-      // width: '100%',
     },
   });
 
@@ -52,7 +47,8 @@ export const LoaderBlueRow = ({dm}) => {
     <View style={styles.containerCRPT}>
       {crptApi.crpt_status !== '' ? (
         <MyText style={styles.textMargin}>
-          Статус ЦРПТ: {crptApi.crpt_status}
+          Статус ЦРПТ:
+          <Text style={styles.textResult}>{crptApi.crpt_status}</Text>
         </MyText>
       ) : (
         <View style={styles.containerLine}>

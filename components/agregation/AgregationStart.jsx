@@ -9,14 +9,15 @@ import async_state from '../service/state/async_state';
 import {observer} from 'mobx-react-lite';
 import state_aggregation from '../service/state/state_aggregation';
 import {AggregationPatch} from './AggregationPatch';
-import {MyText} from '../UI/MyText';
 import {AggregationCheck} from './AggregationCheck';
 import apiRequest from '../service/api/api.request';
+import {AgregationSpeed} from './AgregationSpeed';
 
 export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
   const [agregationNew, setAgregationNew] = useState(false);
   const [agregationPatch, setAgregationPatch] = useState(false);
   const [agregationCheck, setAgregationCheck] = useState(false);
+  const [_agregationSpeed, setAgregationSpeed] = useState(false);
   const [agrCode, setAgrCode] = useState('');
 
   const openAgregation = async dm_id => {
@@ -32,7 +33,6 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
     if (state.server_status !== 200) {
       return;
     }
-    console.log('res agr', res);
     if (res === null) {
       return;
     }
@@ -43,9 +43,9 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
       setAgregationPatch(false);
       setAgregationNew(true);
       setAgregationCheck(false);
+      setAgregationSpeed(false);
     } else if (state_aggregation.type_aggretion === 'patch') {
       const chekAggregate = await apiRequest.dmInfo(dm_id);
-      console.log('chekAggregate chekAggregate', chekAggregate);
       if (
         JSON.stringify(chekAggregate) !== '{}' &&
         chekAggregate !== undefined
@@ -58,9 +58,24 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
       setAgregationNew(false);
       setAgregationPatch(true);
       setAgregationCheck(false);
+      setAgregationSpeed(false);
+    } else if (state_aggregation.type_aggretion === 'speed') {
+      const chekAggregate = await apiRequest.dmInfo(dm_id);
+      if (
+        JSON.stringify(chekAggregate) !== '{}' &&
+        chekAggregate !== undefined
+      ) {
+        return state.visibleMessageServer(
+          true,
+          'Отсканированный код, не является кодом агрегата',
+        );
+      }
+      setAgregationNew(false);
+      setAgregationPatch(false);
+      setAgregationCheck(false);
+      setAgregationSpeed(true);
     } else {
       const chekAggregate = await apiRequest.dmInfo(dm_id);
-      console.log('chekAggregate chekAggregate', chekAggregate);
       if (
         JSON.stringify(chekAggregate) !== '{}' &&
         chekAggregate !== undefined
@@ -73,6 +88,7 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
       setAgregationNew(false);
       setAgregationPatch(false);
       setAgregationCheck(true);
+      setAgregationSpeed(false);
     }
   };
   useEffect(() => {
@@ -86,9 +102,17 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
     if (state_aggregation.type_aggretion === 'check') {
       setLocation('Проверить агрегат');
     }
+    if (state_aggregation.type_aggretion === 'speed') {
+      setLocation('Быстрое изменение');
+    }
   }, []);
 
-  if (!agregationNew && !agregationPatch && !agregationCheck) {
+  if (
+    !agregationNew &&
+    !agregationPatch &&
+    !agregationCheck &&
+    !_agregationSpeed
+  ) {
     return (
       <View style={styles.containerAgregation}>
         {async_state.scan_camera ? (
@@ -102,10 +126,21 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
                 Отсканируйте код агрегата, чтобы изменить уже существующий
                 состав (Отбраковать, изьять, добавить).
               </Text>
+            ) : state_aggregation.type_aggretion === 'speed' ? (
+              <View>
+                <Text style={styles.infoText}>
+                  Отсканируйте код агрегата, чтобы изменить уже существующий
+                  состав (Отбраковать, изьять, добавить).
+                </Text>
+                <Text style={styles.infoText}>
+                  Быстрый режим позволяет изменять состав, мгновенно отсанировав
+                  код
+                </Text>
+              </View>
             ) : (
-              <MyText>
+              <Text style={styles.infoText}>
                 Отсканируйте код агрегата, чтобы проверить этот агрегат
-              </MyText>
+              </Text>
             )}
           </QRScan>
         ) : (
@@ -118,6 +153,14 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
                 text="Отсканируйте код агрегата, чтобы изменить уже существующий
                 состав (Отбраковать, изьять, добавить)."
               />
+            ) : state_aggregation.type_aggretion === 'speed' ? (
+              <View style={{gap: 20}}>
+                <GrayInfo
+                  text="Отсканируйте код агрегата, чтобы изменить уже существующий
+                  состав (Отбраковать, изьять, добавить)."
+                />
+                <GrayInfo text="Быстрый режим позволяет мгновенно изымать или добавлять в агрегат, отсканировав код" />
+              </View>
             ) : (
               <GrayInfo text="Отсканируйте код агрегата, чтобы проверить этот агрегат" />
             )}
@@ -130,28 +173,22 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
     return (
       <Agregation
         agrCode={agrCode}
-        // agrCollection={agrCollection}
-        // setAgrCollection={setAgrCollection}
         setHeaderVisible={setHeaderVisible}
         setAgregationNew={setAgregationNew}
         setAgrCode={setAgrCode}
       />
     );
   }
-
   if (agregationPatch) {
     return (
       <AggregationPatch
         agrCode={agrCode}
-        // agrCollection={agrCollection}
-        // setAgrCollection={setAgrCollection}
         setHeaderVisible={setHeaderVisible}
         setAgregationPatch={setAgregationPatch}
         setAgrCode={setAgrCode}
       />
     );
   }
-
   if (agregationCheck) {
     return (
       <AggregationCheck
@@ -159,6 +196,16 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
         setHeaderVisible={setHeaderVisible}
         setAgregationCheck={setAgregationCheck}
         setAgrCode={setAgrCode}
+      />
+    );
+  }
+  if (_agregationSpeed) {
+    return (
+      <AgregationSpeed
+        agrCode={agrCode}
+        setHeaderVisible={setHeaderVisible}
+        setAgrCode={setAgrCode}
+        setAgregationSpeed={setAgregationSpeed}
       />
     );
   }

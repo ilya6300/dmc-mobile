@@ -1,5 +1,5 @@
 import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
-import React, {useState} from 'react';
+import React from 'react';
 import {blackBack, whiteBack} from '../../style/var_style';
 import state from '../service/state/state';
 import async_state from '../service/state/async_state';
@@ -58,6 +58,11 @@ export const Menu = observer(({selectMenu, aggregateMenu}) => {
     },
     {
       id: 4,
+      name: 'Быстрое изменение',
+      event: 'agregationCheckSpeed',
+    },
+    {
+      id: 5,
       name: 'Выйти из агрегации',
       event: 'agregationExit',
     },
@@ -107,7 +112,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     left: 0,
-    // backgroundColor: 'red',
   },
   itemMenu: {
     fontSize: 24,

@@ -1,4 +1,4 @@
-import {View, Text, StyleSheet} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import React, {useEffect} from 'react';
 import apiRequest from '../api/api.request';
 import state from '../state/state';
@@ -44,15 +44,3 @@ const styles = StyleSheet.create({
     gap: 10,
   },
 });
-
-// let intervalUpdateMeteo;
-// useEffect(() => {
-//   intervalUpdateMeteo = null;
-//   intervalUpdateMeteo = setInterval(() => {
-//     meteoFuncion();
-//   }, 450000);
-//   return () => clearInterval(intervalUpdateMeteo);
-// }, [pet]);
-// useEffect(() => {
-//   meteoFuncion();
-// }, []);

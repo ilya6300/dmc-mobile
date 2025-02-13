@@ -1,12 +1,5 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  Button,
-  Pressable,
-  ScrollView,
-} from 'react-native';
-import React, {useEffect, useLayoutEffect, useState} from 'react';
+import {View, Text, StyleSheet, Button} from 'react-native';
+import React, {useState} from 'react';
 import state from '../service/state/state';
 import async_state from '../service/state/async_state';
 import QRScan from '../scanning/QRScan';
@@ -16,61 +9,11 @@ import state_aggregation from '../service/state/state_aggregation';
 import apiRequest from '../service/api/api.request';
 import {observer} from 'mobx-react-lite';
 import {mastBlue, whiteBack} from '../../style/var_style';
-import {req} from '../service/api/api.config';
 import {ListPrinters} from '../agregation/ListPrinters';
 
 const RePrinting = observer(() => {
   const [defineVisible, setDefineVisible] = useState(false);
   const [dmState, setDmState] = useState(null);
-  // const [listPrintersFlag, setlistPrintersFlag] = useState(false);
-  // const [listPrinters, setListPrinters] = useState([]);
-  // const [dmID, setDmID] = useState(null);
-
-  // const getListPrinter = async () => {
-  //   const res = await apiRequest.getUnusedPrinters();
-  //   console.log(res);
-  //   console.log(
-  //     'JSON.parse(async_state.prfffinter_reprinting)',
-  //     typeof async_state.printer_reprinting,
-  //   );
-  //   const printerStateID = res.find(
-  //     p => p.id === JSON.parse(async_state.printer_reprinting).id,
-  //   );
-  //   console.log(
-  //     'printerStateID ====',
-  //     printerStateID,
-  //     async_state.printer_reprinting,
-  //   );
-  //   if (!printerStateID) {
-  //     await async_state.getStoreData(
-  //       'printer_reprinting',
-  //       JSON.stringify({name: null}),
-  //     );
-  //     setlistPrintersFlag(true);
-  //   }
-  //   setListPrinters(res);
-  // };
-
-  // const selectedPrinter = async e => {
-  //   // console.log('selectedPrinter', JSON.stringify(e));
-  //   await async_state.getStoreData('printer_reprinting', JSON.stringify(e));
-  //   setlistPrintersFlag(false);
-  // };
-
-  // useLayoutEffect(() => {
-  //   console.log(
-  //     'async_state.printer_reprinting sdsd',
-  //     typeof async_state.printer_reprinting,
-  //     // JSON.parse(async_state.printer_reprinting),
-  //   );
-  //   getListPrinter();
-  //   // const printerStateID =
-  //   if (async_state.printer_reprinting === '{"name":null}') {
-  //     // const p = JSON.parse(async_state.printer_reprinting);
-  //     // console.log('printer_reprinting', p, typeof p);
-  //     setlistPrintersFlag(true);
-  //   }
-  // }, []);
 
   const defineDM = async dm_id => {
     //Определить вид КМ
@@ -108,7 +51,6 @@ const RePrinting = observer(() => {
       state_aggregation.resetStructurListAggr();
       const resDm = await defineDM(dm_id);
       const task_dimensions = await apiRequest.getTask(resDm.dm.taskid);
-      console.log(' -----key item---- ------', task_dimensions, resDm);
       if (task_dimensions === undefined) {
         return state.visibleMessageServer(
           true,
@@ -116,7 +58,6 @@ const RePrinting = observer(() => {
         );
       }
       for (let key in task_dimensions.dimensions) {
-        console.log('key item', task_dimensions.dimensions[key], key);
         if (key >= resDm.level) {
           state_aggregation.updateStructureListAggr({
             level: key,
@@ -136,15 +77,11 @@ const RePrinting = observer(() => {
       await state_aggregation.rePrinting(dmState.unit_id);
     } else if (Number(dmState.level) === Number(item.level) + 1) {
       await state_aggregation.rePrinting(dmState.parent_id);
-    }
-    if (dmState.level === undefined) {
+    } else if (dmState.level === undefined) {
       if (Number(item.level) === 0) {
         await state_aggregation.rePrinting(dmState.aggregate);
-      }
-      if (Number(item.level) === 1) {
-        console.log('dmState', dmState);
+      } else if (Number(item.level) === 1) {
         const level0 = await apiRequest.getAggregationID(dmState.aggregate);
-        console.log('level0', level0);
         if (level0.parent_id === null) {
           return state.visibleMessageServer(
             true,
@@ -152,12 +89,9 @@ const RePrinting = observer(() => {
           );
         }
         const level1 = await state_aggregation.rePrinting(level0.parent_id);
-      }
-      if (Number(item.level) === 2) {
-        console.log('dmState', dmState, 'item item item', item);
+      } else if (Number(item.level) === 2) {
         const level0 = await apiRequest.getAggregationID(dmState.aggregate);
         const level1 = await apiRequest.getAggregationID(level0.parent_id);
-        console.log('level0', level0);
         if (level0.parent_id === null) {
           return state.visibleMessageServer(
             true,
@@ -165,13 +99,10 @@ const RePrinting = observer(() => {
           );
         }
         const level2 = await state_aggregation.rePrinting(level1.parent_id);
-      }
-      if (Number(item.level) === 3) {
-        console.log('dmState', dmState, 'item item item', item);
+      } else if (Number(item.level) === 3) {
         const level0 = await apiRequest.getAggregationID(dmState.aggregate);
         const level1 = await apiRequest.getAggregationID(level0.parent_id);
         const level2 = await apiRequest.getAggregationID(level1.parent_id);
-        console.log('level0', level0);
         if (level0.parent_id === null) {
           return state.visibleMessageServer(
             true,
@@ -181,11 +112,9 @@ const RePrinting = observer(() => {
         const level3 = await state_aggregation.rePrinting(level2.parent_id);
       }
     } else {
-      console.log('reprint aggr', item, dmState);
       if (Number(dmState.level) === Number(item.level)) {
         await state_aggregation.rePrinting(dmState.unit_id);
       } else if (Number(dmState.level) + 1 === Number(item.level)) {
-        // const levelNext = await apiRequest.getAggregationID(dmState.parent_id);
         await state_aggregation.rePrinting(dmState.parent_id);
       } else if (Number(dmState.level) + 2 === Number(item.level)) {
         const levelNext = await apiRequest.getAggregationID(dmState.parent_id);
@@ -197,7 +126,6 @@ const RePrinting = observer(() => {
         );
         await state_aggregation.rePrinting(levelNext2.parent_id);
       }
-      // await state_aggregation.rePrinting(dmID);
     }
     setDefineVisible(false);
   };
@@ -259,7 +187,6 @@ const styles = StyleSheet.create({
     marginTop: 25,
   },
   containerReList: {
-    // flex: 1,
     gap: 20,
     width: '100%',
   },

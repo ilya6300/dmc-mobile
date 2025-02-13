@@ -5,8 +5,6 @@ import {Serialization} from './Serialization';
 import {TaskStart} from './TaskStart';
 import {Button, StyleSheet, View} from 'react-native';
 import {showNavigationBar} from 'react-native-navigation-bar-color';
-import {ModalMessage} from '../UI/ModalMessage';
-import state from '../service/state/state';
 
 const Tasks = ({setHeaderVisible}) => {
   const [task, setTask] = useState(null);
@@ -35,8 +33,6 @@ const Tasks = ({setHeaderVisible}) => {
     }
   };
 
-  //   const [refresh, setRefreshing] = useState(false);
-
   const onRefresh = async () => {
     try {
       setLoadingTasks(true);
@@ -45,36 +41,17 @@ const Tasks = ({setHeaderVisible}) => {
     } catch (e) {
       console.error(e);
     }
-    // finally {
-    //   setTimeout(async () => {
-    //     // await getTasks();
-    //     //   setLoadingTasks(false);
-    //     //   setLoadingTasks(true);
-    //   }, 2500);
-    // }
-
-    // console.log('refreshing');
   };
 
   const getStartTasks = async () => {
     try {
       const res = await apiRequest.getAllTasks(countPage);
       setTasks(res);
-      // setTimeout(() => {
-      //   setCountPage(1);
-      // }, 200);
     } catch (e) {
       console.error(e);
     }
   };
-  // useEffect(() => {
-  //   getStartTasks();
-  // }, [countPage === 0]);
-
   useEffect(() => {
-    // if (tasksDano) {
-    //   state.visibleMessageServer(true, 'Задание завершено автоматически!');
-    // }
     showNavigationBar();
     setTaskDano(false);
   }, []);
@@ -85,14 +62,12 @@ const Tasks = ({setHeaderVisible}) => {
   };
 
   const goTask = e => {
-    console.log(e);
     setTask(e);
     setSerialization(true);
   };
 
   const openListTasks = async () => {
     const testServer = await apiRequest.testServer();
-    console.log(testServer);
     if (testServer) {
       setAutoOpenTask(false);
     }

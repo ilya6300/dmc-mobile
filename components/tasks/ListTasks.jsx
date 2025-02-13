@@ -14,8 +14,6 @@ const ListTasks = observer(
     countPage,
   }) => {
     useEffect(() => {
-      console.log('tasks.length', tasks.length);
-      console.log(countPage);
       getStartTasks();
     }, []);
 

@@ -23,7 +23,6 @@ export const AggregationCheck = ({
   setAgregationCheck,
 }) => {
   const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
-  //   const [collectionIsFinished, setCollectionIsFinished] = useState(false);
 
   useLayoutEffect(() => {
     hideNavigationBar();
@@ -32,10 +31,8 @@ export const AggregationCheck = ({
 
   const closedFinishedModal = () => {
     state_aggregation.resetCountAggr();
-    // setCollectionIsFinished(false);
     setHeaderVisible(true);
     setAgregationCheck(false);
-    // setAgrCode('');
     showNavigationBar();
   };
 
@@ -56,7 +53,6 @@ export const AggregationCheck = ({
   const [dubleAgregate, setDubleAgregate] = useState(agrCode);
 
   const checkDM = async dm_id => {
-    console.log(0);
     if (dm_id === dubleAgregate) {
       return;
     }
@@ -105,7 +101,6 @@ export const AggregationCheck = ({
     return (
       <View>
         <View style={styles.buttonContainerSerialization}>
-          {/* <Button color={tasksGreen} title="Действия" onPress={finished} /> */}
           <Button title="   Выйти   " onPress={closedFinishedModal} />
           <Text style={{color: !async_state.black_theme ? 'black' : 'white'}}>
             Агрегация {state_aggregation.aggregationCollection.aggr_gtin}.

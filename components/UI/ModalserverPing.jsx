@@ -1,24 +1,46 @@
-import {View, Text, StyleSheet} from 'react-native';
-import React, {useEffect} from 'react';
+import {View, Text, StyleSheet, Animated} from 'react-native';
+import React, {useEffect, useRef} from 'react';
 import {mastYellow} from '../../style/var_style';
-import state from '../service/state/state';
+// import state from '../service/state/state';
 import {observer} from 'mobx-react-lite';
 
 export const ModalserverPing = observer(() => {
+  const progress = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    state.animationLoadingLineBorder();
+    const animation = Animated.timing(progress, {
+      toValue: 100,
+      duration: 5000,
+      useNativeDriver: false, // Используйте true, если анимация поддерживает нативный драйвер
+    });
+
+    animation.start(() => {
+      progress.setValue(0); // Сбрасываем прогресс после завершения
+    });
+
+    return () => {
+      animation.stop(); // Останавливаем анимацию при размонтировании
+    };
   }, []);
+
+  const width = progress.interpolate({
+    inputRange: [0, 100],
+    outputRange: ['0%', '100%'],
+  });
+
   return (
     <View style={styles.containerServerPing}>
       <Text style={styles.textServerPing}>
         Идёт запрос на сервер, подождите...
       </Text>
-      <View
-        style={{
-          backgroundColor: mastYellow,
-          height: 3,
-          width: `${state.loading_border_server_ping}%`,
-        }}></View>
+      <View style={styles.progressBarContainer}>
+        <Animated.View
+          style={{
+            backgroundColor: mastYellow,
+            height: 3,
+            width: width,
+          }}
+        />
+      </View>
     </View>
   );
 });

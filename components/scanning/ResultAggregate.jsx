@@ -1,12 +1,10 @@
-import {View, Button, StyleSheet, ScrollView} from 'react-native';
+import {Button, StyleSheet, ScrollView} from 'react-native';
 import React from 'react';
 import {MyText} from '../UI/MyText';
-// import state from '../service/state/state';
 import state_aggregation from '../service/state/state_aggregation';
 import {observer} from 'mobx-react-lite';
 import crptApi from '../service/api/crpt.api';
 import {LoaderBlueRow} from '../UI/LoaderBlueRow';
-import state from '../service/state/state';
 
 export const ResultAggregate = observer(
   ({setModalInfo, setAggregateFlag, result}) => {
@@ -63,8 +61,6 @@ export const ResultAggregate = observer(
 
 const styles = StyleSheet.create({
   resultContainerScanning: {
-    // flex: 1,
-    // justifyContent: 'space-between',
     height: '100%',
     width: '100%',
   },

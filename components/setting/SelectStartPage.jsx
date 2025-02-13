@@ -1,10 +1,4 @@
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, ScrollView} from 'react-native';
 import React from 'react';
 import state_funcional from '../service/state/state_funcional';
 import {MyText} from '../UI/MyText';
@@ -14,7 +8,6 @@ import {blackBack, mastBlue, whiteBack} from '../../style/var_style';
 
 export const SelectStartPage = observer(({selectMenu}) => {
   const setPage = item => {
-    // console.log(item);
     selectMenu(item);
     state_funcional.setStartActive(item);
   };
@@ -57,7 +50,6 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   itemTitle: {
-    // position: 'absolute',
     top: 0,
     fontSize: 24,
     margin: 10,

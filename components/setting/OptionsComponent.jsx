@@ -1,4 +1,4 @@
-import { StyleSheet, TouchableOpacity} from 'react-native';
+import {StyleSheet, TouchableOpacity} from 'react-native';
 import React, {useState} from 'react';
 import {MyText} from '../UI/MyText';
 

@@ -21,7 +21,7 @@ class asyncState {
         this[`${name}`] = await AsyncStorage.getItem(name);
       }
     } catch (e) {
-      console.log(e);
+      console.error(e);
     }
   };
 
@@ -56,7 +56,7 @@ class asyncState {
         return (this.mode_theme = 'system');
       }
     } catch (e) {
-      console.log(e);
+      console.error(e);
     }
   };
 
@@ -93,6 +93,7 @@ class asyncState {
   black_theme = null;
   mode_theme = null;
   mode_scan_unit = true; // Изменение агрегата. true - отсканировать один код, чтобы её изъять. false - отсканировать список код и изъять остальные
+  check_modal_speed_aggr = true; // Модальное окно подтверждения действий, при быстром изменении агрегации
 
   checkSettings = async () => {
     try {
@@ -111,6 +112,7 @@ class asyncState {
       await this.getStoreDataStart('mode_scan_unit', true);
       await this.getStoreDataStart('black_theme', false);
       await this.getStoreDataStart('printer_free', false);
+      await this.getStoreDataStart('check_modal_speed_aggr', true);
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.getStoreTheme();

@@ -10,14 +10,12 @@ export const req = axios.create({
 req.interceptors.request.use(config => {
   if (config.url !== 'dmc_db_version') {
     state.serverPing(true);
-    // console.log('< ////// req.interceptors.request', config);
   }
   return config;
 });
 
 req.interceptors.response.use(
   config => {
-    console.log('< ////// req.interceptors.response', config.config.url);
     state.setServerStatus(config.status);
     state.serverPing(false);
     state.setPingIndicator(true);
@@ -32,12 +30,12 @@ req.interceptors.response.use(
     if (axios.isAxiosError(e)) {
       const err = e.toJSON();
       if (err.status === 404) {
-        console.log(err);
+        console.error(err);
         return;
       }
       if (e.code === 'ERR_NETWORK') {
         state.setPingIndicator(false);
-        console.log('err_network');
+        console.error('err_network');
         state.setErrorPing(true);
         if (state.audio_error) {
           audio_state.soundNoConnection();
@@ -73,7 +71,7 @@ reqAggr.interceptors.response.use(
     if (axios.isAxiosError(e)) {
       const err = e.toJSON();
       if (err.status === 404) {
-        console.log('err 404', err);
+        console.error('err 404', err);
         return state.visibleMessageServer(true, 'Объект не найден в БД');
       }
       if (e.code === 'ERR_NETWORK') {

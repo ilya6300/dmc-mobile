@@ -13,8 +13,6 @@ import {ModalMessage} from './UI/ModalMessage';
 import {observer} from 'mobx-react-lite';
 import {ModalserverPing} from './UI/ModalserverPing';
 import async_state from './service/state/async_state';
-import state_funcional from './service/state/state_funcional';
-import {SelectStartPage} from './setting/SelectStartPage';
 
 export const ConteinerApp = observer(props => {
   return (

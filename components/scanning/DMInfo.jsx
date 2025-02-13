@@ -45,9 +45,9 @@ const DMInfo = () => {
     setModalInfo(false);
     if (JSON.stringify(dm) !== '{}' && dm !== undefined) {
       try {
-        console.log('----------------', dm);
         barcode.code = dm.dm;
         barcode.gtin = dm.gtin;
+        barcode.dateSer = dm.scandate;
         const _dm_status = state_status.status_dm.find(
           s => dm.status === s.status,
         );
@@ -59,7 +59,7 @@ const DMInfo = () => {
           barcode.task = dm.taskid;
           const task = await apiRequest.getTask(dm.taskid);
           barcode.dateProduction = task.mandate;
-          barcode.date_task = task.date;
+          barcode.date_task = task.taskdate;
           const _dm_status_task = state_status.status_task.find(
             s => task.status === s.status,
           );
@@ -73,15 +73,11 @@ const DMInfo = () => {
           barcode.aggregate = 'Не в агрегате';
         }
       } catch (e) {
-        console.log(e);
       } finally {
         setMessgae(dm_id);
         setDMFlag(true);
         setResult(barcode);
         setModalInfo(true);
-        // const crpt = await apiRequest.crptStatus(dm_id);
-        // barcode.crpt_status = crpt;
-        console.log('Результат: ', barcode);
       }
     } else {
       try {
@@ -103,7 +99,6 @@ const DMInfo = () => {
         };
         const aggregatInfo = await apiRequest.getAggregationID(dm_id);
         const aggregate = await state_aggregation.createListAgrehate(dm_id);
-        console.log('aggregate----------------', aggregate, aggregatInfo);
         if (aggregatInfo === undefined) {
           return state.visibleMessageServer(
             true,
@@ -115,7 +110,6 @@ const DMInfo = () => {
           const _dm_status_task = state_status.status_dm.find(
             s => aggregatInfo.status === s.status,
           );
-          console.log('11111111111111111', _dm_status_task);
           barcode.status_dm = _dm_status_task.info;
           barcode.aggregate = aggregatInfo.parent_id;
           setResult(barcode);
@@ -194,7 +188,6 @@ const styles = StyleSheet.create({
   },
   messageContainer: {
     width: '100%',
-    // height: '20%',
     paddingTop: 25,
   },
   messageContainerText: {

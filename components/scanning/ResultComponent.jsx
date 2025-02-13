@@ -1,14 +1,10 @@
-import {View, StyleSheet, ScrollView, Button} from 'react-native';
+import {View, StyleSheet, ScrollView, Button, Text} from 'react-native';
 import React from 'react';
 import {MyText} from '../UI/MyText';
 import {observer} from 'mobx-react-lite';
-import crptApi from '../service/api/crpt.api';
 import {LoaderBlueRow} from '../UI/LoaderBlueRow';
 
 export const ResultComponent = observer(({setModalInfo, result, setDMFlag}) => {
-  // useEffect(() => {
-  //   crptApi.getCrptStatus(result.code);
-  // }, []);
   const closeResultContainer = () => {
     setDMFlag(false);
     setModalInfo(false);
@@ -16,30 +12,45 @@ export const ResultComponent = observer(({setModalInfo, result, setDMFlag}) => {
   return (
     <View style={styles.resultContainerScanning}>
       <ScrollView style={styles.infoContainer}>
-        <MyText style={styles.textMargin}>Код маркировки: {result.code}</MyText>
-        <MyText style={styles.textMargin}>GTIN: {result.gtin} </MyText>
-        <MyText style={styles.textMargin}>Агрегат: {result.aggregate} </MyText>
         <MyText style={styles.textMargin}>
-          Продукция: {result.production}
+          Код маркировки: <Text style={styles.textResult}>{result.code}</Text>
         </MyText>
-        <MyText style={styles.textMargin}>Статус: {result.status} </MyText>
+        <MyText style={styles.textMargin}>
+          GTIN: <Text style={styles.textResult}>{result.gtin} </Text>
+        </MyText>
+        <MyText style={styles.textMargin}>
+          Агрегат: <Text style={styles.textResult}>{result.aggregate}</Text>
+        </MyText>
+        <MyText style={styles.textMargin}>
+          Продукция: <Text style={styles.textResult}>{result.production}</Text>
+        </MyText>
+        <MyText style={styles.textMargin}>
+          Статус: <Text style={styles.textResult}>{result.status}</Text>
+        </MyText>
 
         <LoaderBlueRow />
         <MyText style={styles.textMargin}>
-          Дата производства: {result.dateProduction}
+          Дата производства:
+          <Text style={styles.textResult}>{result.dateProduction}</Text>
         </MyText>
         <MyText style={styles.textMargin}>
-          Дата сериализации: {result.dateSer}
+          Дата сериализации:
+          <Text style={styles.textResult}>{result.dateSer}</Text>
         </MyText>
         <MyText style={styles.textMargin}>
-          Дата эмиссии: {result.emission_date}
-        </MyText>
-        <MyText style={styles.textMargin}>Номер задания: {result.task} </MyText>
-        <MyText style={styles.textMargin}>
-          Дата задания: {result.date_task}
+          Дата эмиссии:
+          <Text style={styles.textResult}>{result.emission_date}</Text>
         </MyText>
         <MyText style={styles.textMargin}>
-          Статус задания: {result.status_task}
+          Номер задания: <Text style={styles.textResult}>{result.task}</Text>
+        </MyText>
+        <MyText style={styles.textMargin}>
+          Дата задания:
+          <Text style={styles.textResult}>{result.date_task}</Text>
+        </MyText>
+        <MyText style={styles.textMargin}>
+          Статус задания:
+          <Text style={styles.textResult}>{result.status_task}</Text>
         </MyText>
       </ScrollView>
       <Button onPress={closeResultContainer} title="Закрыть" />
@@ -60,5 +71,8 @@ const styles = StyleSheet.create({
   },
   textMargin: {
     marginBottom: 10,
+  },
+  textResult: {
+    fontWeight: '700',
   },
 });
