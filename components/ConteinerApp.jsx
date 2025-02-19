@@ -13,6 +13,7 @@ import {ModalMessage} from './UI/ModalMessage';
 import {observer} from 'mobx-react-lite';
 import {ModalserverPing} from './UI/ModalserverPing';
 import async_state from './service/state/async_state';
+import {DebugModalWaring} from './debug/DebugModalWaring';
 
 export const ConteinerApp = observer(props => {
   return (

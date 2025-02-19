@@ -94,6 +94,7 @@ class asyncState {
   mode_theme = null;
   mode_scan_unit = true; // Изменение агрегата. true - отсканировать один код, чтобы её изъять. false - отсканировать список код и изъять остальные
   check_modal_speed_aggr = true; // Модальное окно подтверждения действий, при быстром изменении агрегации
+  dubug_mode = false;
 
   checkSettings = async () => {
     try {
@@ -113,6 +114,7 @@ class asyncState {
       await this.getStoreDataStart('black_theme', false);
       await this.getStoreDataStart('printer_free', false);
       await this.getStoreDataStart('check_modal_speed_aggr', true);
+      await this.getStoreDataStart('dubug_mode', false);
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.getStoreTheme();

@@ -35,6 +35,13 @@ class PublicCss {
       bottom: 0,
       backgroundColor: async_state.black_theme ? 'black' : 'white',
     },
+    listContainer: {
+      flex: 1,
+      width: state.wDisplay,
+      gap: 5,
+      // justifyContent: 'flex-start',
+      // alignItems: 'flex-start',
+    },
   });
 }
 export default new PublicCss();

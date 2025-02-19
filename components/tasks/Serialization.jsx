@@ -18,6 +18,7 @@ import {ModalExitSerialization} from '../UI/ModalExitSerialization';
 import PublicCss from '../../style/PublicCss';
 import {GrayInfo} from '../UI/GrayInfo';
 import {ModeAggregatePrinter} from '../agregation/ModeAggregatePrinter';
+import state_debug from '../service/state/state_debug';
 
 export const Serialization = observer(
   ({
@@ -67,14 +68,23 @@ export const Serialization = observer(
       await updateClosedTask(6);
     };
     const [clsBarcodeColor, setClsBarcodeColor] = useState(tasksGreen);
-    const scanSeccess = () => {
+    const scanSeccess = dm => {
       setClsBarcodeColor(tasksGreen);
-
       audio_state.soundSeccess();
+      state_debug.addRowDebugAction(
+        `Сериализация задания ${task.taskid}`,
+        `${dm} успешно сериализован`,
+        tasksGreen,
+      );
     };
-    const scanError = async message => {
+    const scanError = async (message, dm) => {
       audio_state.soundError();
       setClsBarcodeColor(error);
+      state_debug.addRowDebugAction(
+        `Сериализация задания ${task.taskid}`,
+        message,
+        error,
+      );
       return await state.writeScanMessage(message);
     };
     let useDM = [];
@@ -176,7 +186,7 @@ export const Serialization = observer(
         state.setScanAllowed(false);
         const patch_res = await apiRequest.patchDM(dm_id, updateDM, 'verified');
         if (patch_res === 200) {
-          scanSeccess();
+          scanSeccess(dm_id);
           const completeTasks = async () => {
             if (
               task.amount === state.count_verification &&

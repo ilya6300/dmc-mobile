@@ -8,7 +8,7 @@ import {GrayInfo} from '../UI/GrayInfo';
 import {BroadcastReceiverScaner} from './BroadcastReceiverScaner';
 import state_status from '../service/state/state_status';
 import state from '../service/state/state';
-import {mastBlue, tasksGreen} from '../../style/var_style';
+import {error, mastBlue, tasksGreen} from '../../style/var_style';
 import {ResultAggregate} from './ResultAggregate';
 import state_aggregation from '../service/state/state_aggregation';
 
@@ -64,6 +64,13 @@ const DMInfo = () => {
             s => task.status === s.status,
           );
           barcode.status_task = _dm_status_task.info;
+          if (dm.status >= 30 && dm.status !== 50) {
+            barcode.status_dm_color = tasksGreen;
+          } else if (dm.status === 50 || dm.status === 70 || dm.status === 75) {
+            barcode.status_dm_color = error;
+          } else {
+            barcode.status_dm_color = '';
+          }
         } else {
           barcode.task = 'КМ не привязана к заданию';
         }
@@ -110,6 +117,17 @@ const DMInfo = () => {
           const _dm_status_task = state_status.status_dm.find(
             s => aggregatInfo.status === s.status,
           );
+          if (aggregatInfo.status >= 30 && aggregatInfo.status !== 50) {
+            barcode.status_dm_color = tasksGreen;
+          } else if (
+            aggregatInfo.status === 50 ||
+            aggregatInfo.status === 70 ||
+            aggregatInfo.status === 75
+          ) {
+            barcode.status_dm_color = error;
+          } else {
+            barcode.status_dm_color = '';
+          }
           barcode.status_dm = _dm_status_task.info;
           barcode.aggregate = aggregatInfo.parent_id;
           setResult(barcode);

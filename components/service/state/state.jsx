@@ -8,7 +8,7 @@ class State {
     makeAutoObservable(this);
   }
 
-  size_response = 20000;
+  size_response = 500;
   count_verification = 0;
   btn_cam_vivible = true;
   scan_message = '';
@@ -54,12 +54,10 @@ class State {
 
   setPingIndicator = async ok => {
     if (ok) {
-      console.log(1);
       this.pingName = 'server ok!';
       this.pingIndicator = tasksGreen;
       this.pingBorder = tasksGreen;
     } else {
-      console.log(2);
       this.pingName = 'server error';
       this.pingIndicator = error;
       this.pingBorder = error;
@@ -114,131 +112,11 @@ class State {
 
   setServerStatus = status => {
     this.server_status = status;
-    // console.log('state status server', this.server_status);
   };
-
-  // Агрегация
-  // aggregationCollection = {agr_code: '', level: 0, task: 0, size: 0, group: []};
-  // agregationLoading = false;
-
-  // resetaggregationCollection = () => {
-  //   this.aggregationCollection = {
-  //     agr_code: '',
-  //     level: 0,
-  //     task: 0,
-  //     size: 0,
-  //     group: [],
-  //   };
-  // };
-
-  // editDMGroup = dm_id => {
-  //   console.log(1);
-  //   console.log('dm_id', dm_id);
-  //   const dmID = this.aggregationCollection.group.find(
-  //     dm => dm.dm === dm_id.dm,
-  //   );
-  //   if (dmID) {
-  //     console.log('dmID', dmID);
-  //     dmID.check = true;
-  //   }
-  //   console.log(
-  //     'this.aggregationCollection.group',
-  //     this.aggregationCollection.group,
-  //   );
-  // };
-
-  // addDMGroup = el => {
-  //   console.log('до', this.aggregationCollection.group);
-  //   this.aggregationCollection.group = [
-  //     ...this.aggregationCollection.group,
-  //     el,
-  //   ];
-  //   console.log('после', this.aggregationCollection.group);
-  // };
 
   writeScanMessage = async msg => {
     this.scan_message = msg;
   };
-
-  // createListAgrehate = async agrid => {
-  //   // console.log('====================', agrid);
-  //   this.agregationLoading = false;
-  //   this.aggregationCollection = {
-  //     aggr_gtin: '',
-  //     level: 0,
-  //     task: 0,
-  //     size: 0,
-  //     group: [],
-  //   };
-  //   try {
-  //     const resLevel = await apiRequest.getAggregateLevel(agrid);
-  //     if (resLevel === null) {
-  //       return null;
-  //     }
-  //     if (resLevel.aggr_gtin !== undefined) {
-  //       this.aggregationCollection.aggr_gtin = resLevel.aggr_gtin;
-  //       this.aggregationCollection.level = resLevel.level;
-  //     } else {
-  //       this.aggregationCollection.level = 0;
-  //     }
-  //     console.log('///////////resLevel/////////////', resLevel);
-
-  //     this.aggregationCollection.task = resLevel.taskid;
-  //     if (resLevel.aggr_gtin !== undefined) {
-  //       const res = await apiRequest.getAggregateList(agrid);
-  //       // console.log('getAggregateList', res);
-  //       res.forEach(a => {
-  //         this.aggregationCollection.group = [
-  //           ...this.aggregationCollection.group,
-  //           {dm: a.dm, check: false},
-  //         ];
-  //       });
-  //     } else {
-  //       this.aggregationCollection.group = [
-  //         ...this.aggregationCollection.group,
-  //         {dm: resLevel.dm, check: true},
-  //       ];
-  //     }
-
-  //     // console.log(1);
-  //   } catch (e) {
-  //     console.error('eeeee resLevel', e);
-  //   } finally {
-  //     console.log(
-  //       '******* ********* this.aggregationCollection ******** **********',
-  //       this.aggregationCollection,
-  //     );
-  //     // console.log(2);
-  //     const resSize = await apiRequest.getAllTasks(
-  //       `?size=1&number=0&tasks=${this.aggregationCollection.task}`,
-  //     );
-  //     // console.log(resSize, 3);
-  //     if (resSize.length === 0) {
-  //       // console.log('resSize.length === 0');
-  //       return null;
-  //     }
-  //     // console.log(4);
-  //     for (let key in resSize[0].dimensions) {
-  //       if (resSize[0].dimensions.hasOwnProperty(key)) {
-  //         if (Number(key) === this.aggregationCollection.level) {
-  //           this.aggregationCollection.size = resSize[0].dimensions[key].size;
-  //           // console.log(
-  //           //   `key  ${key} : ${JSON.stringify(resSize[0].dimensions[key])}`,
-  //           // );
-  //         }
-  //       }
-  //     }
-  //     // console.log(5);
-  //     this.aggregationCollection.size =
-  //       resSize[0].dimensions[this.aggregationCollection.level].size;
-  //     this.agregationLoading = true;
-  //   }
-  //   // console.log(
-  //   //   '---------------------this.aggregationCollection---------',
-  //   //   this.aggregationCollection,
-  //   // );
-  //   return this.aggregationCollection.group;
-  // };
 }
 
 export default new State();

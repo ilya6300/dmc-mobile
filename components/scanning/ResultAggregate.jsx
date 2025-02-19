@@ -1,4 +1,4 @@
-import {Button, StyleSheet, ScrollView} from 'react-native';
+import {Button, StyleSheet, ScrollView, Text} from 'react-native';
 import React from 'react';
 import {MyText} from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
@@ -14,38 +14,57 @@ export const ResultAggregate = observer(
     };
     return (
       <ScrollView style={styles.resultContainerScanning}>
-        <MyText style={styles.textMargin}>Код агрегата - {result.code}</MyText>
         <MyText style={styles.textMargin}>
-          GTIN: {state_aggregation.aggregationCollection.gtin}
+          Код агрегата - <Text style={styles.textResult}>{result.code}</Text>
+        </MyText>
+        <MyText style={styles.textMargin}>
+          GTIN:{' '}
+          <Text style={styles.textResult}>
+            {state_aggregation.aggregationCollection.gtin}
+          </Text>
         </MyText>
 
         <MyText style={styles.textMargin}>
-          Уровень агрегации: {state_aggregation.aggregationCollection.level}
+          Уровень агрегации:{' '}
+          <Text style={styles.textResult}>
+            {state_aggregation.aggregationCollection.level}
+          </Text>
         </MyText>
         <MyText style={styles.textMargin}>
           Агрегирован:{' '}
-          {result.aggregate !== null ? result.aggregate : 'Не в агрегате'}
+          <Text style={styles.textResult}>
+            {result.aggregate !== null ? result.aggregate : 'Не в агрегате'}
+          </Text>
         </MyText>
         <MyText style={styles.textMargin}>
-          Упаковка: {state_aggregation.aggregationCollection.pack_name}
+          Упаковка:{' '}
+          <Text style={styles.textResult}>
+            {state_aggregation.aggregationCollection.pack_name}
+          </Text>
         </MyText>
         <MyText style={styles.textMargin}>
-          Статус агрегата: {result.status_dm}
-        </MyText>
-        <MyText style={styles.textMargin}>
-          Статус ЦРПТ: {crptApi.crpt_status}
+          Статус агрегата:
+          <Text style={[{color: result.status_dm_color}, styles.textResult]}>
+            {result.status_dm}
+          </Text>
         </MyText>
         <LoaderBlueRow dm={result.code} />
         <MyText style={styles.textMargin}>
-          Номер задания: {state_aggregation.aggregationCollection.task}
+          Номер задания:{' '}
+          <Text style={styles.textResult}>
+            {state_aggregation.aggregationCollection.task}
+          </Text>
         </MyText>
         <MyText style={styles.textMargin}>
-          Комплектность: {state_aggregation.aggregationCollection.group.length}{' '}
-          из {state_aggregation.aggregationCollection.size}
-          {state_aggregation.aggregationCollection.group.length ===
-          state_aggregation.aggregationCollection.size
-            ? ' (собрано)'
-            : ' (некомплект)'}
+          Комплектность:{' '}
+          <Text style={styles.textResult}>
+            {state_aggregation.aggregationCollection.group.length} из{' '}
+            {state_aggregation.aggregationCollection.size}
+            {state_aggregation.aggregationCollection.group.length ===
+            state_aggregation.aggregationCollection.size
+              ? ' (собрано)'
+              : ' (некомплект)'}
+          </Text>
         </MyText>
         <MyText>Список КМ в агрегате: </MyText>
         <ScrollView style={styles.infoContainer}>
@@ -71,5 +90,8 @@ const styles = StyleSheet.create({
   },
   textMargin: {
     marginBottom: 10,
+  },
+  textResult: {
+    fontWeight: '700',
   },
 });

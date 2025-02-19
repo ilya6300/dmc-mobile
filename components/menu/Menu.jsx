@@ -6,39 +6,78 @@ import async_state from '../service/state/async_state';
 import {observer} from 'mobx-react-lite';
 
 export const Menu = observer(({selectMenu, aggregateMenu}) => {
-  const collectionMenu = [
-    {
-      id: 1,
-      name: 'Информация по коду',
-      event: 'info',
-    },
+  const collectionMenu = async_state.dubug_mode
+    ? [
+        {
+          id: 1,
+          name: 'Информация по коду',
+          event: 'info',
+        },
 
-    {
-      id: 2,
-      name: 'Сериализация',
-      event: 'tasks',
-    },
-    {
-      id: 3,
-      name: 'Агрегация',
-      event: 'agregation',
-    },
-    {
-      id: 4,
-      name: 'Отбраковка',
-      event: 'defect',
-    },
-    {
-      id: 5,
-      name: 'Повтор печати',
-      event: 'printing',
-    },
-    {
-      id: 6,
-      name: 'Настройки',
-      event: 'setting',
-    },
-  ];
+        {
+          id: 2,
+          name: 'Сериализация',
+          event: 'tasks',
+        },
+        {
+          id: 3,
+          name: 'Агрегация',
+          event: 'agregation',
+        },
+        {
+          id: 4,
+          name: 'Отбраковка',
+          event: 'defect',
+        },
+        {
+          id: 5,
+          name: 'Повтор печати',
+          event: 'printing',
+        },
+        {
+          id: 6,
+          name: 'Настройки',
+          event: 'setting',
+        },
+        {
+          id: 7,
+          name: 'Логирование',
+          event: 'debug',
+        },
+      ]
+    : [
+        {
+          id: 1,
+          name: 'Информация по коду',
+          event: 'info',
+        },
+
+        {
+          id: 2,
+          name: 'Сериализация',
+          event: 'tasks',
+        },
+        {
+          id: 3,
+          name: 'Агрегация',
+          event: 'agregation',
+        },
+        {
+          id: 4,
+          name: 'Отбраковка',
+          event: 'defect',
+        },
+        {
+          id: 5,
+          name: 'Повтор печати',
+          event: 'printing',
+        },
+        {
+          id: 6,
+          name: 'Настройки',
+          event: 'setting',
+        },
+      ];
 
   const collectionMenuAggregation = [
     {

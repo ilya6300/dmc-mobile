@@ -3,7 +3,8 @@ import state from '../state/state';
 import state_aggregation from '../state/state_aggregation';
 import {req, reqAggr} from './api.config';
 import async_state from '../state/async_state';
-import {error} from '../../../style/var_style';
+import {error, tasksGreen} from '../../../style/var_style';
+import state_debug from '../state/state_debug';
 
 class apiRequest {
   testServer = async () => {
@@ -12,6 +13,7 @@ class apiRequest {
   };
 
   dmInfo = async dm => {
+    const startTime = new Date();
     try {
       const res = await req(`dm/dm?dm_id=${encodeURIComponent(dm)}`);
       return res.data['data'];
@@ -23,6 +25,12 @@ class apiRequest {
         );
       }
       console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `get-запрос dm/dm?dm_id=${encodeURIComponent(dm)}`,
+        startTime,
+        300,
+      );
     }
   };
   getGtin = async gtin => {
@@ -35,15 +43,23 @@ class apiRequest {
   };
 
   getLine = async id_line => {
+    const startTime = new Date();
     try {
       const res = await req(`lines/get_line/${id_line}`);
       return res.data['data'];
     } catch (e) {
       console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `get-запрос lines/get_line/${id_line}`,
+        startTime,
+        300,
+      );
     }
   };
 
   getAllTasks = async countPage => {
+    const startTime = new Date();
     try {
       const allManualLine = await req(
         'lines/?size=100&number=0&is_manual=True',
@@ -61,27 +77,48 @@ class apiRequest {
       return res.data['data']['response'];
     } catch (e) {
       console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `get-запрос tasks/unified_query?size=5&number=${countPage}&${'lines'}statuses=6&statuses=7`,
+        startTime,
+        300,
+      );
     }
   };
 
   getAllTasksCreateAggregate = async url => {
+    const startTime = new Date(); // Записываем время начала выполнения функции
     try {
       const res = await req(`tasks/unified_query${url}`);
       return res.data['data']['response'];
     } catch (e) {
       console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `get-запрос tasks/unified_query${url}`,
+        startTime,
+        300,
+      );
     }
   };
 
   getTask = async task => {
+    const startTime = new Date(); // Записываем время начала выполнения функции
     try {
       const res = await req(`tasks/unified_query?tasks=${task}`);
       return res.data['data']['response'][0];
     } catch (e) {
       console.error('getTask', e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `get-запрос tasks/unified_query?tasks=${task}`,
+        startTime,
+        300,
+      );
     }
   };
   patchDM = async (dm_id, obj, event) => {
+    const startTime = new Date();
     try {
       const res = await req.patch(
         `dm/dm?dm_id=${encodeURIComponent(dm_id)}`,
@@ -95,10 +132,17 @@ class apiRequest {
     } catch (e) {
       console.error(e);
       state.setScanAllowed(true);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `patch-запрос dm/dm?dm_id=${encodeURIComponent(dm_id)}`,
+        startTime,
+        300,
+      );
     }
   };
 
   patchAggrCount = async obj => {
+    const startTime = new Date();
     try {
       await req.patch(
         `/task_aggr_count_data/?taskid=${state_aggregation.aggregationCollection.task}&level=${state_aggregation.aggregationCollection.level}`,
@@ -106,26 +150,43 @@ class apiRequest {
       );
     } catch (e) {
       console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `patch-запрос /task_aggr_count_data/?taskid=${state_aggregation.aggregationCollection.task}&level=${state_aggregation.aggregationCollection.level}`,
+        startTime,
+        300,
+      );
     }
   };
 
   postDM = async obj => {
+    const startTime = new Date();
     try {
       await req.post('dm', obj);
     } catch (e) {
       console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(`post-запрос dm`, startTime, 300);
     }
   };
 
   patchListDM = async obj => {
+    const startTime = new Date();
     try {
       await req.patch('dm/list_dm', obj);
     } catch (e) {
       console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `patch-запрос dm/list_dm`,
+        startTime,
+        300,
+      );
     }
   };
 
   updateCountTask = async (id, event) => {
+    const startTime = new Date();
     const countObj = {
       [`${event}`]: state.count_verification + 1,
     };
@@ -134,23 +195,48 @@ class apiRequest {
       state.countIncrementVerification();
     } catch (e) {
       console.error('patchDM', e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `patch-запрос task_count_data/${id}`,
+        startTime,
+        300,
+      );
     }
   };
 
   updateTask = async (taskid, obj) => {
+    const startTime = new Date();
     try {
       await req.patch(`tasks/${taskid}`, obj);
     } catch (e) {
       console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `patch-запрос tasks/${taskid}`,
+        startTime,
+        300,
+      );
     }
   };
 
   getFactoryID = async () => {
-    const res = await req('factory_numbers');
-    return res.data.data.response;
+    const startTime = new Date();
+    try {
+      const res = await req('factory_numbers');
+      return res.data.data.response;
+    } catch (e) {
+      console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `get-запрос factory_numbers`,
+        startTime,
+        300,
+      );
+    }
   };
 
   getAggregateList = async agrid => {
+    const startTime = new Date();
     try {
       const res = await req(
         `dm?size=${state.size_response}&aggregate=${encodeURIComponent(agrid)}`,
@@ -158,10 +244,19 @@ class apiRequest {
       return res.data['data']['response'];
     } catch (e) {
       console.error('getTask', e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `get-запрос dm?size=${
+          state.size_response
+        }&aggregate=${encodeURIComponent(agrid)}`,
+        startTime,
+        300,
+      );
     }
   };
 
   getAllAggregates = async agrid => {
+    const startTime = new Date();
     try {
       const res = await req(
         `aggregate/?size=${
@@ -171,85 +266,173 @@ class apiRequest {
       return res.data['data']['response'];
     } catch (e) {
       console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `get-запрос aggregate/?size=${
+          state.size_response
+        }&number=0&parent_id=${encodeURIComponent(agrid)}`,
+        startTime,
+        300,
+      );
     }
   };
+
+  cache = new Map();
 
   getAggregationID = async id => {
-    const resAggr = await req(
-      `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
-    );
-    if (resAggr !== undefined) {
-      return resAggr.data['data'];
-    } else {
-      return undefined;
+    if (this.cache.has(id)) {
+      return this.cache.get(id);
+    }
+
+    const startTime = new Date();
+    try {
+      const resAggr = await req(
+        `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
+      );
+      if (resAggr !== undefined) {
+        this.cache.set(id, resAggr.data['data']); // Кэшируем результат
+        return resAggr.data['data'];
+      } else {
+        return undefined;
+      }
+    } catch (e) {
+      console.error('getAggregationID', e);
+    } finally {
+      this.cache.delete(id);
+      await state_debug.addRowDebugTime(
+        `get-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
+        startTime,
+        300,
+      );
     }
   };
+  // getAggregationID = async id => {
+  //   const startTime = new Date();
+  //   try {
+  //     const resAggr = await req(
+  //       `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
+  //     );
+  //     if (resAggr !== undefined) {
+  //       return resAggr.data['data'];
+  //     } else {
+  //       return undefined;
+  //     }
+  //   } catch (e) {
+  //     console.error(e);
+  //   } finally {
+  //     const endTime = new Date(); // Записываем время окончания выполнения функции
+  //     const startTime, 300 = endTime - startTime; // Вычисляем время выполнения
+  //     await state_debug.addRowDebugTime(
+  //       `get-запрос-1 aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
+  //       startTime, 300,
+  //     );
+  //   }
+  // };
 
   upDateAggregationID = async (id, obj) => {
+    const startTime = new Date();
     try {
       await req.patch(
         `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
         obj,
       );
     } catch (e) {
-      console.error(e);
+      console.error('upDateAggregationID', e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
+        startTime,
+        300,
+      );
     }
   };
 
   getAggregateLevel = async agrid => {
-    const res = await this.getAggregationID(agrid);
-    if (res === undefined) {
-      const freeDM = await this.dmInfo(agrid);
-      if (JSON.stringify(freeDM) === '{}') {
-        return null;
-      } else {
-        if (freeDM.status === 50) {
-          state.visibleMessageServer(
-            true,
-            `КМ ${freeDM.dm} помечена как брак.`,
-          );
+    if (!state_aggregation.request_is_resolved) {
+      return;
+    }
+    state_aggregation.setParameters('request_is_resolved', false);
+    try {
+      const res = await this.getAggregationID(agrid);
+      if (res === undefined) {
+        const freeDM = await this.dmInfo(agrid);
+        if (JSON.stringify(freeDM) === '{}') {
           return null;
+        } else {
+          if (freeDM.status === 50) {
+            state.visibleMessageServer(
+              true,
+              `КМ ${freeDM.dm} помечена как брак.`,
+            );
+            return null;
+          }
+          if (
+            state_aggregation.type_aggretion === 'new' &&
+            freeDM.aggregate !== null
+          ) {
+            state.visibleMessageServer(
+              true,
+              `КМ ${freeDM.dm} уже находится в агрегате.`,
+            );
+            return null;
+          }
+          return freeDM;
         }
+      } else {
         if (
           state_aggregation.type_aggretion === 'new' &&
-          freeDM.aggregate !== null
+          res.parent_id !== null
         ) {
-          state.visibleMessageServer(
-            true,
-            `КМ ${freeDM.dm} уже находится в агрегате.`,
-          );
           return null;
         }
-        return freeDM;
+        return res;
       }
-    } else {
-      if (
-        state_aggregation.type_aggretion === 'new' &&
-        res.parent_id !== null
-      ) {
-        return null;
-      }
-      return res;
+    } catch (e) {
+      console.error(e);
+    } finally {
     }
   };
 
   // Генерация кодо агрегации
 
   codegenAggrDmc = async () => {
-    const res = await reqAggr.post(
-      `codegen/dmc?aggregation_level=${state_aggregation.aggregationCollection.level}&product_gtin=${state_aggregation.aggregationCollection.gtin}&line_id=${state_aggregation.aggregationCollection.line}`,
-    );
-    return res.data['data'].code;
+    const startTime = new Date();
+    try {
+      const res = await reqAggr.post(
+        `codegen/dmc?aggregation_level=${state_aggregation.aggregationCollection.level}&product_gtin=${state_aggregation.aggregationCollection.gtin}&line_id=${state_aggregation.aggregationCollection.line}`,
+      );
+      return res.data['data'].code;
+    } catch (e) {
+      console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `post-запрос codegen/dmc?aggregation_level=${state_aggregation.aggregationCollection.level}&product_gtin=${state_aggregation.aggregationCollection.gtin}&line_id=${state_aggregation.aggregationCollection.line}`,
+        startTime,
+        300,
+      );
+    }
   };
 
   codegenAggrSscc = async () => {
-    const res = await reqAggr.post(
-      `codegen/sscc?aggregation_level=${state_aggregation.aggregationCollection.level}`,
-    );
-    return res.data['data'].code;
+    const startTime = new Date();
+    try {
+      const res = await reqAggr.post(
+        `codegen/sscc?aggregation_level=${state_aggregation.aggregationCollection.level}`,
+      );
+      return res.data['data'].code;
+    } catch (e) {
+      console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `post-запрос codegen/sscc?aggregation_level=${state_aggregation.aggregationCollection.level}`,
+        startTime,
+        300,
+      );
+    }
   };
 
   codegenAggrKigu = async () => {
+    const startTime = new Date();
     try {
       const res = await reqAggr.post(
         `codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
@@ -257,21 +440,46 @@ class apiRequest {
       return res.data['data'].code;
     } catch (e) {
       console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `post-запрос codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
+        startTime,
+        300,
+      );
     }
   };
 
   tsdPrinting = async print => {
-    if (!state.printing_in_progress) {
-      return;
-    }
+    const startTime = new Date();
     try {
-      await axios.post(
+      if (
+        state_aggregation.aggregationCollection.printing_date.template_str
+          .template === 'false'
+      ) {
+        return state.visibleMessageServer(
+          false,
+          'Шаблон не найден! Проверьте настройки линии, а так же наличия шаблона в базе станции печати',
+        );
+      }
+      if (!state.printing_in_progress) {
+        return;
+      }
+      const res = await axios.post(
         `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
         print,
         {
           timeout: 800,
         },
       );
+      if (res) {
+        state_debug.addRowDebugAction(
+          `Печать`,
+          `api печати: url - ${async_state.server}, порт - ${
+            async_state.port_print_station
+          }, концигурация принтера - ${JSON.stringify(print)}`,
+          tasksGreen,
+        );
+      }
     } catch (e) {
       if (axios.isAxiosError(e)) {
         const err = e.toJSON();
@@ -290,8 +498,18 @@ class apiRequest {
         } else {
           state.visibleMessageServer(true, String(e.request._response));
         }
+        state_debug.addRowDebugAction(
+          `Печать`,
+          `api печати: url - ${async_state.server}, порт - ${async_state.port_print_station}, концигурация принтера - ${print}, ответ от сервера - ${e.request._response.message}`,
+          error,
+        );
       }
     } finally {
+      await state_debug.addRowDebugTime(
+        `post-запрос http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
+        startTime,
+        300,
+      );
       state.setPrintingInProgress(false);
     }
   };
@@ -302,7 +520,7 @@ class apiRequest {
       '',
     );
     const checkAggrIDinBD = await this.getAggregationID(aggr);
-
+    const startTime = new Date();
     if (checkAggrIDinBD) {
       try {
         await this.patchAggregate(aggr, {
@@ -311,7 +529,7 @@ class apiRequest {
             state_aggregation.aggregationCollection.complete_size_aggregat,
         });
       } catch (e) {
-        console.error(e);
+        console.error('postAggregation 1', e);
       }
     } else {
       try {
@@ -332,12 +550,19 @@ class apiRequest {
           },
         );
       } catch (e) {
-        console.error(e);
+        console.error('postAggregation 2', e);
+      } finally {
+        await state_debug.addRowDebugTime(
+          `post-запрос http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
+          startTime,
+          300,
+        );
       }
     }
   };
 
   patchAggregate = async (aggr_dm, data) => {
+    const startTime = new Date();
     try {
       await req.patch(
         `aggregate/unit_id?unit_id=${encodeURIComponent(
@@ -346,28 +571,51 @@ class apiRequest {
         data,
       );
     } catch (e) {
-      console.error(e);
+      console.error('patchAggregate', e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(
+          aggr_dm.replace(/(93.*)|(91.*)|(92.*)/g, ''),
+        )}`,
+        startTime,
+        300,
+      );
     }
   };
 
   buildAggregate = async (group, aggregat) => {
+    const startTime = new Date();
     try {
       const content_dm = [];
       group.forEach(a => {
         content_dm.push(a.dm);
       });
-      await req.post('build_aggregate/', {
+      const res = await req.post('build_aggregate/', {
         level: state_aggregation.aggregationCollection.level,
         parent: aggregat,
         content: content_dm,
       });
+      if (res) {
+        state_debug.addRowDebugAction(
+          `Агрегация ${aggregat}, уровень агрегата - ${state_aggregation.aggregationCollection.level}`,
+          `Список - ${content_dm}`,
+          tasksGreen,
+        );
+      }
     } catch (e) {
-      console.error(e);
+      console.error('buildAggregate', e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `post-запрос build_aggregate/`,
+        startTime,
+        300,
+      );
     }
   };
 
   // Получить юникодшаблона
   getCodeTemplate = async (id, printer, type) => {
+    const startTime = new Date();
     try {
       state.serverPing(true);
       const res = await axios.post(
@@ -386,7 +634,11 @@ class apiRequest {
           },
         },
       );
-      return res.data.data;
+      if (res.data.success) {
+        return res.data.data;
+      } else {
+        return 'false';
+      }
     } catch (e) {
       console.error('getCodeTemplate errr', e);
       state.serverPing(false);
@@ -405,28 +657,49 @@ class apiRequest {
           );
         }
       }
+    } finally {
+      await state_debug.addRowDebugTime(
+        `post-запрос http://${async_state.server}:${async_state.port_print_station}/api/v1/printing/str_template`,
+        startTime,
+        300,
+      );
     }
   };
   crptStatus = async id => {
+    const startTime = new Date();
     try {
       const res = await req(`crpt_code_status/?code=${encodeURIComponent(id)}`);
       return res.data.data[`${id}`][0];
     } catch (e) {
       console.error(e);
       return 'Не удалось получить статус';
+    } finally {
+      await state_debug.addRowDebugTime(
+        `get-запрос crpt_code_status/?code=${encodeURIComponent(id)}`,
+        startTime,
+        300,
+      );
     }
   };
 
   getUnusedPrinters = async () => {
+    const startTime = new Date();
     try {
       const printers = await req('printers/?unused=true&size=100&number=0');
       return printers.data.data.response;
     } catch (e) {
       console.error(error);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `get-запрос printers/?unused=true&size=100&number=0`,
+        startTime,
+        300,
+      );
     }
   };
 
   pingRePrinter = async () => {
+    const startTime = new Date();
     try {
       const printer = JSON.parse(async_state.printer_reprinting);
       state.serverPing(true);
@@ -472,6 +745,11 @@ class apiRequest {
         'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети',
       );
     } finally {
+      await state_debug.addRowDebugTime(
+        `post-запрос http://${async_state.server}:${async_state.port_print_station}/api/v1/trial_printing/ping`,
+        startTime,
+        300,
+      );
       state.serverPing(false);
     }
   };

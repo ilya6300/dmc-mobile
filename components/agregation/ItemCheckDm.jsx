@@ -48,7 +48,13 @@ export const ItemCheckDm = observer(props => {
         <Text
           {...panResponder.panHandlers}
           style={
-            !props.agrdm.check && !state_aggregation.type_aggretion === 'speed'
+            (!props.agrdm.check &&
+              !state_aggregation.type_aggretion === 'speed') ||
+            (state_aggregation.type_aggretion === 'patch' &&
+              !props.agrdm.check &&
+              !props.agrdm.new &&
+              !async_state.mode_scan_unit) ||
+            (state_aggregation.type_aggretion === 'check' && !props.agrdm.check)
               ? styles.containerItemAgrDm
               : !async_state.mode_scan_unit && props.agrdm.check
               ? styles.containerItemAgrDmCheck

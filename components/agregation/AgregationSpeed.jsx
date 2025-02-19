@@ -41,7 +41,7 @@ export const AgregationSpeed = observer(
         <View style={styles.containerAgregateInfo}>
           <BackHandlerComponent />
           <MyText style={{color: clsMsg}}>{message}</MyText>
-          <ListChecAgrDm />
+          <ListChecAgrDm height={state.hDisplay * 0.65} />
         </View>
       );
     });

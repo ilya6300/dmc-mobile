@@ -3,6 +3,8 @@ import apiRequest from '../api/api.request';
 import state from './state';
 import async_state from './async_state';
 import state_variable from './state_variable';
+import state_debug from './state_debug';
+import {error} from '../../../style/var_style';
 
 class StateAggregation {
   constructor() {
@@ -15,6 +17,11 @@ class StateAggregation {
   type_aggretion = '';
   aggr_dm_status = true;
   tasks = null;
+  request_is_resolved = true;
+
+  setParameters = (parametr, value) => {
+    this[`${parametr}`] = value;
+  };
 
   aggregationCollection = {
     aggr_gtin: '',
@@ -55,7 +62,6 @@ class StateAggregation {
       printing_date: null,
     };
   };
-
   structure_list_aggregation = [];
   modal_printer_flag = false;
 
@@ -86,7 +92,7 @@ class StateAggregation {
 
   filterActiveGroupAggregation = () => {
     this.aggregationCollection.group = this.aggregationCollection.group.filter(
-      dm => dm.check,
+      dm => (!async_state.mode_scan_unit ? dm.check : !dm.check),
     );
   };
 
@@ -130,94 +136,112 @@ class StateAggregation {
   };
 
   getInfoThisAggregate = async taskID => {
+    const startTime = new Date(); // Записываем время начала выполнения функции
     try {
-      const resTask = await apiRequest.getTask(taskID);
-      const resSize = await apiRequest.getAllTasksCreateAggregate(
-        `?size=1&number=0&tasks=${encodeURIComponent(taskID)}`,
-      );
+      // Параллельно выполняем запросы, если они независимы
+      const [resTask, resSize] = await Promise.all([
+        apiRequest.getTask(taskID),
+        apiRequest.getAllTasksCreateAggregate(
+          `?size=1&number=0&tasks=${encodeURIComponent(taskID)}`,
+        ),
+      ]);
+
+      // Обновляем состояние задачи
       this.tasks = resTask;
-      this.aggregationCollection.gtin = resTask.product.gtin;
-      this.aggregationCollection.amount = resTask.amount;
-      this.aggregationCollection.line = resTask.line.id;
-      this.aggregationCollection.mandate = resTask.mandate;
-      this.aggregationCollection.product_name = resTask.product.name;
-      this.aggregationCollection.lifetime = resTask.product.lifetime;
-      this.aggregationCollection.lifetime_unit = resTask.product.lifetime_unit;
-      this.aggregationCollection.assortment_number =
-        resTask.product.assortment_number;
-      this.aggregationCollection.shift_number = resTask.shift_number;
-      this.aggregationCollection.stock_number = resTask.stock_number;
-      this.aggregationCollection.boiler_number = resTask.boiler_number;
-      this.aggregationCollection.factory = resTask.product.factory_number_id;
-      this.aggregationCollection.product = resTask.product.short_name;
-      this.aggregationCollection.additional_text =
-        resTask.product.additional_text;
-      this.aggregationCollection.ean13barcode =
-        resTask.product.barcode !== '' || resTask.product.barcode !== null
-          ? resTask.product.barcode
-          : resTask.product.gtin.replace(/^0/, '');
-      this.aggregationCollection.dimensions = resTask.dimensions;
-      this.aggregationCollection.beer_volume_ml =
-        resTask.product.beer_volume_ml;
-      this.aggregationCollection.complete_size_aggregat =
-        resTask.aggregates[this.aggregationCollection.level].verified;
-      if (
-        resSize[0].dimensions[`${this.aggregationCollection.level}`] ===
-        undefined
-      ) {
-        state.visibleMessageServer(
-          true,
-          'Это последний уровень агегации, последующая сборка невозожна.',
-        );
-        return null;
-      }
-      this.aggregationCollection.pack_name =
-        resSize[0].dimensions[`${this.aggregationCollection.level}`].name;
+
+      // Обновляем aggregationCollection
+      const {product, line, dimensions} = resTask;
+      this.aggregationCollection = {
+        ...this.aggregationCollection,
+        gtin: product.gtin,
+        amount: resTask.amount,
+        line: line.id,
+        mandate: resTask.mandate,
+        product_name: product.name,
+        lifetime: product.lifetime,
+        lifetime_unit: product.lifetime_unit,
+        assortment_number: product.assortment_number,
+        shift_number: resTask.shift_number,
+        stock_number: resTask.stock_number,
+        boiler_number: resTask.boiler_number,
+        factory: product.factory_number_id,
+        product: product.short_name,
+        additional_text: product.additional_text,
+        ean13barcode: product.barcode || product.gtin.replace(/^0/, ''),
+        dimensions,
+        beer_volume_ml: product.beer_volume_ml,
+        complete_size_aggregat:
+          resTask.aggregates[this.aggregationCollection.level]?.verified || 0,
+      };
+
+      // Проверяем, есть ли данные в resSize
       if (resSize.length === 0) {
         return null;
       }
-      for (let key in resSize[0].dimensions) {
-        if (resSize[0].dimensions.hasOwnProperty(key)) {
-          if (Number(key) === this.aggregationCollection.level) {
-            this.aggregationCollection.size = resSize[0].dimensions[key].size;
-          }
-        }
+
+      const currentLevel = this.aggregationCollection.level;
+      const currentDimension = resSize[0].dimensions[currentLevel];
+
+      if (!currentDimension) {
+        state.visibleMessageServer(
+          true,
+          'Это последний уровень агрегации, последующая сборка невозможна.',
+        );
+        return null;
       }
-      this.aggregationCollection.size =
-        resSize[0].dimensions[this.aggregationCollection.level].size;
+
+      // Обновляем pack_name и size
+      this.aggregationCollection.pack_name = currentDimension.name;
+      this.aggregationCollection.size = currentDimension.size;
+
+      // Устанавливаем флаг загрузки
       this.agregationLoading = true;
+
       return this.aggregationCollection.group;
     } catch (e) {
       console.error(e);
     } finally {
+      await state_debug.addRowDebugTime(
+        'Получение информации по агрегату',
+        startTime,
+        500,
+      );
       state.setLoadingPage(true);
     }
   };
 
   createListAgrehate = async agrid => {
     const startTime = new Date(); // Записываем время начала выполнения функции
+    this.request_is_resolved = true;
     this.resetCountAggr();
     this.agregationLoading = false;
     this.resetaggregationCollection();
+
     try {
-      const resLevel = await apiRequest.getAggregateLevel(agrid);
+      const [resLevel, resAggregateList] = await Promise.all([
+        apiRequest.getAggregateLevel(agrid),
+        this.type_aggretion !== 'new'
+          ? apiRequest.getAggregateList(agrid)
+          : Promise.resolve([]),
+      ]);
+
       if (resLevel === null) {
         return null;
       }
+
       if (resLevel.status === 50) {
         state.visibleMessageServer(true, 'Код отбракован');
         return null;
       }
+
+      // Обработка resLevel
       if (
         this.type_aggretion !== 'new' &&
         this.type_aggretion !== 'serialization'
       ) {
-        if (resLevel.unit_id === undefined) {
-          this.aggregationCollection.level = 0;
-        } else {
-          this.aggregationCollection.level = resLevel.level;
-          this.aggregationCollection.aggr_gtin = resLevel.unit_id;
-        }
+        this.aggregationCollection.level =
+          resLevel.unit_id === undefined ? 0 : resLevel.level;
+        this.aggregationCollection.aggr_gtin = resLevel.unit_id;
       } else if (
         this.type_aggretion === 'serialization' ||
         this.type_aggretion === 'new'
@@ -232,157 +256,163 @@ class StateAggregation {
           this.aggregationCollection.level = resLevel.level + 1;
         }
       }
+
       this.aggregationCollection.task = resLevel.taskid;
+
+      // Обработка resAggregateList
       if (this.type_aggretion !== 'new') {
-        const res = await apiRequest.getAggregateList(agrid);
-        if (res.length !== 0) {
-          res.forEach(a => {
-            this.aggregationCollection.group = [
-              ...this.aggregationCollection.group,
-              {dm: a.dm, check: false},
-            ];
-          });
-          this.aggregationCollection.gtin = res[0].gtin;
+        if (resAggregateList.length !== 0) {
+          this.aggregationCollection.group = resAggregateList.map(a => ({
+            dm: a.dm,
+            check: false,
+          }));
+          this.aggregationCollection.gtin = resAggregateList[0].gtin;
         } else {
           const aggr_res = await apiRequest.getAllAggregates(agrid);
-          aggr_res.forEach(a => {
-            this.aggregationCollection.group = [
-              ...this.aggregationCollection.group,
-              {dm: a.unit_id, check: false},
-            ];
-          });
+          this.aggregationCollection.group = aggr_res.map(a => ({
+            dm: a.unit_id,
+            check: false,
+          }));
         }
         this.auto_flag_aggregation = false;
       } else {
-        if (resLevel.dm !== undefined) {
-          this.aggregationCollection.group = [
-            ...this.aggregationCollection.group,
-            {dm: resLevel.dm, check: true},
-          ];
-        } else {
-          this.aggregationCollection.group = [
-            ...this.aggregationCollection.group,
-            {dm: resLevel.unit_id, check: true},
-          ];
-        }
-
+        const dm = resLevel.dm !== undefined ? resLevel.dm : resLevel.unit_id;
+        this.aggregationCollection.group = [{dm, check: true}];
         this.auto_flag_aggregation = true;
       }
+
       return this.getInfoThisAggregate(this.aggregationCollection.task);
     } catch (e) {
       console.error('eeeee resLevel', e);
     } finally {
-      const endTime = new Date(); // Записываем время окончания выполнения функции
-      const executionTime = endTime - startTime; // Вычисляем время выполнения
-      console.log(`Время выполнения функции: ${executionTime} мс`);
+      await state_debug.addRowDebugTime(
+        'Сбор структуры агрегата',
+        startTime,
+        500,
+      );
     }
   };
 
   getTemplate = async () => {
     try {
       const templateProduction = await apiRequest.getGtin(
-        this.aggregationCollection.gtin,
+        addRowDebugAction.gtin,
       );
       return templateProduction.template_id;
     } catch (e) {
-      console.error(e);
+      console.error('getTemplate', e);
     }
   };
 
   getLine = async reprinting => {
-    const line = await apiRequest.getLine(this.aggregationCollection.line);
-    let lineID;
-    lineID = line.aggregation_levels.find(
-      l => l.level === this.aggregationCollection.level,
-    );
-    if (lineID === undefined) {
-      let count_lvl = this.aggregationCollection.level;
-      while (lineID === undefined) {
-        lineID = line.aggregation_levels.find(l => l.level === count_lvl);
-        count_lvl = count_lvl - 1;
-      }
-    }
-    if (lineID) {
-      let lang_printer = '';
-      this.aggregationCollection.aggregation_components = lineID;
-      let printer = null;
-      if (!reprinting && !async_state.printer_free) {
-        printer = lineID.printers[0];
-      } else {
-        printer = JSON.parse(async_state.printer_reprinting);
-      }
-      let template;
-      const resTemplate = await this.getTemplate();
-      if (
-        printer.type !== 0 &&
-        printer.type !== 4 &&
-        printer.type !== 8 &&
-        printer.type !== 9
-      ) {
-        return state.visibleMessageServer(
-          true,
-          'Работа с данным принтером не поддерживается. В текущей версии реализована работа с TSC (tspl) и Godex (ezpl)',
-        );
-      } else if (printer.type === 4 || printer.type === 8) {
-        lang_printer = 'tspl';
-      } else if (printer.type === 0 || printer.type === 9) {
-        lang_printer = 'ezpl';
-      }
-      if (resTemplate === null || resTemplate === undefined) {
-        const templateDimensionsID = this.structure_list_aggregation.find(
-          d => Number(d.level) === Number(this.aggregationCollection.level),
-        );
-        let templateDimensions;
-        if (
-          templateDimensionsID &&
-          templateDimensionsID.template.template !== ''
-        ) {
-          templateDimensions = templateDimensionsID.template.template;
-          if (templateDimensions !== '') {
-            template = templateDimensionsID.template.template;
-          }
-        } else {
-          const regIdLbEditor = /labeleditor_/;
-          if (regIdLbEditor.test(lineID.template.template)) {
-            const regID = lineID.template.template.match(/\d*$/);
-            const stringCodeTemplate = await apiRequest.getCodeTemplate(
-              Number(regID),
-              printer,
-              lang_printer,
-            );
-            template = stringCodeTemplate;
-          } else {
-            template = lineID.template.template;
-          }
+    try {
+      const line = await apiRequest.getLine(this.aggregationCollection.line);
+      let lineID;
+      lineID = line.aggregation_levels.find(
+        l => l.level === this.aggregationCollection.level,
+      );
+      if (lineID === undefined) {
+        let count_lvl = this.aggregationCollection.level;
+        while (lineID === undefined) {
+          lineID = line.aggregation_levels.find(l => l.level === count_lvl);
+          count_lvl = count_lvl - 1;
         }
-        // Проверка на шаблон версии редактора этикеток labeleditor_
       }
+      if (lineID) {
+        let lang_printer = '';
+        this.aggregationCollection.aggregation_components = lineID;
+        let printer = null;
+        if (!reprinting && !async_state.printer_free) {
+          printer = lineID.printers[0];
+        } else {
+          printer = JSON.parse(async_state.printer_reprinting);
+        }
+        if (printer === undefined) {
+          state_debug.addRowDebugAction(
+            `Печать агрегата по заданию ${this.aggregationCollection.task}`,
+            'принетр не найден',
+            error,
+          );
+          return state.visibleMessageServer(
+            true,
+            'Ошибка! Принтер не найден. Выберите свободный принтер или добавьте принтер агрегата в линию и создайте новое задание!',
+          );
+        }
+        let template;
+        const resTemplate = await this.getTemplate();
+        if (
+          printer.type !== 0 &&
+          printer.type !== 4 &&
+          printer.type !== 8 &&
+          printer.type !== 9
+        ) {
+          return state.visibleMessageServer(
+            true,
+            'Работа с данным принтером не поддерживается. В текущей версии реализована работа с TSC (tspl) и Godex (ezpl)',
+          );
+        } else if (printer.type === 4 || printer.type === 8) {
+          lang_printer = 'tspl';
+        } else if (printer.type === 0 || printer.type === 9) {
+          lang_printer = 'ezpl';
+        }
+        if (resTemplate === null || resTemplate === undefined) {
+          const templateDimensionsID = this.structure_list_aggregation.find(
+            d => Number(d.level) === Number(this.aggregationCollection.level),
+          );
+          let templateDimensions;
+          if (
+            templateDimensionsID &&
+            templateDimensionsID.template.template !== ''
+          ) {
+            templateDimensions = templateDimensionsID.template.template;
+            if (templateDimensions !== '') {
+              template = templateDimensionsID.template.template;
+            }
+          } else {
+            const regIdLbEditor = /labeleditor_/;
+            if (regIdLbEditor.test(lineID.template.template)) {
+              const regID = lineID.template.template.match(/\d*$/);
+              const stringCodeTemplate = await apiRequest.getCodeTemplate(
+                Number(regID),
+                printer,
+                lang_printer,
+              );
+              template = stringCodeTemplate;
+            } else {
+              template = lineID.template.template;
+            }
+          }
+          // Проверка на шаблон версии редактора этикеток labeleditor_
+        }
 
-      this.aggregationCollection.printing_date = {
-        template_str: {
-          template: template,
-          variable: {},
-        },
-        setting_printer: {
-          host: printer.ip !== undefined ? printer.ip : printer.host,
-          port: 9100,
-          type_printer: lang_printer,
-          number_labels: 1,
-          printer_resolution: 300,
-        },
-      };
-      const gtin0Line = this.tasks.dimensions['0'].gtin;
-      const regGtin = /^0\d{13}/;
-      const kigu = regGtin.test(gtin0Line);
-      if (
-        lineID.generator_type === 0 &&
-        kigu &&
-        this.aggregationCollection.level === 0
-      ) {
-        return 9;
-      } else {
-        return lineID.generator_type;
+        this.aggregationCollection.printing_date = {
+          template_str: {
+            template: template,
+            variable: {},
+          },
+          setting_printer: {
+            host: printer.ip !== undefined ? printer.ip : printer.host,
+            port: 9100,
+            type_printer: lang_printer,
+            number_labels: 1,
+            printer_resolution: 300,
+          },
+        };
+        const gtin0Line = this.tasks.dimensions['0'].gtin;
+        const regGtin = /^0\d{13}/;
+        const kigu = regGtin.test(gtin0Line);
+        if (
+          lineID.generator_type === 0 &&
+          kigu &&
+          this.aggregationCollection.level === 0
+        ) {
+          return 9;
+        } else {
+          return lineID.generator_type;
+        }
       }
+    } catch (e) {
+      console.error('getLine', e);
     }
   };
 
@@ -403,7 +433,8 @@ class StateAggregation {
         verified: this.aggregationCollection.complete_size_aggregat + 1,
       });
     } catch (e) {
-      console.error('printCodeAggregation', e);
+      const err = e.toJSON();
+      console.error('printCodeAggregation', err);
     } finally {
       if (async_state.control_print_aggregation) {
         this.setModalPrinterFlag(true);

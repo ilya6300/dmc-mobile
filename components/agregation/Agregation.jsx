@@ -154,7 +154,7 @@ export const Agregation = observer(
           </MyText>
 
           <MyText style={{color: clsMsg}}>{message}</MyText>
-          <ListChecAgrDm />
+          <ListChecAgrDm height={state.hDisplay * 0.65} />
         </View>
       );
     });

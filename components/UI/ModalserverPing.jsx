@@ -1,21 +1,21 @@
 import {View, Text, StyleSheet, Animated} from 'react-native';
 import React, {useEffect, useRef} from 'react';
 import {mastYellow} from '../../style/var_style';
-// import state from '../service/state/state';
 import {observer} from 'mobx-react-lite';
 
 export const ModalserverPing = observer(() => {
   const progress = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const animation = Animated.timing(progress, {
-      toValue: 100,
-      duration: 5000,
-      useNativeDriver: false, // Используйте true, если анимация поддерживает нативный драйвер
-    });
 
-    animation.start(() => {
-      progress.setValue(0); // Сбрасываем прогресс после завершения
-    });
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.timing(progress, {
+        toValue: 100,
+        duration: 5000,
+        useNativeDriver: false, // Используйте true, если анимация поддерживает нативный драйвер
+      }),
+    );
+
+    animation.start();
 
     return () => {
       animation.stop(); // Останавливаем анимацию при размонтировании
@@ -57,5 +57,12 @@ const styles = StyleSheet.create({
   },
   textServerPing: {
     color: mastYellow,
+  },
+  progressBarContainer: {
+    height: 3,
+    backgroundColor: '#ffffff50', // Цвет фона прогресс-бара
+    width: '100%',
+    borderRadius: 2,
+    overflow: 'hidden',
   },
 });

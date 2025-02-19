@@ -25,28 +25,39 @@ export const ResultComponent = observer(({setModalInfo, result, setDMFlag}) => {
           Продукция: <Text style={styles.textResult}>{result.production}</Text>
         </MyText>
         <MyText style={styles.textMargin}>
-          Статус: <Text style={styles.textResult}>{result.status}</Text>
+          Статус:{' '}
+          <Text style={[styles.textResult, {color: result.status_dm_color}]}>
+            {result.status}
+          </Text>
         </MyText>
 
         <LoaderBlueRow />
         <MyText style={styles.textMargin}>
           Дата производства:
-          <Text style={styles.textResult}>{result.dateProduction}</Text>
+          <Text style={styles.textResult}>
+            {new Date(result.dateProduction).toLocaleDateString()}
+          </Text>
         </MyText>
         <MyText style={styles.textMargin}>
           Дата сериализации:
-          <Text style={styles.textResult}>{result.dateSer}</Text>
+          <Text style={styles.textResult}>
+            {new Date(result.dateSer).toLocaleDateString()}
+          </Text>
         </MyText>
         <MyText style={styles.textMargin}>
           Дата эмиссии:
-          <Text style={styles.textResult}>{result.emission_date}</Text>
+          <Text style={styles.textResult}>
+            {new Date(result.emission_date).toLocaleDateString()}
+          </Text>
         </MyText>
         <MyText style={styles.textMargin}>
           Номер задания: <Text style={styles.textResult}>{result.task}</Text>
         </MyText>
         <MyText style={styles.textMargin}>
           Дата задания:
-          <Text style={styles.textResult}>{result.date_task}</Text>
+          <Text style={styles.textResult}>
+            {new Date(result.date_task).toLocaleDateString()}
+          </Text>
         </MyText>
         <MyText style={styles.textMargin}>
           Статус задания:

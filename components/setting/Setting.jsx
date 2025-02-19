@@ -213,6 +213,10 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                   </Pressable>
                 </Pressable>
               </Modal>
+              <SwiftSettingComponent
+                async_name="dubug_mode"
+                name="Режим отладки"
+              />
               <MyText
                 style={styles.textSelectedTheme}
                 onPress={() => setModalTheme(true)}>

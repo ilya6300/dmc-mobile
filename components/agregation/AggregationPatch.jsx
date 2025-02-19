@@ -42,6 +42,9 @@ export const AggregationPatch = observer(
       }
     };
 
+    const [confirm, setConfirm] = useState(false);
+    const [confirmName, setConfirmName] = useState('');
+
     const closedFinishedModal = () => {
       state_aggregation.resetCountAggr();
       setCollectionIsFinished(false);
@@ -73,6 +76,12 @@ export const AggregationPatch = observer(
     const continueAgregation = async () => {
       setDiscrepancyFinished(false);
       setCollectionIsFinished(false);
+      setConfirm(false);
+    };
+
+    const writeNameAction = name => {
+      setConfirm(true);
+      setConfirmName(name);
     };
 
     const completeAggrigate = async () => {
@@ -87,6 +96,8 @@ export const AggregationPatch = observer(
         );
         setDiscrepancyFinished(false);
         closedFinishedModal();
+        setConfirm(false);
+        state_aggregation.filterActiveGroupAggregation();
       } catch (e) {
         console.error(e);
       }
@@ -113,6 +124,7 @@ export const AggregationPatch = observer(
             }
           }
         });
+        setConfirm(false);
         state_aggregation.filterActiveGroupAggregation();
       } catch (e) {
         console.error(e);
@@ -149,12 +161,14 @@ export const AggregationPatch = observer(
             }
           }
         });
+        setConfirm(false);
       } catch (e) {
         console.error(e);
       } finally {
         setVerificationDefect(false);
         setCollectionIsFinished(false);
         setDiscrepancyFinished(false);
+        state_aggregation.filterActiveGroupAggregation();
       }
     };
 
@@ -163,7 +177,7 @@ export const AggregationPatch = observer(
         <View style={styles.containerAgregateInfo}>
           <BackHandlerComponent />
           <MyText style={{color: clsMsg}}>{message}</MyText>
-          <ListChecAgrDm />
+          <ListChecAgrDm height={state.hDisplay * 0.5} />
         </View>
       );
     });
@@ -189,50 +203,56 @@ export const AggregationPatch = observer(
     };
 
     const checkDM = async dm_id => {
-      if (dm_id === dubleAgregate) {
-        return;
-      }
-      if (state_aggregation.aggregationCollection.aggr_gtin === dm_id) {
-        return;
-      }
-      setValueDM(dm_id);
-      if (
-        state_aggregation.aggregationCollection.group.find(
-          dm => dm.dm === dm_id,
-        )
-      ) {
-        const dmID = state_aggregation.aggregationCollection.group.find(
-          dm => dm.dm === dm_id,
-        );
-        // КМ есть в списке агрегата
-        if (!dmID.check) {
-          setDuble(dm_id);
-          state_aggregation.editDMGroup(dmID);
-          if (!async_state.mode_scan_unit) {
-            scanSeccess(`КМ ${dm_id} проверен`);
-          } else {
-            scanSeccess(`КМ ${dm_id} помечен на изъятие`);
-          }
-        } else if (dmID.check) {
-          return scanError(`КМ ${dm_id} уже отсканирован ранее`);
+      const startTime = new Date();
+      try {
+        if (dm_id === dubleAgregate) {
+          return;
         }
-      } else {
+        if (state_aggregation.aggregationCollection.aggr_gtin === dm_id) {
+          return;
+        }
+        setValueDM(dm_id);
         if (
-          state_aggregation.aggregationCollection.group.length >=
-            state_aggregation.aggregationCollection.size &&
-          !async_state.mode_scan_unit
+          state_aggregation.aggregationCollection.group.find(
+            dm => dm.dm === dm_id,
+          )
         ) {
-          return scanError('Текущий агрегат полон, добавить невозможно');
-        } else if (
-          state_aggregation.aggregationCollection.group.length -
-            calcMinusUnit() >=
-            state_aggregation.aggregationCollection.size &&
-          async_state.mode_scan_unit
-        ) {
-          return scanError('Текущий агрегат полон, добавить невозможно');
+          const dmID = state_aggregation.aggregationCollection.group.find(
+            dm => dm.dm === dm_id,
+          );
+          // КМ есть в списке агрегата
+          if (!dmID.check) {
+            setDuble(dm_id);
+            state_aggregation.editDMGroup(dmID);
+            if (!async_state.mode_scan_unit) {
+              scanSeccess(`КМ ${dm_id} проверен`);
+            } else {
+              scanSeccess(`КМ ${dm_id} помечен на изъятие`);
+            }
+          } else if (dmID.check) {
+            return scanError(`КМ ${dm_id} уже отсканирован ранее`);
+          }
         } else {
-          await checkNewDM(dm_id);
+          if (
+            state_aggregation.aggregationCollection.group.length >=
+              state_aggregation.aggregationCollection.size &&
+            !async_state.mode_scan_unit
+          ) {
+            return scanError('Текущий агрегат полон, добавить невозможно');
+          } else if (
+            state_aggregation.aggregationCollection.group.length -
+              calcMinusUnit() >=
+              state_aggregation.aggregationCollection.size &&
+            async_state.mode_scan_unit
+          ) {
+            return scanError('Текущий агрегат полон, добавить невозможно');
+          } else {
+            await checkNewDM(dm_id);
+          }
         }
+      } catch (e) {
+        console.error(e);
+      } finally {
       }
     };
     const responsHandler = async (res, dm_id) => {
@@ -258,17 +278,18 @@ export const AggregationPatch = observer(
       await responsHandler(res, dm_id);
     };
 
-    if (discrepancyFinished) {
+    if (discrepancyFinished && !confirm) {
       return (
         <View style={styles.containerAgregationFinished}>
-          {verificationDefect ? (
+          {/* {verificationDefect ? (
             <ModalLogicVerification
               setVerificationDefect={setVerificationDefect}
               updateDefectDm={updateDefectDm}
             />
           ) : (
             <></>
-          )}
+          )} */}
+
           <View style={styles.infoContainer}>
             <MyText style={styles.infoText}>
               <Text style={{color: tasksGreen}}>Пересобрать</Text> - добавить
@@ -293,20 +314,116 @@ export const AggregationPatch = observer(
               <Button
                 color={tasksGreen}
                 title="Пересобрать"
-                onPress={completeAggrigate}
+                // onPress={completeAggrigate}
+                onPress={() => writeNameAction('complete')}
               />
 
               <Button
                 title="Отбраковать"
                 color={error}
-                onPress={() => setVerificationDefect(true)}
+                // onPress={() => setVerificationDefect(true)}
+                onPress={() => writeNameAction('defected')}
               />
             </View>
             <View style={styles.subContainerBtn}>
               <Button title="Продолжить" onPress={continueAgregation} />
-              <Button color={tasksGreen} title="Изъять" onPress={ungroupDm} />
+              <Button
+                color={tasksGreen}
+                title="Изъять"
+                // onPress={ungroupDm}
+                onPress={() => writeNameAction('ungroup')}
+              />
             </View>
           </View>
+        </View>
+      );
+    } else if (discrepancyFinished && confirm) {
+      return (
+        <View style={styles.containerAgregationFinished}>
+          {confirmName === 'complete' ? (
+            <>
+              <View style={styles.infoContainer}>
+                <MyText style={styles.infoText}>
+                  Вы уверены, что хотите?
+                  <Text style={{color: tasksGreen}}>пересобрать</Text> агрегат.
+                  {async_state.mode_scan_unit
+                    ? `изъять отсканированные марки из текущего агрегата и добавить новые
+                  отсканированные`
+                    : `добавить новые отсканированные марки и автоматически изъять не
+                  отсканированные`}
+                </MyText>
+              </View>
+              <View style={styles.buttonContainerSerialization}>
+                <View style={styles.subContainerBtn}>
+                  <Button title="Пересобрать" onPress={completeAggrigate} />
+                  <Button
+                    color={tasksGreen}
+                    title="Закрыть"
+                    // onPress={ungroupDm}
+                    onPress={continueAgregation}
+                  />
+                </View>
+              </View>
+            </>
+          ) : (
+            <></>
+          )}
+          {confirmName === 'defected' ? (
+            <>
+              <View style={styles.infoContainer}>
+                <MyText style={styles.infoText}>
+                  Вы уверены, что хотите?
+                  <Text style={{color: error}}>обраковать</Text>
+                  {async_state.mode_scan_unit
+                    ? ` отсканированные коды из текущего агрегата`
+                    : `не отсканированные коды`}
+                </MyText>
+              </View>
+              <View style={styles.buttonContainerSerialization}>
+                <View style={styles.subContainerBtn}>
+                  <Button
+                    title="Отбраковать"
+                    color={error}
+                    onPress={updateDefectDm}
+                  />
+                  <Button
+                    color={tasksGreen}
+                    title="Закрыть"
+                    // onPress={ungroupDm}
+                    onPress={continueAgregation}
+                  />
+                </View>
+              </View>
+            </>
+          ) : (
+            <></>
+          )}
+          {confirmName === 'ungroup' ? (
+            <>
+              <View style={styles.infoContainer}>
+                <MyText style={styles.infoText}>
+                  Вы уверены, что хотите?
+                  <Text style={{color: tasksGreen}}>изъять</Text>
+                  {async_state.mode_scan_unit
+                    ? ` отсканированные коды из текущего агрегата`
+                    : ` не отсканированные коды`}
+                </MyText>
+              </View>
+              <View style={styles.buttonContainerSerialization}>
+                <View style={styles.subContainerBtn}>
+                  <Button title="Изъять" onPress={ungroupDm} />
+                  <Button
+                    color={tasksGreen}
+                    title="Закрыть"
+                    // onPress={ungroupDm}
+                    onPress={continueAgregation}
+                  />
+                </View>
+              </View>
+            </>
+          ) : (
+            <></>
+          )}
         </View>
       );
     } else {

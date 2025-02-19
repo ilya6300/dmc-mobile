@@ -1,6 +1,8 @@
+import {error, tasksGreen} from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
 import state from '../service/state/state';
 import state_aggregation from '../service/state/state_aggregation';
+import state_debug from '../service/state/state_debug';
 
 class checkDM {
   result = {
@@ -11,6 +13,11 @@ class checkDM {
   updateResult = async message => {
     state.setScanAllowed(true);
     this.result.error = message;
+    state_debug.addRowDebugAction(
+      `Агрегация ${state_aggregation.aggregationCollection.task}`,
+      message,
+      error,
+    );
     this.result.isError = true;
   };
 
@@ -66,6 +73,11 @@ class checkDM {
       await this.updateResult(`КМ ${dm_id} несоответсвует заданию!`);
       return this.result;
     } else {
+      state_debug.addRowDebugAction(
+        `Агрегация ${state_aggregation.aggregationCollection.task}`,
+        `${dm_id} отсканирован в агрегат (пока не собран)`,
+        tasksGreen,
+      );
       return this.result;
     }
   };

@@ -1,13 +1,65 @@
 import {View, Text, StyleSheet, Pressable} from 'react-native';
-import React from 'react';
+import React, {useState} from 'react';
 import async_state from '../service/state/async_state';
 import {MyText} from '../UI/MyText';
-import {tasksGreen} from '../../style/var_style';
+import {blackBack, tasksGreen, whiteBack} from '../../style/var_style';
 import {observer} from 'mobx-react-lite';
+import state from '../service/state/state';
 
 export const ModeAgregationComponent = observer(({swiftModeAggr}) => {
+  const [hoverModalFlag, setHoverModalFlag] = useState(false);
+
+  const HoverModal = () => {
+    if (hoverModalFlag) {
+      return (
+        <View style={styles.hoverModalContainer}>
+          {async_state.mode_scan_unit ? (
+            <View>
+              <Text style={styles.textInfo}>
+                Включен режим изменения отсканированных, что означает:
+              </Text>
+              <Text style={styles.textInfo}>
+                Те коды коды которые вы отсканируете, вы можете сделать с ними
+                следующией действия: изъять, отбраковать.
+              </Text>
+              <Text style={styles.textInfo}>
+                При этом, если вы отсканировали несколько кодов из текущего
+                агрегата, чтобы сделать с ними вышеуказанные действия, вы можете
+                в этот агрегат добавить новые коды.
+              </Text>
+              <Text style={styles.textInfo}>
+                Все изменения вступят в силу, когда вы нажмёте [ действие ] и
+                выберите в новом меню необходимое действие
+              </Text>
+            </View>
+          ) : (
+            <View>
+              <Text style={styles.textInfo}>
+                Включен режим изменения НЕ отсканированных, что означает:
+              </Text>
+              <Text style={styles.textInfo}>
+                Те коды коды которые вы НЕ отсканируете, вы можете сделать с
+                ними следующией действия: изъять, отбраковать.
+              </Text>
+              <Text style={styles.textInfo}>
+                Все изменения вступят в силу, когда вы нажмёте [ действие ] и
+                выберите в новом меню необходимое действие
+              </Text>
+            </View>
+          )}
+        </View>
+      );
+    }
+  };
   return (
     <View style={styles.containerComponent}>
+      <Pressable
+        style={styles.i_container}
+        onPressIn={() => setHoverModalFlag(true)}
+        onPressOut={() => setHoverModalFlag(false)}>
+        <Text style={styles.i}>i</Text>
+        <HoverModal />
+      </Pressable>
       <MyText>
         Изменение
         {async_state.mode_scan_unit
@@ -36,7 +88,7 @@ export const ModeAgregationComponent = observer(({swiftModeAggr}) => {
 
 const styles = StyleSheet.create({
   containerComponent: {
-    zIndex: 2,
+    zIndex: 3,
     width: '100%',
     height: 30,
     display: 'flex',
@@ -70,5 +122,42 @@ const styles = StyleSheet.create({
   mySwiftText: {
     color: 'white',
     fontWeight: 'bold',
+  },
+  i_container: {
+    width: 22,
+    height: 22,
+    borderRadius: 50,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: tasksGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: 4,
+    position: 'relative',
+  },
+  i: {
+    fontWeight: '800',
+    color: tasksGreen,
+    fontSize: 16,
+  },
+  hoverModalContainer: {
+    zIndex: 999,
+    backgroundColor: blackBack,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderRadius: 6,
+    borderColor: whiteBack,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'absolute',
+    left: 0,
+    top: 40,
+    width: state.wDisplay * 0.9,
+    padding: 8,
+  },
+  textInfo: {
+    color: whiteBack,
+    fontSize: 16,
+    marginBottom: 5,
   },
 });

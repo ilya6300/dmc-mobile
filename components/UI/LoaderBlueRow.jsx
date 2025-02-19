@@ -41,6 +41,9 @@ export const LoaderBlueRow = ({dm}) => {
       height: 5,
       width: `${width}%`,
     },
+    textResult: {
+      fontWeight: '700',
+    },
   });
 
   return (

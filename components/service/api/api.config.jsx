@@ -30,7 +30,7 @@ req.interceptors.response.use(
     if (axios.isAxiosError(e)) {
       const err = e.toJSON();
       if (err.status === 404) {
-        console.error(err);
+        console.error('=== req == err =>', err);
         return;
       }
       if (e.code === 'ERR_NETWORK') {
@@ -70,6 +70,7 @@ reqAggr.interceptors.response.use(
     state.serverPing(false);
     if (axios.isAxiosError(e)) {
       const err = e.toJSON();
+      console.error('err 404', err);
       if (err.status === 404) {
         console.error('err 404', err);
         return state.visibleMessageServer(true, 'Объект не найден в БД');
@@ -82,6 +83,7 @@ reqAggr.interceptors.response.use(
           'Ошибка! Подключение к серверу отсутвует!',
         );
       }
+      throw e;
     }
   },
 );

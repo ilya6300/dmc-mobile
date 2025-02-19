@@ -15,6 +15,7 @@ import state_funcional from './components/service/state/state_funcional';
 import {observer} from 'mobx-react-lite';
 import {SelectStartPage} from './components/setting/SelectStartPage';
 import {DefectComponent} from './components/defect/DefectComponent';
+import {DebugPage} from './components/debug/DebugPage';
 
 const App = observer(() => {
   const [headerVisible, setHeaderVisible] = useState(true);
@@ -27,6 +28,7 @@ const App = observer(() => {
   const [agregationFlag, setAgregationFlag] = useState(false);
   const [defectFlag, setDefectFlag] = useState(false);
   const [printing, setPrinting] = useState(false);
+  const [debug, setDebug] = useState(false);
 
   const getStartPage = async () => {
     try {
@@ -72,7 +74,16 @@ const App = observer(() => {
     await async_state.checkSettings();
   };
 
-  const movePage = (info, setting, task, agregation, print, defect, name) => {
+  const movePage = (
+    info,
+    setting,
+    task,
+    agregation,
+    print,
+    defect,
+    debug,
+    name,
+  ) => {
     setInfoDM(info);
     setSettings(setting);
     setTasksFlag(task);
@@ -80,50 +91,90 @@ const App = observer(() => {
     setPrinting(print);
     setDefectFlag(defect);
     setLocation(name);
+    setDebug(debug);
   };
 
   const selectMenu = e => {
     state_aggregation.setTypeAggregation('');
     if (e.event === 'info') {
-      movePage(true, false, false, false, false, false, 'Информация по коду');
+      movePage(
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        'Информация по коду',
+      );
     }
     if (e.event === 'setting') {
-      movePage(false, true, false, false, false, false, 'Настройки');
+      movePage(false, true, false, false, false, false, false, 'Настройки');
     }
     if (e.event === 'tasks') {
-      movePage(false, false, true, false, false, false, 'Сериализация');
+      movePage(false, false, true, false, false, false, false, 'Сериализация');
     }
     if (e.event === 'agregation') {
       return setAggregateMenu(true);
     }
     if (e.event === 'defect') {
-      movePage(false, false, false, false, false, true, 'Отбраковка');
+      movePage(false, false, false, false, false, true, false, 'Отбраковка');
     }
     if (e.event === 'printing') {
-      movePage(false, false, false, false, true, false, 'Повтор печати');
+      movePage(false, false, false, false, true, false, false, 'Повтор печати');
     }
     if (e.event === 'agregationExit') {
       return setAggregateMenu(false);
     }
     if (e.event === 'agregationNew') {
-      movePage(false, false, false, true, false, false, 'Сбор агрегата');
+      movePage(false, false, false, true, false, false, false, 'Сбор агрегата');
       state_aggregation.setTypeAggregation('new');
       setAggregateMenu(false);
     }
     if (e.event === 'agregationPatch') {
-      movePage(false, false, false, true, false, false, 'Изменить агрегат');
+      movePage(
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        'Изменить агрегат',
+      );
       state_aggregation.setTypeAggregation('patch');
       setAggregateMenu(false);
     }
     if (e.event === 'agregationCheck') {
-      movePage(false, false, false, true, false, false, 'Проверить агрегат');
+      movePage(
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        'Проверить агрегат',
+      );
       state_aggregation.setTypeAggregation('check');
       setAggregateMenu(false);
     }
     if (e.event === 'agregationCheckSpeed') {
-      movePage(false, false, false, true, false, false, 'Быстрое изменение');
+      movePage(
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        'Быстрое изменение',
+      );
       state_aggregation.setTypeAggregation('speed');
       setAggregateMenu(false);
+    }
+    if (e.event === 'debug') {
+      movePage(false, false, false, false, false, false, true, 'Логирование');
     }
     setMenu(false);
     state.setBtnCamVisible(true);
@@ -171,6 +222,7 @@ const App = observer(() => {
             <></>
           )}
           {defectFlag ? <DefectComponent /> : <></>}
+          {debug ? <DebugPage /> : <></>}
         </ConteinerApp>
       </View>
     );
