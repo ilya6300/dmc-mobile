@@ -7,6 +7,7 @@ import {GrayInfo} from '../UI/GrayInfo';
 import apiRequest from '../service/api/api.request';
 import {error, mastBlue} from '../../style/var_style';
 import {MyText} from '../UI/MyText';
+import state_debug from '../service/state/state_debug';
 
 export const DefectComponent = () => {
   const [dmDefected, setDmDefected] = useState(false);
@@ -15,38 +16,53 @@ export const DefectComponent = () => {
   const [aggregate, setAggregate] = useState(null);
 
   const defectedDM = async () => {
-    await apiRequest.patchDM(dmValue, {status: 50, aggregate: null});
-    setDmDefected(false);
+    try {
+      await apiRequest.patchDM(dmValue, {status: 50, aggregate: null});
+      setDmDefected(false);
+    } catch (e) {
+      state_debug.addRowDebugAction(`Ошибка отбраковки!`, `${e}`, error);
+      console.error(e);
+    }
   };
 
   const defectedAggr = async (obj_dm, obj_aggr, boolean) => {
-    if (aggregate.level === 0) {
-      const listDM = await apiRequest.getAggregateList(aggregate.unit_id);
-      listDM.forEach(async dm => {
-        await apiRequest.patchDM(dm.dm, obj_dm);
-      });
+    try {
+      if (aggregate.level === 0) {
+        const listDM = await apiRequest.getAggregateList(aggregate.unit_id);
+        listDM.forEach(async dm => {
+          await apiRequest.patchDM(dm.dm, obj_dm);
+        });
+      }
+      if (aggregate.level > 0) {
+        const listDM = await apiRequest.getAllAggregates(aggregate.unit_id);
+        listDM.forEach(async dm => {
+          await apiRequest.upDateAggregationID(dm.unit_id, obj_aggr);
+        });
+      }
+      if (boolean) {
+        await apiRequest.upDateAggregationID(aggregate.unit_id, {status: 50});
+      }
+      setAggrDefected(false);
+    } catch (e) {
+      state_debug.addRowDebugAction(`Ошибка отбраковки!`, `${e}`, error);
+      console.error(e);
     }
-    if (aggregate.level > 0) {
-      const listDM = await apiRequest.getAllAggregates(aggregate.unit_id);
-      listDM.forEach(async dm => {
-        await apiRequest.upDateAggregationID(dm.unit_id, obj_aggr);
-      });
-    }
-    if (boolean) {
-      await apiRequest.upDateAggregationID(aggregate.unit_id, {status: 50});
-    }
-    setAggrDefected(false);
   };
 
   const scanDefected = async dm_id => {
-    setDmValue(dm_id);
-    let res = await apiRequest.dmInfo(dm_id);
-    if (JSON.stringify(res) !== '{}' && res !== undefined) {
-      setDmDefected(true);
-    } else {
-      res = await apiRequest.getAggregationID(dm_id);
-      setAggregate(res);
-      setAggrDefected(true);
+    try {
+      setDmValue(dm_id);
+      let res = await apiRequest.dmInfo(dm_id);
+      if (JSON.stringify(res) !== '{}' && res !== undefined) {
+        setDmDefected(true);
+      } else {
+        res = await apiRequest.getAggregationID(dm_id);
+        setAggregate(res);
+        setAggrDefected(true);
+      }
+    } catch (e) {
+      state_debug.addRowDebugAction(`Ошибка отбраковки!`, `${e}`, error);
+      console.error(e);
     }
   };
 

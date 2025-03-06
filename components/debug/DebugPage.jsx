@@ -7,7 +7,7 @@ import {ExportTxt} from '../service/service_components/ExportTxt';
 export const DebugPage = () => {
   return (
     <View style={PublicCss.styles.listContainer}>
-      <ExportTxt />
+      <ExportTxt text="Сохранить в .txt" />
       <ListDebug />
     </View>
   );

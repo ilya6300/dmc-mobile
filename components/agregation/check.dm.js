@@ -22,63 +22,72 @@ class checkDM {
   };
 
   checkAggregation = async dm_id => {
-    this.result = {
-      _dm: null,
-      error: null,
-      isError: false,
-    };
-    this.result._dm = await apiRequest.dmInfo(dm_id);
-    if (
-      state_aggregation.aggregationCollection.level === 0 &&
-      JSON.stringify(this.result._dm) !== '{}' &&
-      this.result._dm !== undefined
-    ) {
+    try {
+      this.result = {
+        _dm: null,
+        error: null,
+        isError: false,
+      };
+      this.result._dm = await apiRequest.dmInfo(dm_id);
       if (
-        this.result._dm.gtin !== state_aggregation.aggregationCollection.gtin
+        state_aggregation.aggregationCollection.level === 0 &&
+        JSON.stringify(this.result._dm) !== '{}' &&
+        this.result._dm !== undefined
       ) {
-        await this.updateResult(`GTIN ${dm_id} не соответствует заданию!`);
-        return this.result;
-      } else if (this.result._dm.aggregate !== null) {
-        await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
-        return this.result;
+        if (
+          this.result._dm.gtin !==
+            state_aggregation.aggregationCollection.gtin &&
+          !state_aggregation.ignor_tasks
+        ) {
+          console.log(state_aggregation.ignor_tasks);
+          await this.updateResult(`GTIN ${dm_id} не соответствует заданию!`);
+          return this.result;
+        } else if (this.result._dm.aggregate !== null) {
+          await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
+          return this.result;
+        }
+      } else {
+        this.result._dm = await apiRequest.getAggregationID(dm_id);
+        if (JSON.stringify(this.result._dm) === '{}') {
+          await this.updateResult(`КМ ${dm_id} не найдена в БД`);
+          return this.result;
+        }
+        if (
+          state_aggregation.aggregationCollection.level - 1 !==
+          this.result._dm.level
+        ) {
+          await this.updateResult(`Неподходящий уровень агрегата`);
+          return this.result;
+        } else if (this.result._dm.parent_id !== null) {
+          await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
+          return this.result;
+        }
       }
-    } else {
-      this.result._dm = await apiRequest.getAggregationID(dm_id);
-      if (JSON.stringify(this.result._dm) === '{}') {
-        await this.updateResult(`КМ ${dm_id} не найдена в БД`);
+      if (this.result._dm.status > 30 && this.result._dm.status !== 50) {
+        await this.updateResult(
+          `Неподходящий статус. Статус: ${this.result._dm.status}`,
+        );
         return this.result;
-      }
-      if (
-        state_aggregation.aggregationCollection.level - 1 !==
-        this.result._dm.level
+      } else if (this.result._dm.status === 50) {
+        await this.updateResult(`КМ ${dm_id} помечена как брак`);
+        return this.result;
+      } else if (
+        state_aggregation.aggregationCollection.task !==
+          this.result._dm.taskid &&
+        !state_aggregation.ignor_tasks
       ) {
-        await this.updateResult(`Неподходящий уровень агрегата`);
+        await this.updateResult(`КМ ${dm_id} несоответсвует заданию!`);
         return this.result;
-      } else if (this.result._dm.parent_id !== null) {
-        await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
+      } else {
+        state_debug.addRowDebugAction(
+          `Агрегация ${state_aggregation.aggregationCollection.task}`,
+          `${dm_id} отсканирован в агрегат (пока не собран)`,
+          tasksGreen,
+        );
         return this.result;
       }
-    }
-    if (this.result._dm.status > 30 && this.result._dm.status !== 50) {
-      await this.updateResult(
-        `Неподходящий статус. Статус: ${this.result._dm.status}`,
-      );
-      return this.result;
-    } else if (this.result._dm.status === 50) {
-      await this.updateResult(`КМ ${dm_id} помечена как брак`);
-      return this.result;
-    } else if (
-      state_aggregation.aggregationCollection.task !== this.result._dm.taskid
-    ) {
-      await this.updateResult(`КМ ${dm_id} несоответсвует заданию!`);
-      return this.result;
-    } else {
-      state_debug.addRowDebugAction(
-        `Агрегация ${state_aggregation.aggregationCollection.task}`,
-        `${dm_id} отсканирован в агрегат (пока не собран)`,
-        tasksGreen,
-      );
-      return this.result;
+    } catch (e) {
+      console.error(e);
     }
   };
 }

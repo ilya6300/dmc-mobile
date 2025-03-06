@@ -4,7 +4,7 @@ import state from './state';
 import async_state from './async_state';
 import state_variable from './state_variable';
 import state_debug from './state_debug';
-import {error} from '../../../style/var_style';
+import {error, tasksGreen} from '../../../style/var_style';
 
 class StateAggregation {
   constructor() {
@@ -18,6 +18,8 @@ class StateAggregation {
   aggr_dm_status = true;
   tasks = null;
   request_is_resolved = true;
+  ignor_tasks = false;
+  save_ignor_tasks = false;
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
@@ -296,7 +298,7 @@ class StateAggregation {
   getTemplate = async () => {
     try {
       const templateProduction = await apiRequest.getGtin(
-        addRowDebugAction.gtin,
+        this.aggregationCollection.gtin,
       );
       return templateProduction.template_id;
     } catch (e) {
@@ -412,7 +414,14 @@ class StateAggregation {
         }
       }
     } catch (e) {
+      state_debug.addRowDebugAction(`Ошибка! getLine`, `${e}`, error);
       console.error('getLine', e);
+    } finally {
+      state_debug.addRowDebugAction(
+        `getLine`,
+        `${JSON.stringify(this.aggregationCollection.printing_date)}`,
+        error,
+      );
     }
   };
 
@@ -453,13 +462,19 @@ class StateAggregation {
       state.setRePrinting(true);
       await this.createListAgrehate(dm_id, true);
       this.aggregationCollection.aggr_dm = dm_id;
+      state_debug.addRowDebugAction(
+        `Код агрегата`,
+        `${this.aggregationCollection.aggr_dm}`,
+        tasksGreen,
+      );
       setTimeout(async () => {
         await this.getLine(true);
         await state_variable.writeVariable();
         await apiRequest.tsdPrinting(this.aggregationCollection.printing_date);
-      }, 100);
+      }, 200);
     } catch (e) {
       console.error(e);
+      state_debug.addRowDebugAction(`rePrinting`, `${e}`, error);
     } finally {
       state.setRePrinting(false);
     }

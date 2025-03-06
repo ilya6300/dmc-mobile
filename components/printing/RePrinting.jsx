@@ -8,8 +8,9 @@ import {GrayInfo} from '../UI/GrayInfo';
 import state_aggregation from '../service/state/state_aggregation';
 import apiRequest from '../service/api/api.request';
 import {observer} from 'mobx-react-lite';
-import {mastBlue, whiteBack} from '../../style/var_style';
+import {error, mastBlue, whiteBack} from '../../style/var_style';
 import {ListPrinters} from '../agregation/ListPrinters';
+import state_debug from '../service/state/state_debug';
 
 const RePrinting = observer(() => {
   const [defineVisible, setDefineVisible] = useState(false);
@@ -73,61 +74,74 @@ const RePrinting = observer(() => {
   };
 
   const selectRePrinting = async item => {
-    if (Number(dmState.level) === Number(item.level)) {
-      await state_aggregation.rePrinting(dmState.unit_id);
-    } else if (Number(dmState.level) === Number(item.level) + 1) {
-      await state_aggregation.rePrinting(dmState.parent_id);
-    } else if (dmState.level === undefined) {
-      if (Number(item.level) === 0) {
-        await state_aggregation.rePrinting(dmState.aggregate);
-      } else if (Number(item.level) === 1) {
-        const level0 = await apiRequest.getAggregationID(dmState.aggregate);
-        if (level0.parent_id === null) {
-          return state.visibleMessageServer(
-            true,
-            `КМ не упакован в ${item.name}`,
-          );
-        }
-        const level1 = await state_aggregation.rePrinting(level0.parent_id);
-      } else if (Number(item.level) === 2) {
-        const level0 = await apiRequest.getAggregationID(dmState.aggregate);
-        const level1 = await apiRequest.getAggregationID(level0.parent_id);
-        if (level0.parent_id === null) {
-          return state.visibleMessageServer(
-            true,
-            `КМ не упакован в ${item.name}`,
-          );
-        }
-        const level2 = await state_aggregation.rePrinting(level1.parent_id);
-      } else if (Number(item.level) === 3) {
-        const level0 = await apiRequest.getAggregationID(dmState.aggregate);
-        const level1 = await apiRequest.getAggregationID(level0.parent_id);
-        const level2 = await apiRequest.getAggregationID(level1.parent_id);
-        if (level0.parent_id === null) {
-          return state.visibleMessageServer(
-            true,
-            `КМ не упакован в ${item.name}`,
-          );
-        }
-        const level3 = await state_aggregation.rePrinting(level2.parent_id);
-      }
-    } else {
+    try {
       if (Number(dmState.level) === Number(item.level)) {
         await state_aggregation.rePrinting(dmState.unit_id);
-      } else if (Number(dmState.level) + 1 === Number(item.level)) {
+      } else if (Number(dmState.level) === Number(item.level) + 1) {
         await state_aggregation.rePrinting(dmState.parent_id);
-      } else if (Number(dmState.level) + 2 === Number(item.level)) {
-        const levelNext = await apiRequest.getAggregationID(dmState.parent_id);
-        await state_aggregation.rePrinting(levelNext.parent_id);
-      } else if (Number(dmState.level) + 3 === Number(item.level)) {
-        const levelNext = await apiRequest.getAggregationID(dmState.parent_id);
-        const levelNext2 = await apiRequest.getAggregationID(
-          levelNext.parent_id,
-        );
-        await state_aggregation.rePrinting(levelNext2.parent_id);
+      } else if (dmState.level === undefined) {
+        if (Number(item.level) === 0) {
+          await state_aggregation.rePrinting(dmState.aggregate);
+        } else if (Number(item.level) === 1) {
+          const level0 = await apiRequest.getAggregationID(dmState.aggregate);
+          if (level0.parent_id === null) {
+            return state.visibleMessageServer(
+              true,
+              `КМ не упакован в ${item.name}`,
+            );
+          }
+          const level1 = await state_aggregation.rePrinting(level0.parent_id);
+        } else if (Number(item.level) === 2) {
+          const level0 = await apiRequest.getAggregationID(dmState.aggregate);
+          const level1 = await apiRequest.getAggregationID(level0.parent_id);
+          if (level0.parent_id === null) {
+            return state.visibleMessageServer(
+              true,
+              `КМ не упакован в ${item.name}`,
+            );
+          }
+          const level2 = await state_aggregation.rePrinting(level1.parent_id);
+        } else if (Number(item.level) === 3) {
+          const level0 = await apiRequest.getAggregationID(dmState.aggregate);
+          const level1 = await apiRequest.getAggregationID(level0.parent_id);
+          const level2 = await apiRequest.getAggregationID(level1.parent_id);
+          if (level0.parent_id === null) {
+            return state.visibleMessageServer(
+              true,
+              `КМ не упакован в ${item.name}`,
+            );
+          }
+          const level3 = await state_aggregation.rePrinting(level2.parent_id);
+        }
+      } else {
+        if (Number(dmState.level) === Number(item.level)) {
+          await state_aggregation.rePrinting(dmState.unit_id);
+        } else if (Number(dmState.level) + 1 === Number(item.level)) {
+          await state_aggregation.rePrinting(dmState.parent_id);
+        } else if (Number(dmState.level) + 2 === Number(item.level)) {
+          const levelNext = await apiRequest.getAggregationID(
+            dmState.parent_id,
+          );
+          await state_aggregation.rePrinting(levelNext.parent_id);
+        } else if (Number(dmState.level) + 3 === Number(item.level)) {
+          const levelNext = await apiRequest.getAggregationID(
+            dmState.parent_id,
+          );
+          const levelNext2 = await apiRequest.getAggregationID(
+            levelNext.parent_id,
+          );
+          await state_aggregation.rePrinting(levelNext2.parent_id);
+        }
       }
+    } catch (e) {
+      state_debug.addRowDebugAction(
+        `Повтор печати`,
+        `Функция selectRePrinting, ошибка обработки кода`,
+        error,
+      );
+    } finally {
+      setDefineVisible(false);
     }
-    setDefineVisible(false);
   };
 
   return (

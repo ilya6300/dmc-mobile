@@ -21,7 +21,7 @@ export const ModalPrinting = observer(({nextAggregationFunc}) => {
 
   const CompleteInfo = observer(() => {
     return (
-      <View style={styles.containerInfo}>
+      <View style={styles.containerModalPrint}>
         <MyText style={styles.infoTextHeader}>
           Контрольное окно печати агрегата.
         </MyText>

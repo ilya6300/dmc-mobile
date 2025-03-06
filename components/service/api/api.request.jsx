@@ -452,6 +452,13 @@ class apiRequest {
   tsdPrinting = async print => {
     const startTime = new Date();
     try {
+      state_debug.addRowDebugAction(
+        `Отправка на печать`,
+        `api печати: url - ${async_state.server}, порт - ${
+          async_state.port_print_station
+        }, концигурация принтера - ${JSON.stringify(print)}`,
+        tasksGreen,
+      );
       if (
         state_aggregation.aggregationCollection.printing_date.template_str
           .template === 'false'
@@ -468,7 +475,7 @@ class apiRequest {
         `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
         print,
         {
-          timeout: 800,
+          timeout: 1500,
         },
       );
       if (res) {

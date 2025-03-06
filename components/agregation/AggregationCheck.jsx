@@ -92,7 +92,7 @@ export const AggregationCheck = ({
       <View style={styles.containerAgregateInfo}>
         <BackHandlerComponent />
         <MyText style={{color: clsMsg}}>{message}</MyText>
-        <ListChecAgrDm height={state.hDisplay * 0.65}/>
+        <ListChecAgrDm height={state.hDisplay * 0.65} />
       </View>
     );
   });
@@ -110,7 +110,7 @@ export const AggregationCheck = ({
           <ProgressBarSeccess>
             <MyText style={styles.agregateText}>
               Проверено {state_aggregation.aggregation_counter} / из{' '}
-              {state_aggregation.aggregationCollection.size}
+              {state_aggregation.aggregationCollection.group.length}
             </MyText>
           </ProgressBarSeccess>
           {async_state.scan_camera ? (

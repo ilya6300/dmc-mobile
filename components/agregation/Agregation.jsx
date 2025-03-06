@@ -22,6 +22,7 @@ import {BackHandlerComponent} from '../UI/BackHandlerComponent';
 import checkDm from './check.dm';
 import {ModeAggregatePrinter} from './ModeAggregatePrinter';
 import PublicCss from '../../style/PublicCss';
+import IgnoreTasks from './IgnoreTasks';
 
 export const Agregation = observer(
   ({agrCode, setHeaderVisible, setAgregationNew}) => {
@@ -57,11 +58,13 @@ export const Agregation = observer(
           completeAggrigate();
         }
       } else {
+        state.setParameters('scan_allowed', true);
         return scanError(`${res.error}`);
       }
     };
 
     const nextAggregationFunc = async () => {
+      setDiscrepancyFinished(false);
       state_aggregation.nextAggregation();
       setMessage('');
     };
@@ -70,10 +73,11 @@ export const Agregation = observer(
       if (!state.scan_allowed) {
         return;
       }
-      if (dm_id === valueDM) {
-        state.setScanAllowed(true);
-        return;
-      }
+      console.log(1111111);
+      // if (dm_id === valueDM) {
+      //   state.setScanAllowed(true);
+      //   return;
+      // }
       const dmID = state_aggregation.aggregationCollection.group.find(
         dm => dm.dm === dm_id,
       );
@@ -97,6 +101,8 @@ export const Agregation = observer(
         await responsHandler(res, dm_id);
       } catch (e) {
         console.error(e);
+      } finally {
+        state.setParameters('scan_allowed', true);
       }
     };
 
@@ -162,11 +168,17 @@ export const Agregation = observer(
     if (!collectionIsFinished && !discrepancyFinished) {
       return (
         <View style={PublicCss.styles.containerAgregation}>
-          <View style={styles.buttonContainerSerialization}>
-            <Button color={tasksGreen} title="Завершить" onPress={finished} />
-            <Button title="   Прервать   " onPress={closedFinishedModal} />
-          </View>
+          {!state_aggregation.modal_printer_flag ? (
+            <View style={styles.buttonContainerSerialization}>
+              <Button color={tasksGreen} title="Завершить" onPress={finished} />
+              <Button title="   Прервать   " onPress={closedFinishedModal} />
+            </View>
+          ) : (
+            <></>
+          )}
+
           <ModeAggregatePrinter height={state.hDisplay * 0.61} />
+          <IgnoreTasks />
           {state_aggregation.modal_printer_flag ? (
             <ModalPrinting nextAggregationFunc={nextAggregationFunc} />
           ) : (
