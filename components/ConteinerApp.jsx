@@ -63,7 +63,9 @@ export const ConteinerApp = observer(props => {
           },
         ]}>
         {async_state.dubug_mode ? (
-          <ExportTxt text="Экспортировать лог в .txt" />
+          <View style={styles.exportLogAbsl}>
+            <ExportTxt text="Экспортировать лог в .txt" />
+          </View>
         ) : (
           <></>
         )}
@@ -126,5 +128,10 @@ const styles = StyleSheet.create({
     position: 'relative',
     height: '100%',
     padding: 2,
+  },
+  exportLogAbsl: {
+    position: 'absolute',
+    zIndex: 999,
+    bottom: state.hDisplay * 0.05,
   },
 });

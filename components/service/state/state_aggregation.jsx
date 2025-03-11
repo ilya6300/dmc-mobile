@@ -20,6 +20,8 @@ class StateAggregation {
   request_is_resolved = true;
   ignor_tasks = false;
   save_ignor_tasks = false;
+  printer_free = null;
+  printer_line = null;
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
@@ -300,10 +302,31 @@ class StateAggregation {
       const templateProduction = await apiRequest.getGtin(
         this.aggregationCollection.gtin,
       );
+      console.log('getTemplate', templateProduction.template_id);
       return templateProduction.template_id;
     } catch (e) {
       console.error('getTemplate', e);
     }
+  };
+
+  getTypePrinter = printer => {
+    let lang_printer;
+    if (
+      printer.type !== 0 &&
+      printer.type !== 4 &&
+      printer.type !== 8 &&
+      printer.type !== 9
+    ) {
+      return state.visibleMessageServer(
+        true,
+        'Работа с данным принтером не поддерживается. В текущей версии реализована работа с TSC (tspl) и Godex (ezpl)',
+      );
+    } else if (printer.type === 4 || printer.type === 8) {
+      lang_printer = 'tspl';
+    } else if (printer.type === 0 || printer.type === 9) {
+      lang_printer = 'ezpl';
+    }
+    return lang_printer;
   };
 
   getLine = async reprinting => {
@@ -315,7 +338,7 @@ class StateAggregation {
       );
       if (lineID === undefined) {
         let count_lvl = this.aggregationCollection.level;
-        while (lineID === undefined) {
+        while (lineID === undefined && count_lvl >= 0) {
           lineID = line.aggregation_levels.find(l => l.level === count_lvl);
           count_lvl = count_lvl - 1;
         }
@@ -327,6 +350,7 @@ class StateAggregation {
         if (!reprinting && !async_state.printer_free) {
           printer = lineID.printers[0];
         } else {
+          console.log('lineID', JSON.parse(async_state.printer_reprinting));
           printer = JSON.parse(async_state.printer_reprinting);
         }
         if (printer === undefined) {
@@ -335,28 +359,14 @@ class StateAggregation {
             'принетр не найден',
             error,
           );
-          return state.visibleMessageServer(
+          state.visibleMessageServer(
             true,
             'Ошибка! Принтер не найден. Выберите свободный принтер или добавьте принтер агрегата в линию и создайте новое задание!',
           );
         }
         let template;
+        lang_printer = this.getTypePrinter(printer);
         const resTemplate = await this.getTemplate();
-        if (
-          printer.type !== 0 &&
-          printer.type !== 4 &&
-          printer.type !== 8 &&
-          printer.type !== 9
-        ) {
-          return state.visibleMessageServer(
-            true,
-            'Работа с данным принтером не поддерживается. В текущей версии реализована работа с TSC (tspl) и Godex (ezpl)',
-          );
-        } else if (printer.type === 4 || printer.type === 8) {
-          lang_printer = 'tspl';
-        } else if (printer.type === 0 || printer.type === 9) {
-          lang_printer = 'ezpl';
-        }
         if (resTemplate === null || resTemplate === undefined) {
           const templateDimensionsID = this.structure_list_aggregation.find(
             d => Number(d.level) === Number(this.aggregationCollection.level),
@@ -422,7 +432,20 @@ class StateAggregation {
         `${JSON.stringify(this.aggregationCollection.printing_date)}`,
         error,
       );
+      await state_variable.writeVariable();
     }
+  };
+
+  refreshPrinterData = async printer => {
+    this.aggregationCollection.printing_date = {
+      ...this.aggregationCollection,
+      setting_printer: {
+        host: printer.host,
+        port: printer.port,
+        type_printer: this.getTypePrinter(printer),
+        printer_resolution: 300,
+      },
+    };
   };
 
   printCodeAggregation = async () => {
@@ -438,9 +461,6 @@ class StateAggregation {
       }
       await state_variable.writeVariable();
       await apiRequest.tsdPrinting(this.aggregationCollection.printing_date);
-      await apiRequest.patchAggrCount({
-        verified: this.aggregationCollection.complete_size_aggregat + 1,
-      });
     } catch (e) {
       const err = e.toJSON();
       console.error('printCodeAggregation', err);
@@ -487,6 +507,9 @@ class StateAggregation {
         this.aggregationCollection.group,
         this.aggregationCollection.aggr_dm.replace(/(93.*)|(91.*)|(93.*)/g, ''),
       );
+      await apiRequest.patchAggrCount({
+        verified: this.aggregationCollection.complete_size_aggregat + 1,
+      });
       this.resetCountAggr();
       this.clearGroupAggregation();
     } catch (e) {

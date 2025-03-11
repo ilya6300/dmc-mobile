@@ -28,7 +28,8 @@ export const Agregation = observer(
   ({agrCode, setHeaderVisible, setAgregationNew}) => {
     const [collectionIsFinished, setCollectionIsFinished] = useState(false);
     const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
-    let valueDM = agrCode;
+    const [finishedProgreeFlag, setFinishedProgreeFlag] = useState(false);
+    // let valueDM = agrCode;
     const [message, setMessage] = useState('');
     const [clsMsg, setClsMsg] = useState('');
 
@@ -94,7 +95,7 @@ export const Agregation = observer(
           return scanError(`КМ ${dm_id} уже в списке!`);
         }
       }
-      valueDM = dm_id;
+      // valueDM = dm_id;
 
       try {
         const res = await checkDm.checkAggregation(dm_id);
@@ -106,13 +107,38 @@ export const Agregation = observer(
       }
     };
 
-    const closedFinishedModal = () => {
+    const closedFinishedModal = async status => {
+      await apiRequest.updateTask(
+        state_aggregation.aggregationCollection.task,
+        {
+          status: status,
+        },
+      );
       state_aggregation.setModalPrinterFlag(false);
       state_aggregation.resetCountAggr();
       setCollectionIsFinished(false);
       setHeaderVisible(true);
       setAgregationNew(false);
       showNavigationBar();
+    };
+
+    const FinishedProcess = () => {
+      return (
+        <View style={styles.containerAgregationFinished}>
+          <GrayInfo text="Вы уверены, что хотите завершить сборку агрегата текущего задания?" />
+          <View style={styles.buttonContainerSerialization}>
+            <Button
+              color={tasksGreen}
+              title="Завершить"
+              onPress={() => closedFinishedModal(62)}
+            />
+            <Button
+              title="   Продолжить   "
+              onPress={() => setFinishedProgreeFlag(false)}
+            />
+          </View>
+        </View>
+      );
     };
 
     const finished = () => {
@@ -125,6 +151,9 @@ export const Agregation = observer(
     };
 
     useLayoutEffect(() => {
+      apiRequest.updateTask(state_aggregation.aggregationCollection.task, {
+        status: 61,
+      });
       setHeaderVisible(false);
       hideNavigationBar();
       if (state_aggregation.auto_flag_aggregation) {
@@ -165,18 +194,29 @@ export const Agregation = observer(
       );
     });
 
-    if (!collectionIsFinished && !discrepancyFinished) {
+    if (!collectionIsFinished && !discrepancyFinished && !finishedProgreeFlag) {
       return (
         <View style={PublicCss.styles.containerAgregation}>
-          {!state_aggregation.modal_printer_flag ? (
-            <View style={styles.buttonContainerSerialization}>
-              <Button color={tasksGreen} title="Завершить" onPress={finished} />
-              <Button title="   Прервать   " onPress={closedFinishedModal} />
-            </View>
-          ) : (
-            <></>
-          )}
+          {/* {!state_aggregation.modal_printer_flag ? ( */}
+          <View style={styles.buttonContainerSerialization}>
+            {!state_aggregation.modal_printer_flag ? (
+              <Button color={tasksGreen} title="Собрать" onPress={finished} />
+            ) : (
+              <></>
+            )}
 
+            <Button
+              color={tasksGreen}
+              title="Завершить"
+              onPress={() => setFinishedProgreeFlag(true)}
+            />
+            <Button
+              title="   Прервать   "
+              onPress={() => closedFinishedModal(61)}
+            />
+          </View>
+          {/* // ) : ( // <></>
+          // )} */}
           <ModeAggregatePrinter height={state.hDisplay * 0.61} />
           <IgnoreTasks />
           {state_aggregation.modal_printer_flag ? (
@@ -239,7 +279,7 @@ export const Agregation = observer(
         </View>
       );
     }
-    if (collectionIsFinished && !discrepancyFinished) {
+    if (collectionIsFinished && !discrepancyFinished && !finishedProgreeFlag) {
       return (
         <View style={styles.containerAgregationFinished}>
           <GrayInfo text="Агрегирорание проверено. Завершить задание?" />
@@ -250,7 +290,7 @@ export const Agregation = observer(
         </View>
       );
     }
-    if (discrepancyFinished) {
+    if (discrepancyFinished && !finishedProgreeFlag) {
       return (
         <View style={styles.containerAgregationFinished}>
           <View style={styles.infoContainer}>
@@ -281,6 +321,9 @@ export const Agregation = observer(
           </View>
         </View>
       );
+    }
+    if (finishedProgreeFlag) {
+      return <FinishedProcess />;
     }
   },
 );

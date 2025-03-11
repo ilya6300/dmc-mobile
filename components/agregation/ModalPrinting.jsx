@@ -17,6 +17,10 @@ export const ModalPrinting = observer(({nextAggregationFunc}) => {
     await apiRequest.tsdPrinting(
       state_aggregation.aggregationCollection.printing_date,
     );
+    console.log(
+      'ModalPrinting',
+      state_aggregation.aggregationCollection.printing_date,
+    );
   };
 
   const CompleteInfo = observer(() => {
@@ -36,7 +40,10 @@ export const ModalPrinting = observer(({nextAggregationFunc}) => {
           Этикетка агрегата отправлена на печать. Проверьте, пожалуйста, принтер
           и подтвердите, что этикетка успешно распечатана.
         </MyText>
-        <Button onPress={repetPrinting} title="Распечатать повторно" />
+        <Button
+          onPress={state_aggregation.printCodeAggregation}
+          title="Распечатать повторно"
+        />
       </View>
     );
   });

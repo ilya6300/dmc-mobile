@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {req, reqAggr} from '../api/api.config';
 import {Appearance} from 'react-native';
 import {makeAutoObservable} from 'mobx';
+import state_debug from './state_debug';
 
 class asyncState {
   constructor() {
@@ -94,6 +95,7 @@ class asyncState {
   mode_theme = null;
   mode_scan_unit = true; // Изменение агрегата. true - отсканировать один код, чтобы её изъять. false - отсканировать список код и изъять остальные
   check_modal_speed_aggr = true; // Модальное окно подтверждения действий, при быстром изменении агрегации
+  // Логирование
   dubug_mode = false;
 
   checkSettings = async () => {
@@ -118,6 +120,7 @@ class asyncState {
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.getStoreTheme();
+      // await state_debug.getStoreLogs('list_debug');
     } catch (e) {
       console.error(e);
     } finally {
