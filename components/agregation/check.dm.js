@@ -27,6 +27,7 @@ class checkDM {
         _dm: null,
         error: null,
         isError: false,
+        alienTask: false,
       };
       this.result._dm = await apiRequest.dmInfo(dm_id);
       if (
@@ -77,6 +78,23 @@ class checkDM {
         !state_aggregation.ignor_tasks
       ) {
         await this.updateResult(`КМ ${dm_id} несоответсвует заданию!`);
+        return this.result;
+      } else if (
+        state_aggregation.aggregationCollection.task !==
+          this.result._dm.taskid &&
+        state_aggregation.ignor_tasks
+      ) {
+        // await this.updateResult(
+        //   `КМ ${dm_id} из другого задание. Добавление разрешено`,
+        // );
+        state.setScanAllowed(true);
+        // this.result.error = message;
+        state_debug.addRowDebugAction(
+          `Агрегация ${state_aggregation.aggregationCollection.task}`,
+          `КМ ${dm_id} из другого задание. Добавление разрешено`,
+          tasksGreen,
+        );
+        this.result.alienTask = true;
         return this.result;
       } else {
         state_debug.addRowDebugAction(

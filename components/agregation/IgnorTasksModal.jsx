@@ -1,17 +1,32 @@
-import {Switch, View} from 'react-native';
-import React from 'react';
+import {Button, StyleSheet, Switch, View} from 'react-native';
+import React, {useState} from 'react';
 import {MyText} from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
+import {observer} from 'mobx-react-lite';
+import PublicCss from '../../style/PublicCss';
+import state from '../service/state/state';
 
-const IgnorTasksModal = () => {
+const IgnorTasksModal = observer(({setModalTadkCkeckFlag, funcOk}) => {
+  const [saValue, setSaValue] = useState(false);
+  // const onValueChange = () => {};
+  const ok = () => {
+    funcOk();
+    if (saValue) {
+      state_aggregation.setParameters('save_ignor_tasks', saValue);
+    }
+    setModalTadkCkeckFlag(false);
+  };
+  const cancel = () => {
+    setModalTadkCkeckFlag(false);
+  };
   return (
-    <View>
+    <View style={PublicCss.styles.modalContainerTop}>
       <MyText>Подтвердите действие</MyText>
       <MyText>
         Вы собираетесь добавить в текущий агрегат код из другого задания. Вы
         уверены, что хотите это сделать?
       </MyText>
-      <View>
+      <View style={styles.rowQuery}>
         <MyText>Больше не спрашивать</MyText>
         <Switch
           thumbColor={
@@ -20,17 +35,28 @@ const IgnorTasksModal = () => {
           trackColor={
             state_aggregation.save_ignor_tasks ? '#767577' : '#81b0ff'
           }
-          onValueChange={() =>
-            state_aggregation.setParameters(
-              'save_ignor_tasks',
-              !state_aggregation.save_ignor_tasks,
-            )
-          }
-          value={state_aggregation.save_ignor_tasks}
+          onValueChange={() => setSaValue(!saValue)}
+          value={saValue}
         />
+      </View>
+      <View style={styles.btnContainer}>
+        <Button title="Добавить" onPress={ok} />
+        <Button title="   Отмена   " onPress={cancel} />
       </View>
     </View>
   );
-};
+});
 
 export default IgnorTasksModal;
+
+const styles = StyleSheet.create({
+  rowQuery: {
+    flexDirection: 'row',
+    gap: 15,
+  },
+  btnContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: state.wDisplay * 0.7,
+  },
+});

@@ -86,7 +86,7 @@ class StateAggregation {
       this.aggregationCollection.complete_size_aggregat + 1;
   };
 
-  resetCountAggr = () => {
+  resetCountAggr = async () => {
     this.aggregation_counter = 0;
   };
 
@@ -470,8 +470,8 @@ class StateAggregation {
       } else {
         this.nextAggregation();
       }
-      this.setCompleteSizeAggregation();
-      this.resetCountAggr();
+      // this.setCompleteSizeAggregation();
+      // this.resetCountAggr();
       state.setScanAllowed(true);
     }
   };

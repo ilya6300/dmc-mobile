@@ -1,9 +1,9 @@
-import {View, Text, StyleSheet, Button} from 'react-native';
+import {View, Text, StyleSheet, Button, TouchableOpacity} from 'react-native';
 import React, {useLayoutEffect, useState} from 'react';
 import {ListChecAgrDm} from './ListChecAgrDm';
 import state from '../service/state/state';
 import QRScan from '../scanning/QRScan';
-import {error, tasksGreen} from '../../style/var_style';
+import {error, mastBlue, tasksGreen} from '../../style/var_style';
 import {GrayInfo} from '../UI/GrayInfo';
 import {
   hideNavigationBar,
@@ -23,15 +23,32 @@ import checkDm from './check.dm';
 import {ModeAggregatePrinter} from './ModeAggregatePrinter';
 import PublicCss from '../../style/PublicCss';
 import IgnoreTasks from './IgnoreTasks';
+import IgnorTasksModal from './IgnorTasksModal';
 
 export const Agregation = observer(
   ({agrCode, setHeaderVisible, setAgregationNew}) => {
     const [collectionIsFinished, setCollectionIsFinished] = useState(false);
     const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
     const [finishedProgreeFlag, setFinishedProgreeFlag] = useState(false);
+    const [modalTadkCkeckFlag, setModalTadkCkeckFlag] = useState(false);
     // let valueDM = agrCode;
+    const [valueDm, setValueDm] = useState('');
     const [message, setMessage] = useState('');
     const [clsMsg, setClsMsg] = useState('');
+
+    const [couting, setCouting] = useState(15);
+    const timeCouting = () => {
+      let time = 15;
+      const intervalID = setInterval(() => {
+        setCouting(time);
+        time--;
+        console.log(couting);
+        if (time < 0) {
+          setCouting(0);
+          clearInterval(intervalID);
+        }
+      }, 1000);
+    };
 
     const scanSeccess = messages => {
       audio_state.soundSeccess();
@@ -44,19 +61,33 @@ export const Agregation = observer(
       setClsMsg(error);
       setMessage(messages);
     };
-
+    const addOk = dm_id => {
+      setMessage();
+      scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
+      state_aggregation.addDMGroup({dm: dm_id, check: true, new: true});
+      state.setScanAllowed(true);
+      if (
+        state_aggregation.aggregation_counter ===
+        state_aggregation.aggregationCollection.size
+      ) {
+        completeAggrigate();
+      }
+    };
     const responsHandler = async (res, dm_id) => {
       if (!res.isError) {
-        setMessage();
-        scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-        state_aggregation.addDMGroup({dm: dm_id, check: true, new: true});
-        state.setScanAllowed(true);
-
+        console.log('responsHandler', res);
         if (
-          state_aggregation.aggregation_counter ===
-          state_aggregation.aggregationCollection.size
+          state_aggregation.ignor_tasks &&
+          state_aggregation.save_ignor_tasks
         ) {
-          completeAggrigate();
+          addOk(dm_id);
+        } else if (
+          state_aggregation.ignor_tasks &&
+          !state_aggregation.save_ignor_tasks
+        ) {
+          setModalTadkCkeckFlag(true);
+        } else {
+          addOk(dm_id);
         }
       } else {
         state.setParameters('scan_allowed', true);
@@ -65,20 +96,21 @@ export const Agregation = observer(
     };
 
     const nextAggregationFunc = async () => {
-      setDiscrepancyFinished(false);
-      state_aggregation.nextAggregation();
-      setMessage('');
+      try {
+        setDiscrepancyFinished(false);
+        await state_aggregation.nextAggregation();
+        await state_aggregation.setCompleteSizeAggregation();
+        await state_aggregation.resetCountAggr();
+        setMessage('');
+      } catch (e) {
+        console.error(e);
+      }
     };
 
     const checkNewDM = async dm_id => {
       if (!state.scan_allowed) {
         return;
       }
-      console.log(1111111);
-      // if (dm_id === valueDM) {
-      //   state.setScanAllowed(true);
-      //   return;
-      // }
       const dmID = state_aggregation.aggregationCollection.group.find(
         dm => dm.dm === dm_id,
       );
@@ -96,7 +128,7 @@ export const Agregation = observer(
         }
       }
       // valueDM = dm_id;
-
+      setValueDm(dm_id);
       try {
         const res = await checkDm.checkAggregation(dm_id);
         await responsHandler(res, dm_id);
@@ -141,6 +173,11 @@ export const Agregation = observer(
       );
     };
 
+    const closedModalControl = () => {
+      setDiscrepancyFinished(false);
+      state_aggregation.setParameters('modal_printer_flag', false);
+    };
+
     const finished = () => {
       setDiscrepancyFinished(true);
     };
@@ -163,6 +200,7 @@ export const Agregation = observer(
 
     const completeAggrigate = async () => {
       try {
+        timeCouting();
         state_aggregation.printCodeAggregation();
         setDiscrepancyFinished(false);
       } catch (e) {
@@ -197,28 +235,45 @@ export const Agregation = observer(
     if (!collectionIsFinished && !discrepancyFinished && !finishedProgreeFlag) {
       return (
         <View style={PublicCss.styles.containerAgregation}>
-          {/* {!state_aggregation.modal_printer_flag ? ( */}
-          <View style={styles.buttonContainerSerialization}>
-            {!state_aggregation.modal_printer_flag ? (
+          {!state_aggregation.modal_printer_flag ? (
+            <View style={styles.buttonContainerSerialization}>
               <Button color={tasksGreen} title="Собрать" onPress={finished} />
-            ) : (
-              <></>
-            )}
 
-            <Button
-              color={tasksGreen}
-              title="Завершить"
-              onPress={() => setFinishedProgreeFlag(true)}
+              <Button
+                color={tasksGreen}
+                title="Завершить"
+                onPress={() => setFinishedProgreeFlag(true)}
+              />
+              <Button
+                title="   Прервать   "
+                onPress={() => closedFinishedModal(61)}
+              />
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={[
+                styles.btnTimeoutExit,
+                {backgroundColor: couting === 0 ? mastBlue : '#00000085'},
+              ]}
+              onPress={couting === 0 ? closedModalControl : null}>
+              <Text style={styles.btnTimeoutExittext}>ОТМЕНА </Text>
+              {couting !== 0 ? (
+                <Text style={styles.btnTimeoutExittext}> {couting} </Text>
+              ) : (
+                <></>
+              )}
+            </TouchableOpacity>
+          )}
+          {!state_aggregation.save_ignor_tasks && modalTadkCkeckFlag ? (
+            <IgnorTasksModal
+              funcOk={() => addOk(valueDm)}
+              setModalTadkCkeckFlag={setModalTadkCkeckFlag}
             />
-            <Button
-              title="   Прервать   "
-              onPress={() => closedFinishedModal(61)}
-            />
-          </View>
-          {/* // ) : ( // <></>
-          // )} */}
+          ) : (
+            <></>
+          )}
           <ModeAggregatePrinter height={state.hDisplay * 0.61} />
-          <IgnoreTasks />
+          <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
           {state_aggregation.modal_printer_flag ? (
             <ModalPrinting nextAggregationFunc={nextAggregationFunc} />
           ) : (
@@ -367,5 +422,17 @@ const styles = StyleSheet.create({
   },
   agregationText: {
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
+  },
+  btnTimeoutExit: {
+    // backgroundColor: mastBlue,
+    paddingLeft: state.wDisplay * 0.12,
+    paddingBottom: 5,
+    paddingTop: 5,
+    borderRadius: 2,
+    flexDirection: 'row',
+  },
+  btnTimeoutExittext: {
+    color: 'white',
+    fontSize: 14,
   },
 });

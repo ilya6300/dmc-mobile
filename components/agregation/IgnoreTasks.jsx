@@ -4,7 +4,7 @@ import {MyText} from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import {observer} from 'mobx-react';
 
-const IgnoreTasks = observer(() => {
+const IgnoreTasks = observer(({setModalTadkCkeckFlag}) => {
   const toggleSwitch = () => {
     state_aggregation.setParameters(
       'ignor_tasks',
