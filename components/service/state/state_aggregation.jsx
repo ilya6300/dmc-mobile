@@ -173,6 +173,7 @@ class StateAggregation {
         additional_text: product.additional_text,
         ean13barcode: product.barcode || product.gtin.replace(/^0/, ''),
         dimensions,
+
         beer_volume_ml: product.beer_volume_ml,
         complete_size_aggregat:
           resTask.aggregates[this.aggregationCollection.level]?.verified || 0,
@@ -185,22 +186,24 @@ class StateAggregation {
 
       const currentLevel = this.aggregationCollection.level;
       const currentDimension = resSize[0].dimensions[currentLevel];
-
-      if (!currentDimension) {
+      this.aggregationCollection.template = currentDimension.template.template;
+      console.log('currentLevel', currentLevel);
+      console.log('resSize[0]', resSize[0], currentDimension);
+      console.log('currentDimension', currentDimension.template);
+      if (!currentDimension && this.type_aggretion === 'new') {
         state.visibleMessageServer(
           true,
           'Это последний уровень агрегации, последующая сборка невозможна.',
         );
         return null;
       }
-
       // Обновляем pack_name и size
       this.aggregationCollection.pack_name = currentDimension.name;
       this.aggregationCollection.size = currentDimension.size;
 
       // Устанавливаем флаг загрузки
       this.agregationLoading = true;
-
+      console.log('resTask', resTask);
       return this.aggregationCollection.group;
     } catch (e) {
       console.error(e);
@@ -297,19 +300,27 @@ class StateAggregation {
     }
   };
 
-  getTemplate = async () => {
-    try {
-      const templateProduction = await apiRequest.getGtin(
-        this.aggregationCollection.gtin,
-      );
-      console.log('getTemplate', templateProduction.template_id);
-      return templateProduction.template_id;
-    } catch (e) {
-      console.error('getTemplate', e);
-    }
-  };
+  // getTemplate = async () => {
+  //   try {
+  //     const templateProduction = await apiRequest.getGtin(
+  //       this.aggregationCollection.gtin,
+  //     );
+  //     console.log('getTemplate', templateProduction.template_id);
+  //     if (templateProduction) {
+  //       // state_debug.addRowDebugAction(
+  //       //   'Шаблон из продукции',
+  //       //   templateProduction.template_id,
+  //       //   tasksGreen,
+  //       // );
+  //     }
+  //     return templateProduction.template_id;
+  //   } catch (e) {
+  //     console.error('getTemplate', e);
+  //   }
+  // };
 
   getTypePrinter = printer => {
+    console.log('printer ====>', printer);
     let lang_printer;
     if (
       printer.type !== 0 &&
@@ -366,8 +377,14 @@ class StateAggregation {
         }
         let template;
         lang_printer = this.getTypePrinter(printer);
-        const resTemplate = await this.getTemplate();
-        if (resTemplate === null || resTemplate === undefined) {
+        const resTemplate = this.aggregationCollection.template;
+        console.log('resTemplate', resTemplate);
+        if (
+          resTemplate == null ||
+          resTemplate == undefined ||
+          JSON.stringify(resTemplate) == '{}' ||
+          resTemplate == ''
+        ) {
           const templateDimensionsID = this.structure_list_aggregation.find(
             d => Number(d.level) === Number(this.aggregationCollection.level),
           );
@@ -383,6 +400,11 @@ class StateAggregation {
           } else {
             const regIdLbEditor = /labeleditor_/;
             if (regIdLbEditor.test(lineID.template.template)) {
+              // state_debug.addRowDebugAction(
+              //   'Шаблон новой версии',
+              //   lineID.template.template,
+              //   tasksGreen,
+              // );
               const regID = lineID.template.template.match(/\d*$/);
               const stringCodeTemplate = await apiRequest.getCodeTemplate(
                 Number(regID),
@@ -392,9 +414,32 @@ class StateAggregation {
               template = stringCodeTemplate;
             } else {
               template = lineID.template.template;
+              // state_debug.addRowDebugAction(
+              //   'Шаблон с линии',
+              //   lineID.template.template,
+              //   tasksGreen,
+              // );
             }
           }
           // Проверка на шаблон версии редактора этикеток labeleditor_
+        } else {
+          const regIdLbEditor = /labeleditor_/;
+          if (regIdLbEditor.test(resTemplate)) {
+            // state_debug.addRowDebugAction(
+            //   'Шаблон новой версии',
+            //   JSON.stringify(resTemplate),
+            //   tasksGreen,
+            // );
+            const regID = resTemplate.match(/\d*$/);
+            const stringCodeTemplate = await apiRequest.getCodeTemplate(
+              Number(regID),
+              printer,
+              lang_printer,
+            );
+            template = stringCodeTemplate;
+          } else {
+            template = resTemplate;
+          }
         }
 
         this.aggregationCollection.printing_date = {
@@ -404,12 +449,16 @@ class StateAggregation {
           },
           setting_printer: {
             host: printer.ip !== undefined ? printer.ip : printer.host,
-            port: 9100,
+            port: printer.port,
             type_printer: lang_printer,
             number_labels: 1,
             printer_resolution: 300,
           },
         };
+        console.log(
+          'this.aggregationCollection.printing_date',
+          this.aggregationCollection.printing_date,
+        );
         const gtin0Line = this.tasks.dimensions['0'].gtin;
         const regGtin = /^0\d{13}/;
         const kigu = regGtin.test(gtin0Line);

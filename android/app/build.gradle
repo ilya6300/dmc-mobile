@@ -79,8 +79,8 @@ android {
         applicationId "com.dmc_mobile"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 4
-        versionName "1.0.4.5-new"
+        versionCode 5
+        versionName "1.0.4.5_1-new"
     }
     signingConfigs {
         debug {

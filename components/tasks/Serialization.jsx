@@ -19,6 +19,7 @@ import PublicCss from '../../style/PublicCss';
 import {GrayInfo} from '../UI/GrayInfo';
 import {ModeAggregatePrinter} from '../agregation/ModeAggregatePrinter';
 import state_debug from '../service/state/state_debug';
+import {NoCompectCheck} from '../agregation/NoCompectCheck';
 
 export const Serialization = observer(
   ({
@@ -93,7 +94,7 @@ export const Serialization = observer(
       try {
         if (useDM.includes(dm_id)) {
           state.setScanAllowed(true);
-          return;
+          return scanError(`КМ "${dm_id}" - уже отсканирован`);
         }
         if (arregationActive) {
           if (
@@ -242,6 +243,23 @@ export const Serialization = observer(
       }
     };
 
+    const [queryNoComplete, setQueryNoComplete] = useState(false);
+
+    const completeAggrigate = async () => {
+      if (state_aggregation.aggregationCollection.group.length === 0) {
+        return state.visibleMessageServer(
+          true,
+          `Агргеация не может быть с нулевым вложением!`,
+        );
+      }
+      return setQueryNoComplete(true);
+    };
+
+    const completeAggrigateNoComplect = () => {
+      setQueryNoComplete(false);
+      state_aggregation.printCodeAggregation();
+    };
+
     const closedTasks = async () => {
       await updateClosedTask(8);
       setTaskDano(true);
@@ -347,6 +365,11 @@ export const Serialization = observer(
                       </MyText>
                     </View>
                   </MyText>
+                  <Button
+                    color={tasksGreen}
+                    title="Собрать"
+                    onPress={completeAggrigate}
+                  />
                 </View>
               ) : (
                 <></>
@@ -371,7 +394,15 @@ export const Serialization = observer(
         />
       );
     }
-    if (closedModalFlag) {
+    if (queryNoComplete) {
+      return (
+        <NoCompectCheck
+          completeAggrigate={completeAggrigateNoComplect}
+          continueAgregation={() => setQueryNoComplete(false)}
+        />
+      );
+    }
+    if (closedModalFlag && loadingPage) {
       return <ClosedModal />;
     }
     if (queryClosed) {
@@ -382,7 +413,7 @@ export const Serialization = observer(
         />
       );
     }
-    if (loadingPage) {
+    if (loadingPage && !queryNoComplete) {
       return (
         <View style={styles.containerSerialization}>
           <View style={styles.buttonContainerSerialization}>

@@ -16,6 +16,7 @@ import {observer} from 'mobx-react-lite';
 import {SelectStartPage} from './components/setting/SelectStartPage';
 import {DefectComponent} from './components/defect/DefectComponent';
 import {DebugPage} from './components/debug/DebugPage';
+import {TestComponent} from './components/service/service_components/TestComponent';
 
 const App = observer(() => {
   const [headerVisible, setHeaderVisible] = useState(true);
@@ -199,6 +200,7 @@ const App = observer(() => {
   } else if (loaded && !state_funcional.visible_start_select) {
     return (
       <View style={styles.loadContainer}>
+        {/* <TestComponent /> */}
         <ConteinerApp
           name={location}
           onPress={handlerMenu}

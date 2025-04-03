@@ -24,6 +24,7 @@ import {ModeAggregatePrinter} from './ModeAggregatePrinter';
 import PublicCss from '../../style/PublicCss';
 import IgnoreTasks from './IgnoreTasks';
 import IgnorTasksModal from './IgnorTasksModal';
+import {NoCompectCheck} from './NoCompectCheck';
 
 export const Agregation = observer(
   ({agrCode, setHeaderVisible, setAgregationNew}) => {
@@ -347,34 +348,38 @@ export const Agregation = observer(
     }
     if (discrepancyFinished && !finishedProgreeFlag) {
       return (
-        <View style={styles.containerAgregationFinished}>
-          <View style={styles.infoContainer}>
-            {state_aggregation.aggregation_counter !==
-            state_aggregation.aggregationCollection.size ? (
-              <MyText style={styles.infoText}>
-                <Text style={{color: tasksGreen}}>Собрать</Text> - агрегат
-                собран не полностью {state_aggregation.aggregation_counter} из{' '}
-                {state_aggregation.aggregationCollection.size}. Если вы уверены,
-                что хотите закрыть неполный агрегат, нажмите - "Собрать"
-              </MyText>
-            ) : (
-              <MyText style={styles.infoText}>
-                <Text style={{color: tasksGreen}}>Собрать</Text> - собрать
-                агрегат
-              </MyText>
-            )}
-          </View>
-          <View style={styles.buttonContainerSerialization}>
-            <View style={styles.subContainerBtn}>
-              <Button
-                color={tasksGreen}
-                title="     Собрать     "
-                onPress={completeAggrigate}
-              />
-              <Button title="Продолжить" onPress={continueAgregation} />
-            </View>
-          </View>
-        </View>
+        // <View style={styles.containerAgregationFinished}>
+        //   <View style={styles.infoContainer}>
+        //     {state_aggregation.aggregation_counter !==
+        //     state_aggregation.aggregationCollection.size ? (
+        //       <MyText style={styles.infoText}>
+        //         <Text style={{color: tasksGreen}}>Собрать</Text> - агрегат
+        //         собран не полностью {state_aggregation.aggregation_counter} из{' '}
+        //         {state_aggregation.aggregationCollection.size}. Если вы уверены,
+        //         что хотите закрыть неполный агрегат, нажмите - "Собрать"
+        //       </MyText>
+        //     ) : (
+        //       <MyText style={styles.infoText}>
+        //         <Text style={{color: tasksGreen}}>Собрать</Text> - собрать
+        //         агрегат
+        //       </MyText>
+        //     )}
+        //   </View>
+        //   <View style={styles.buttonContainerSerialization}>
+        //     <View style={styles.subContainerBtn}>
+        //       <Button
+        //         color={tasksGreen}
+        //         title="     Собрать     "
+        //         onPress={completeAggrigate}
+        //       />
+        //       <Button title="Продолжить" onPress={continueAgregation} />
+        //     </View>
+        //   </View>
+        // </View>
+        <NoCompectCheck
+          completeAggrigate={completeAggrigate}
+          continueAgregation={continueAgregation}
+        />
       );
     }
     if (finishedProgreeFlag) {

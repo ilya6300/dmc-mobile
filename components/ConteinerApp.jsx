@@ -62,13 +62,13 @@ export const ConteinerApp = observer(props => {
             color: async_state.black_theme ? whiteBack : blackBack,
           },
         ]}>
-        {async_state.dubug_mode ? (
+        {/* {async_state.dubug_mode ? (
           <View style={styles.exportLogAbsl}>
             <ExportTxt text="Экспортировать лог в .txt" />
           </View>
         ) : (
           <></>
-        )}
+        )} */}
         <DeviceInfoComponent />
       </View>
     </View>

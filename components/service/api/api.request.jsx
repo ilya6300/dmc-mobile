@@ -36,7 +36,16 @@ class apiRequest {
   getGtin = async gtin => {
     try {
       const res = await req(`products/${gtin}`);
-      return res.data['data'];
+      return res.data.data;
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  getPrintTemplates = async id_template => {
+    try {
+      const res = await req(`print_templates/${id_template}`);
+      return res.data.data.template;
     } catch (e) {
       console.error(e);
     }
@@ -106,7 +115,8 @@ class apiRequest {
     const startTime = new Date(); // Записываем время начала выполнения функции
     try {
       const res = await req(`tasks/unified_query?tasks=${task}`);
-      return res.data['data']['response'][0];
+      console.log('getTask', res.data.data.response[0]);
+      return res.data.data.response[0];
     } catch (e) {
       console.error('getTask', e);
     } finally {
@@ -437,7 +447,10 @@ class apiRequest {
       const res = await reqAggr.post(
         `codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
       );
-      return res.data['data'].code;
+      if (res) {
+        return res.data['data'].code;
+      } else {
+      }
     } catch (e) {
       console.error(e);
     } finally {
