@@ -284,6 +284,7 @@ class stateVariable {
         const count = await apiRequest.getAggregationID(
           state_aggregation.aggregationCollection.aggr_dm,
         );
+        console.log(count);
         if (count.number_in_task !== null) {
           return count.number_in_task;
         } else {
@@ -302,6 +303,8 @@ class stateVariable {
         ? `00${state_aggregation.aggregationCollection.aggr_dm}`
         : state_aggregation.aggregationCollection.aggr_dm,
     );
+    // sscc
+    this.checkVariable('sscc', state_aggregation.aggregationCollection.aggr_dm);
     // pack_name
     this.checkVariable(
       'pack_name',
@@ -423,12 +426,7 @@ class stateVariable {
     // pack_name
     // this.checkVariable('name', getDimensions().name);
     // counter
-    this.checkVariable(
-      'counter',
-      !state_aggregation.aggregationCollection.complete_size_aggregat
-        ? 1
-        : state_aggregation.aggregationCollection.complete_size_aggregat + 1,
-    );
+    this.checkVariable('counter', await getCount());
     // count
     this.checkVariable('count', await getCount());
     // sizing_s

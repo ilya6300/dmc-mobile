@@ -121,7 +121,25 @@ export const Serialization = observer(
           if (validateDM !== null) {
             const tail = String(state.dm.match(/.*/)).replace(//, '');
             const numberTail = Number(tail.match(/^\d\d/));
-
+            const checkDmBd = await apiRequest.dmInfo(dm_id);
+            if (checkDmBd) {
+              if (checkDmBd.taskid === null || checkDmBd.taskid === '') {
+                return state.visibleMessageServer(
+                  true,
+                  `КМ уже находится в задание - ${checkDmBd.taskid}`,
+                );
+              } else if (checkDmBd.gtin !== task.product.gtin) {
+                return state.visibleMessageServer(
+                  true,
+                  `КМ не соответствует продукции (gtin) задания`,
+                );
+              } else if (
+                checkDmBd.status > 30 && checkDmBd.status !== 50) {
+                return state.visibleMessageServer(true, `КМ уже сериализован`);
+              } else if (checkDmBd.status === 50) {
+                return state.visibleMessageServer(true, `КМ отбракован`);
+              }
+            }
             dmScan = {
               status: 10,
               gtin: task.product.gtin,
@@ -223,9 +241,9 @@ export const Serialization = observer(
                 ) {
                   await state_aggregation.printCodeAggregation();
                 } else {
-                  state_aggregation.setCompleteSizeAggregation();
+                  // await state_aggregation.setCompleteSizeAggregation();
                   await state_aggregation.printCodeAggregation();
-                  state_aggregation.resetCountAggr();
+                  await state_aggregation.resetCountAggr();
                 }
               }
             }
@@ -263,6 +281,16 @@ export const Serialization = observer(
     const closedTasks = async () => {
       await updateClosedTask(8);
       setTaskDano(true);
+    };
+
+    const nextAggregationFunc = async () => {
+      try {
+        await state_aggregation.setCompleteSizeAggregation();
+        await state_aggregation.nextAggregation();
+        // await state_aggregation.resetCountAggr();
+      } catch (e) {
+        console.error(e);
+      }
     };
 
     const ClosedModal = () => {
@@ -476,9 +504,7 @@ export const Serialization = observer(
             </View>
           </View>
           {state_aggregation.modal_printer_flag ? (
-            <ModalPrinting
-              nextAggregationFunc={() => state_aggregation.nextAggregation()}
-            />
+            <ModalPrinting nextAggregationFunc={nextAggregationFunc} />
           ) : (
             <>
               {async_state.scan_camera ? (

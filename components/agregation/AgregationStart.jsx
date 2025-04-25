@@ -12,6 +12,8 @@ import {AggregationPatch} from './AggregationPatch';
 import {AggregationCheck} from './AggregationCheck';
 import apiRequest from '../service/api/api.request';
 import {AgregationSpeed} from './AgregationSpeed';
+import Modal6080on from '../UI/Modal6080on';
+import checkDm from './check.dm';
 
 export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
   const [agregationNew, setAgregationNew] = useState(false);
@@ -21,76 +23,153 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
   const [agrCode, setAgrCode] = useState('');
 
   const openAgregation = async dm_id => {
-    let _dm_id;
-    if (_dm_id === dm_id) {
-      return;
-    }
-    _dm_id = dm_id;
-    setTimeout(() => {
-      _dm_id = '';
-    }, 1500);
-    const res = await state_aggregation.createListAgrehate(dm_id);
-    if (state.server_status !== 200) {
-      return;
-    }
-    if (res === null) {
-      return;
-    }
-    setAgrCode(dm_id);
-    if (state_aggregation.aggr_dm_status === false) {
-      return;
-    } else if (state_aggregation.type_aggretion === 'new') {
-      setAgregationPatch(false);
-      setAgregationNew(true);
-      setAgregationCheck(false);
-      setAgregationSpeed(false);
-    } else if (state_aggregation.type_aggretion === 'patch') {
-      const chekAggregate = await apiRequest.dmInfo(dm_id);
-      if (
-        JSON.stringify(chekAggregate) !== '{}' &&
-        chekAggregate !== undefined
-      ) {
-        return state.visibleMessageServer(
-          true,
-          'Отсканированный код, не является кодом агрегата',
-        );
+    try {
+      console.log('openAgregation 0');
+      let _dm_id;
+      if (_dm_id === dm_id) {
+        return;
       }
-      setAgregationNew(false);
-      setAgregationPatch(true);
-      setAgregationCheck(false);
-      setAgregationSpeed(false);
-    } else if (state_aggregation.type_aggretion === 'speed') {
-      const chekAggregate = await apiRequest.dmInfo(dm_id);
-      if (
-        JSON.stringify(chekAggregate) !== '{}' &&
-        chekAggregate !== undefined
-      ) {
-        return state.visibleMessageServer(
-          true,
-          'Отсканированный код, не является кодом агрегата',
-        );
+      console.log('openAgregation 1');
+      _dm_id = dm_id;
+      setTimeout(() => {
+        _dm_id = '';
+      }, 1500);
+      const res = await state_aggregation.createListAgrehate(dm_id);
+      if (state.server_status !== 200) {
+        return;
       }
-      setAgregationNew(false);
-      setAgregationPatch(false);
-      setAgregationCheck(false);
-      setAgregationSpeed(true);
-    } else {
-      const chekAggregate = await apiRequest.dmInfo(dm_id);
-      if (
-        JSON.stringify(chekAggregate) !== '{}' &&
-        chekAggregate !== undefined
-      ) {
-        return state.visibleMessageServer(
-          true,
-          'Отсканированный код, не является кодом агрегата',
-        );
+      console.log('openAgregation 2');
+      if (res === null) {
+        return;
       }
-      setAgregationNew(false);
-      setAgregationPatch(false);
-      setAgregationCheck(true);
-      setAgregationSpeed(false);
+      console.log('openAgregation 3');
+      console.log('openAgregation 4');
+      setAgrCode(dm_id);
+      if (state_aggregation.aggr_dm_status === false) {
+        return;
+      } else if (state_aggregation.type_aggretion === 'new') {
+        const res = await checkDm.checkAggregation(dm_id, true);
+        console.log('************', res);
+        if (!res.isError) {
+          state.setScanAllowed(true);
+          setAgregationPatch(false);
+          setAgregationNew(true);
+          setAgregationCheck(false);
+          setAgregationSpeed(false);
+        } else {
+          state.setScanAllowed(true);
+          return state.visibleMessageServer(true, res.error);
+        }
+        // const chekAggregate = await apiRequest.dmInfo(dm_id);
+        // if (
+        //   (chekAggregate.status >= 30 &&
+        //     chekAggregate.status !== 50 &&
+        //     !async_state.aggr_60_80) ||
+        //   (chekAggregate.status >= 30 &&
+        //     chekAggregate.status !== 60 &&
+        //     chekAggregate.status !== 80 &&
+        //     chekAggregate.status !== 50 &&
+        //     async_state.aggr_60_80)
+        // ) {
+        //   setAgregationPatch(false);
+        //   setAgregationNew(true);
+        //   setAgregationCheck(false);
+        //   setAgregationSpeed(false);
+        // } else if (
+        //   chekAggregate.status === 80 &&
+        //   chekAggregate.status === 60 &&
+        //   async_state.aggr_60_80
+        // ) {
+        //   state.setParameters('modal_60_80', true);
+        // } else {
+        //   if (JSON.stringify(chekAggregate) !== '{}') {
+        //     return state.visibleMessageServer(
+        //       true,
+        //       `Неподходящий статус для агрегата. Статус КМ: ${chekAggregate.status}`,
+        //     );
+        //   } else {
+        //     const check = await apiRequest.getAggregationID(dm_id);
+        //     if (
+        //       (check.status >= 30 &&
+        //         check.status !== 50 &&
+        //         !async_state.aggr_60_80) ||
+        //       (check.status >= 30 &&
+        //         check.status !== 50 &&
+        //         check.status !== 60 &&
+        //         check.status !== 80 &&
+        //         async_state.aggr_60_80)
+        //     ) {
+        //       setAgregationPatch(false);
+        //       setAgregationNew(true);
+        //       setAgregationCheck(false);
+        //       setAgregationSpeed(false);
+        //     }
+        //   }
+        // }
+      } else if (state_aggregation.type_aggretion === 'patch') {
+        const res = await checkDm.checkAggregation(dm_id, true);
+        console.log('************', res);
+        if (!res.isError) {
+          state.setScanAllowed(true);
+          setAgregationPatch(true);
+          setAgregationNew(false);
+          setAgregationCheck(false);
+          setAgregationSpeed(false);
+        } else {
+          state.setScanAllowed(true);
+          return state.visibleMessageServer(true, res.error);
+        }
+      } else if (state_aggregation.type_aggretion === 'speed') {
+        const res = await checkDm.checkAggregation(dm_id, true);
+        console.log('************', res);
+        if (!res.isError) {
+          state.setScanAllowed(true);
+          setAgregationPatch(false);
+          setAgregationNew(false);
+          setAgregationCheck(false);
+          setAgregationSpeed(true);
+        } else {
+          state.setScanAllowed(true);
+          return state.visibleMessageServer(true, res.error);
+        }
+      } else {
+        const res = await checkDm.checkAggregation(dm_id, true);
+        console.log('************', res);
+        if (!res.isError) {
+          state.setScanAllowed(true);
+          setAgregationPatch(false);
+          setAgregationNew(false);
+          setAgregationCheck(true);
+          setAgregationSpeed(false);
+        } else {
+          state.setScanAllowed(true);
+          return state.visibleMessageServer(true, res.error);
+        }
+      }
+    } catch (e) {
+      console.error('openAgregation error', e);
     }
   };
+
+  const allow6080 = () => {
+    if (state_aggregation.type_aggretion === 'new') {
+      state.setParameters('modal_60_80', false);
+      setAgregationNew(true);
+    }
+    if (state_aggregation.type_aggretion === 'patch') {
+      state.setParameters('modal_60_80', false);
+      setAgregationPatch(true);
+    }
+    if (state_aggregation.type_aggretion === 'check') {
+      state.setParameters('modal_60_80', false);
+      setAgregationCheck(true);
+    }
+    if (state_aggregation.type_aggretion === 'speed') {
+      state.setParameters('modal_60_80', false);
+      setAgregationSpeed(true);
+    }
+  };
+
   useEffect(() => {
     state_aggregation.resetCountAggr();
     if (state_aggregation.type_aggretion === 'new') {
@@ -115,6 +194,14 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
   ) {
     return (
       <View style={styles.containerAgregation}>
+        {state.modal_60_80 ? (
+          <Modal6080on
+            ok={allow6080}
+            cancel={() => state.setParameters('modal_60_80', false)}
+          />
+        ) : (
+          <></>
+        )}
         {async_state.scan_camera ? (
           <QRScan scanFunc={openAgregation}>
             {state_aggregation.type_aggretion === 'new' ? (

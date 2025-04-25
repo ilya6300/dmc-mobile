@@ -25,6 +25,7 @@ import PublicCss from '../../style/PublicCss';
 import IgnoreTasks from './IgnoreTasks';
 import IgnorTasksModal from './IgnorTasksModal';
 import {NoCompectCheck} from './NoCompectCheck';
+import Modal6080on from '../UI/Modal6080on';
 
 export const Agregation = observer(
   ({agrCode, setHeaderVisible, setAgregationNew}) => {
@@ -37,13 +38,15 @@ export const Agregation = observer(
     const [message, setMessage] = useState('');
     const [clsMsg, setClsMsg] = useState('');
 
+    const [aggregateUnit, setAggregateUnit] = useState(0);
+
     const [couting, setCouting] = useState(15);
     const timeCouting = () => {
       let time = 15;
       const intervalID = setInterval(() => {
         setCouting(time);
         time--;
-        console.log(couting);
+        // console.log(couting);
         if (time < 0) {
           setCouting(0);
           clearInterval(intervalID);
@@ -73,6 +76,7 @@ export const Agregation = observer(
       ) {
         completeAggrigate();
       }
+      state.setParameters('modal_60_80', false);
     };
     const responsHandler = async (res, dm_id) => {
       if (!res.isError) {
@@ -99,9 +103,10 @@ export const Agregation = observer(
     const nextAggregationFunc = async () => {
       try {
         setDiscrepancyFinished(false);
-        await state_aggregation.nextAggregation();
         await state_aggregation.setCompleteSizeAggregation();
+        await state_aggregation.nextAggregation();
         await state_aggregation.resetCountAggr();
+
         setMessage('');
       } catch (e) {
         console.error(e);
@@ -112,6 +117,9 @@ export const Agregation = observer(
       if (!state.scan_allowed) {
         return;
       }
+      setValueDm(dm_id);
+      const checkResutl = await checkDm.checkAggregation(dm_id);
+      if (checkResutl.isError) return;
       const dmID = state_aggregation.aggregationCollection.group.find(
         dm => dm.dm === dm_id,
       );
@@ -129,7 +137,7 @@ export const Agregation = observer(
         }
       }
       // valueDM = dm_id;
-      setValueDm(dm_id);
+
       try {
         const res = await checkDm.checkAggregation(dm_id);
         await responsHandler(res, dm_id);
@@ -188,6 +196,23 @@ export const Agregation = observer(
       setCollectionIsFinished(false);
     };
 
+    const checkAggregateUnit = () => {
+      if (state_aggregation.aggregationCollection.level === 0) {
+        setAggregateUnit(state_aggregation.aggregationCollection.amount);
+      } else if (state_aggregation.aggregationCollection.level === 1) {
+        setAggregateUnit(
+          state_aggregation.aggregationCollection.amount /
+            state_aggregation.aggregationCollection.dimensions['0'].size,
+        );
+      } else if (state_aggregation.aggregationCollection.level === 2) {
+        setAggregateUnit(
+          state_aggregation.aggregationCollection.amount /
+            state_aggregation.aggregationCollection.dimensions['0'].size /
+            state_aggregation.aggregationCollection.dimensions['1'].size,
+        );
+      }
+    };
+
     useLayoutEffect(() => {
       apiRequest.updateTask(state_aggregation.aggregationCollection.task, {
         status: 61,
@@ -197,12 +222,13 @@ export const Agregation = observer(
       if (state_aggregation.auto_flag_aggregation) {
         state_aggregation.incrementCountAggr();
       }
+      checkAggregateUnit();
     }, []);
 
     const completeAggrigate = async () => {
       try {
-        timeCouting();
         state_aggregation.printCodeAggregation();
+        timeCouting();
         setDiscrepancyFinished(false);
       } catch (e) {
         console.error(e);
@@ -223,8 +249,7 @@ export const Agregation = observer(
           <MyText style={styles.agregationText}>
             Собрано "{state_aggregation.aggregationCollection.pack_name}"{' '}
             {state_aggregation.aggregationCollection.complete_size_aggregat} из{' '}
-            {state_aggregation.aggregationCollection.amount /
-              state_aggregation.aggregationCollection.size}
+            {aggregateUnit / state_aggregation.aggregationCollection.size}
           </MyText>
 
           <MyText style={{color: clsMsg}}>{message}</MyText>
@@ -236,10 +261,17 @@ export const Agregation = observer(
     if (!collectionIsFinished && !discrepancyFinished && !finishedProgreeFlag) {
       return (
         <View style={PublicCss.styles.containerAgregation}>
+          {state.modal_60_80 ? (
+            <Modal6080on
+              ok={() => addOk(valueDm)}
+              cancel={() => state.setParameters('modal_60_80', false)}
+            />
+          ) : (
+            <></>
+          )}
           {!state_aggregation.modal_printer_flag ? (
             <View style={styles.buttonContainerSerialization}>
               <Button color={tasksGreen} title="Собрать" onPress={finished} />
-
               <Button
                 color={tasksGreen}
                 title="Завершить"

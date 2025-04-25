@@ -93,7 +93,9 @@ class asyncState {
   control_print_aggregation = true;
   black_theme = null;
   mode_theme = null;
-  mode_scan_unit = true; // Изменение агрегата. true - отсканировать один код, чтобы её изъять. false - отсканировать список код и изъять остальные
+  mode_scan_unit = true; // Изменение агрегата. true - отсканировать
+  // один код, чтобы её изъять. false - отсканировать список код и изъять остальные
+  aggr_60_80 = false; // Разрешить агрегаты 60 и 80 статуса
   check_modal_speed_aggr = true; // Модальное окно подтверждения действий, при быстром изменении агрегации
   // Логирование
   dubug_mode = false;
@@ -117,6 +119,7 @@ class asyncState {
       await this.getStoreDataStart('printer_free', false);
       await this.getStoreDataStart('check_modal_speed_aggr', true);
       await this.getStoreDataStart('dubug_mode', false);
+      await this.getStoreDataStart('aggr_60_80', false);
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.getStoreTheme();

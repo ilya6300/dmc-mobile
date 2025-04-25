@@ -5,6 +5,7 @@ import {req, reqAggr} from './api.config';
 import async_state from '../state/async_state';
 import {error, tasksGreen} from '../../../style/var_style';
 import state_debug from '../state/state_debug';
+import checkDm from '../../agregation/check.dm';
 
 class apiRequest {
   testServer = async () => {
@@ -154,10 +155,11 @@ class apiRequest {
   patchAggrCount = async obj => {
     const startTime = new Date();
     try {
-      await req.patch(
+      const res = await req.patch(
         `/task_aggr_count_data/?taskid=${state_aggregation.aggregationCollection.task}&level=${state_aggregation.aggregationCollection.level}`,
         obj,
       );
+      console.log(res.data);
     } catch (e) {
       console.error(e);
     } finally {
@@ -358,15 +360,20 @@ class apiRequest {
   };
 
   getAggregateLevel = async agrid => {
+    console.log('getAggregateLevel 0');
     if (!state_aggregation.request_is_resolved) {
       return;
     }
+    console.log('getAggregateLevel 1');
     state_aggregation.setParameters('request_is_resolved', false);
     try {
       const res = await this.getAggregationID(agrid);
       if (res === undefined) {
+        console.log('getAggregateLevel 2');
+
         const freeDM = await this.dmInfo(agrid);
         if (JSON.stringify(freeDM) === '{}') {
+          console.log('freeDM', freeDM);
           return null;
         } else {
           if (freeDM.status === 50) {
@@ -376,9 +383,11 @@ class apiRequest {
             );
             return null;
           }
+          console.log('freeDM freeDM freeDM', freeDM);
           if (
             state_aggregation.type_aggretion === 'new' &&
-            freeDM.aggregate !== null
+            freeDM.aggregate !== null &&
+            !checkDm.checkPreaggr(freeDM)
           ) {
             state.visibleMessageServer(
               true,
@@ -393,8 +402,10 @@ class apiRequest {
           state_aggregation.type_aggretion === 'new' &&
           res.parent_id !== null
         ) {
+          console.log('getAggregateLevel 3', res);
           return null;
         }
+        console.log('getAggregateLevel 4');
         return res;
       }
     } catch (e) {
@@ -465,6 +476,7 @@ class apiRequest {
   tsdPrinting = async print => {
     const startTime = new Date();
     try {
+      console.log('JSON.stringify(print)', JSON.stringify(print), print);
       state_debug.addRowDebugAction(
         `Отправка на печать`,
         `api печати: url - ${async_state.server}, порт - ${
@@ -518,6 +530,7 @@ class apiRequest {
         } else {
           state.visibleMessageServer(true, String(e.request._response));
         }
+        console.log('=== print ===> ', print);
         state_debug.addRowDebugAction(
           `Печать`,
           `api печати: url - ${async_state.server}, порт - ${async_state.port_print_station}, концигурация принтера - ${print}, ответ от сервера - ${e.request._response.message}`,
@@ -607,9 +620,10 @@ class apiRequest {
     const startTime = new Date();
     try {
       const content_dm = [];
-      group.forEach(a => {
+      group.map(a => {
         content_dm.push(a.dm);
       });
+      console.log('buildAggregate', content_dm);
       const res = await req.post('build_aggregate/', {
         level: state_aggregation.aggregationCollection.level,
         parent: aggregat,
@@ -621,6 +635,7 @@ class apiRequest {
           `Список - ${content_dm}`,
           tasksGreen,
         );
+        console.log(res.data);
       }
     } catch (e) {
       console.error('buildAggregate', e);

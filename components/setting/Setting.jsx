@@ -176,6 +176,10 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                 async_name="check_modal_speed_aggr"
                 name="Контроль изменений при быстрой агрегации"
               />
+              <SwiftSettingComponent
+                async_name="aggr_60_80"
+                name="Разрешить агрегацию введённых в оборот и нанесённых"
+              />
               <SubMenuSetting body="Настройки приложения" />
               <MyText
                 onPress={() => state_funcional.setVisibleSelectFlag(true)}

@@ -40,7 +40,10 @@ export const DefectComponent = () => {
         });
       }
       if (boolean) {
-        await apiRequest.upDateAggregationID(aggregate.unit_id, {status: 50});
+        await apiRequest.upDateAggregationID(aggregate.unit_id, {
+          status: 50,
+          parent_id: '',
+        });
       }
       setAggrDefected(false);
     } catch (e) {
@@ -73,14 +76,14 @@ export const DefectComponent = () => {
           Что вы хотите сделать с агрегатом?
         </MyText>
         <Text style={styles.textDMValue}>{dmValue}</Text>
-        <MyText style={styles.infoText}>Разогрегировать без отбраковки?</MyText>
+        <MyText style={styles.infoText}>Разагрегировать без отбраковки?</MyText>
         <Button
           title="Без отбраковки"
           color={error}
           onPress={() => defectedAggr({aggregate: null}, {parent_id: null})}
         />
         <MyText style={styles.infoText}>
-          Разогрегировать и отбракововать только код агрегата?
+          Разагрегировать и отбракововать только код агрегата?
         </MyText>
         <Button
           title="Отбраковать агрегат"
@@ -90,7 +93,7 @@ export const DefectComponent = () => {
           }
         />
         <MyText style={styles.infoText}>
-          Разогрегировать и отбракововать всю вложенную продукцию?
+          Разагрегировать и отбракововать всю вложенную продукцию?
         </MyText>
         <Button
           title="Отбр. агрегат и вложения"

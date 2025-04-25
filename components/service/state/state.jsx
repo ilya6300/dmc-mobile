@@ -30,6 +30,7 @@ class State {
   error_ping = false;
   scan_allowed = true;
   audio_error = true;
+  modal_60_80 = false;
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;

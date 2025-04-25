@@ -5,8 +5,9 @@ import async_state from './async_state';
 import state_variable from './state_variable';
 import state_debug from './state_debug';
 import {error, tasksGreen} from '../../../style/var_style';
+import checkDm from '../../agregation/check.dm';
 
-class StateAggregation {
+class stateAggregation {
   constructor() {
     makeAutoObservable(this);
   }
@@ -120,6 +121,7 @@ class StateAggregation {
       ...this.aggregationCollection.group,
       el,
     ];
+    console.log(el, this.aggregationCollection.group);
   };
 
   removeDMGroup = async el => {
@@ -208,6 +210,10 @@ class StateAggregation {
     } catch (e) {
       console.error(e);
     } finally {
+      console.log(
+        'this.aggregationCollection == 2 ==>',
+        this.aggregationCollection.dimensions['0'],
+      );
       await state_debug.addRowDebugTime(
         'Получение информации по агрегату',
         startTime,
@@ -217,13 +223,13 @@ class StateAggregation {
     }
   };
 
-  createListAgrehate = async agrid => {
+  createListAgrehate = async (agrid, info) => {
     const startTime = new Date(); // Записываем время начала выполнения функции
     this.request_is_resolved = true;
     this.resetCountAggr();
     this.agregationLoading = false;
     this.resetaggregationCollection();
-
+    console.log('createListAgrehate 0');
     try {
       const [resLevel, resAggregateList] = await Promise.all([
         apiRequest.getAggregateLevel(agrid),
@@ -231,15 +237,17 @@ class StateAggregation {
           ? apiRequest.getAggregateList(agrid)
           : Promise.resolve([]),
       ]);
-
+      console.log('createListAgrehate 1', resLevel);
       if (resLevel === null) {
         return null;
       }
+      console.log('createListAgrehate 2');
 
-      if (resLevel.status === 50) {
+      if (resLevel.status === 50 && !info) {
         state.visibleMessageServer(true, 'Код отбракован');
         return null;
       }
+      console.log('createListAgrehate 3');
 
       // Обработка resLevel
       if (
@@ -255,10 +263,16 @@ class StateAggregation {
       ) {
         if (resLevel.unit_id === undefined) {
           this.aggregationCollection.level = 0;
-          if (resLevel.aggregate !== null) {
+
+          // state_aggregation.type_aggretion === 'new' &&
+          //             freeDM.aggregate !== null &&
+          //             !checkDm.checkPreaggr(freeDM)
+
+          if (resLevel.aggregate !== null && !checkDm.checkPreaggr(resLevel)) {
             state.visibleMessageServer(true, 'КМ уже находится в агрегате.');
             return null;
           }
+          console.log('createListAgrehate 4');
         } else {
           this.aggregationCollection.level = resLevel.level + 1;
         }
@@ -292,6 +306,10 @@ class StateAggregation {
     } catch (e) {
       console.error('eeeee resLevel', e);
     } finally {
+      console.log(
+        'this.aggregationCollection ====>',
+        this.aggregationCollection,
+      );
       await state_debug.addRowDebugTime(
         'Сбор структуры агрегата',
         startTime,
@@ -358,6 +376,7 @@ class StateAggregation {
         let lang_printer = '';
         this.aggregationCollection.aggregation_components = lineID;
         let printer = null;
+        console.log('=== lineID ===>', lineID);
         if (!reprinting && !async_state.printer_free) {
           printer = lineID.printers[0];
         } else {
@@ -380,10 +399,10 @@ class StateAggregation {
         const resTemplate = this.aggregationCollection.template;
         console.log('resTemplate', resTemplate);
         if (
-          resTemplate == null ||
-          resTemplate == undefined ||
-          JSON.stringify(resTemplate) == '{}' ||
-          resTemplate == ''
+          resTemplate === null ||
+          resTemplate === undefined ||
+          JSON.stringify(resTemplate) === '{}' ||
+          resTemplate === ''
         ) {
           const templateDimensionsID = this.structure_list_aggregation.find(
             d => Number(d.level) === Number(this.aggregationCollection.level),
@@ -405,7 +424,14 @@ class StateAggregation {
               //   lineID.template.template,
               //   tasksGreen,
               // );
+              lang_printer = this.getTypePrinter(printer);
               const regID = lineID.template.template.match(/\d*$/);
+              console.log(
+                'const stringCodeTemplate =====> lang_printer',
+                lang_printer,
+                this.getTypePrinter(printer),
+                printer,
+              );
               const stringCodeTemplate = await apiRequest.getCodeTemplate(
                 Number(regID),
                 printer,
@@ -550,11 +576,17 @@ class StateAggregation {
   };
 
   nextAggregation = async () => {
+    console.log(
+      'nextAggregation ===> this.aggregationCollection.complete_size_aggregat',
+      this.aggregationCollection.complete_size_aggregat,
+      'this.aggregationCollection.complete_size_aggregat + 1',
+      this.aggregationCollection.complete_size_aggregat + 1,
+    );
     try {
       await apiRequest.postAggregation();
       await apiRequest.buildAggregate(
         this.aggregationCollection.group,
-        this.aggregationCollection.aggr_dm.replace(/(93.*)|(91.*)|(93.*)/g, ''),
+        this.aggregationCollection.aggr_dm.replace(/(92.*)|(91.*)|(93.*)/g, ''),
       );
       await apiRequest.patchAggrCount({
         verified: this.aggregationCollection.complete_size_aggregat + 1,
@@ -567,4 +599,4 @@ class StateAggregation {
   };
 }
 
-export default new StateAggregation();
+export default new stateAggregation();

@@ -105,7 +105,10 @@ const DMInfo = () => {
           crpt_status: undefined,
         };
         const aggregatInfo = await apiRequest.getAggregationID(dm_id);
-        const aggregate = await state_aggregation.createListAgrehate(dm_id);
+        const aggregate = await state_aggregation.createListAgrehate(
+          dm_id,
+          true,
+        );
         if (aggregatInfo === undefined) {
           return state.visibleMessageServer(
             true,

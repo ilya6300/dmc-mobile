@@ -16,11 +16,12 @@ import {observer} from 'mobx-react-lite';
 import {ListChecAgrDm} from './ListChecAgrDm';
 import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
 import audio_state from '../service/state/audio_state';
-import {ModalLogicVerification} from '../UI/ModalLogicVerification';
+// import {ModalLogicVerification} from '../UI/ModalLogicVerification';
 import state from '../service/state/state';
 import {ModeAgregationComponent} from './ModeAgregationComponent';
 import checkDm from './check.dm';
 import PublicCss from '../../style/PublicCss';
+import Modal6080on from '../UI/Modal6080on';
 
 export const AggregationPatch = observer(
   ({agrCode, setHeaderVisible, setAgregationPatch, setAgrCode}) => {
@@ -32,7 +33,7 @@ export const AggregationPatch = observer(
     const [duble, setDuble] = useState('');
     const [dubleAgregate, setDubleAgregate] = useState(agrCode);
     const [verificationDefect, setVerificationDefect] = useState(false);
-    const [modeScan, setModeScan] = useState(async_state.mode_scan_unit);
+    // const [modeScan, setModeScan] = useState(async_state.mode_scan_unit);
 
     const swiftModeAggr = () => {
       if (async_state.mode_scan_unit) {
@@ -86,14 +87,18 @@ export const AggregationPatch = observer(
 
     const completeAggrigate = async () => {
       try {
-        await ungroupDm();
+        console.log('group', state_aggregation.aggregationCollection.group);
+
+        // await updateParent();
         const newGroupDm = state_aggregation.aggregationCollection.group.filter(
           dm => dm.new === true,
         );
+
         await apiRequest.buildAggregate(
           newGroupDm,
           state_aggregation.aggregationCollection.aggr_gtin,
         );
+        await ungroupDm();
         setDiscrepancyFinished(false);
         closedFinishedModal();
         setConfirm(false);
@@ -256,26 +261,36 @@ export const AggregationPatch = observer(
       }
     };
     const responsHandler = async (res, dm_id) => {
+      console.log('res', res);
       if (!res.isError) {
         setMessage();
         scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
         state_aggregation.addDMGroup({dm: dm_id, check: true, new: true});
         state.setScanAllowed(true);
+        state.setParameters('modal_60_80', false);
 
-        if (
-          state_aggregation.aggregation_counter ===
-          state_aggregation.aggregationCollection.size
-        ) {
-          completeAggrigate();
-        }
+        // if (
+        //   state_aggregation.aggregation_counter ===
+        //   state_aggregation.aggregationCollection.size
+        // ) {
+        //   completeAggrigate();
+        // }
       } else {
         return scanError(`${res.error}`);
       }
     };
 
     const checkNewDM = async dm_id => {
+      console.log(valueDM);
       const res = await checkDm.checkAggregation(dm_id);
       await responsHandler(res, dm_id);
+    };
+
+    const moda6080Ok = async () => {
+      scanSeccess(`КМ ${valueDM} добавлен в агрегат`);
+      state_aggregation.addDMGroup({dm: valueDM, check: true, new: true});
+      state.setScanAllowed(true);
+      state.setParameters('modal_60_80', false);
     };
 
     if (discrepancyFinished && !confirm) {
@@ -429,6 +444,14 @@ export const AggregationPatch = observer(
     } else {
       return (
         <View style={PublicCss.styles.containerAgregation}>
+          {state.modal_60_80 ? (
+            <Modal6080on
+              ok={moda6080Ok}
+              cancel={() => state.setParameters('modal_60_80', false)}
+            />
+          ) : (
+            <></>
+          )}
           <View style={styles.buttonContainerSerialization}>
             <Button color={tasksGreen} title="Действия" onPress={finished} />
             <Button title="   Выйти   " onPress={closedFinishedModal} />

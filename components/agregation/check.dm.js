@@ -1,5 +1,6 @@
 import {error, tasksGreen} from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
+import async_state from '../service/state/async_state';
 import state from '../service/state/state';
 import state_aggregation from '../service/state/state_aggregation';
 import state_debug from '../service/state/state_debug';
@@ -21,7 +22,8 @@ class checkDM {
     this.result.isError = true;
   };
 
-  checkAggregation = async dm_id => {
+  checkAggregation = async (dm_id, patch) => {
+    console.log('checkAggregation 1');
     try {
       this.result = {
         _dm: null,
@@ -55,16 +57,22 @@ class checkDM {
         }
         if (
           state_aggregation.aggregationCollection.level - 1 !==
-          this.result._dm.level
+            this.result._dm.level &&
+          !patch
         ) {
           await this.updateResult(`Неподходящий уровень агрегата`);
           return this.result;
-        } else if (this.result._dm.parent_id !== null) {
+        } else if (this.result._dm.parent_id !== null && !patch) {
           await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
           return this.result;
         }
       }
-      if (this.result._dm.status > 30 && this.result._dm.status !== 50) {
+      if (
+        (this.result._dm.status > 30 &&
+          this.result._dm.status !== 50 &&
+          !async_state.aggr_60_80) ||
+        this.result._dm.status < 30
+      ) {
         await this.updateResult(
           `Неподходящий статус. Статус: ${this.result._dm.status}`,
         );
@@ -72,6 +80,8 @@ class checkDM {
       } else if (this.result._dm.status === 50) {
         await this.updateResult(`КМ ${dm_id} помечена как брак`);
         return this.result;
+      } else if (this.result._dm.status > 30 && async_state.aggr_60_80) {
+        return state.setParameters('modal_60_80', true);
       } else if (
         state_aggregation.aggregationCollection.task !==
           this.result._dm.taskid &&
@@ -106,6 +116,18 @@ class checkDM {
       }
     } catch (e) {
       console.error(e);
+    } finally {
+      console.log('this.result', this.result);
+    }
+  };
+
+  checkPreaggr = dm => {
+    if (/PREAGGR_/.test(dm.parent_id) || /PREAGGR_/.test(dm.aggregate)) {
+      console.log('preaggr 1');
+      return true;
+    } else {
+      console.log('preaggr 2');
+      return false;
     }
   };
 }
