@@ -17,16 +17,21 @@ import {SelectStartPage} from './components/setting/SelectStartPage';
 import {DefectComponent} from './components/defect/DefectComponent';
 import {DebugPage} from './components/debug/DebugPage';
 import {TestComponent} from './components/service/service_components/TestComponent';
+import {NotFoundLicenging} from './components/error/NotFoundLicenging';
+import {SetsStart} from './components/sets/SetsStart';
+import state_sets from './components/service/state/state_sets';
 
 const App = observer(() => {
   const [headerVisible, setHeaderVisible] = useState(true);
   const [menu, setMenu] = useState(false);
   const [aggregateMenu, setAggregateMenu] = useState(false);
+  const [setsMenu, setSetsMenu] = useState(false);
   const [location, setLocation] = useState('');
   const [settings, setSettings] = useState(false);
   const [infoDM, setInfoDM] = useState(false);
   const [tasksFlag, setTasksFlag] = useState(false);
   const [agregationFlag, setAgregationFlag] = useState(false);
+  const [setsFlag, setSetsFlag] = useState(false);
   const [defectFlag, setDefectFlag] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [debug, setDebug] = useState(false);
@@ -83,6 +88,7 @@ const App = observer(() => {
     print,
     defect,
     debug,
+    sets,
     name,
   ) => {
     setInfoDM(info);
@@ -93,6 +99,7 @@ const App = observer(() => {
     setDefectFlag(defect);
     setLocation(name);
     setDebug(debug);
+    setSetsFlag(sets);
   };
 
   const selectMenu = e => {
@@ -106,29 +113,80 @@ const App = observer(() => {
         false,
         false,
         false,
+        false,
         'Информация по коду',
       );
     }
     if (e.event === 'setting') {
-      movePage(false, true, false, false, false, false, false, 'Настройки');
+      movePage(
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        'Настройки',
+      );
     }
     if (e.event === 'tasks') {
-      movePage(false, false, true, false, false, false, false, 'Сериализация');
+      movePage(
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        'Сериализация',
+      );
     }
     if (e.event === 'agregation') {
       return setAggregateMenu(true);
     }
     if (e.event === 'defect') {
-      movePage(false, false, false, false, false, true, false, 'Отбраковка');
+      movePage(
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        'Отбраковка',
+      );
     }
     if (e.event === 'printing') {
-      movePage(false, false, false, false, true, false, false, 'Повтор печати');
+      movePage(
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        'Повтор печати',
+      );
     }
     if (e.event === 'agregationExit') {
       return setAggregateMenu(false);
     }
     if (e.event === 'agregationNew') {
-      movePage(false, false, false, true, false, false, false, 'Сбор агрегата');
+      movePage(
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        'Сбор агрегата',
+      );
       state_aggregation.setTypeAggregation('new');
       setAggregateMenu(false);
     }
@@ -138,6 +196,7 @@ const App = observer(() => {
         false,
         false,
         true,
+        false,
         false,
         false,
         false,
@@ -155,6 +214,7 @@ const App = observer(() => {
         false,
         false,
         false,
+        false,
         'Проверить агрегат',
       );
       state_aggregation.setTypeAggregation('check');
@@ -169,13 +229,71 @@ const App = observer(() => {
         false,
         false,
         false,
+        false,
         'Быстрое изменение',
       );
       state_aggregation.setTypeAggregation('speed');
       setAggregateMenu(false);
     }
     if (e.event === 'debug') {
-      movePage(false, false, false, false, false, false, true, 'Логирование');
+      movePage(
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        'Логирование',
+      );
+    }
+    if (e.event === 'sets') {
+      return setSetsMenu(true);
+    }
+    if (e.event === 'setsNew') {
+      state_sets.setParameters('new');
+      movePage(
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        'Сбор набора',
+      );
+    }
+    if (e.event === 'setsCheck') {
+      state_sets.setParameters('check');
+      movePage(
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        'Проверка набора',
+      );
+    }
+    if (e.event === 'setsExit') {
+      return setSetsMenu(false);
+    }
+    if (e.event === 'debug') {
+      movePage(
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        'Логирование',
+      );
     }
     setMenu(false);
     state.setBtnCamVisible(true);
@@ -191,6 +309,9 @@ const App = observer(() => {
     }
   };
 
+  if (!state.licensing) {
+    return <NotFoundLicenging />;
+  }
   if (!loaded) {
     return (
       <View style={styles.loadContainer}>
@@ -207,7 +328,11 @@ const App = observer(() => {
           active={menu}
           headerVisible={headerVisible}>
           {menu ? (
-            <Menu selectMenu={selectMenu} aggregateMenu={aggregateMenu} />
+            <Menu
+              selectMenu={selectMenu}
+              aggregateMenu={aggregateMenu}
+              setsMenu={setsMenu}
+            />
           ) : (
             <></>
           )}
@@ -225,6 +350,14 @@ const App = observer(() => {
           )}
           {defectFlag ? <DefectComponent /> : <></>}
           {debug ? <DebugPage /> : <></>}
+          {setsFlag ? (
+            <SetsStart
+              setHeaderVisible={setHeaderVisible}
+              setLocation={setLocation}
+            />
+          ) : (
+            <></>
+          )}
         </ConteinerApp>
       </View>
     );

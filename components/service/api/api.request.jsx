@@ -6,6 +6,7 @@ import async_state from '../state/async_state';
 import {error, tasksGreen} from '../../../style/var_style';
 import state_debug from '../state/state_debug';
 import checkDm from '../../agregation/check.dm';
+import {createHash} from 'react-native-quick-crypto';
 
 class apiRequest {
   testServer = async () => {
@@ -139,6 +140,13 @@ class apiRequest {
         await this.updateCountTask(obj.taskid, event);
         await state.writeScanMessage(`КМ "${dm_id}" - успешно отсканирован`);
       }
+      await state_debug.addRowDebugAction(
+        `Изменение кода ${encodeURIComponent(dm_id)}.`,
+        `Данные переданые на сервер ${JSON.stringify(
+          res.config.data,
+        )}. Данные ответа с сервер ${JSON.stringify(res.data)}`,
+        tasksGreen,
+      );
       return res.status;
     } catch (e) {
       console.error(e);
@@ -344,12 +352,30 @@ class apiRequest {
   upDateAggregationID = async (id, obj) => {
     const startTime = new Date();
     try {
-      await req.patch(
+      const res = await req.patch(
         `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
         obj,
       );
+      console.log('upDateAggregationID', res.data);
+      await state_debug.addRowDebugAction(
+        `Изменение кода ${encodeURIComponent(id)}.`,
+        `Данные ответа с сервера (полные) ${JSON.stringify(res)}`,
+        tasksGreen,
+      );
+      // await state_debug.addRowDebugAction(
+      //   `Изменение кода ${encodeURIComponent(id)}.`,
+      //   `Данные переданые на сервер ${JSON.stringify(
+      //     res.config.data,
+      //   )}. Данные ответа с сервер ${JSON.stringify(res.data)}`,
+      //   tasksGreen,
+      // );
     } catch (e) {
       console.error('upDateAggregationID', e);
+      state_debug.addRowDebugAction(
+        `Отбраковка`,
+        `Ошибка приложения - ${e}`,
+        error,
+      );
     } finally {
       await state_debug.addRowDebugTime(
         `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
@@ -786,6 +812,74 @@ class apiRequest {
         300,
       );
       state.serverPing(false);
+    }
+  };
+
+  getHandOverClientID = async () => {
+    try {
+      const res = await req(`clients/${state.device_id}`);
+      console.log('getHandOverClientID', res);
+      if (!res) {
+        this.postHandOverClientID();
+      } else {
+        this.patchHandOverClientID();
+      }
+    } catch (e) {
+      console.error('getHandOverClientID err', e);
+    } finally {
+      this.checkLicensing();
+    }
+  };
+
+  postHandOverClientID = async () => {
+    try {
+      const date = new Date();
+      const getSHA256 = str => {
+        return createHash('sha256').update(str).digest('hex');
+      };
+      const res = await req.post('clients', {
+        name: 'DMC Mobile',
+        type: 'TSD',
+        version: 'DMC Mobile 1.0.4.5.001',
+        last_session: date.toJSON().replace(/.{5}$/, ''),
+        pc_data: state.device_id,
+        pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
+        id: state.device_id,
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  patchHandOverClientID = async () => {
+    try {
+      const date = new Date();
+      const getSHA256 = str => {
+        return createHash('sha256').update(str).digest('hex');
+      };
+      const res = await req.patch(`clients/${state.device_id}`, {
+        version: 'DMC Mobile 1.0.4.5.001',
+        last_session: date.toJSON().replace(/.{5}$/, ''),
+        pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
+      });
+      console.log('patchHandOverClientID', res);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  checkLicensing = async () => {
+    try {
+      const res = await req(`client_licencing/licencing/${state.device_id}`);
+      if (res.data.data.licence_key) {
+        console.log('Лицензия найдена');
+      } else {
+        // state.setParameters('licensing', false);
+        console.log('Отсутствцет лицензия!');
+      }
+      console.log('checkLicensing', res.data);
+    } catch (e) {
+      console.error(e);
     }
   };
 }

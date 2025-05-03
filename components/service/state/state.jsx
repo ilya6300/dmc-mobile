@@ -8,6 +8,7 @@ class State {
     makeAutoObservable(this);
   }
 
+  device_id = '';
   size_response = 500;
   count_verification = 0;
   btn_cam_vivible = true;
@@ -19,6 +20,7 @@ class State {
   pingIndicator = '#929090e6';
   pingBorder = '#6c6c6ce6';
   dm = '';
+  licensing = true;
 
   server_msg_modal = false;
   server_message = '';

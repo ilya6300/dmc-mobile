@@ -5,7 +5,7 @@ import state from '../service/state/state';
 import async_state from '../service/state/async_state';
 import {observer} from 'mobx-react-lite';
 
-export const Menu = observer(({selectMenu, aggregateMenu}) => {
+export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
   const collectionMenu = async_state.dubug_mode
     ? [
         {
@@ -26,21 +26,26 @@ export const Menu = observer(({selectMenu, aggregateMenu}) => {
         },
         {
           id: 4,
+          name: 'Наборы',
+          event: 'sets',
+        },
+        {
+          id: 5,
           name: 'Отбраковка',
           event: 'defect',
         },
         {
-          id: 5,
+          id: 6,
           name: 'Повтор печати',
           event: 'printing',
         },
         {
-          id: 6,
+          id: 7,
           name: 'Настройки',
           event: 'setting',
         },
         {
-          id: 7,
+          id: 8,
           name: 'Логирование',
           event: 'debug',
         },
@@ -64,16 +69,21 @@ export const Menu = observer(({selectMenu, aggregateMenu}) => {
         },
         {
           id: 4,
+          name: 'Наборы',
+          event: 'sets',
+        },
+        {
+          id: 5,
           name: 'Отбраковка',
           event: 'defect',
         },
         {
-          id: 5,
+          id: 6,
           name: 'Повтор печати',
           event: 'printing',
         },
         {
-          id: 6,
+          id: 7,
           name: 'Настройки',
           event: 'setting',
         },
@@ -107,14 +117,32 @@ export const Menu = observer(({selectMenu, aggregateMenu}) => {
     },
   ];
 
+  const collectionMenuSets = [
+    {
+      id: 1,
+      name: 'Сбор набора',
+      event: 'setsNew',
+    },
+    {
+      id: 2,
+      name: 'Проверка набора',
+      event: 'setsCheck',
+    },
+    {
+      id: 3,
+      name: 'Выйти из наборов',
+      event: 'setsExit',
+    },
+  ];
+
   return (
     <View
       style={[
         styles.containerMenu,
         {backgroundColor: !async_state.black_theme ? whiteBack : blackBack},
       ]}>
-      {!aggregateMenu
-        ? collectionMenu.map(c => (
+      {aggregateMenu
+        ? collectionMenuAggregation.map(c => (
             <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
               <Text
                 style={[
@@ -125,7 +153,19 @@ export const Menu = observer(({selectMenu, aggregateMenu}) => {
               </Text>
             </TouchableOpacity>
           ))
-        : collectionMenuAggregation.map(c => (
+        : setsMenu
+        ? collectionMenuSets.map(c => (
+            <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
+              <Text
+                style={[
+                  styles.itemMenu,
+                  {color: !async_state.black_theme ? blackBack : whiteBack},
+                ]}>
+                {c.name}
+              </Text>
+            </TouchableOpacity>
+          ))
+        : collectionMenu.map(c => (
             <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
               <Text
                 style={[

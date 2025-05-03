@@ -1,22 +1,24 @@
 import {View, StyleSheet} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect} from 'react';
 import DeviceInfo from 'react-native-device-info';
 import {MyText} from '../UI/MyText';
 import {observer} from 'mobx-react-lite';
 import {PingServer} from '../service/service_components/PingServer';
+import state from '../service/state/state';
+import apiRequest from '../service/api/api.request';
 
 export const DeviceInfoComponent = observer(() => {
-  const [device, setDevice] = useState('');
   const getDevice = async () => {
     const deviceInfo = await DeviceInfo.getAndroidId();
-    setDevice(deviceInfo);
+    state.setParameters('device_id', deviceInfo);
+    await apiRequest.getHandOverClientID()
   };
   useEffect(() => {
     getDevice();
   }, []);
   return (
     <View style={styles.containerIDClient}>
-      <MyText>ID клиента {device}</MyText>
+      <MyText>ID клиента {state.device_id}</MyText>
       <PingServer />
     </View>
   );

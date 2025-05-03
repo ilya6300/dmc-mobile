@@ -2,12 +2,18 @@ import axios from 'axios';
 import async_state from '../state/async_state';
 import state from '../state/state';
 import audio_state from '../state/audio_state';
+import DeviceInfo from 'react-native-device-info';
 
 export const req = axios.create({
   baseURL: async_state.url,
 });
 
-req.interceptors.request.use(config => {
+req.interceptors.request.use(async config => {
+  const deviceId = await DeviceInfo.getAndroidId();
+  if (deviceId) {
+    config.headers['dmc-client-type'] = 'TSD';
+    config.headers['dmc-client-id'] = deviceId;
+  }
   if (config.url !== 'dmc_db_version') {
     state.serverPing(true);
   }

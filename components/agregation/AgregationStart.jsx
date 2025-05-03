@@ -49,7 +49,6 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
         return;
       } else if (state_aggregation.type_aggretion === 'new') {
         const res = await checkDm.checkAggregation(dm_id, true);
-        console.log('************', res);
         if (!res.isError) {
           state.setScanAllowed(true);
           setAgregationPatch(false);
@@ -59,56 +58,9 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
         } else {
           state.setScanAllowed(true);
           return state.visibleMessageServer(true, res.error);
-        }
-        // const chekAggregate = await apiRequest.dmInfo(dm_id);
-        // if (
-        //   (chekAggregate.status >= 30 &&
-        //     chekAggregate.status !== 50 &&
-        //     !async_state.aggr_60_80) ||
-        //   (chekAggregate.status >= 30 &&
-        //     chekAggregate.status !== 60 &&
-        //     chekAggregate.status !== 80 &&
-        //     chekAggregate.status !== 50 &&
-        //     async_state.aggr_60_80)
-        // ) {
-        //   setAgregationPatch(false);
-        //   setAgregationNew(true);
-        //   setAgregationCheck(false);
-        //   setAgregationSpeed(false);
-        // } else if (
-        //   chekAggregate.status === 80 &&
-        //   chekAggregate.status === 60 &&
-        //   async_state.aggr_60_80
-        // ) {
-        //   state.setParameters('modal_60_80', true);
-        // } else {
-        //   if (JSON.stringify(chekAggregate) !== '{}') {
-        //     return state.visibleMessageServer(
-        //       true,
-        //       `Неподходящий статус для агрегата. Статус КМ: ${chekAggregate.status}`,
-        //     );
-        //   } else {
-        //     const check = await apiRequest.getAggregationID(dm_id);
-        //     if (
-        //       (check.status >= 30 &&
-        //         check.status !== 50 &&
-        //         !async_state.aggr_60_80) ||
-        //       (check.status >= 30 &&
-        //         check.status !== 50 &&
-        //         check.status !== 60 &&
-        //         check.status !== 80 &&
-        //         async_state.aggr_60_80)
-        //     ) {
-        //       setAgregationPatch(false);
-        //       setAgregationNew(true);
-        //       setAgregationCheck(false);
-        //       setAgregationSpeed(false);
-        //     }
-        //   }
-        // }
+        }       
       } else if (state_aggregation.type_aggretion === 'patch') {
         const res = await checkDm.checkAggregation(dm_id, true);
-        console.log('************', res);
         if (!res.isError) {
           state.setScanAllowed(true);
           setAgregationPatch(true);
@@ -121,7 +73,6 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
         }
       } else if (state_aggregation.type_aggretion === 'speed') {
         const res = await checkDm.checkAggregation(dm_id, true);
-        console.log('************', res);
         if (!res.isError) {
           state.setScanAllowed(true);
           setAgregationPatch(false);
@@ -133,17 +84,12 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
           return state.visibleMessageServer(true, res.error);
         }
       } else {
-        const res = await checkDm.checkAggregation(dm_id, true);
-        console.log('************', res);
-        if (!res.isError) {
-          state.setScanAllowed(true);
+        const check = await apiRequest.getAggregationID(dm_id);
+        if (JSON.stringify(check) !== '{}' && check !== undefined) {
           setAgregationPatch(false);
-          setAgregationNew(false);
-          setAgregationCheck(true);
+          setAgregationNew(true);
+          setAgregationCheck(false);
           setAgregationSpeed(false);
-        } else {
-          state.setScanAllowed(true);
-          return state.visibleMessageServer(true, res.error);
         }
       }
     } catch (e) {

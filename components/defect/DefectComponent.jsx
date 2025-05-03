@@ -5,20 +5,32 @@ import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
 import async_state from '../service/state/async_state';
 import {GrayInfo} from '../UI/GrayInfo';
 import apiRequest from '../service/api/api.request';
-import {error, mastBlue} from '../../style/var_style';
+import {error, mastBlue, tasksGreen} from '../../style/var_style';
 import {MyText} from '../UI/MyText';
 import state_debug from '../service/state/state_debug';
+import state from '../service/state/state';
 
 export const DefectComponent = () => {
   const [dmDefected, setDmDefected] = useState(false);
   const [aggrDefected, setAggrDefected] = useState(false);
-  const [dmValue, setDmValue] = useState(false);
+  const [dmValue, setDmValue] = useState({
+    dm: null,
+    type: null,
+    parent: null,
+    parent_update: false,
+  });
   const [aggregate, setAggregate] = useState(null);
+  const [query, setQuery] = useState(false);
 
   const defectedDM = async () => {
     try {
-      await apiRequest.patchDM(dmValue, {status: 50, aggregate: null});
-      setDmDefected(false);
+      const res = await apiRequest.patchDM(dmValue.dm, {
+        status: 50,
+        aggregate: null,
+      });
+      if (res) {
+        setDmDefected(false);
+      }
     } catch (e) {
       state_debug.addRowDebugAction(`Ошибка отбраковки!`, `${e}`, error);
       console.error(e);
@@ -26,21 +38,37 @@ export const DefectComponent = () => {
   };
 
   const defectedAggr = async (obj_dm, obj_aggr, boolean) => {
+    const listDM = await apiRequest.getAggregateList(dmValue.dm);
+    console.log('listDM', listDM, dmValue, aggregate);
     try {
+      await state_debug.addRowDebugAction(
+        `Начат процесс разогрегирования ${encodeURIComponent(
+          aggregate.unit_id,
+        )}.`,
+        `Уровень агрегата ${aggregate.level}, Процесс - ${
+          boolean ? 'отбраковка' : 'изъятие'
+        }`,
+        tasksGreen,
+      );
       if (aggregate.level === 0) {
-        const listDM = await apiRequest.getAggregateList(aggregate.unit_id);
+        const listDM = await apiRequest.getAggregateList(dmValue.dm);
         listDM.forEach(async dm => {
           await apiRequest.patchDM(dm.dm, obj_dm);
         });
       }
       if (aggregate.level > 0) {
-        const listDM = await apiRequest.getAllAggregates(aggregate.unit_id);
+        const listDM = await apiRequest.getAllAggregates(dmValue.dm);
         listDM.forEach(async dm => {
           await apiRequest.upDateAggregationID(dm.unit_id, obj_aggr);
         });
       }
       if (boolean) {
-        await apiRequest.upDateAggregationID(aggregate.unit_id, {
+        await state_debug.addRowDebugAction(
+          `Отбраковка ${encodeURIComponent(dmValue.dm)}.`,
+          ``,
+          tasksGreen,
+        );
+        await apiRequest.upDateAggregationID(dmValue.dm, {
           status: 50,
           parent_id: '',
         });
@@ -52,16 +80,81 @@ export const DefectComponent = () => {
     }
   };
 
+  const updateThisCode = () => {
+    console.log(dmValue);
+    if (dmValue.type === 'dm') {
+      setDmDefected(true);
+    } else {
+      setAggrDefected(true);
+    }
+    setQuery(false);
+  };
+
+  const updateParentCode = async () => {
+    console.log(dmValue);
+    const res = await apiRequest.getAggregationID(dmValue.parent);
+    if (res) {
+      setAggregate(res);
+      if (dmValue.type === 'dm') {
+        setDmValue({...dmValue, dm: res.unit_id});
+      } else {
+        setDmValue({...dmValue, dm: res.parent_id});
+      }
+      setAggrDefected(true);
+      setQuery(false);
+    }
+  };
+
+  const QueryThisOrParrent = () => {
+    return (
+      <View style={styles.defectContainer}>
+        <MyText style={styles.infoText}>
+          Вы хотите разогрегировать/отбраковать текущий код -{' '}
+          <Text style={styles.textDMValue}>{dmValue.dm}</Text> или его агрегат{' '}
+          <Text style={styles.textDMValue}>{dmValue.parent}</Text>?
+        </MyText>
+
+        <View style={styles.buttonContainerSerialization}>
+          <Button title="  Этот код  " onPress={updateThisCode} />
+          <Button title="Его агрегат" onPress={updateParentCode} />
+        </View>
+      </View>
+    );
+  };
+
   const scanDefected = async dm_id => {
     try {
-      setDmValue(dm_id);
       let res = await apiRequest.dmInfo(dm_id);
       if (JSON.stringify(res) !== '{}' && res !== undefined) {
-        setDmDefected(true);
+        if (res.status === 50) {
+          return state.visibleMessageServer(true, 'Уже отбракован');
+        }
+        setDmValue({...dmValue, dm: dm_id, type: 'dm', parent: res.aggregate});
+        if (res.aggregate === null) {
+          setDmDefected(true);
+        } else {
+          setQuery(true);
+        }
       } else {
-        res = await apiRequest.getAggregationID(dm_id);
-        setAggregate(res);
-        setAggrDefected(true);
+        resAggr = await apiRequest.getAggregationID(dm_id);
+        if (resAggr) {
+          console.log(resAggr);
+          if (resAggr.status === 50) {
+            return state.visibleMessageServer(true, 'Уже отбракован');
+          }
+          setDmValue({
+            ...dmValue,
+            dm: dm_id,
+            type: 'aggr',
+            parent: resAggr.parent_id,
+          });
+          setAggregate(resAggr);
+          if (resAggr.parent_id === null) {
+            setAggrDefected(true);
+          } else {
+            setQuery(true);
+          }
+        }
       }
     } catch (e) {
       state_debug.addRowDebugAction(`Ошибка отбраковки!`, `${e}`, error);
@@ -75,7 +168,7 @@ export const DefectComponent = () => {
         <MyText style={styles.infoText}>
           Что вы хотите сделать с агрегатом?
         </MyText>
-        <Text style={styles.textDMValue}>{dmValue}</Text>
+        <Text style={styles.textDMValue}>{dmValue.dm}</Text>
         <MyText style={styles.infoText}>Разагрегировать без отбраковки?</MyText>
         <Button
           title="Без отбраковки"
@@ -106,7 +199,6 @@ export const DefectComponent = () => {
             )
           }
         />
-
         <Button
           title="    Отмена    "
           onPress={() => {
@@ -121,7 +213,7 @@ export const DefectComponent = () => {
     return (
       <View style={styles.defectContainer}>
         <MyText style={styles.infoText}>Пометить как брак?</MyText>
-        <Text style={styles.textDMValue}>{dmValue}</Text>
+        <Text style={styles.textDMValue}>{dmValue.dm}</Text>
         <View style={styles.buttonContainerSerialization}>
           <Button title="Отбраковать" color={error} onPress={defectedDM} />
           <Button
@@ -136,7 +228,7 @@ export const DefectComponent = () => {
   };
 
   const InfoComponent = () => {
-    if (!dmDefected && !aggrDefected) {
+    if (!dmDefected && !aggrDefected && !query) {
       return (
         <View style={styles.infoContainer}>
           <GrayInfo text="Отсканируйте код марикровки, для его отбраковки" />
@@ -150,6 +242,8 @@ export const DefectComponent = () => {
       return <DefectedDMCompoent />;
     } else if (aggrDefected) {
       return <DefectedAggrComponent />;
+    } else if (query) {
+      return <QueryThisOrParrent />;
     }
   };
 
