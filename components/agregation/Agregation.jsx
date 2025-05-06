@@ -239,7 +239,9 @@ export const Agregation = observer(
       return (
         <View style={styles.containerAgregateInfo}>
           <BackHandlerComponent />
-          <ProgressBarSeccess>
+          <ProgressBarSeccess
+            counter={state_aggregation.aggregation_counter}
+            size={state_aggregation.aggregationCollection.size}>
             <MyText style={styles.agregateText}>
               Собрано {state_aggregation.aggregation_counter} / из{' '}
               {state_aggregation.aggregationCollection.size}

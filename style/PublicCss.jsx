@@ -16,9 +16,16 @@ class PublicCss {
       flexDirection: 'row',
       justifyContent: 'space-evenly',
     },
+    btnContainer_sb: {
+      width: '100%',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
     containerAgregation: {
       width: '100%',
       height: '100%',
+      width: state.wDisplay,
+      padding: 15,
       // alignItems: 'center',
       gap: 10,
     },

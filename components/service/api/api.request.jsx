@@ -97,6 +97,35 @@ class apiRequest {
     }
   };
 
+  getAllTasksSets = async countPage => {
+    const startTime = new Date();
+    try {
+      const res = await req(
+        `tasks/unified_query?size=5&number=${countPage}&statuses=60&statuses=60`,
+      );
+      console.log('getAllTasksSets', res);
+      return res.data['data']['response'];
+    } catch (e) {
+      console.error('getAllTasksSets error', e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `Получаем задания для наборов. tasks/unified_query?size=5&number=${countPage}&statuses=60&statuses=61`,
+        startTime,
+        300,
+      );
+    }
+  };
+
+  getSetCount = async gtin => {
+    try {
+      const res = await req(`set_contents/${gtin}`);
+      console.log(res.data);
+      return res.data.data;
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   getAllTasksCreateAggregate = async url => {
     const startTime = new Date(); // Записываем время начала выполнения функции
     try {
@@ -356,7 +385,7 @@ class apiRequest {
         `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
         obj,
       );
-      console.log('upDateAggregationID', res.data);
+      // console.log('upDateAggregationID', res.data);
       await state_debug.addRowDebugAction(
         `Изменение кода ${encodeURIComponent(id)}.`,
         `Данные ответа с сервера (полные) ${JSON.stringify(res)}`,

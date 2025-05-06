@@ -35,10 +35,10 @@ export const ProgressBarSeccess = observer(props => {
             (async_state.mode_scan_unit &&
               state_aggregation.type_aggretion !== 'patch' &&
               state_aggregation.type_aggretion !== 'speed')
-              ? (100 / state_aggregation.aggregationCollection.size) *
-                  state_aggregation.aggregation_counter +
+              ? (100 / props.size) *
+                  props.counter +
                 '%'
-              : (100 / state_aggregation.aggregationCollection.size) *
+              : (100 / props.size) *
                   calcUnits() +
                 '%',
           height: '100%',

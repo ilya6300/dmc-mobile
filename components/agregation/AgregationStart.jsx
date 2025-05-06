@@ -45,28 +45,26 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
       console.log('openAgregation 3');
       console.log('openAgregation 4');
       setAgrCode(dm_id);
+      setAgregationPatch(false);
+      setAgregationNew(false);
+      setAgregationCheck(false);
+      setAgregationSpeed(false);
       if (state_aggregation.aggr_dm_status === false) {
         return;
       } else if (state_aggregation.type_aggretion === 'new') {
         const res = await checkDm.checkAggregation(dm_id, true);
         if (!res.isError) {
           state.setScanAllowed(true);
-          setAgregationPatch(false);
           setAgregationNew(true);
-          setAgregationCheck(false);
-          setAgregationSpeed(false);
         } else {
           state.setScanAllowed(true);
           return state.visibleMessageServer(true, res.error);
-        }       
+        }
       } else if (state_aggregation.type_aggretion === 'patch') {
         const res = await checkDm.checkAggregation(dm_id, true);
         if (!res.isError) {
           state.setScanAllowed(true);
           setAgregationPatch(true);
-          setAgregationNew(false);
-          setAgregationCheck(false);
-          setAgregationSpeed(false);
         } else {
           state.setScanAllowed(true);
           return state.visibleMessageServer(true, res.error);
@@ -75,23 +73,21 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
         const res = await checkDm.checkAggregation(dm_id, true);
         if (!res.isError) {
           state.setScanAllowed(true);
-          setAgregationPatch(false);
-          setAgregationNew(false);
-          setAgregationCheck(false);
-          setAgregationSpeed(true);
+          return setAgregationSpeed(true);
         } else {
           state.setScanAllowed(true);
           return state.visibleMessageServer(true, res.error);
         }
-      } else {
+      } else if (state_aggregation.type_aggretion === 'check') {
         const check = await apiRequest.getAggregationID(dm_id);
         if (JSON.stringify(check) !== '{}' && check !== undefined) {
-          setAgregationPatch(false);
-          setAgregationNew(true);
-          setAgregationCheck(false);
-          setAgregationSpeed(false);
+          setAgregationCheck(true);
         }
       }
+      console.log(
+        'state_aggregation.type_aggretion',
+        state_aggregation.type_aggretion,
+      );
     } catch (e) {
       console.error('openAgregation error', e);
     }

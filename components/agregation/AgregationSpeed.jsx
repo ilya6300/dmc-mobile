@@ -87,7 +87,6 @@ export const AgregationSpeed = observer(
 
     const checkDM = async dm_id => {
       if (!state.scan_allowed) return;
-      console.log('======= state.scan_allowed ======', state.scan_allowed);
       if (dm_id === dubleAgregate) {
         return state.setScanAllowed(true);
       }
@@ -124,12 +123,10 @@ export const AgregationSpeed = observer(
             calcMinusUnit() >=
           state_aggregation.aggregationCollection.size
         ) {
-          console.log('checkDM 222 localScanAllowed', state.scan_allowed);
           state.setScanAllowed(true);
           return scanError('Текущий агрегат полон, добавить невозможно');
         }
 
-        console.log(' localScanAllowed localScanAllowed');
         const check = await checkNewDM(dm_id);
         if (check) {
           if (async_state.check_modal_speed_aggr) {
@@ -144,7 +141,6 @@ export const AgregationSpeed = observer(
             scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
             await updateParent(dm_id, agrCode);
             state_aggregation.addDMGroup({dm: dm_id, check: true, new: true});
-            console.log('checkDM 333');
             state.setScanAllowed(true);
           }
         }
@@ -229,7 +225,9 @@ export const AgregationSpeed = observer(
           Агрегация {state_aggregation.aggregationCollection.aggr_gtin}. Задание
           {state_aggregation.aggregationCollection.task}
         </Text>
-        <ProgressBarSeccess>
+        <ProgressBarSeccess
+          counter={state_aggregation.aggregation_counter}
+          size={state_aggregation.aggregationCollection.size}>
           <MyText style={styles.agregateText}>
             Собрано{' '}
             {!async_state.mode_scan_unit

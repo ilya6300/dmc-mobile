@@ -64,6 +64,16 @@ class stateVariable {
       const sd = d.replace(/20\d\d/, end_d);
       return sd;
     };
+    // ММДД
+    const convertorMMDD = date => {
+      const d = new Date(date);
+      const dString = d.toLocaleDateString().replace(/\.|.{4}$/gm, '');
+      console.log(typeof dString, dString);
+      const dd = String(dString.match(/^.{2}/gm));
+      const mm = String(dString.match(/.{2}$/gm));
+      const mmdd = mm + dd;
+      return mmdd;
+    };
     // ГГММДД
     const convertorGGMMDD = date => {
       const d = new Date(date);
@@ -340,6 +350,11 @@ class stateVariable {
     this.checkVariable('slifetime', createSDate(l_Time));
     // expdate_17
     this.checkVariable('expdate_17', convertorGGMMDD(l_Time));
+    // mandate_mmdd
+    this.checkVariable(
+      'mandate_mmdd',
+      convertorMMDD(state_aggregation.aggregationCollection.mandate),
+    );
     // assortment_number
     this.checkVariable(
       'serial',

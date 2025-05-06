@@ -252,7 +252,7 @@ const App = observer(() => {
       return setSetsMenu(true);
     }
     if (e.event === 'setsNew') {
-      state_sets.setParameters('new');
+      state_sets.setParameters('type_sets', 'new');
       movePage(
         false,
         false,
@@ -266,7 +266,7 @@ const App = observer(() => {
       );
     }
     if (e.event === 'setsCheck') {
-      state_sets.setParameters('check');
+      state_sets.setParameters('type_sets', 'check');
       movePage(
         false,
         false,
