@@ -11,6 +11,7 @@ import {observer} from 'mobx-react-lite';
 import {error} from '../../style/var_style';
 import async_state from '../service/state/async_state';
 import state_aggregation from '../service/state/state_aggregation';
+import state_sets from '../service/state/state_sets';
 
 export const ItemCheckDm = observer(props => {
   const transleteX = new Animated.Value(0);
@@ -19,12 +20,18 @@ export const ItemCheckDm = observer(props => {
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponder: () => true,
     onPanResponderMove: (_, gestureState) => {
-      if (gestureState.dx < 0 && state_aggregation.type_aggretion === 'new') {
+      if (
+        (gestureState.dx < 0 && state_aggregation.type_aggretion === 'new') ||
+        (gestureState.dx < 0 && state_sets.type_sets === 'new')
+      ) {
         transleteX.setValue(gestureState.dx);
       }
     },
     onPanResponderRelease: (_, gestureState) => {
-      if (gestureState.dx < -50 && state_aggregation.type_aggretion === 'new') {
+      if (
+        (gestureState.dx < -50 && state_aggregation.type_aggretion === 'new') ||
+        (gestureState.dx < -50 && state_sets.type_sets === 'new')
+      ) {
         Animated.spring(transleteX, {
           toValue: -100,
           useNativeDriver: true,
@@ -37,7 +44,6 @@ export const ItemCheckDm = observer(props => {
       }
     },
   });
-
   return (
     <View style={styles.itemContainer}>
       <Animated.View
@@ -113,6 +119,7 @@ const styles = StyleSheet.create({
   },
   itemContainer: {
     width: '100%',
+    height: 32.5,
   },
   btnDelete: {
     position: 'absolute',

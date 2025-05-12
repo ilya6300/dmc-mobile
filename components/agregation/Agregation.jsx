@@ -106,7 +106,6 @@ export const Agregation = observer(
         await state_aggregation.setCompleteSizeAggregation();
         await state_aggregation.nextAggregation();
         await state_aggregation.resetCountAggr();
-
         setMessage('');
       } catch (e) {
         console.error(e);
@@ -235,6 +234,17 @@ export const Agregation = observer(
       }
     };
 
+    const completePrinting = aggr_id => {
+      if (aggr_id !== state_aggregation.aggregationCollection.aggr_dm) {
+        return state.visibleMessageServer(
+          true,
+          'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего агрегата. Если КМ не распечатан или потерян, распечатайте повторно',
+        );
+      }
+      nextAggregationFunc();
+      state_aggregation.setModalPrinterFlag(false);
+    };
+
     const AgregateInfo = observer(() => {
       return (
         <View style={styles.containerAgregateInfo}>
@@ -310,7 +320,10 @@ export const Agregation = observer(
           <ModeAggregatePrinter height={state.hDisplay * 0.61} />
           <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
           {state_aggregation.modal_printer_flag ? (
-            <ModalPrinting nextAggregationFunc={nextAggregationFunc} />
+            <ModalPrinting
+              nextAggregationFunc={nextAggregationFunc}
+              completePrinting={completePrinting}
+            />
           ) : (
             <View>
               <View>

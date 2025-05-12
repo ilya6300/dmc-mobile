@@ -133,8 +133,7 @@ export const Serialization = observer(
                   true,
                   `КМ не соответствует продукции (gtin) задания`,
                 );
-              } else if (
-                checkDmBd.status > 30 && checkDmBd.status !== 50) {
+              } else if (checkDmBd.status > 30 && checkDmBd.status !== 50) {
                 return state.visibleMessageServer(true, `КМ уже сериализован`);
               } else if (checkDmBd.status === 50) {
                 return state.visibleMessageServer(true, `КМ отбракован`);
@@ -167,7 +166,11 @@ export const Serialization = observer(
         if (JSON.stringify(dmScan) === '{}' || dmScan === undefined) {
           if (!task.use_printed_dm) {
             state.setScanAllowed(true);
-            return scanError(`КМ "${dm_id}" - отсутствует в базе!`);
+            if (!state.error_ping) {
+              return scanError(`КМ "${dm_id}" - отсутствует в базе!`);
+            } else {
+              return scanError(`Нет подключения к БД`);
+            }
           } else {
             const validateDM = dm_id.match(task.gtin);
           }
@@ -312,6 +315,17 @@ export const Serialization = observer(
         </View>
       );
       // }
+    };
+
+    const completePrinting = aggr_id => {
+      if (aggr_id !== state_aggregation.aggregationCollection.aggr_dm) {
+        return state.visibleMessageServer(
+          true,
+          'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего агрегата. Если КМ не распечатан или потерян, распечатайте повторно',
+        );
+      }
+      nextAggregationFunc();
+      state_aggregation.setModalPrinterFlag(false);
     };
 
     const SerialisationInfo = observer(() => {
@@ -504,7 +518,10 @@ export const Serialization = observer(
             </View>
           </View>
           {state_aggregation.modal_printer_flag ? (
-            <ModalPrinting nextAggregationFunc={nextAggregationFunc} />
+            <ModalPrinting
+              nextAggregationFunc={nextAggregationFunc}
+              completePrinting={completePrinting}
+            />
           ) : (
             <>
               {async_state.scan_camera ? (

@@ -226,15 +226,15 @@ export const AgregationSpeed = observer(
           {state_aggregation.aggregationCollection.task}
         </Text>
         <ProgressBarSeccess
-          counter={state_aggregation.aggregation_counter}
+          counter={state_aggregation.aggregationCollection.group.length}
           size={state_aggregation.aggregationCollection.size}>
           <MyText style={styles.agregateText}>
             Собрано{' '}
             {!async_state.mode_scan_unit
-              ? state_aggregation.aggregation_counter
+              ? state_aggregation.aggregationCollection.group.length
               : state_aggregation.aggregationCollection.group.length -
                 calcMinusUnit()}{' '}
-            / из {state_aggregation.aggregationCollection.size}
+           из {state_aggregation.aggregationCollection.size}
           </MyText>
         </ProgressBarSeccess>
         {async_state.scan_camera && !state_aggregation.modal_printer_flag ? (

@@ -15,7 +15,7 @@ class checkDM {
     state.setScanAllowed(true);
     this.result.error = message;
     state_debug.addRowDebugAction(
-      `Агрегация ${state_aggregation.aggregationCollection.task}`,
+      `Ошибка агрегации! ${state_aggregation.aggregationCollection.task}`,
       message,
       error,
     );
@@ -45,14 +45,18 @@ class checkDM {
           console.log(state_aggregation.ignor_tasks);
           await this.updateResult(`GTIN ${dm_id} не соответствует заданию!`);
           return this.result;
-        } else if (this.result._dm.aggregate !== null) {
+        } else if (this.result._dm.aggregate !== null && this.result._dm.aggregate !== '') {
           await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
           return this.result;
         }
       } else {
         this.result._dm = await apiRequest.getAggregationID(dm_id);
         if (JSON.stringify(this.result._dm) === '{}') {
-          await this.updateResult(`КМ ${dm_id} не найдена в БД`);
+          if (!state.error_ping) {
+            await this.updateResult(`КМ ${dm_id} не найдена в БД`);
+          } else {
+            await this.updateResult(`Нет подключения к БД`);
+          }
           return this.result;
         }
         if (

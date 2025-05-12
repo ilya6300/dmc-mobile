@@ -180,6 +180,11 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                 async_name="aggr_60_80"
                 name="Разрешить агрегацию введённых в оборот и нанесённых"
               />
+              <SubMenuSetting body="Настройки наборов" />
+              <SwiftSettingComponent
+                async_name="control_print_sets"
+                name="Контролировать печать наборов"
+              />
               <SubMenuSetting body="Настройки приложения" />
               <MyText
                 onPress={() => state_funcional.setVisibleSelectFlag(true)}

@@ -91,6 +91,7 @@ class asyncState {
   auto_camera = false;
   auto_task_complite = true;
   control_print_aggregation = true;
+  control_print_sets = true;
   black_theme = null;
   mode_theme = null;
   mode_scan_unit = true; // Изменение агрегата. true - отсканировать
@@ -114,6 +115,7 @@ class asyncState {
       await this.getStoreDataStart('auto_camera', false);
       await this.getStoreDataStart('auto_task_complite', false);
       await this.getStoreDataStart('control_print_aggregation', true);
+      await this.getStoreDataStart('control_print_sets', true);
       await this.getStoreDataStart('mode_scan_unit', true);
       await this.getStoreDataStart('black_theme', false);
       await this.getStoreDataStart('printer_free', false);

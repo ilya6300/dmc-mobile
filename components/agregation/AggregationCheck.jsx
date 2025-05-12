@@ -108,7 +108,7 @@ export const AggregationCheck = ({
             {state_aggregation.aggregationCollection.task}
           </Text>
           <ProgressBarSeccess
-            counter={state_aggregation.aggregation_counter}
+            counter={state_aggregation.aggregationCollection.group.length}
             size={state_aggregation.aggregationCollection.size}>
             <MyText style={styles.agregateText}>
               Проверено {state_aggregation.aggregation_counter} / из{' '}

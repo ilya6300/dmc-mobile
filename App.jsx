@@ -104,6 +104,7 @@ const App = observer(() => {
 
   const selectMenu = e => {
     state_aggregation.setTypeAggregation('');
+    state_sets.setParameters('type_sets', '');
     if (e.event === 'info') {
       movePage(
         true,

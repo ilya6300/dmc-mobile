@@ -51,7 +51,19 @@ class stateFuncional {
       start_active: false,
     },
     {
-      id: 6,
+      id: 5,
+      name: 'Сбор набора',
+      event: 'setsNew',
+      start_active: false,
+    },
+    {
+      id: 8,
+      name: 'Проверка набора',
+      event: 'setsCheck',
+      start_active: false,
+    },
+    {
+      id: 9,
       name: 'Отбраковка',
       event: 'defect',
       start_active: false,

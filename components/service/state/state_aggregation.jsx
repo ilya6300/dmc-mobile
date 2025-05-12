@@ -6,6 +6,7 @@ import state_variable from './state_variable';
 import state_debug from './state_debug';
 import {error, tasksGreen} from '../../../style/var_style';
 import checkDm from '../../agregation/check.dm';
+import state_sets from './state_sets';
 
 class stateAggregation {
   constructor() {
@@ -26,6 +27,14 @@ class stateAggregation {
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
+  };
+
+  setTaskID = async (task, level) => {
+    this.aggregationCollection = {
+      ...this.aggregationCollection,
+      task: task,
+      level: level,
+    };
   };
 
   aggregationCollection = {
@@ -125,9 +134,14 @@ class stateAggregation {
   };
 
   removeDMGroup = async el => {
-    this.aggregation_counter = this.aggregation_counter - 1;
-    return (this.aggregationCollection.group =
-      this.aggregationCollection.group.filter(dm => dm.dm !== el));
+    if (this.type_aggretion === 'new') {
+      this.aggregation_counter = this.aggregation_counter - 1;
+      return (this.aggregationCollection.group =
+        this.aggregationCollection.group.filter(dm => dm.dm !== el));
+    }
+    if (state_sets.type_sets === 'new') {
+      state_sets.removeDM(el);
+    }
   };
 
   getDimensions = async task => {
@@ -361,6 +375,7 @@ class stateAggregation {
   getLine = async reprinting => {
     try {
       const line = await apiRequest.getLine(this.aggregationCollection.line);
+      console.log(' ----- getLine -----', line);
       let lineID;
       lineID = line.aggregation_levels.find(
         l => l.level === this.aggregationCollection.level,
@@ -527,6 +542,7 @@ class stateAggregation {
     try {
       state.setPrintingInProgress(true);
       const line = await this.getLine();
+      console.log(' ----- line ------', line);
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc();
       } else if (line === 2) {
@@ -537,8 +553,8 @@ class stateAggregation {
       await state_variable.writeVariable();
       await apiRequest.tsdPrinting(this.aggregationCollection.printing_date);
     } catch (e) {
-      const err = e.toJSON();
-      console.error('printCodeAggregation', err);
+      // const err = e.toJSON();
+      console.error('printCodeAggregation', e);
     } finally {
       if (async_state.control_print_aggregation) {
         this.setModalPrinterFlag(true);
@@ -576,12 +592,12 @@ class stateAggregation {
   };
 
   nextAggregation = async () => {
-    console.log(
-      'nextAggregation ===> this.aggregationCollection.complete_size_aggregat',
-      this.aggregationCollection.complete_size_aggregat,
-      'this.aggregationCollection.complete_size_aggregat + 1',
-      this.aggregationCollection.complete_size_aggregat + 1,
-    );
+    // console.log(
+    //   'nextAggregation ===> this.aggregationCollection.complete_size_aggregat',
+    //   this.aggregationCollection.complete_size_aggregat,
+    //   'this.aggregationCollection.complete_size_aggregat + 1',
+    //   this.aggregationCollection.complete_size_aggregat + 1,
+    // );
     try {
       await apiRequest.postAggregation();
       await apiRequest.buildAggregate(
@@ -593,6 +609,7 @@ class stateAggregation {
       });
       this.resetCountAggr();
       this.clearGroupAggregation();
+      return true;
     } catch (e) {
       console.error(e);
     }

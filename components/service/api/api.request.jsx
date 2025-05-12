@@ -21,10 +21,10 @@ class apiRequest {
       return res.data['data'];
     } catch (e) {
       if (e.code === 'ERR_NETWORK') {
-        state.visibleMessageServer(
-          true,
-          'Ошибка! Подключение к серверу отсутвует!',
-        );
+        // state.visibleMessageServer(
+        //   true,
+        //   'Ошибка! Подключение к серверу отсутвует!',
+        // );
       }
       console.error(e);
     } finally {
@@ -510,6 +510,10 @@ class apiRequest {
   codegenAggrKigu = async () => {
     const startTime = new Date();
     try {
+      console.log(
+        'state_aggregation.aggregationCollection.task',
+        state_aggregation.aggregationCollection.task,
+      );
       const res = await reqAggr.post(
         `codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
       );
@@ -518,7 +522,15 @@ class apiRequest {
       } else {
       }
     } catch (e) {
-      console.error(e);
+      console.error('codegenAggrKigu', e.toJSON().status);
+      if (e.toJSON().status === 404) {
+        state_debug.addRowDebugAction(
+          `rePrinting`,
+          'Нет подходящих КИГУ в БД',
+          error,
+        );
+        state.visibleMessageServer(true, 'Нет подходящих КИГУ в БД');
+      }
     } finally {
       await state_debug.addRowDebugTime(
         `post-запрос codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
@@ -678,7 +690,11 @@ class apiRequest {
       group.map(a => {
         content_dm.push(a.dm);
       });
-      console.log('buildAggregate', content_dm);
+      console.log('buildAggregate', {
+        level: state_aggregation.aggregationCollection.level,
+        parent: aggregat,
+        content: content_dm,
+      });
       const res = await req.post('build_aggregate/', {
         level: state_aggregation.aggregationCollection.level,
         parent: aggregat,
@@ -690,7 +706,7 @@ class apiRequest {
           `Список - ${content_dm}`,
           tasksGreen,
         );
-        console.log(res.data);
+        console.log('buildAggregate', res.data);
       }
     } catch (e) {
       console.error('buildAggregate', e);
