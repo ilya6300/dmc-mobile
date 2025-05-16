@@ -60,7 +60,9 @@ export const ItemCheckDm = observer(props => {
               !props.agrdm.check &&
               !props.agrdm.new &&
               !async_state.mode_scan_unit) ||
-            (state_aggregation.type_aggretion === 'check' && !props.agrdm.check)
+            (state_aggregation.type_aggretion === 'check' &&
+              !props.agrdm.check) ||
+            (!props.agrdm.check && state_sets.type_sets === 'check')
               ? styles.containerItemAgrDm
               : !async_state.mode_scan_unit && props.agrdm.check
               ? styles.containerItemAgrDmCheck

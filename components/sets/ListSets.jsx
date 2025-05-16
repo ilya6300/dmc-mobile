@@ -1,4 +1,4 @@
-import {View, Text, ScrollView, RefreshControl} from 'react-native';
+import {ScrollView, RefreshControl} from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {observer} from 'mobx-react-lite';
 import apiRequest from '../service/api/api.request';

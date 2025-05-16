@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import { GrayInfo } from '../UI/GrayInfo';
 
 export const NotFoundLicenging = () => {
@@ -15,7 +15,6 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     height: '100%',
-    // flexDirection: 'row',
     justifyContent: 'center',
     gap: 50,
     paddingLeft: 20,

@@ -11,6 +11,7 @@ class State {
   device_id = '';
   size_response = 500;
   count_verification = 0;
+  count_defects = 0;
   btn_cam_vivible = true;
   scan_message = '';
   status_task = 0;
@@ -105,12 +106,18 @@ class State {
   setBtnCamVisible = boolean => {
     this.btn_cam_vivible = boolean;
   };
-  readCounterVerification = async count => {
-    this.count_verification = count;
+  readCounterVerification = async (count_verified, defect_counter) => {
+    this.count_verification = count_verified;
+    this.count_defects = defect_counter;
   };
 
   countIncrementVerification = async () => {
     return (this.count_verification = this.count_verification + 1);
+  };
+
+  countDecrementsVerification = async () => {
+    this.count_defects = this.count_defects + 1;
+    this.count_verification = this.count_verification - 1;
   };
 
   setServerStatus = status => {

@@ -12,16 +12,12 @@ import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
 import printingProgress from '../images/printing_progress.gif';
 
 export const ModalPrinting = observer(
-  ({nextAggregationFunc, completePrinting}) => {
+  ({ completePrinting}) => {
     const repetPrinting = async () => {
       state.setPrintingInProgress(true);
       await apiRequest.tsdPrinting(
         state_aggregation.aggregationCollection.printing_date,
       );
-      //   console.log(
-      //     'ModalPrinting',
-      //     state_aggregation.aggregationCollection.printing_date,
-      //   );
     };
 
     const CompleteInfo = observer(() => {
@@ -48,17 +44,6 @@ export const ModalPrinting = observer(
         </View>
       );
     });
-
-    // const completePrinting = aggr_id => {
-    //   if (aggr_id !== state_aggregation.aggregationCollection.aggr_dm) {
-    //     return state.visibleMessageServer(
-    //       true,
-    //       'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего агрегата. Если КМ не распечатан или потерян, распечатайте повторно',
-    //     );
-    //   }
-    //   nextAggregationFunc();
-    //   state_aggregation.setModalPrinterFlag(false);
-    // };
 
     return (
       <View style={styles.containerModalPrint}>

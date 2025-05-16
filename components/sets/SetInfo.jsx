@@ -1,0 +1,53 @@
+import {View, Text, ScrollView, StyleSheet} from 'react-native';
+import React from 'react';
+import {MyText} from '../UI/MyText';
+import {ProgressBarSeccess} from '../UI/ProgressBarSeccess';
+import state_sets from '../service/state/state_sets';
+import state_aggregation from '../service/state/state_aggregation';
+import {ItemCheckDm} from '../agregation/ItemCheckDm';
+import {observer} from 'mobx-react-lite';
+
+export const SetsInfo = observer(({message, clsMsg}) => {
+  if (state_sets.setCollection.gtin !== null) {
+    return (
+      <View style={styles.containerListAgregate}>
+        <MyText
+          style={{
+            fontSize: 19,
+            marginTop: 5,
+            textAlign: 'center',
+          }}>
+          {state_sets.setCollection.name}
+        </MyText>
+        <Text style={{color: clsMsg}}>{message}</Text>
+
+        {state_sets.setCollection.set.map(s => (
+          <View key={s.gtin}>
+            <Text>{s.name}</Text>
+            <ProgressBarSeccess size={s.amount} counter={s.data.length}>
+              <Text>
+                собрано {s.data.length} из {s.amount}
+              </Text>
+            </ProgressBarSeccess>
+          </View>
+        ))}
+        <MyText style={{textAlign: 'center'}}>
+          Наборов собрано{' '}
+          {state_aggregation.aggregationCollection.complete_size_aggregat} из{' '}
+          {state_sets.setCollection.size}
+        </MyText>
+        <ScrollView>
+          {state_aggregation.aggregationCollection.group.map(agrdm => (
+            <ItemCheckDm key={agrdm.dm} agrdm={agrdm} />
+          ))}
+        </ScrollView>
+      </View>
+    );
+  }
+});
+const styles = StyleSheet.create({
+  containerListAgregate: {
+    flex: 1,
+    width: '100%',
+  },
+});

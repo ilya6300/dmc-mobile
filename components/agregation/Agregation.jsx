@@ -28,12 +28,11 @@ import {NoCompectCheck} from './NoCompectCheck';
 import Modal6080on from '../UI/Modal6080on';
 
 export const Agregation = observer(
-  ({agrCode, setHeaderVisible, setAgregationNew}) => {
+  ({ setHeaderVisible, setAgregationNew}) => {
     const [collectionIsFinished, setCollectionIsFinished] = useState(false);
     const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
     const [finishedProgreeFlag, setFinishedProgreeFlag] = useState(false);
     const [modalTadkCkeckFlag, setModalTadkCkeckFlag] = useState(false);
-    // let valueDM = agrCode;
     const [valueDm, setValueDm] = useState('');
     const [message, setMessage] = useState('');
     const [clsMsg, setClsMsg] = useState('');
@@ -46,7 +45,6 @@ export const Agregation = observer(
       const intervalID = setInterval(() => {
         setCouting(time);
         time--;
-        // console.log(couting);
         if (time < 0) {
           setCouting(0);
           clearInterval(intervalID);
@@ -58,12 +56,14 @@ export const Agregation = observer(
       audio_state.soundSeccess();
       setClsMsg(tasksGreen);
       setMessage(messages);
+      state.setScanAllowed(true);
     };
 
     const scanError = messages => {
       audio_state.soundError();
       setClsMsg(error);
       setMessage(messages);
+      state.setScanAllowed(true);
     };
     const addOk = dm_id => {
       setMessage();
@@ -80,7 +80,6 @@ export const Agregation = observer(
     };
     const responsHandler = async (res, dm_id) => {
       if (!res.isError) {
-        console.log('responsHandler', res);
         if (
           state_aggregation.ignor_tasks &&
           state_aggregation.save_ignor_tasks
@@ -113,31 +112,28 @@ export const Agregation = observer(
     };
 
     const checkNewDM = async dm_id => {
-      if (!state.scan_allowed) {
-        return;
-      }
-      setValueDm(dm_id);
-      const checkResutl = await checkDm.checkAggregation(dm_id);
-      if (checkResutl.isError) return;
-      const dmID = state_aggregation.aggregationCollection.group.find(
-        dm => dm.dm === dm_id,
-      );
-      if (
-        state_aggregation.aggregation_counter ===
-        state_aggregation.aggregationCollection.size
-      ) {
-        state.setScanAllowed(true);
-        return scanError(`Агрегат собран.`);
-      }
-      if (dmID) {
-        if (dmID.check) {
-          state.setScanAllowed(true);
-          return scanError(`КМ ${dm_id} уже в списке!`);
-        }
-      }
-      // valueDM = dm_id;
-
       try {
+        if (!state.scan_allowed) {
+          return;
+        }
+        setValueDm(dm_id);
+        const checkResutl = await checkDm.checkAggregation(dm_id);
+        const dmID = state_aggregation.aggregationCollection.group.find(
+          dm => dm.dm === dm_id,
+        );
+        if (
+          state_aggregation.aggregation_counter ===
+          state_aggregation.aggregationCollection.size
+        ) {
+          state.setScanAllowed(true);
+          return scanError(`Агрегат собран.`);
+        }
+        if (dmID) {
+          if (dmID.check) {
+            state.setScanAllowed(true);
+            return scanError(`КМ ${dm_id} уже в списке!`);
+          }
+        }
         const res = await checkDm.checkAggregation(dm_id);
         await responsHandler(res, dm_id);
       } catch (e) {
@@ -213,6 +209,7 @@ export const Agregation = observer(
     };
 
     useLayoutEffect(() => {
+      state_aggregation.setParameters('reprint', false);
       apiRequest.updateTask(state_aggregation.aggregationCollection.task, {
         status: 61,
       });
@@ -395,35 +392,7 @@ export const Agregation = observer(
     }
     if (discrepancyFinished && !finishedProgreeFlag) {
       return (
-        // <View style={styles.containerAgregationFinished}>
-        //   <View style={styles.infoContainer}>
-        //     {state_aggregation.aggregation_counter !==
-        //     state_aggregation.aggregationCollection.size ? (
-        //       <MyText style={styles.infoText}>
-        //         <Text style={{color: tasksGreen}}>Собрать</Text> - агрегат
-        //         собран не полностью {state_aggregation.aggregation_counter} из{' '}
-        //         {state_aggregation.aggregationCollection.size}. Если вы уверены,
-        //         что хотите закрыть неполный агрегат, нажмите - "Собрать"
-        //       </MyText>
-        //     ) : (
-        //       <MyText style={styles.infoText}>
-        //         <Text style={{color: tasksGreen}}>Собрать</Text> - собрать
-        //         агрегат
-        //       </MyText>
-        //     )}
-        //   </View>
-        //   <View style={styles.buttonContainerSerialization}>
-        //     <View style={styles.subContainerBtn}>
-        //       <Button
-        //         color={tasksGreen}
-        //         title="     Собрать     "
-        //         onPress={completeAggrigate}
-        //       />
-        //       <Button title="Продолжить" onPress={continueAgregation} />
-        //     </View>
-        //   </View>
-        // </View>
-        <NoCompectCheck
+              <NoCompectCheck
           completeAggrigate={completeAggrigate}
           continueAgregation={continueAgregation}
         />
@@ -476,7 +445,6 @@ const styles = StyleSheet.create({
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
   },
   btnTimeoutExit: {
-    // backgroundColor: mastBlue,
     paddingLeft: state.wDisplay * 0.12,
     paddingBottom: 5,
     paddingTop: 5,

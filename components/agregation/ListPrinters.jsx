@@ -1,20 +1,15 @@
 import {
   View,
-  Text,
   ScrollView,
   Pressable,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
+  StyleSheet
 } from 'react-native';
 import React, {useLayoutEffect, useState} from 'react';
 import async_state from '../service/state/async_state';
 import {mastBlue, whiteBack} from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
 import {MyText} from '../UI/MyText';
-import iconRefresh from '../images/refresh.png';
 import state_aggregation from '../service/state/state_aggregation';
-import state_variable from '../service/state/state_variable';
 
 export const ListPrinters = props => {
   const styles = StyleSheet.create({
@@ -67,7 +62,6 @@ export const ListPrinters = props => {
       );
       setlistPrintersFlag(true);
     }
-    console.log(printerStateID);
     setListPrinters(res);
   };
 
@@ -78,23 +72,12 @@ export const ListPrinters = props => {
   };
 
   useLayoutEffect(() => {
-    console.log(1, state_aggregation.aggregationCollection.printing_date);
     getListPrinter();
     if (async_state.printer_reprinting === '{"name":null}') {
       setlistPrintersFlag(true);
     }
-    console.log(2, state_aggregation.aggregationCollection.printing_date);
+
   }, []);
-
-  // const refreshPrinter = async () => {
-  //   try {
-  //     state_aggregation.printCodeAggregation();
-  //   } catch (e) {
-  //     console.error(e);
-  //   }
-
-  //   // await state_aggregation.refreshPrinterData(state_aggregation.printer_free);
-  // };
 
   return (
     <View>
@@ -116,9 +99,6 @@ export const ListPrinters = props => {
             <MyText style={styles.namePrinter} onPress={testPrint}>
               ТЕСТ
             </MyText>
-            {/* <TouchableOpacity onPress={refreshPrinter}>
-              <Image source={iconRefresh} />
-            </TouchableOpacity> */}
           </View>
         )}
       </View>

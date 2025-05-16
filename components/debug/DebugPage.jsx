@@ -1,4 +1,4 @@
-import {Pressable, Text, View} from 'react-native';
+import { View} from 'react-native';
 import React from 'react';
 import PublicCss from '../../style/PublicCss';
 import {ListDebug} from './ListDebug';

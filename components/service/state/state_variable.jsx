@@ -28,11 +28,6 @@ class stateVariable {
       ) {
         return;
       } else {
-        // const template =
-        //   state_aggregation.aggregationCollection.printing_date.template_str
-        //     .template;
-        // const regString = new RegExp(`{${variable}}`);
-        // const varReal = template.match(regString);
         if (
           !this.checkLifeVariable(variable) &&
           this.checkLifeVariable(variable) === null
@@ -40,7 +35,6 @@ class stateVariable {
           return;
         } else {
           console.log('====>', variable);
-          // state_debug.addRowDebugAction(variable, varReal, tasksGreen);
           state_aggregation.aggregationCollection.printing_date.template_str.variable[
             `${variable}`
           ] = value;
@@ -50,24 +44,10 @@ class stateVariable {
       console.error(e);
       state_debug.addRowDebugAction(`Ошибка переменной ${variable}`, e, error);
     }
-
-    // if (template.match(regString)) {
-    //   state_aggregation.aggregationCollection.printing_date.template_str.variable[
-    //     `${variable}`
-    //   ] = value;
-    //   return true;
-    // }
-    // else {
-    //   return false;
-    // }
   };
 
   writeVariable = async () => {
     try {
-      console.log(
-        'state_aggregation.aggregationCollection.printing_date --->',
-        state_aggregation.aggregationCollection,
-      );
       // Сокращает год до 2х знаков
       const createSDate = date => {
         const d = new Date(date).toLocaleDateString();
@@ -79,7 +59,6 @@ class stateVariable {
       const convertorMMDD = date => {
         const d = new Date(date);
         const dString = d.toLocaleDateString().replace(/\.|.{4}$/gm, '');
-        console.log(typeof dString, dString);
         const dd = String(dString.match(/^.{2}/gm));
         const mm = String(dString.match(/.{2}$/gm));
         const mmdd = mm + dd;
@@ -123,6 +102,9 @@ class stateVariable {
       };
       // Описание product
       const getProduct = async () => {
+        if (state_aggregation.aggregationCollection.product === null) {
+          return this.checkVariable('product', '');
+        }
         this.checkVariable(
           'product',
           state_aggregation.aggregationCollection.product,
@@ -279,10 +261,6 @@ class stateVariable {
             ) {
               if (Number(key) === thisLevel) {
                 if (upperLevel) {
-                  console.log(
-                    state_aggregation.aggregationCollection.group,
-                    'allUnits',
-                  );
                   count = state_aggregation.aggregationCollection.group.length;
                   upperLevel = false;
                 } else {
@@ -306,18 +284,18 @@ class stateVariable {
           state_aggregation.type_aggretion !== 'serialization' &&
           state_sets.type_sets !== 'new'
         ) {
-          console.log('getCount 1');
           const count = await apiRequest.getAggregationID(
             state_aggregation.aggregationCollection.aggr_dm,
           );
-          console.log(count);
-          if (count.number_in_task !== null) {
+          if (
+            count.number_in_task !== null ||
+            count.number_in_task !== undefined
+          ) {
             return count.number_in_task;
           } else {
             return '';
           }
         } else {
-          console.log('getCount 2');
           return (
             state_aggregation.aggregationCollection.complete_size_aggregat + 1
           );
@@ -325,12 +303,43 @@ class stateVariable {
       };
       // barcode
       if (this.checkLifeVariable('barcode')) {
-        this.checkVariable(
-          'barcode',
-          state_aggregation.aggregationCollection.aggr_dm.match(/^\d{18}$/gm)
-            ? `00${state_aggregation.aggregationCollection.aggr_dm}`
-            : state_aggregation.aggregationCollection.aggr_dm,
-        );
+        if (!state_aggregation.reprint) {
+          this.checkVariable(
+            'barcode',
+            state_aggregation.aggregationCollection.aggr_dm.match(/^\d{18}$/gm)
+              ? `00${state_aggregation.aggregationCollection.aggr_dm}`
+              : state_aggregation.aggregationCollection.aggr_dm,
+          );
+        } else {
+          if (!state_aggregation.kigu) {
+            this.checkVariable(
+              'barcode',
+              state_aggregation.aggregationCollection.aggr_dm.match(
+                /^\d{18}$/gm,
+              )
+                ? `00${state_aggregation.aggregationCollection.aggr_dm}`
+                : state_aggregation.aggregationCollection.aggr_dm,
+            );
+          } else {
+            this.checkVariable(
+              'barcode',
+              `${state_aggregation.aggregationCollection.aggr_dm}${state_aggregation.tail}`,
+            );
+          }
+        }
+        // if (!state_aggregation.reprint && !state_aggregation.kigu) {
+        //   this.checkVariable(
+        //     'barcode',
+        //     state_aggregation.aggregationCollection.aggr_dm.match(/^\d{18}$/gm)
+        //       ? `00${state_aggregation.aggregationCollection.aggr_dm}`
+        //       : state_aggregation.aggregationCollection.aggr_dm,
+        //   );
+        // } else {
+        //   this.checkVariable(
+        //     'barcode',
+        //     `${state_aggregation.aggregationCollection.aggr_dm}${state_aggregation.tail}`,
+        //   );
+        // }
       }
       // sscc
       if (this.checkLifeVariable('sscc')) {
@@ -453,9 +462,9 @@ class stateVariable {
       }
 
       // product
-      if (this.checkLifeVariable('product')) {
-        getProduct();
-      }
+      // if (this.checkLifeVariable('product')) {
+      getProduct();
+      // }
 
       // additional_text
       if (this.checkLifeVariable('additional_text')) {

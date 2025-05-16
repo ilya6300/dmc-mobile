@@ -24,7 +24,9 @@ class stateSets {
       counter: 0,
       task: null,
       size: 0,
+      set_dm: '',
     };
+    state_aggregation.clearGroupAggregation();
   };
 
   assemblyStructure = async obj => {
@@ -47,6 +49,7 @@ class stateSets {
         size: obj.amount,
         set: set,
       };
+      state_aggregation.setcompleteSizeAggregat(obj.aggregates['0'].verified);
       state_aggregation.setTaskID(obj.taskid, 0);
     } catch (e) {
       console.error(e);
@@ -61,7 +64,7 @@ class stateSets {
         startTime,
         500,
       );
-      console.log(toJS(this.setCollection));
+      console.log('assemblyStructure', JSON.stringify(this.setCollection));
     }
   };
 
@@ -72,9 +75,7 @@ class stateSets {
   addCountSet = data => {
     try {
       const gtinID = this.setCollection.set.find(obj => obj.gtin === data.gtin);
-      console.log('addCountSet data', data);
       if (gtinID) {
-        console.log('addCountSet gtinID', gtinID);
         gtinID.data = [...gtinID.data, {dm: data._dm}];
         audio_state.soundSeccess();
         state_aggregation.addDMGroup({dm: data._dm});
@@ -94,6 +95,20 @@ class stateSets {
       state.setParameters('scan_allowed', true);
     }
   };
+
+  addCheakGroup = async dmID => {
+    this.setCollection.set.map(async s => {
+      const gtin = new RegExp(s.gtin);
+      if (gtin.test(dmID.dm)) {
+        const gtinID = this.setCollection.set.find(obj => obj.gtin === s.gtin);
+        if (gtinID) {
+          gtinID.data = [...gtinID.data, {dm: dmID.dm}];
+        }
+      }
+    });
+    await state_aggregation.editDMGroup(dmID);
+  };
+
   clearSet = () => {
     this.setCollection.set.map(s => {
       s.data = [];
@@ -121,7 +136,6 @@ class stateSets {
       await state_aggregation.getInfoThisAggregate(this.setCollection.task);
       await state_aggregation.getLine();
       await state_aggregation.printCodeAggregation();
-      console.log('Печать КИГУ набора');
       return true;
     } catch (e) {
       console.error(e);
@@ -129,7 +143,6 @@ class stateSets {
   };
 
   removeDM = async e => {
-    console.log('removeDM');
     try {
       this.setCollection.set.map(s => {
         const dmID = s.data.find(dm => dm.dm === e);
@@ -137,9 +150,17 @@ class stateSets {
           s.data.filter(r => r !== e);
         }
       });
-      console.log(e);
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  assemblyGroup = async dm_id => {
+    const res = await apiRequest.getAggregateList(dm_id);
+    if (res) {
+      res.map(_dm => {
+        state_aggregation.addDMGroup({dm: _dm.dm, check: false});
+      });
     }
   };
 }

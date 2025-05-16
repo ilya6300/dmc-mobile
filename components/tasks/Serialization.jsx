@@ -1,5 +1,5 @@
 import {View, Text, Button, StyleSheet, ActivityIndicator} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useState} from 'react';
 import {hideNavigationBar} from 'react-native-navigation-bar-color';
 import {blackBack, error, tasksGreen, whiteBack} from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
@@ -37,10 +37,11 @@ export const Serialization = observer(
     const [arregationActive, setAggregationActive] = useState(false);
     const [loadingPage, setLoadingPage] = useState(false);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
       state.setScanAllowed(true);
+      state_aggregation.setParameters('reprint', false);
       state_aggregation.resetaggregationCollection();
-      state.readCounterVerification(task.count.verified);
+      state.readCounterVerification(task.count.verified, task.count.defects);
       setHeaderVisible(false);
       apiRequest.updateTask(task.taskid, {status: 7});
       state_aggregation.setTypeAggregation('serialization');
@@ -86,6 +87,7 @@ export const Serialization = observer(
         message,
         error,
       );
+      state.setScanAllowed(true);
       return await state.writeScanMessage(message);
     };
     let useDM = [];
@@ -109,7 +111,7 @@ export const Serialization = observer(
           state.setScanAllowed(true);
           return;
         }
-        useDM = [...useDM, dm_id];
+
         if (state.count_verification >= task.amount && !task.use_printed_dm) {
           state.setScanAllowed(true);
           return;
@@ -117,12 +119,12 @@ export const Serialization = observer(
         let dmScan = null;
         // Сценарий с типографскими КМ
         if (task.use_printed_dm) {
-          const validateDM = String(dm_id.match(task.product.gtin));
-          if (validateDM !== null) {
+          const validateDM = String(dm_id.match(/01\d{14}21.*/));
+          if (validateDM !== null && validateDM !== 'null') {
             const tail = String(state.dm.match(/.*/)).replace(//, '');
             const numberTail = Number(tail.match(/^\d\d/));
             const checkDmBd = await apiRequest.dmInfo(dm_id);
-            if (checkDmBd) {
+            if (checkDmBd && JSON.stringify(checkDmBd) !== '{}') {
               if (checkDmBd.taskid === null || checkDmBd.taskid === '') {
                 return state.visibleMessageServer(
                   true,
@@ -139,6 +141,7 @@ export const Serialization = observer(
                 return state.visibleMessageServer(true, `КМ отбракован`);
               }
             }
+
             dmScan = {
               status: 10,
               gtin: task.product.gtin,
@@ -158,22 +161,15 @@ export const Serialization = observer(
               aggregate: null,
             };
             await apiRequest.postDM(dmScan);
+          } else {
+            return scanError(`${dm_id} не являестя кодом DataMatrix`);
           }
         }
+        useDM = [...useDM, dm_id];
         if (dmScan === null) {
           dmScan = await apiRequest.dmInfo(dm_id);
         }
         if (JSON.stringify(dmScan) === '{}' || dmScan === undefined) {
-          if (!task.use_printed_dm) {
-            state.setScanAllowed(true);
-            if (!state.error_ping) {
-              return scanError(`КМ "${dm_id}" - отсутствует в базе!`);
-            } else {
-              return scanError(`Нет подключения к БД`);
-            }
-          } else {
-            const validateDM = dm_id.match(task.gtin);
-          }
         }
         if (dmScan.gtin !== task.product.gtin) {
           state.setScanAllowed(true);
@@ -181,10 +177,11 @@ export const Serialization = observer(
         }
         if (dmScan.taskid !== task.taskid && !task.use_printed_dm) {
           state.setScanAllowed(true);
+          return scanError('Отсканированная КМ не соответствует заданию');
         }
         if (dmScan.status === 30) {
           state.setScanAllowed(true);
-          return scanError(`КМ "${dm_id}" - уже отсканирован`);
+          return scanError(`КМ "${dm_id}" - уже секиализован`);
         }
         if (dmScan.status === 50) {
           state.setScanAllowed(true);

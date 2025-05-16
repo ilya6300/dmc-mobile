@@ -1,10 +1,10 @@
-import {View, Text, StyleSheet, Switch, TouchableOpacity} from 'react-native';
-import React, {useState} from 'react';
+import {StyleSheet, Switch, TouchableOpacity} from 'react-native';
+import React from 'react';
 import {MyText} from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import {observer} from 'mobx-react';
 
-const IgnoreTasks = observer(({setModalTadkCkeckFlag}) => {
+const IgnoreTasks = observer(() => {
   const toggleSwitch = () => {
     state_aggregation.setParameters(
       'ignor_tasks',

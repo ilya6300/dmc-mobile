@@ -1,6 +1,5 @@
-import {View, Text, StyleSheet, ScrollView} from 'react-native';
+import {View, ScrollView} from 'react-native';
 import React from 'react';
-import {error, tasksGreen} from '../../style/var_style';
 import {ItemRowDebug} from './ItemRowDebug';
 import PublicCss from '../../style/PublicCss';
 import state_debug from '../service/state/state_debug';
@@ -23,13 +22,3 @@ export const ListDebug = () => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  clsName: {
-    width: '70%',
-  },
-  clsTime: {width: '30%', textAlign: 'right'},
-  headerList: {
-    flexDirection: 'row',
-  },
-});

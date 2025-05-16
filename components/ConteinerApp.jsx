@@ -13,8 +13,6 @@ import {ModalMessage} from './UI/ModalMessage';
 import {observer} from 'mobx-react-lite';
 import {ModalserverPing} from './UI/ModalserverPing';
 import async_state from './service/state/async_state';
-import {DebugModalWaring} from './debug/DebugModalWaring';
-import {ExportTxt} from './service/service_components/ExportTxt';
 
 export const ConteinerApp = observer(props => {
   return (
@@ -62,13 +60,6 @@ export const ConteinerApp = observer(props => {
             color: async_state.black_theme ? whiteBack : blackBack,
           },
         ]}>
-        {/* {async_state.dubug_mode ? (
-          <View style={styles.exportLogAbsl}>
-            <ExportTxt text="Экспортировать лог в .txt" />
-          </View>
-        ) : (
-          <></>
-        )} */}
         <DeviceInfoComponent />
       </View>
     </View>

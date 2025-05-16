@@ -1,4 +1,4 @@
-import {View, Text, StyleSheet, Button, TouchableOpacity} from 'react-native';
+import {View, Text, StyleSheet, Button} from 'react-native';
 import {MyText} from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import { tasksGreen } from '../../style/var_style';

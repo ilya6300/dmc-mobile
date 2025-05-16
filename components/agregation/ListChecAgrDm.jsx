@@ -3,7 +3,6 @@ import React from 'react';
 import {ItemCheckDm} from './ItemCheckDm';
 import {observer} from 'mobx-react-lite';
 import state_aggregation from '../service/state/state_aggregation';
-import state from '../service/state/state';
 
 export const ListChecAgrDm = observer(props => {
   return (

@@ -1,4 +1,4 @@
-import {View, Text, StyleSheet} from 'react-native';
+import {View,  StyleSheet} from 'react-native';
 import React from 'react';
 import {my_lite_grey} from '../../style/var_style';
 import state from '../service/state/state';

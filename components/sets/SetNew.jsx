@@ -1,9 +1,8 @@
-import {View, Text, Button, StyleSheet, ScrollView} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import {View,  Button} from 'react-native';
+import React, { useLayoutEffect, useState} from 'react';
 import {MyText} from '../UI/MyText';
 import PublicCss from '../../style/PublicCss';
 import state_sets from '../service/state/state_sets';
-import {ProgressBarSeccess} from '../UI/ProgressBarSeccess';
 import async_state from '../service/state/async_state';
 import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
 import QRScan from '../scanning/QRScan';
@@ -12,18 +11,23 @@ import state_debug from '../service/state/state_debug';
 import state from '../service/state/state';
 import {error, tasksGreen} from '../../style/var_style';
 import {observer} from 'mobx-react-lite';
-import {ItemCheckDm} from '../agregation/ItemCheckDm';
 import audio_state from '../service/state/audio_state';
 import state_aggregation from '../service/state/state_aggregation';
 import {ModalPrinting} from '../agregation/ModalPrinting';
+import {SetsInfo} from './SetInfo';
+import { hideNavigationBar } from 'react-native-navigation-bar-color';
 
 const SetNew = observer(({setNewSet}) => {
   const [message, setMessage] = useState('');
   const [clsMsg, setClsMsg] = useState('');
 
-  // useEffect(() => {}, []);
+  useLayoutEffect(() => {
+    state_aggregation.setParameters('reprint', false);
+    hideNavigationBar();
+  }, []);
 
   const checkDmSet = async dm_id => {
+    if (state_aggregation.modal_printer_flag) return;
     try {
       state.setParameters('scan_allowed', false);
       const result = {
@@ -55,18 +59,9 @@ const SetNew = observer(({setNewSet}) => {
 
       const resDM = await apiRequest.dmInfo(dm_id);
       if (resDM) {
-        console.log(resDM);
         const checkGTIN = state_sets.setCollection.set.find(
           g => g.gtin === resDM.gtin,
         );
-        if (JSON.stringify(resDM) === '{}') {
-          if (!state.error_ping) {
-            resultError(`КМ в БД не найдена`);
-          } else {
-            resultError(`Нет подключения к БД`);
-          }
-          return result;
-        }
         if (resDM.status !== 30 && resDM.status !== 60 && resDM.status !== 80) {
           resultError(`Неподходящий статус. Статус КМ ${resDM.status}`);
           return result;
@@ -94,13 +89,6 @@ const SetNew = observer(({setNewSet}) => {
           }
           result._dm = dm_id;
           result.gtin = resDM.gtin;
-          // result = {
-          //   ...result,
-          //   _dm: dm_id,
-          //   gtin: resDM.gtin,
-          // };
-
-          console.log('checkGTIN', checkGTIN);
           return result;
         }
       }
@@ -110,11 +98,10 @@ const SetNew = observer(({setNewSet}) => {
   };
 
   const checkDM = async dm_id => {
-    if (!state.scan_allowed) return;
+    if (!state.scan_allowed || state_aggregation.modal_printer_flag) return;
     try {
       const result = await checkDmSet(dm_id);
       if (!result.isError) {
-        console.log('ok!');
         const res = state_sets.addCountSet(result);
         if (res) {
           if (async_state.control_print_sets) {
@@ -128,72 +115,21 @@ const SetNew = observer(({setNewSet}) => {
         } else {
           nextAggregationFunc();
         }
-        console.log(
-          'state_aggregation.aggregationCollection.group',
-          state_aggregation.aggregationCollection.group,
-        );
+        state.setScanAllowed(true);
       }
+      state.setScanAllowed(true);
     } catch (e) {
       console.error(e);
     }
   };
 
-  const SetsInfo = observer(() => {
-    return (
-      <View style={styles.containerListAgregate}>
-        <MyText>Набор будет собран автоматически, после полной сборки</MyText>
-        <MyText
-          style={{
-            fontSize: 19,
-            marginTop: 5,
-            // marginBottom: 15,
-            textAlign: 'center',
-          }}>
-          {state_sets.setCollection.name}
-        </MyText>
-        <Text style={{color: clsMsg}}>{message}</Text>
-
-        {state_sets.setCollection.set.map(s => (
-          <View key={s.gtin}>
-            <Text>{s.name}</Text>
-            <ProgressBarSeccess size={s.amount} counter={s.data.length}>
-              <Text>
-                собрано {s.data.length} из {s.amount}
-              </Text>
-            </ProgressBarSeccess>
-          </View>
-        ))}
-        <MyText style={{textAlign: 'center'}}>
-          Наборов собрано{' '}
-          {state_aggregation.aggregationCollection.complete_size_aggregat} из{' '}
-          {state_sets.setCollection.size}
-        </MyText>
-        <ScrollView
-        // contentContainerStyle={{paddingBottom: 20}}
-        // scrollEventThrottle={16}
-        >
-          {state_sets.setCollection.set.map(s => (
-            <View key={s.gtin}>
-              {s.data.map(agrdm => (
-                <ItemCheckDm key={agrdm.dm} agrdm={agrdm} />
-              ))}
-            </View>
-          ))}
-        </ScrollView>
-      </View>
-    );
-  });
-
   const nextAggregationFunc = async () => {
-    console.log('1111');
+    setMessage('');
     const res = await state_aggregation.nextAggregation();
     if (res) {
       await state_aggregation.setCompleteSizeAggregation();
       state_sets.clearSet();
     }
-
-    // await state_aggregation.resetCountAggr();
-    // Завершить задание {s.data.length} из {s.amount}
   };
 
   const completePrinting = aggr_id => {
@@ -223,7 +159,10 @@ const SetNew = observer(({setNewSet}) => {
           !state_aggregation.modal_printer_flag ? (
             <>
               <QRScan scanFunc={checkDM}>
-                <SetsInfo />
+                <MyText>
+                  Набор будет собран автоматически, после полной сборки
+                </MyText>
+                <SetsInfo message={message} clsMsg={clsMsg} />
               </QRScan>
             </>
           ) : (
@@ -233,7 +172,10 @@ const SetNew = observer(({setNewSet}) => {
               ) : (
                 <></>
               )}
-              <SetsInfo />
+              <MyText>
+                Набор будет собран автоматически, после полной сборки
+              </MyText>
+              <SetsInfo message={message} clsMsg={clsMsg} />
             </>
           )}
         </>
@@ -248,10 +190,3 @@ const SetNew = observer(({setNewSet}) => {
 });
 
 export default SetNew;
-
-const styles = StyleSheet.create({
-  containerListAgregate: {
-    flex: 1,
-    width: '100%',
-  },
-});

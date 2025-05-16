@@ -15,10 +15,8 @@ export const ExportTxt = props => {
     const path = '/storage/emulated/0/Download/_logs_dmc_mobile.txt';
 
     try {
-      console.log(path, fileContent);
       // Записываем содержимое в файл
       await RNFS.writeFile(path, fileContent, 'utf8');
-      console.log('Файл успешно создан:', path);
     } catch (error) {
       console.error('Ошибка при создании файла:', error);
     }

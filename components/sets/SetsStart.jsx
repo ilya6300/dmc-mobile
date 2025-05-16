@@ -1,45 +1,85 @@
-import React, {useEffect, useLayoutEffect, useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {StyleSheet,  View} from 'react-native';
 import async_state from '../service/state/async_state';
 import state_sets from '../service/state/state_sets';
 import {observer} from 'mobx-react-lite';
 import apiRequest from '../service/api/api.request';
 import ListSets from './ListSets';
 import SetNew from './SetNew';
+import {GrayInfo} from '../UI/GrayInfo';
+import QRScan from '../scanning/QRScan';
+import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import state from '../service/state/state';
+import state_aggregation from '../service/state/state_aggregation';
+import {CheckSet} from './CheckSet';
 
 export const SetsStart = observer(({setHeaderVisible, setLocation}) => {
   const [newSet, setNewSet] = useState(false);
+  const [checkSet, setCheckSet] = useState(false);
 
-  useLayoutEffect(() => {
-    if (state_sets.type_aggretion === 'new') {
-      setLocation('Сбор агрегата');
+  useEffect(() => {
+    setNewSet(false);
+    setCheckSet(false);
+    state_sets.resetCollection();
+    if (state_sets.type_sets === 'new') {
+      setLocation('Сбор набора');
     }
-    if (state_sets.type_aggretion === 'check') {
-      setLocation('Изменить агрегат');
+    if (state_sets.type_sets === 'check') {
+      setLocation('Проверка набора');
     }
-  }, []);
+  }, [state_sets.type_sets]);
 
   const assemblySet = async e => {
     console.log('assemblySet', JSON.stringify(e));
     await state_sets.assemblyStructure(e);
     setNewSet(true);
   };
+  const scanFunc = async dm_id => {
+    try {
+      const res = await apiRequest.getAggregationID(dm_id);
+      if (res) {
+        const taskRes = await apiRequest.getTask(res.taskid);
+        if (taskRes && taskRes.product.type === 'BUNDLE') {
+          await state_sets.assemblyStructure(taskRes);
+          await state_sets.assemblyGroup(dm_id);
+          setCheckSet(true);
+        } else {
+          return state.visibleMessageServer(
+            true,
+            `${dm_id} не является набором`,
+          );
+        }
+      } else {
+        return state.visibleMessageServer(true, `Набор ${dm_id} не нйден в БД`);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
-  if (!newSet) {
+  if (!newSet && !checkSet) {
     return (
       <View style={styles.containerAgregation}>
         {state_sets.type_sets === 'new' ? (
           <ListSets assemblySet={assemblySet} />
+        ) : state_aggregation.scan_camera ? (
+          <QRScan scanFunc={scanFunc}>
+            <GrayInfo text="Отсканируйте код набора, чтобы проверить его состав" />
+          </QRScan>
         ) : (
-          <Text style={styles.infoText}>
-            Отсканируйте код набора, чтобы проверить этот набор
-          </Text>
+          <>
+            <BroadcastReceiverScaner scanFunc={scanFunc} />
+            <GrayInfo text="Отсканируйте код набора, чтобы проверить его состав" />
+          </>
         )}
       </View>
     );
   }
   if (newSet) {
     return <SetNew setNewSet={setNewSet} />;
+  }
+  if (checkSet) {
+    return <CheckSet setCheckSet={setCheckSet} />;
   }
 });
 
@@ -48,6 +88,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: '100%',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 10,
   },
   containerScaner: {

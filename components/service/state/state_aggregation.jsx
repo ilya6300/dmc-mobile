@@ -24,6 +24,9 @@ class stateAggregation {
   save_ignor_tasks = false;
   printer_free = null;
   printer_line = null;
+  kigu = false;
+  tail = '';
+  reprint = false;
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
@@ -96,6 +99,10 @@ class stateAggregation {
       this.aggregationCollection.complete_size_aggregat + 1;
   };
 
+  setcompleteSizeAggregat = count => {
+    this.aggregationCollection.complete_size_aggregat = count;
+  };
+
   resetCountAggr = async () => {
     this.aggregation_counter = 0;
   };
@@ -130,11 +137,14 @@ class stateAggregation {
       ...this.aggregationCollection.group,
       el,
     ];
-    console.log(el, this.aggregationCollection.group);
   };
 
   removeDMGroup = async el => {
-    if (this.type_aggretion === 'new') {
+    if (
+      this.type_aggretion === 'new' ||
+      this.type_aggretion === 'speed' ||
+      this.type_aggretion === 'patch'
+    ) {
       this.aggregation_counter = this.aggregation_counter - 1;
       return (this.aggregationCollection.group =
         this.aggregationCollection.group.filter(dm => dm.dm !== el));
@@ -224,10 +234,6 @@ class stateAggregation {
     } catch (e) {
       console.error(e);
     } finally {
-      console.log(
-        'this.aggregationCollection == 2 ==>',
-        this.aggregationCollection.dimensions['0'],
-      );
       await state_debug.addRowDebugTime(
         'Получение информации по агрегату',
         startTime,
@@ -237,13 +243,25 @@ class stateAggregation {
     }
   };
 
+  searchTail = aggr_dm => {
+    if (!aggr_dm) return;
+    if (aggr_dm.dm_91 !== '') {
+      this.tail = aggr_dm.dm_91;
+    }
+    if (aggr_dm.dm_92 !== '') {
+      this.tail = aggr_dm.dm_92;
+    }
+    if (aggr_dm.dm_93 !== '') {
+      this.tail = aggr_dm.dm_93;
+    }
+  };
+
   createListAgrehate = async (agrid, info) => {
     const startTime = new Date(); // Записываем время начала выполнения функции
     this.request_is_resolved = true;
     this.resetCountAggr();
     this.agregationLoading = false;
     this.resetaggregationCollection();
-    console.log('createListAgrehate 0');
     try {
       const [resLevel, resAggregateList] = await Promise.all([
         apiRequest.getAggregateLevel(agrid),
@@ -255,15 +273,11 @@ class stateAggregation {
       if (resLevel === null) {
         return null;
       }
-      console.log('createListAgrehate 2');
-
+      this.searchTail(resLevel);
       if (resLevel.status === 50 && !info) {
         state.visibleMessageServer(true, 'Код отбракован');
         return null;
       }
-      console.log('createListAgrehate 3');
-
-      // Обработка resLevel
       if (
         this.type_aggretion !== 'new' &&
         this.type_aggretion !== 'serialization'
@@ -277,24 +291,20 @@ class stateAggregation {
       ) {
         if (resLevel.unit_id === undefined) {
           this.aggregationCollection.level = 0;
-
-          // state_aggregation.type_aggretion === 'new' &&
-          //             freeDM.aggregate !== null &&
-          //             !checkDm.checkPreaggr(freeDM)
-
-          if (resLevel.aggregate !== null && !checkDm.checkPreaggr(resLevel)) {
+          if (
+            resLevel.aggregate !== null &&
+            !checkDm.checkPreaggr(resLevel) &&
+            resLevel.aggregate !== ''
+          ) {
             state.visibleMessageServer(true, 'КМ уже находится в агрегате.');
             return null;
           }
-          console.log('createListAgrehate 4');
         } else {
           this.aggregationCollection.level = resLevel.level + 1;
         }
       }
-
       this.aggregationCollection.task = resLevel.taskid;
 
-      // Обработка resAggregateList
       if (this.type_aggretion !== 'new') {
         if (resAggregateList.length !== 0) {
           this.aggregationCollection.group = resAggregateList.map(a => ({
@@ -320,10 +330,6 @@ class stateAggregation {
     } catch (e) {
       console.error('eeeee resLevel', e);
     } finally {
-      console.log(
-        'this.aggregationCollection ====>',
-        this.aggregationCollection,
-      );
       await state_debug.addRowDebugTime(
         'Сбор структуры агрегата',
         startTime,
@@ -331,25 +337,6 @@ class stateAggregation {
       );
     }
   };
-
-  // getTemplate = async () => {
-  //   try {
-  //     const templateProduction = await apiRequest.getGtin(
-  //       this.aggregationCollection.gtin,
-  //     );
-  //     console.log('getTemplate', templateProduction.template_id);
-  //     if (templateProduction) {
-  //       // state_debug.addRowDebugAction(
-  //       //   'Шаблон из продукции',
-  //       //   templateProduction.template_id,
-  //       //   tasksGreen,
-  //       // );
-  //     }
-  //     return templateProduction.template_id;
-  //   } catch (e) {
-  //     console.error('getTemplate', e);
-  //   }
-  // };
 
   getTypePrinter = printer => {
     console.log('printer ====>', printer);
@@ -375,7 +362,6 @@ class stateAggregation {
   getLine = async reprinting => {
     try {
       const line = await apiRequest.getLine(this.aggregationCollection.line);
-      console.log(' ----- getLine -----', line);
       let lineID;
       lineID = line.aggregation_levels.find(
         l => l.level === this.aggregationCollection.level,
@@ -391,11 +377,9 @@ class stateAggregation {
         let lang_printer = '';
         this.aggregationCollection.aggregation_components = lineID;
         let printer = null;
-        console.log('=== lineID ===>', lineID);
         if (!reprinting && !async_state.printer_free) {
           printer = lineID.printers[0];
         } else {
-          console.log('lineID', JSON.parse(async_state.printer_reprinting));
           printer = JSON.parse(async_state.printer_reprinting);
         }
         if (printer === undefined) {
@@ -412,7 +396,6 @@ class stateAggregation {
         let template;
         lang_printer = this.getTypePrinter(printer);
         const resTemplate = this.aggregationCollection.template;
-        console.log('resTemplate', resTemplate);
         if (
           resTemplate === null ||
           resTemplate === undefined ||
@@ -441,12 +424,6 @@ class stateAggregation {
               // );
               lang_printer = this.getTypePrinter(printer);
               const regID = lineID.template.template.match(/\d*$/);
-              console.log(
-                'const stringCodeTemplate =====> lang_printer',
-                lang_printer,
-                this.getTypePrinter(printer),
-                printer,
-              );
               const stringCodeTemplate = await apiRequest.getCodeTemplate(
                 Number(regID),
                 printer,
@@ -455,22 +432,12 @@ class stateAggregation {
               template = stringCodeTemplate;
             } else {
               template = lineID.template.template;
-              // state_debug.addRowDebugAction(
-              //   'Шаблон с линии',
-              //   lineID.template.template,
-              //   tasksGreen,
-              // );
             }
           }
           // Проверка на шаблон версии редактора этикеток labeleditor_
         } else {
           const regIdLbEditor = /labeleditor_/;
           if (regIdLbEditor.test(resTemplate)) {
-            // state_debug.addRowDebugAction(
-            //   'Шаблон новой версии',
-            //   JSON.stringify(resTemplate),
-            //   tasksGreen,
-            // );
             const regID = resTemplate.match(/\d*$/);
             const stringCodeTemplate = await apiRequest.getCodeTemplate(
               Number(regID),
@@ -496,10 +463,7 @@ class stateAggregation {
             printer_resolution: 300,
           },
         };
-        console.log(
-          'this.aggregationCollection.printing_date',
-          this.aggregationCollection.printing_date,
-        );
+
         const gtin0Line = this.tasks.dimensions['0'].gtin;
         const regGtin = /^0\d{13}/;
         const kigu = regGtin.test(gtin0Line);
@@ -508,8 +472,10 @@ class stateAggregation {
           kigu &&
           this.aggregationCollection.level === 0
         ) {
+          this.kigu = true;
           return 9;
         } else {
+          this.kigu = false;
           return lineID.generator_type;
         }
       }
@@ -542,7 +508,6 @@ class stateAggregation {
     try {
       state.setPrintingInProgress(true);
       const line = await this.getLine();
-      console.log(' ----- line ------', line);
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc();
       } else if (line === 2) {
@@ -571,18 +536,23 @@ class stateAggregation {
     state.setPrintingInProgress(true);
     try {
       state.setRePrinting(true);
-      await this.createListAgrehate(dm_id, true);
-      this.aggregationCollection.aggr_dm = dm_id;
-      state_debug.addRowDebugAction(
-        `Код агрегата`,
-        `${this.aggregationCollection.aggr_dm}`,
-        tasksGreen,
-      );
-      setTimeout(async () => {
-        await this.getLine(true);
-        await state_variable.writeVariable();
-        await apiRequest.tsdPrinting(this.aggregationCollection.printing_date);
-      }, 200);
+      const res = await this.createListAgrehate(dm_id, true);
+      if (res) {
+        this.aggregationCollection.aggr_dm = dm_id;
+        state_debug.addRowDebugAction(
+          `Код агрегата`,
+          `${this.aggregationCollection.aggr_dm}`,
+          tasksGreen,
+        );
+        setTimeout(async () => {
+          this.reprint = true;
+          await this.getLine(true);
+          await state_variable.writeVariable();
+          await apiRequest.tsdPrinting(
+            this.aggregationCollection.printing_date,
+          );
+        }, 200);
+      }
     } catch (e) {
       console.error(e);
       state_debug.addRowDebugAction(`rePrinting`, `${e}`, error);
@@ -592,12 +562,6 @@ class stateAggregation {
   };
 
   nextAggregation = async () => {
-    // console.log(
-    //   'nextAggregation ===> this.aggregationCollection.complete_size_aggregat',
-    //   this.aggregationCollection.complete_size_aggregat,
-    //   'this.aggregationCollection.complete_size_aggregat + 1',
-    //   this.aggregationCollection.complete_size_aggregat + 1,
-    // );
     try {
       await apiRequest.postAggregation();
       await apiRequest.buildAggregate(

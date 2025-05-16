@@ -3,7 +3,6 @@ import React from 'react';
 import {MyText} from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import {observer} from 'mobx-react-lite';
-import crptApi from '../service/api/crpt.api';
 import {LoaderBlueRow} from '../UI/LoaderBlueRow';
 
 export const ResultAggregate = observer(

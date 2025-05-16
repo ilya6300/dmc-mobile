@@ -8,7 +8,6 @@ import state from '../service/state/state';
 
 const IgnorTasksModal = observer(({setModalTadkCkeckFlag, funcOk}) => {
   const [saValue, setSaValue] = useState(false);
-  // const onValueChange = () => {};
   const ok = () => {
     funcOk();
     if (saValue) {

@@ -23,7 +23,6 @@ class checkDM {
   };
 
   checkAggregation = async (dm_id, patch) => {
-    console.log('checkAggregation 1');
     try {
       this.result = {
         _dm: null,
@@ -42,11 +41,21 @@ class checkDM {
             state_aggregation.aggregationCollection.gtin &&
           !state_aggregation.ignor_tasks
         ) {
-          console.log(state_aggregation.ignor_tasks);
           await this.updateResult(`GTIN ${dm_id} не соответствует заданию!`);
           return this.result;
-        } else if (this.result._dm.aggregate !== null && this.result._dm.aggregate !== '') {
+        }
+        if (
+          this.result._dm.aggregate !== null &&
+          !this.checkPreaggr(this.result._dm) &&
+          this.result._dm.aggregate !== ''
+        ) {
           await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
+          return this.result;
+        }
+        if (this.result._dm.status < 30) {
+          await this.updateResult(
+            `Неподходящий статус. Статус: ${this.result._dm.status}`,
+          );
           return this.result;
         }
       } else {
@@ -66,43 +75,50 @@ class checkDM {
         ) {
           await this.updateResult(`Неподходящий уровень агрегата`);
           return this.result;
-        } else if (this.result._dm.parent_id !== null && !patch) {
+        }
+        if (
+          this.result._dm.parent_id !== null &&
+          !this.checkPreaggr(this.result._dm) &&
+          patch &&
+          this.result._dm.parent_id !== ''
+        ) {
           await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
           return this.result;
         }
       }
-      if (
-        (this.result._dm.status > 30 &&
-          this.result._dm.status !== 50 &&
-          !async_state.aggr_60_80) ||
-        this.result._dm.status < 30
-      ) {
+      if (this.result._dm.status < 30) {
         await this.updateResult(
           `Неподходящий статус. Статус: ${this.result._dm.status}`,
         );
         return this.result;
-      } else if (this.result._dm.status === 50) {
+      }
+      if (this.result._dm.status > 30 && !async_state.aggr_60_80 && !patch) {
+        await this.updateResult(
+          `Неподходящий статус. Статус: ${this.result._dm.status}`,
+        );
+        return this.result;
+      }
+      if (this.result._dm.status === 50) {
         await this.updateResult(`КМ ${dm_id} помечена как брак`);
         return this.result;
-      } else if (this.result._dm.status > 30 && async_state.aggr_60_80) {
+      }
+      if (this.result._dm.status > 30 && async_state.aggr_60_80) {
         return state.setParameters('modal_60_80', true);
-      } else if (
+      }
+      if (
         state_aggregation.aggregationCollection.task !==
           this.result._dm.taskid &&
         !state_aggregation.ignor_tasks
       ) {
         await this.updateResult(`КМ ${dm_id} несоответсвует заданию!`);
         return this.result;
-      } else if (
+      }
+      if (
         state_aggregation.aggregationCollection.task !==
           this.result._dm.taskid &&
         state_aggregation.ignor_tasks
       ) {
-        // await this.updateResult(
-        //   `КМ ${dm_id} из другого задание. Добавление разрешено`,
-        // );
         state.setScanAllowed(true);
-        // this.result.error = message;
         state_debug.addRowDebugAction(
           `Агрегация ${state_aggregation.aggregationCollection.task}`,
           `КМ ${dm_id} из другого задание. Добавление разрешено`,
@@ -126,11 +142,9 @@ class checkDM {
   };
 
   checkPreaggr = dm => {
-    if (/PREAGGR_/.test(dm.parent_id) || /PREAGGR_/.test(dm.aggregate)) {
-      console.log('preaggr 1');
+    if (/PREAGGR_/.test(dm.unit_id)) {
       return true;
     } else {
-      console.log('preaggr 2');
       return false;
     }
   };

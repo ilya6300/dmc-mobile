@@ -33,7 +33,6 @@ export const AggregationPatch = observer(
     const [duble, setDuble] = useState('');
     const [dubleAgregate, setDubleAgregate] = useState(agrCode);
     const [verificationDefect, setVerificationDefect] = useState(false);
-    // const [modeScan, setModeScan] = useState(async_state.mode_scan_unit);
 
     const swiftModeAggr = () => {
       if (async_state.mode_scan_unit) {
@@ -87,9 +86,6 @@ export const AggregationPatch = observer(
 
     const completeAggrigate = async () => {
       try {
-        console.log('group', state_aggregation.aggregationCollection.group);
-
-        // await updateParent();
         const newGroupDm = state_aggregation.aggregationCollection.group.filter(
           dm => dm.new === true,
         );
@@ -261,27 +257,18 @@ export const AggregationPatch = observer(
       }
     };
     const responsHandler = async (res, dm_id) => {
-      console.log('res', res);
       if (!res.isError) {
         setMessage();
         scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
         state_aggregation.addDMGroup({dm: dm_id, check: true, new: true});
         state.setScanAllowed(true);
         state.setParameters('modal_60_80', false);
-
-        // if (
-        //   state_aggregation.aggregation_counter ===
-        //   state_aggregation.aggregationCollection.size
-        // ) {
-        //   completeAggrigate();
-        // }
       } else {
         return scanError(`${res.error}`);
       }
     };
 
     const checkNewDM = async dm_id => {
-      console.log(valueDM);
       const res = await checkDm.checkAggregation(dm_id);
       await responsHandler(res, dm_id);
     };
@@ -296,15 +283,6 @@ export const AggregationPatch = observer(
     if (discrepancyFinished && !confirm) {
       return (
         <View style={styles.containerAgregationFinished}>
-          {/* {verificationDefect ? (
-            <ModalLogicVerification
-              setVerificationDefect={setVerificationDefect}
-              updateDefectDm={updateDefectDm}
-            />
-          ) : (
-            <></>
-          )} */}
-
           <View style={styles.infoContainer}>
             <MyText style={styles.infoText}>
               <Text style={{color: tasksGreen}}>Пересобрать</Text> - добавить
@@ -329,14 +307,12 @@ export const AggregationPatch = observer(
               <Button
                 color={tasksGreen}
                 title="Пересобрать"
-                // onPress={completeAggrigate}
                 onPress={() => writeNameAction('complete')}
               />
 
               <Button
                 title="Отбраковать"
                 color={error}
-                // onPress={() => setVerificationDefect(true)}
                 onPress={() => writeNameAction('defected')}
               />
             </View>
@@ -345,7 +321,6 @@ export const AggregationPatch = observer(
               <Button
                 color={tasksGreen}
                 title="Изъять"
-                // onPress={ungroupDm}
                 onPress={() => writeNameAction('ungroup')}
               />
             </View>
@@ -374,7 +349,6 @@ export const AggregationPatch = observer(
                   <Button
                     color={tasksGreen}
                     title="Закрыть"
-                    // onPress={ungroupDm}
                     onPress={continueAgregation}
                   />
                 </View>
@@ -404,7 +378,6 @@ export const AggregationPatch = observer(
                   <Button
                     color={tasksGreen}
                     title="Закрыть"
-                    // onPress={ungroupDm}
                     onPress={continueAgregation}
                   />
                 </View>
@@ -430,7 +403,6 @@ export const AggregationPatch = observer(
                   <Button
                     color={tasksGreen}
                     title="Закрыть"
-                    // onPress={ungroupDm}
                     onPress={continueAgregation}
                   />
                 </View>
@@ -518,7 +490,6 @@ const styles = StyleSheet.create({
   },
   subContainerBtn: {
     width: '50%',
-    // margin: 5,
     display: 'flex',
     gap: 10,
     justifyContent: 'space-between',

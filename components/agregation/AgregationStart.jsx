@@ -24,12 +24,10 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
 
   const openAgregation = async dm_id => {
     try {
-      console.log('openAgregation 0');
       let _dm_id;
       if (_dm_id === dm_id) {
         return;
       }
-      console.log('openAgregation 1');
       _dm_id = dm_id;
       setTimeout(() => {
         _dm_id = '';
@@ -38,44 +36,36 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
       if (state.server_status !== 200) {
         return;
       }
-      console.log('openAgregation 2');
       if (res === null) {
         return;
       }
-      console.log('openAgregation 3');
-      console.log('openAgregation 4');
       setAgrCode(dm_id);
       setAgregationPatch(false);
       setAgregationNew(false);
       setAgregationCheck(false);
       setAgregationSpeed(false);
+      state.setScanAllowed(true);
       if (state_aggregation.aggr_dm_status === false) {
-        return;
+        return state.setScanAllowed(false);
       } else if (state_aggregation.type_aggretion === 'new') {
         const res = await checkDm.checkAggregation(dm_id, true);
         if (!res.isError) {
-          state.setScanAllowed(true);
           setAgregationNew(true);
         } else {
-          state.setScanAllowed(true);
           return state.visibleMessageServer(true, res.error);
         }
       } else if (state_aggregation.type_aggretion === 'patch') {
         const res = await checkDm.checkAggregation(dm_id, true);
         if (!res.isError) {
-          state.setScanAllowed(true);
           setAgregationPatch(true);
         } else {
-          state.setScanAllowed(true);
           return state.visibleMessageServer(true, res.error);
         }
       } else if (state_aggregation.type_aggretion === 'speed') {
         const res = await checkDm.checkAggregation(dm_id, true);
         if (!res.isError) {
-          state.setScanAllowed(true);
           return setAgregationSpeed(true);
         } else {
-          state.setScanAllowed(true);
           return state.visibleMessageServer(true, res.error);
         }
       } else if (state_aggregation.type_aggretion === 'check') {

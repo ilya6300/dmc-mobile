@@ -1,4 +1,4 @@
-import {View, Text, StyleSheet} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import React from 'react';
 import async_state from '../service/state/async_state';
 import {ListPrinters} from './ListPrinters';
