@@ -16,6 +16,7 @@ import {observer} from 'mobx-react-lite';
 import {BackHandlerComponent} from '../UI/BackHandlerComponent';
 import {ListChecAgrDm} from './ListChecAgrDm';
 import audio_state from '../service/state/audio_state';
+import PublicCss from '../../style/PublicCss';
 
 export const AggregationCheck = ({
   setHeaderVisible,
@@ -53,26 +54,28 @@ export const AggregationCheck = ({
   const [dubleAgregate, setDubleAgregate] = useState(agrCode);
 
   const checkDM = async dm_id => {
-    if (dm_id === dubleAgregate) {
+    if (dm_id.dm === dubleAgregate) {
       return;
     }
-    if (state_aggregation.aggregationCollection.aggr_gtin === dm_id) {
+    if (state_aggregation.aggregationCollection.aggr_gtin === dm_id.dm) {
       return;
     }
-    setValueDM(dm_id);
+    setValueDM(dm_id.dm);
     if (
-      state_aggregation.aggregationCollection.group.find(dm => dm.dm === dm_id)
+      state_aggregation.aggregationCollection.group.find(
+        dm => dm.dm === dm_id.dm,
+      )
     ) {
       const dmID = state_aggregation.aggregationCollection.group.find(
-        dm => dm.dm === dm_id,
+        dm => dm.dm === dm_id.dm,
       );
       // КМ есть в списке агрегата
       if (!dmID.check) {
-        setDuble(dm_id);
+        setDuble(dm_id.dm);
         state_aggregation.editDMGroup(dmID);
-        scanSeccess(`КМ ${dm_id} проверен`);
+        scanSeccess(`КМ ${dm_id.dm} проверен`);
       } else if (dmID.check) {
-        return scanError(`КМ ${dm_id} уже отсканирован ранее`);
+        return scanError(`КМ ${dm_id.dm} уже отсканирован ранее`);
       }
     } else {
       if (
@@ -91,6 +94,14 @@ export const AggregationCheck = ({
     return (
       <View style={styles.containerAgregateInfo}>
         <BackHandlerComponent />
+        <ProgressBarSeccess
+          counter={state_aggregation.aggregationCollection.group.length}
+          size={state_aggregation.aggregationCollection.size}>
+          <MyText style={styles.agregateText}>
+            Проверено {state_aggregation.aggregation_counter} / из{' '}
+            {state_aggregation.aggregationCollection.group.length}
+          </MyText>
+        </ProgressBarSeccess>
         <MyText style={{color: clsMsg}}>{message}</MyText>
         <ListChecAgrDm height={state.hDisplay * 0.65} />
       </View>
@@ -99,7 +110,7 @@ export const AggregationCheck = ({
 
   if (!discrepancyFinished) {
     return (
-      <View>
+      <View style={PublicCss.styles.containerAgregation}>
         <View style={styles.buttonContainerSerialization}>
           <Button title="   Выйти   " onPress={closedFinishedModal} />
           <Text style={{color: !async_state.black_theme ? 'black' : 'white'}}>
@@ -107,14 +118,7 @@ export const AggregationCheck = ({
             Задание
             {state_aggregation.aggregationCollection.task}
           </Text>
-          <ProgressBarSeccess
-            counter={state_aggregation.aggregationCollection.group.length}
-            size={state_aggregation.aggregationCollection.size}>
-            <MyText style={styles.agregateText}>
-              Проверено {state_aggregation.aggregation_counter} / из{' '}
-              {state_aggregation.aggregationCollection.group.length}
-            </MyText>
-          </ProgressBarSeccess>
+
           {async_state.scan_camera ? (
             state.loadingPage ? (
               <QRScan scanFunc={checkDM}>
@@ -144,5 +148,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-around',
   },
-  containerAgregation: {},
+  containerAgregateInfo: {
+    height: '100%',
+  },
 });

@@ -6,7 +6,7 @@ class PublicCss {
   styles = StyleSheet.create({
     modalContainer: {
       flex: 1,
-      width: '100%',
+      width: state.wDisplay,
       alignItems: 'center',
       justifyContent: 'center',
       gap: 50,
@@ -22,12 +22,13 @@ class PublicCss {
       justifyContent: 'space-between',
     },
     containerAgregation: {
-      width: '100%',
-      height: '100%',
+      flex: 1,
       width: state.wDisplay,
-      padding: 15,
+      padding: 10,
       // alignItems: 'center',
+      justifyContent: 'center',
       gap: 10,
+      top: 30,
     },
     modalContainerTop: {
       position: 'absolute',
@@ -48,6 +49,9 @@ class PublicCss {
       gap: 5,
       // justifyContent: 'flex-start',
       // alignItems: 'flex-start',
+    },
+    hd7: {
+      height: state.hDisplay * 0.7,
     },
   });
 }

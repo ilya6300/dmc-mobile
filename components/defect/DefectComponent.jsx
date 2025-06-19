@@ -45,7 +45,7 @@ export const DefectComponent = () => {
   };
 
   const defectedAggr = async (obj_dm, obj_aggr, boolean) => {
-    const listDM = await apiRequest.getAggregateList(dmValue.dm);
+    // const listDM = await apiRequest.getAggregateList(dmValue.dm);
     try {
       await state_debug.addRowDebugAction(
         `Начат процесс разогрегирования ${encodeURIComponent(
@@ -104,6 +104,19 @@ export const DefectComponent = () => {
           ``,
           tasksGreen,
         );
+      } else {
+        await apiRequest.upDateAggregationID(
+          dmValue.dm,
+          {
+            parent_id: null,
+          },
+          'defect',
+        );
+        await state_debug.addRowDebugAction(
+          `Изъятие ${encodeURIComponent(dmValue.dm)}.`,
+          ``,
+          tasksGreen,
+        );
       }
       setAggrDefected(false);
     } catch (e) {
@@ -154,27 +167,32 @@ export const DefectComponent = () => {
 
   const scanDefected = async dm_id => {
     try {
-      let res = await apiRequest.dmInfo(dm_id);
+      let res = await apiRequest.dmInfo(dm_id.dm);
       if (JSON.stringify(res) !== '{}' && res !== undefined) {
         if (res.status === 50) {
           return state.visibleMessageServer(true, 'Уже отбракован');
         }
         setDmFull(res);
-        setDmValue({...dmValue, dm: dm_id, type: 'dm', parent: res.aggregate});
+        setDmValue({
+          ...dmValue,
+          dm: dm_id.dm,
+          type: 'dm',
+          parent: res.aggregate,
+        });
         if (res.aggregate === null) {
           setDmDefected(true);
         } else {
           setQuery(true);
         }
       } else {
-        resAggr = await apiRequest.getAggregationID(dm_id);
+        resAggr = await apiRequest.getAggregationID(dm_id.dm);
         if (resAggr) {
           if (resAggr.status === 50) {
             return state.visibleMessageServer(true, 'Уже отбракован');
           }
           setDmValue({
             ...dmValue,
-            dm: dm_id,
+            dm: dm_id.dm,
             type: 'aggr',
             parent: resAggr.parent_id,
           });

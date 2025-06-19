@@ -17,6 +17,8 @@ export const BroadcastReceiverScaner = props => {
     try {
       let dm_id;
       let dm_id_fnc1;
+      const tail = String(value.match(/.*/));
+      console.log(tail);
       state.setParameters('dm', value);
       const fnc1 = String(value).match(/^./);
       if (
@@ -36,7 +38,7 @@ export const BroadcastReceiverScaner = props => {
       if (dm_id.length === 20 && liderZeros !== null) {
         dm_id = dm_id.replace(/^00/, '');
       }
-      props.scanFunc(dm_id);
+      props.scanFunc({dm: dm_id, tail: tail});
     } catch (e) {
       console.error(e);
     }

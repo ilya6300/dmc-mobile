@@ -23,14 +23,17 @@ export const QueryTaskAgregation = observer(
     const yesAggr = async () => {
       try {
         if (autoFlag) {
-          await state_aggregation.createListAgrehate(autoScanBuffer);
-          await state_aggregation.addDMGroup({
-            dm: autoScanBuffer,
-            check: true,
-          });
+          await state_aggregation.createListAgrehate(autoScanBuffer.dm);
+          await state_aggregation.addDMGroup(
+            {
+              dm: autoScanBuffer.dm,
+              check: true,
+            },
+            autoScanBuffer.tail,
+          );
         }
       } catch (e) {
-        console.error('xxxxxxxxxxxxxx', e);
+        console.error('QueryTaskAgregation', e);
       }
 
       setAutoFlag(false);

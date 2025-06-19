@@ -22,6 +22,7 @@ class State {
   pingBorder = '#6c6c6ce6';
   dm = '';
   licensing = true;
+  appActive = true;
 
   server_msg_modal = false;
   server_message = '';

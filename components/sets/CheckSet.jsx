@@ -1,4 +1,4 @@
-import {View,  Button} from 'react-native';
+import {View, Button} from 'react-native';
 import React, {useState} from 'react';
 import {SetsInfo} from './SetInfo';
 import {ModalPrinting} from '../agregation/ModalPrinting';
@@ -11,6 +11,7 @@ import PublicCss from '../../style/PublicCss';
 import {observer} from 'mobx-react-lite';
 import audio_state from '../service/state/audio_state';
 import {error, tasksGreen} from '../../style/var_style';
+import async_state from '../service/state/async_state';
 
 export const CheckSet = observer(({setCheckSet}) => {
   const [message, setMessage] = useState('');
@@ -30,19 +31,19 @@ export const CheckSet = observer(({setCheckSet}) => {
 
   const scanFunc = async dm_id => {
     try {
-      console.log(dm_id);
+      console.log(dm_id.dm);
       const dmID = state_aggregation.aggregationCollection.group.find(
-        dm => dm.dm === dm_id,
+        dm => dm.dm === dm_id.dm,
       );
       if (dmID) {
         if (!dmID.check) {
           await state_sets.addCheakGroup(dmID);
           scanSeccess('Проверен');
         } else {
-          return scanError(`КМ ${dm_id} уже был проверен`);
+          return scanError(`КМ ${dm_id.dm} уже был проверен`);
         }
       } else {
-        return scanError(`КМ ${dm_id} не принадлежит текущему набору`);
+        return scanError(`КМ ${dm_id.dm} не принадлежит текущему набору`);
       }
     } catch (e) {
       console.error(e);
@@ -61,8 +62,7 @@ export const CheckSet = observer(({setCheckSet}) => {
 
         {!state_aggregation.modal_printer_flag ? (
           <>
-            {state_aggregation.scan_camera &&
-            !state_aggregation.modal_printer_flag ? (
+            {async_state.scan_camera ? (
               <>
                 <QRScan scanFunc={scanFunc}>
                   <SetsInfo message={message} clsMsg={clsMsg} />
@@ -70,14 +70,8 @@ export const CheckSet = observer(({setCheckSet}) => {
               </>
             ) : (
               <>
-                {!state_aggregation.modal_printer_flag ? (
-                  <>
-                    <BroadcastReceiverScaner scanFunc={scanFunc} />
-                    <SetsInfo message={message} clsMsg={clsMsg} />
-                  </>
-                ) : (
-                  <></>
-                )}
+                <BroadcastReceiverScaner scanFunc={scanFunc} />
+                <SetsInfo message={message} clsMsg={clsMsg} />
               </>
             )}
           </>

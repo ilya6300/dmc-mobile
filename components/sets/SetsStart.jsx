@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {StyleSheet,  View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import async_state from '../service/state/async_state';
 import state_sets from '../service/state/state_sets';
 import {observer} from 'mobx-react-lite';
@@ -12,6 +12,7 @@ import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
 import state from '../service/state/state';
 import state_aggregation from '../service/state/state_aggregation';
 import {CheckSet} from './CheckSet';
+import PublicCss from '../../style/PublicCss';
 
 export const SetsStart = observer(({setHeaderVisible, setLocation}) => {
   const [newSet, setNewSet] = useState(false);
@@ -36,21 +37,24 @@ export const SetsStart = observer(({setHeaderVisible, setLocation}) => {
   };
   const scanFunc = async dm_id => {
     try {
-      const res = await apiRequest.getAggregationID(dm_id);
+      const res = await apiRequest.getAggregationID(dm_id.dm);
       if (res) {
         const taskRes = await apiRequest.getTask(res.taskid);
         if (taskRes && taskRes.product.type === 'BUNDLE') {
           await state_sets.assemblyStructure(taskRes);
-          await state_sets.assemblyGroup(dm_id);
+          await state_sets.assemblyGroup(dm_id.dm);
           setCheckSet(true);
         } else {
           return state.visibleMessageServer(
             true,
-            `${dm_id} не является набором`,
+            `${dm_id.dm} не является набором`,
           );
         }
       } else {
-        return state.visibleMessageServer(true, `Набор ${dm_id} не нйден в БД`);
+        return state.visibleMessageServer(
+          true,
+          `Набор ${dm_id.dm} не нйден в БД`,
+        );
       }
     } catch (e) {
       console.error(e);
@@ -59,17 +63,21 @@ export const SetsStart = observer(({setHeaderVisible, setLocation}) => {
 
   if (!newSet && !checkSet) {
     return (
-      <View style={styles.containerAgregation}>
+      <View style={PublicCss.styles.containerAgregation}>
         {state_sets.type_sets === 'new' ? (
           <ListSets assemblySet={assemblySet} />
-        ) : state_aggregation.scan_camera ? (
-          <QRScan scanFunc={scanFunc}>
-            <GrayInfo text="Отсканируйте код набора, чтобы проверить его состав" />
-          </QRScan>
         ) : (
           <>
-            <BroadcastReceiverScaner scanFunc={scanFunc} />
-            <GrayInfo text="Отсканируйте код набора, чтобы проверить его состав" />
+            {async_state.scan_camera ? (
+              <QRScan scanFunc={scanFunc}>
+                <GrayInfo text="Отсканируйте код набора, чтобы проверить его состав" />
+              </QRScan>
+            ) : (
+              <>
+                <BroadcastReceiverScaner scanFunc={scanFunc} />
+                <GrayInfo text="Отсканируйте код набора, чтобы проверить его состав" />
+              </>
+            )}
           </>
         )}
       </View>

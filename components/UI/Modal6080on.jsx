@@ -6,7 +6,7 @@ import {error, tasksGreen} from '../../style/var_style';
 const Modal6080on = props => {
   return (
     <View style={styles.modalContainer}>
-      <GrayInfo text="Вы пытаетесь добавить в агрегат код, который уже имеет статус нанесён или ыыедён в оборот" />
+      <GrayInfo text="Вы пытаетесь добавить в агрегат код, который уже имеет статус нанесён или введён в оборот" />
       <View style={styles.btnContainer}>
         <Button title="Добавить" color={tasksGreen} onPress={props.ok} />
         <Button title=" Отмена " color={error} onPress={props.cancel} />

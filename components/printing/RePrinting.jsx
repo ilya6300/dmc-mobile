@@ -50,7 +50,7 @@ const RePrinting = observer(() => {
   const scanDM = async dm_id => {
     try {
       state_aggregation.resetStructurListAggr();
-      const resDm = await defineDM(dm_id);
+      const resDm = await defineDM(dm_id.dm);
       const task_dimensions = await apiRequest.getTask(resDm.dm.taskid);
       if (task_dimensions === undefined) {
         return state.visibleMessageServer(
@@ -67,8 +67,15 @@ const RePrinting = observer(() => {
           });
         }
       }
+      if (state_aggregation.structure_list_aggregation.length === 0) {
+        return state.visibleMessageServer(
+          true,
+          'В рамках задания отсутвует отсканированный уровень агрегации, проверьте задание',
+        );
+      }
       setDefineVisible(true);
     } catch (e) {
+      state_debug.addRowDebugAction(`Cбор структуры упаковок`, `${e}`, error);
       console.error(e);
     }
   };

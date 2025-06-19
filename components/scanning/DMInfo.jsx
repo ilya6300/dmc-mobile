@@ -22,7 +22,7 @@ const DMInfo = () => {
   const [aggregateFlag, setAggregateFlag] = useState(false);
 
   const requestDm = async dm_id => {
-    const dm = await apiRequest.dmInfo(dm_id);
+    const dm = await apiRequest.dmInfo(dm_id.dm);
     const barcode = {
       type: '',
       code: '',
@@ -81,7 +81,7 @@ const DMInfo = () => {
         }
       } catch (e) {
       } finally {
-        setMessgae(dm_id);
+        setMessgae(dm_id.dm);
         setDMFlag(true);
         setResult(barcode);
         setModalInfo(true);
@@ -104,19 +104,19 @@ const DMInfo = () => {
           status_dm: '',
           crpt_status: undefined,
         };
-        const aggregatInfo = await apiRequest.getAggregationID(dm_id);
+        const aggregatInfo = await apiRequest.getAggregationID(dm_id.dm);
         const aggregate = await state_aggregation.createListAgrehate(
-          dm_id,
+          dm_id.dm,
           true,
         );
         if (aggregatInfo === undefined) {
           return state.visibleMessageServer(
             true,
-            `КМ "${dm_id}" - отсутствует в базе!`,
+            `КМ "${dm_id.dm}" - отсутствует в базе!`,
           );
         }
         if (aggregate !== null) {
-          barcode.code = dm_id;
+          barcode.code = dm_id.dm;
           const _dm_status_task = state_status.status_dm.find(
             s => aggregatInfo.status === s.status,
           );
@@ -137,15 +137,15 @@ const DMInfo = () => {
           setAggregateFlag(true);
           return setModalInfo(true);
         } else {
-          setMessgae(dm_id);
+          setMessgae(dm_id.dm);
           const gs = //;
-          const datamatrix = gs.test(dm_id);
+          const datamatrix = gs.test(dm_id.dm);
           if (!datamatrix) {
             return;
           }
           return state.visibleMessageServer(
             true,
-            `КМ "${dm_id}" - отсутствует в базе!`,
+            `КМ "${dm_id.dm}" - отсутствует в базе!`,
           );
         }
       } catch (e) {

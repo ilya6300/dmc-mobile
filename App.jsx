@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useRef} from 'react';
 import DMInfo from './components/scanning/DMInfo';
 import {Setting} from './components/setting/Setting';
 import {ConteinerApp} from './components/ConteinerApp';
@@ -7,7 +7,7 @@ import Tasks from './components/tasks/Tasks';
 import async_state from './components/service/state/async_state';
 import {AgregationStart} from './components/agregation/AgregationStart';
 import state from './components/service/state/state';
-import {Image, StyleSheet, View} from 'react-native';
+import {AppState, Image, StyleSheet, View} from 'react-native';
 import logo_load from './android/app/src/icons/logo.jpg';
 import RePrinting from './components/printing/RePrinting';
 import state_aggregation from './components/service/state/state_aggregation';
@@ -36,6 +36,8 @@ const App = observer(() => {
   const [printing, setPrinting] = useState(false);
   const [debug, setDebug] = useState(false);
 
+  const appState = useRef(AppState.currentState);
+
   const getStartPage = async () => {
     try {
       state_funcional.getStartPageList();
@@ -51,6 +53,28 @@ const App = observer(() => {
       console.error(e);
     }
   };
+
+  useEffect(() => {
+    try {
+      const subscription = AppState.addEventListener('change', nextAppState => {
+        if (
+          appState.current.match(/inactive|background/) &&
+          nextAppState === 'active'
+        ) {
+          state.setParameters('appActive', true);
+        } else {
+          state.setParameters('appActive', false);
+        }
+        appState.current = nextAppState;
+      });
+
+      return () => {
+        subscription.remove();
+      };
+    } catch (e) {
+      console.error('AppState');
+    }
+  }, []);
 
   useEffect(() => {
     getStore();

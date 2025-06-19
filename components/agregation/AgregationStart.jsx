@@ -25,21 +25,24 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
   const openAgregation = async dm_id => {
     try {
       let _dm_id;
-      if (_dm_id === dm_id) {
+      if (_dm_id === dm_id.dm) {
         return;
       }
-      _dm_id = dm_id;
+      _dm_id = dm_id.dm;
       setTimeout(() => {
         _dm_id = '';
       }, 1500);
-      const res = await state_aggregation.createListAgrehate(dm_id);
+      const res = await state_aggregation.createListAgrehate(
+        dm_id.dm,
+        dm_id.tail,
+      );
       if (state.server_status !== 200) {
         return;
       }
       if (res === null) {
         return;
       }
-      setAgrCode(dm_id);
+      setAgrCode(dm_id.dm);
       setAgregationPatch(false);
       setAgregationNew(false);
       setAgregationCheck(false);
@@ -48,28 +51,28 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
       if (state_aggregation.aggr_dm_status === false) {
         return state.setScanAllowed(false);
       } else if (state_aggregation.type_aggretion === 'new') {
-        const res = await checkDm.checkAggregation(dm_id, true);
+        const res = await checkDm.checkAggregation(dm_id.dm, false);
         if (!res.isError) {
           setAgregationNew(true);
         } else {
           return state.visibleMessageServer(true, res.error);
         }
       } else if (state_aggregation.type_aggretion === 'patch') {
-        const res = await checkDm.checkAggregation(dm_id, true);
+        const res = await checkDm.checkAggregation(dm_id.dm, true);
         if (!res.isError) {
           setAgregationPatch(true);
         } else {
           return state.visibleMessageServer(true, res.error);
         }
       } else if (state_aggregation.type_aggretion === 'speed') {
-        const res = await checkDm.checkAggregation(dm_id, true);
+        const res = await checkDm.checkAggregation(dm_id.dm, true);
         if (!res.isError) {
           return setAgregationSpeed(true);
         } else {
           return state.visibleMessageServer(true, res.error);
         }
       } else if (state_aggregation.type_aggretion === 'check') {
-        const check = await apiRequest.getAggregationID(dm_id);
+        const check = await apiRequest.getAggregationID(dm_id.dm);
         if (JSON.stringify(check) !== '{}' && check !== undefined) {
           setAgregationCheck(true);
         }

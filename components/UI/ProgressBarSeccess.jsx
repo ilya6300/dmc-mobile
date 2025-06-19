@@ -6,11 +6,26 @@ import {observer} from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
 
 export const ProgressBarSeccess = observer(props => {
+  console.log(
+    'aggregationCollection.group',
+    state_aggregation.aggregationCollection.group,
+  );
   const calcUnits = () => {
-    const unitCollection = state_aggregation.aggregationCollection.group.filter(
-      dm => !dm.check || dm.new,
-    );
-    return unitCollection.length;
+    if (state_aggregation.type_aggretion !== 'check') {
+      const unitCollection =
+        state_aggregation.aggregationCollection.group.filter(
+          dm => !dm.check || dm.new,
+        );
+      console.log('unitCollection', unitCollection);
+      return unitCollection.length;
+    } else {
+      const unitCollection =
+        state_aggregation.aggregationCollection.group.filter(
+          dm => dm.check,
+        );
+      console.log('unitCollection', unitCollection);
+      return unitCollection.length;
+    }
   };
 
   return (
@@ -34,13 +49,10 @@ export const ProgressBarSeccess = observer(props => {
             !async_state.mode_scan_unit ||
             (async_state.mode_scan_unit &&
               state_aggregation.type_aggretion !== 'patch' &&
-              state_aggregation.type_aggretion !== 'speed')
-              ? (100 / props.size) *
-                  props.counter +
-                '%'
-              : (100 / props.size) *
-                  calcUnits() +
-                '%',
+              state_aggregation.type_aggretion !== 'speed' &&
+              state_aggregation.type_aggretion !== 'check')
+              ? (100 / props.size) * props.counter + '%'
+              : (100 / props.size) * calcUnits() + '%',
           height: '100%',
           backgroundColor: tasksGreen,
           color: 'white',

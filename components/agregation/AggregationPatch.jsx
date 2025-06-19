@@ -177,6 +177,18 @@ export const AggregationPatch = observer(
       return (
         <View style={styles.containerAgregateInfo}>
           <BackHandlerComponent />
+          <ProgressBarSeccess
+            counter={state_aggregation.aggregation_counter}
+            size={state_aggregation.aggregationCollection.size}>
+            <MyText style={styles.agregateText}>
+              Проверено{' '}
+              {!async_state.mode_scan_unit
+                ? state_aggregation.aggregation_counter
+                : state_aggregation.aggregationCollection.group.length -
+                  calcMinusUnit()}{' '}
+              / из {state_aggregation.aggregationCollection.size}
+            </MyText>
+          </ProgressBarSeccess>
           <MyText style={{color: clsMsg}}>{message}</MyText>
           <ListChecAgrDm height={state.hDisplay * 0.5} />
         </View>
@@ -204,34 +216,34 @@ export const AggregationPatch = observer(
     };
 
     const checkDM = async dm_id => {
-      const startTime = new Date();
+      // const startTime = new Date();
       try {
-        if (dm_id === dubleAgregate) {
+        if (dm_id.dm === dubleAgregate) {
           return;
         }
-        if (state_aggregation.aggregationCollection.aggr_gtin === dm_id) {
+        if (state_aggregation.aggregationCollection.aggr_gtin === dm_id.dm) {
           return;
         }
-        setValueDM(dm_id);
+        setValueDM(dm_id.dm);
         if (
           state_aggregation.aggregationCollection.group.find(
-            dm => dm.dm === dm_id,
+            dm => dm.dm === dm_id.dm,
           )
         ) {
           const dmID = state_aggregation.aggregationCollection.group.find(
-            dm => dm.dm === dm_id,
+            dm => dm.dm === dm_id.dm,
           );
           // КМ есть в списке агрегата
           if (!dmID.check) {
-            setDuble(dm_id);
+            setDuble(dm_id.dm);
             state_aggregation.editDMGroup(dmID);
             if (!async_state.mode_scan_unit) {
-              scanSeccess(`КМ ${dm_id} проверен`);
+              scanSeccess(`КМ ${dm_id.dm} проверен`);
             } else {
-              scanSeccess(`КМ ${dm_id} помечен на изъятие`);
+              scanSeccess(`КМ ${dm_id.dm} помечен на изъятие`);
             }
           } else if (dmID.check) {
-            return scanError(`КМ ${dm_id} уже отсканирован ранее`);
+            return scanError(`КМ ${dm_id.dm} уже отсканирован ранее`);
           }
         } else {
           if (
@@ -248,19 +260,21 @@ export const AggregationPatch = observer(
           ) {
             return scanError('Текущий агрегат полон, добавить невозможно');
           } else {
-            await checkNewDM(dm_id);
+            await checkNewDM(dm_id.dm);
           }
         }
       } catch (e) {
         console.error(e);
-      } finally {
       }
     };
     const responsHandler = async (res, dm_id) => {
       if (!res.isError) {
         setMessage();
         scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-        state_aggregation.addDMGroup({dm: dm_id, check: true, new: true});
+        state_aggregation.addDMGroup(
+          {dm: dm_id, check: true, new: true},
+          dm_id.tail,
+        );
         state.setScanAllowed(true);
         state.setParameters('modal_60_80', false);
       } else {
@@ -269,13 +283,16 @@ export const AggregationPatch = observer(
     };
 
     const checkNewDM = async dm_id => {
-      const res = await checkDm.checkAggregation(dm_id);
+      const res = await checkDm.checkAggregation(dm_id, true);
       await responsHandler(res, dm_id);
     };
 
     const moda6080Ok = async () => {
       scanSeccess(`КМ ${valueDM} добавлен в агрегат`);
-      state_aggregation.addDMGroup({dm: valueDM, check: true, new: true});
+      state_aggregation.addDMGroup(
+        {dm: valueDM, check: true, new: true},
+        dm_id.tail,
+      );
       state.setScanAllowed(true);
       state.setParameters('modal_60_80', false);
     };
@@ -434,18 +451,6 @@ export const AggregationPatch = observer(
             Задание
             {state_aggregation.aggregationCollection.task}
           </Text>
-          <ProgressBarSeccess
-            counter={state_aggregation.aggregation_counter}
-            size={state_aggregation.aggregationCollection.size}>
-            <MyText style={styles.agregateText}>
-              Проверено{' '}
-              {!async_state.mode_scan_unit
-                ? state_aggregation.aggregation_counter
-                : state_aggregation.aggregationCollection.group.length -
-                  calcMinusUnit()}{' '}
-              / из {state_aggregation.aggregationCollection.size}
-            </MyText>
-          </ProgressBarSeccess>
 
           {async_state.scan_camera && !state_aggregation.modal_printer_flag ? (
             <>
@@ -505,5 +510,10 @@ const styles = StyleSheet.create({
   },
   infoText: {
     fontSize: 20,
+  },
+  containerAgregateInfo: {
+    height: '100%',
+    width: '100%',
+    gap: 15,
   },
 });

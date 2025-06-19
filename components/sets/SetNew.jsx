@@ -1,5 +1,5 @@
-import {View,  Button} from 'react-native';
-import React, { useLayoutEffect, useState} from 'react';
+import {View, Button} from 'react-native';
+import React, {useLayoutEffect, useState} from 'react';
 import {MyText} from '../UI/MyText';
 import PublicCss from '../../style/PublicCss';
 import state_sets from '../service/state/state_sets';
@@ -15,7 +15,7 @@ import audio_state from '../service/state/audio_state';
 import state_aggregation from '../service/state/state_aggregation';
 import {ModalPrinting} from '../agregation/ModalPrinting';
 import {SetsInfo} from './SetInfo';
-import { hideNavigationBar } from 'react-native-navigation-bar-color';
+import {hideNavigationBar} from 'react-native-navigation-bar-color';
 
 const SetNew = observer(({setNewSet}) => {
   const [message, setMessage] = useState('');
@@ -100,7 +100,7 @@ const SetNew = observer(({setNewSet}) => {
   const checkDM = async dm_id => {
     if (!state.scan_allowed || state_aggregation.modal_printer_flag) return;
     try {
-      const result = await checkDmSet(dm_id);
+      const result = await checkDmSet(dm_id.dm);
       if (!result.isError) {
         const res = state_sets.addCountSet(result);
         if (res) {
@@ -110,7 +110,7 @@ const SetNew = observer(({setNewSet}) => {
               true,
             );
           }
-          setMessage(`КМ ${dm_id} успешно добавлен в набор`);
+          setMessage(`КМ ${dm_id.dm} успешно добавлен в набор`);
           setClsMsg(tasksGreen);
         } else {
           nextAggregationFunc();
@@ -133,7 +133,7 @@ const SetNew = observer(({setNewSet}) => {
   };
 
   const completePrinting = aggr_id => {
-    if (aggr_id !== state_aggregation.aggregationCollection.aggr_dm) {
+    if (aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm) {
       return state.visibleMessageServer(
         true,
         'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего набора. Если КМ не распечатан или потерян, распечатайте повторно',
@@ -155,8 +155,7 @@ const SetNew = observer(({setNewSet}) => {
 
       {!state_aggregation.modal_printer_flag ? (
         <>
-          {state_aggregation.scan_camera &&
-          !state_aggregation.modal_printer_flag ? (
+          {async_state.scan_camera ? (
             <>
               <QRScan scanFunc={checkDM}>
                 <MyText>
@@ -167,11 +166,8 @@ const SetNew = observer(({setNewSet}) => {
             </>
           ) : (
             <>
-              {!state_aggregation.modal_printer_flag ? (
-                <BroadcastReceiverScaner scanFunc={checkDM} />
-              ) : (
-                <></>
-              )}
+              <BroadcastReceiverScaner scanFunc={checkDM} />
+
               <MyText>
                 Набор будет собран автоматически, после полной сборки
               </MyText>

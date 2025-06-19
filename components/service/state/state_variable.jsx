@@ -130,52 +130,35 @@ class stateVariable {
       //   {dm: '0103665585002299215<bcS(;p2HCui93dGVz05150578'},
       //   {dm: '0103665585002299215<bcS(;p2HCui93dGVz310378'},
       // ];
-      const getWeight = async () => {
-        let weight = 0;
-        state_aggregation.aggregationCollection.group.forEach(dm => {
-          const tail = String(dm.dm.match(/93.*310\d{7}$/));
-          if (tail !== 'null') {
-            const weight_dm_virgule = String(tail.match(/\d{7}$/));
-            const weight_dm = String(weight_dm_virgule.match(/\d{6}$/));
-            const virgule = String(weight_dm_virgule.match(/^\d/));
-            const integer = weight_dm.slice(-virgule);
-            const fractional = weight_dm.slice(0, 6 - virgule);
-            const weight_unit = Number(integer + '.' + fractional);
-            weight = weight + weight_unit;
-          }
-        });
-        return String(weight).slice(0, 7);
-      };
-      // Вес 3103
-      const getWeight3103 = async () => {
-        state_aggregation.aggregationCollection.group.forEach(dm => {
-          const tail = String(dm.dm.match(/3103\d*$/));
-          const tailReplace = String(tail.replace(/^3103/g, ''));
-          let lengthWeight;
-          if (tailReplace !== null) {
-            lengthWeight = tailReplace.padStart(6, '0');
-          } else {
-            lengthWeight = '';
-          }
 
-          return lengthWeight;
-        });
+      // const getWeight = async () => {
+      //   let weight = 0;
+      //   state_aggregation.aggregationCollection.group.forEach(dm => {
+      //     const tail = String(dm.dm.match(/93.*310\d{7}$/));
+      //     if (tail !== 'null') {
+      //       const weight_dm_virgule = String(tail.match(/\d{7}$/));
+      //       const weight_dm = String(weight_dm_virgule.match(/\d{6}$/));
+      //       const virgule = String(weight_dm_virgule.match(/^\d/));
+      //       const integer = weight_dm.slice(-virgule);
+      //       const fractional = weight_dm.slice(0, 6 - virgule);
+      //       const weight_unit = Number(integer + '.' + fractional);
+      //       weight = weight + weight_unit;
+      //     }
+      //   });
+      //   return String(weight).slice(0, 7);
+      // };
+      // Вес 3103
+      const getWeightLiderZero = async len => {
+        lengthWeight = String(Number(state_aggregation.weight) * 1000).padStart(
+          len,
+          '0',
+        );
+        return lengthWeight;
       };
       // Вес в граммах
       const getWeightGramm = async () => {
-        let weight = 0;
-        state_aggregation.aggregationCollection.group.forEach(dm => {
-          const tail = String(dm.dm.match(/93.*310\d{7}$/));
-          if (tail !== 'null') {
-            const weight_dm_virgule = String(tail.match(/\d{7}$/));
-            const weight_dm = String(weight_dm_virgule.match(/\d{6}$/));
-            const virgule = String(weight_dm_virgule.match(/^\d/));
-            const zero = ''.padEnd(virgule, '0');
-            const weight_gramm = weight_dm + zero;
-            weight = weight + Number(weight_gramm);
-          }
-        });
-        return weight;
+        const gramm = Number(state_aggregation.weight) * 1000;
+        return gramm;
       };
       // EAN 13
       const generatorEAN13 = async () => {
@@ -476,7 +459,7 @@ class stateVariable {
 
       // weight
       if (this.checkLifeVariable('weight')) {
-        this.checkVariable('weight', await getWeight());
+        this.checkVariable('weight', state_aggregation.weight);
       }
 
       //gramm
@@ -520,7 +503,17 @@ class stateVariable {
 
       // weight_3103
       if (this.checkLifeVariable('weight_3103')) {
-        this.checkVariable('weight_3103', await getWeight3103());
+        this.checkVariable('weight_3103', await getWeightLiderZero(6));
+      }
+
+      // weight_04
+      if (this.checkLifeVariable('weight_04')) {
+        this.checkVariable('weight_04', await getWeightLiderZero(4));
+      }
+
+      // weight_05
+      if (this.checkLifeVariable('weight_05')) {
+        this.checkVariable('weight_05', await getWeightLiderZero(5));
       }
 
       // ean13barcode

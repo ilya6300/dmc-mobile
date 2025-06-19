@@ -18,15 +18,15 @@ export const TaskStart = ({
   dmHistory,
 }) => {
   const beginAutoSerialization = async dm_id => {
-    let temp_history = dm_id;
+    let temp_history = dm_id.dm;
     try {
       if (!state.scan_allowed) {
         return;
       }
       state.setScanAllowed(false);
-      const dm = await apiRequest.dmInfo(dm_id);
+      const dm = await apiRequest.dmInfo(dm_id.dm);
       setAutoScanBuffer(dm_id);
-      setDmHistory(dm_id);
+      setDmHistory(dm_id.dm);
       if (state.server_status !== 200) {
         state.setScanAllowed(true);
         return;
@@ -34,13 +34,13 @@ export const TaskStart = ({
         state.setScanAllowed(true);
         return state.visibleMessageServer(
           true,
-          `КМ "${dm_id}" - отсутствует в базе!`,
+          `КМ "${dm_id.dm}" - отсутствует в базе!`,
         );
       } else if (dm.status >= 30) {
         state.setScanAllowed(true);
         return state.visibleMessageServer(
           true,
-          `КМ "${dm_id}" уже сериализован`,
+          `КМ "${dm_id.dm}" уже сериализован`,
         );
       } else {
         const task = await apiRequest.getTask(dm.taskid);

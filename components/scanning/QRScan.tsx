@@ -12,8 +12,9 @@ import {ScanBtn} from '../UI/ScanBtn';
 import async_state from '../service/state/async_state';
 import state from '../service/state/state';
 import rebootCamIcon from '../images/icon_reboot_cam.png';
+import {observer} from 'mobx-react-lite';
 
-const QRScan = props => {
+const QRScan = observer(props => {
   const [history, setHistory] = useState('');
   const [snapActive, setSnapActive] = useState(false);
   const [scanFrame, setScanFrame] = useState<CodeScannerFrame>({
@@ -26,7 +27,9 @@ const QRScan = props => {
   const [reboot, setReboot] = useState(true);
   useEffect(() => {
     requestPermission();
-  }, [hasPermission]);
+  }, [
+    hasPermission
+  ]);
 
   const [codeCollections, setCodeCollections] = useState([]);
 
@@ -47,7 +50,10 @@ const QRScan = props => {
         }
         state.setParameters('dm', String(codes[0].value));
         setHistory(String(codes[0].value));
-        let dm_id;
+        let dm_id = codes[0].value;
+        console.log('codeScanner 1');
+        const tail = String(codes[0].value.match(/.*/));
+        console.log('codeScanner 2');
         if (String(codes[0].type) === 'data-matrix') {
           try {
             let dm_id_fnc1;
@@ -60,6 +66,7 @@ const QRScan = props => {
             } else {
               dm_id_fnc1 = String(codes[0].value);
             }
+            console.log('codeScanner 4');
             setScanBorder({
               x: codes[0].frame.x * (layoutCamDimesions.w / scanFrame.height),
               y: codes[0].frame.y * (layoutCamDimesions.h / scanFrame.width),
@@ -74,7 +81,9 @@ const QRScan = props => {
             if (!props.aggregat_check_print) {
               dm_id = dm_id_fnc1.replace(/(93.*)|(91.*)|(92.*)/g, '');
             }
+            console.log(dm_id);
             const liderZeros = String(dm_id.match(/^00/));
+            console.log('codeScanner 5');
             if (dm_id.length === 20 && liderZeros === null) {
               dm_id = dm_id.replace(/^00/, '');
             }
@@ -87,7 +96,8 @@ const QRScan = props => {
               setCodeCollections([...codeCollections, String(codes[0].value)]);
             }
 
-            props.scanFunc(dm_id);
+            props.scanFunc({dm: dm_id, tail: tail});
+            console.log('codeScanner 3', dm_id);
           } catch (e) {
             console.error(e);
           }
@@ -157,7 +167,7 @@ const QRScan = props => {
           style={styles.rebootCam}>
           <Image style={styles.rebootIcon} source={rebootCamIcon} />
         </Pressable>
-        {reboot ? (
+        {/* {state.appActive ? ( */}
           <>
             <View style={styles.cam}>
               {scanBorder.visible ? (
@@ -182,7 +192,7 @@ const QRScan = props => {
                 onLayout={e => camDimesions(e.nativeEvent.layout)}
                 style={styles.cam1}
                 device={device}
-                isActive={true}
+                isActive={state.appActive}
                 codeScanner={codeScanner}
               />
             </View>
@@ -197,13 +207,13 @@ const QRScan = props => {
               <></>
             )}
           </>
-        ) : (
-          <></>
-        )}
+        {/* // ) : (
+          // <></>
+        // )} */}
       </View>
     );
   }
-};
+});
 
 const styles = StyleSheet.create({
   cam: {
@@ -214,7 +224,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#b8b8b800',
   },
-  cam1: {width: '102%', flex: 1},
+  cam1: {width: '100%', flex: 1},
   modalContainerScanning: {
     flex: 1,
     alignItems: 'center',

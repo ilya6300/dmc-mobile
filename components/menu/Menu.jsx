@@ -4,6 +4,8 @@ import {blackBack, whiteBack} from '../../style/var_style';
 import state from '../service/state/state';
 import async_state from '../service/state/async_state';
 import {observer} from 'mobx-react-lite';
+import {MyText} from '../UI/MyText';
+import PublicCss from '../../style/PublicCss';
 
 export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
   const collectionMenu = async_state.dubug_mode
@@ -185,15 +187,17 @@ const styles = StyleSheet.create({
     zIndex: 99,
     paddingTop: 20,
     paddingLeft: 10,
-    gap: 18,
+    paddingRight: 20,
+    gap: 14,
     width: state.wDisplay,
     height: '101%',
-    position: 'absolute',
+    // position: 'absolute',
     top: 0,
     left: 0,
+    right: 15,
   },
   itemMenu: {
-    fontSize: 24,
+    fontSize: state.hDisplay * 0.046,
   },
   aggr_container: {
     gap: 18,

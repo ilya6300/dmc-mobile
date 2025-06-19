@@ -76,12 +76,27 @@ class checkDM {
           await this.updateResult(`Неподходящий уровень агрегата`);
           return this.result;
         }
-        if (
+        console.log(
+          ' ====>',
           this.result._dm.parent_id !== null &&
-          !this.checkPreaggr(this.result._dm) &&
-          patch &&
-          this.result._dm.parent_id !== ''
+            !this.checkPreaggr(this.result._dm) &&
+            this.result._dm.parent_id !== '',
+          this.result._dm,
+          this.result._dm.parent_id,
+          this.checkPreaggr(this.result._dm),
+          patch,
+        );
+        if (
+          (this.result._dm.parent_id !== null &&
+            this.checkPreaggr(this.result._dm) &&
+            patch &&
+            this.result._dm.parent_id !== '') ||
+          (this.result._dm.parent_id !== null &&
+            !this.checkPreaggr(this.result._dm) &&
+            !patch &&
+            this.result._dm.parent_id !== '')
         ) {
+          console.log('==patch==>');
           await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
           return this.result;
         }
@@ -142,7 +157,7 @@ class checkDM {
   };
 
   checkPreaggr = dm => {
-    if (/PREAGGR_/.test(dm.unit_id)) {
+    if (/PREAGGR_/.test(dm.unit_id) || /PREAGGR_/.test(dm.parent_id)) {
       return true;
     } else {
       return false;

@@ -36,6 +36,7 @@ export const Serialization = observer(
     const [closedModalFlag, setClosedModalFlag] = useState(false);
     const [arregationActive, setAggregationActive] = useState(false);
     const [loadingPage, setLoadingPage] = useState(false);
+    const [inWork, setInWork] = useState(false);
 
     useLayoutEffect(() => {
       state.setScanAllowed(true);
@@ -43,7 +44,12 @@ export const Serialization = observer(
       state_aggregation.resetaggregationCollection();
       state.readCounterVerification(task.count.verified, task.count.defects);
       setHeaderVisible(false);
-      apiRequest.updateTask(task.taskid, {status: 7});
+      if (task.status === 6) {
+        apiRequest.updateTask(task.taskid, {status: 7});
+      } else {
+        setInWork(true);
+      }
+
       state_aggregation.setTypeAggregation('serialization');
       hideNavigationBar();
       if (autoFlag) {
@@ -62,7 +68,9 @@ export const Serialization = observer(
       setSerialization(false);
       state_aggregation.setModalPrinterFlag(false);
       setHeaderVisible(true);
-      apiRequest.updateTask(task.taskid, {status: statusNumber});
+      if (!inWork) {
+        apiRequest.updateTask(task.taskid, {status: statusNumber});
+      }
     };
 
     const interruptTask = async () => {
@@ -93,10 +101,11 @@ export const Serialization = observer(
     let useDM = [];
 
     const serialization = async (dm_id, dubleCam) => {
+      console.log('dm_id', dm_id);
       try {
-        if (useDM.includes(dm_id)) {
+        if (useDM.includes(dm_id.dm)) {
           state.setScanAllowed(true);
-          return scanError(`КМ "${dm_id}" - уже отсканирован`);
+          return scanError(`КМ "${dm_id.dm}" - уже отсканирован`);
         }
         if (arregationActive) {
           if (
@@ -119,11 +128,16 @@ export const Serialization = observer(
         let dmScan = null;
         // Сценарий с типографскими КМ
         if (task.use_printed_dm) {
-          const validateDM = String(dm_id.match(/01\d{14}21.*/));
-          if (validateDM !== null && validateDM !== 'null') {
-            const tail = String(state.dm.match(/.*/)).replace(//, '');
-            const numberTail = Number(tail.match(/^\d\d/));
-            const checkDmBd = await apiRequest.dmInfo(dm_id);
+          console.log('task.use_printed_dm', typeof dm_id.tail);
+          const validateDM = String(dm_id.dm.match(/01\d{14}21.*/));
+          if (
+            validateDM !== null &&
+            validateDM !== 'null' &&
+            dm_id.tail !== 'null'
+          ) {
+            const numberTail = Number(dm_id.tail.match(/^\d\d/));
+            const checkDmBd = await apiRequest.dmInfo(dm_id.dm);
+            console.log(checkDmBd, 'checkDmBd');
             if (checkDmBd && JSON.stringify(checkDmBd) !== '{}') {
               if (checkDmBd.taskid === null || checkDmBd.taskid === '') {
                 return state.visibleMessageServer(
@@ -147,27 +161,27 @@ export const Serialization = observer(
               gtin: task.product.gtin,
               insert_by: 'tsd',
               crpt_state: 10,
-              dm_tail: tail,
+              dm_tail: dm_id.tail,
               task: task.taskid,
               verification_device: 'T',
               volume: 0,
               weight: 0, // 3103 далее 6 знаков
-              dm_91: numberTail === 91 ? tail : null,
-              dm_92: numberTail === 92 ? tail : null,
-              dm_93: numberTail === 93 ? tail : null,
+              dm_91: numberTail === 91 ? dm_id.tail : null,
+              dm_92: numberTail === 92 ? dm_id.tail : null,
+              dm_93: numberTail === 93 ? dm_id.tail : null,
               // dm_8005: 'string', сиги
               crpt_template_idx: task.product.crpt_template_idx,
-              dm: dm_id, // убрать хвост
+              dm: dm_id.dm, // убрать хвост
               aggregate: null,
             };
             await apiRequest.postDM(dmScan);
           } else {
-            return scanError(`${dm_id} не являестя кодом DataMatrix`);
+            return scanError(`${dm_id.dm} не являестя кодом DataMatrix`);
           }
         }
-        useDM = [...useDM, dm_id];
+        useDM = [...useDM, dm_id.dm];
         if (dmScan === null) {
-          dmScan = await apiRequest.dmInfo(dm_id);
+          dmScan = await apiRequest.dmInfo(dm_id.dm);
         }
         if (JSON.stringify(dmScan) === '{}' || dmScan === undefined) {
         }
@@ -181,11 +195,11 @@ export const Serialization = observer(
         }
         if (dmScan.status === 30) {
           state.setScanAllowed(true);
-          return scanError(`КМ "${dm_id}" - уже секиализован`);
+          return scanError(`КМ "${dm_id.dm}" - уже сериализован`);
         }
         if (dmScan.status === 50) {
           state.setScanAllowed(true);
-          return scanError(`КМ "${dm_id}" отбракован!`);
+          return scanError(`КМ "${dm_id.dm}" отбракован!`);
         }
         if (dubleCam) {
           state.setScanAllowed(true);
@@ -203,9 +217,13 @@ export const Serialization = observer(
           return;
         }
         state.setScanAllowed(false);
-        const patch_res = await apiRequest.patchDM(dm_id, updateDM, 'verified');
+        const patch_res = await apiRequest.patchDM(
+          dm_id.dm,
+          updateDM,
+          'verified',
+        );
         if (patch_res === 200) {
-          scanSeccess(dm_id);
+          scanSeccess(dm_id.dm);
           const completeTasks = async () => {
             if (
               task.amount === state.count_verification &&
@@ -223,13 +241,16 @@ export const Serialization = observer(
               }
             }
           };
-          state.writeScanMessage(`КМ ${dm_id} успешно отсканирован`);
+          state.writeScanMessage(`КМ ${dm_id.dm} успешно отсканирован`);
           await completeTasks();
           if (arregationActive) {
             if (dmScan.aggregate !== null) {
-              scanError(`КМ "${dm_id}" находится уже в другом агрегате`);
+              scanError(`КМ "${dm_id.dm}" находится уже в другом агрегате`);
             } else {
-              state_aggregation.addDMGroup({dm: dm_id, check: true});
+              state_aggregation.addDMGroup(
+                {dm: dm_id.dm, check: true},
+                dm_id.tail,
+              );
               if (
                 state_aggregation.aggregation_counter ===
                 state_aggregation.aggregationCollection.size
@@ -315,7 +336,12 @@ export const Serialization = observer(
     };
 
     const completePrinting = aggr_id => {
-      if (aggr_id !== state_aggregation.aggregationCollection.aggr_dm) {
+      console.log(
+        'completePrinting',
+        aggr_id.dm,
+        state_aggregation.aggregationCollection.aggr_dm,
+      );
+      if (aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm) {
         return state.visibleMessageServer(
           true,
           'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего агрегата. Если КМ не распечатан или потерян, распечатайте повторно',
@@ -456,11 +482,15 @@ export const Serialization = observer(
       return (
         <View style={styles.containerSerialization}>
           <View style={styles.buttonContainerSerialization}>
-            <Button
-              onPress={() => setClosedModalFlag(true)}
-              title="Завершить"
-              color={tasksGreen}
-            />
+            {!inWork ? (
+              <Button
+                onPress={() => setClosedModalFlag(true)}
+                title="Завершить"
+                color={tasksGreen}
+              />
+            ) : (
+              <></>
+            )}
             <Button
               onPress={() => setQueryClosed(true)}
               title="   Прервать   "

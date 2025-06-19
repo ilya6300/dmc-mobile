@@ -27,6 +27,7 @@ class stateAggregation {
   kigu = false;
   tail = '';
   reprint = false;
+  weight = 0;
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
@@ -48,6 +49,8 @@ class stateAggregation {
     amount: 0,
     level: 0,
     task: 0,
+    status: 0,
+    inWork: false,
     size: 0,
     line: null,
     template: null,
@@ -70,6 +73,8 @@ class stateAggregation {
       amount: 0,
       level: 0,
       task: 0,
+      status: 0,
+      inWork: false,
       size: 0,
       line: null,
       template: null,
@@ -131,12 +136,31 @@ class stateAggregation {
     }
   };
 
-  addDMGroup = async el => {
-    this.aggregation_counter = this.aggregation_counter + 1;
-    this.aggregationCollection.group = [
-      ...this.aggregationCollection.group,
-      el,
-    ];
+  checkWeight = async tail => {
+    const checkTail = String(tail.match(/93.*310\d{7}/));
+    if (checkTail !== 'null') {
+      const weight_tail = String(checkTail.match(/\d{6}$/));
+      const _weight = Number(weight_tail) / 1000;
+      const calc_weight = this.weight + _weight;
+      this.setParameters(
+        'weight',
+        (Number(this.weight) + Number(_weight)).toFixed(3),
+      );
+    }
+  };
+
+  addDMGroup = async (el, tail) => {
+    try {
+      console.log('addDMGroup', tail);
+      this.aggregation_counter = this.aggregation_counter + 1;
+      this.aggregationCollection.group = [
+        ...this.aggregationCollection.group,
+        el,
+      ];
+      await this.checkWeight(tail);
+    } catch (e) {
+      console.error('addDMGroup', e);
+    }
   };
 
   removeDMGroup = async el => {
@@ -178,7 +202,12 @@ class stateAggregation {
 
       // Обновляем состояние задачи
       this.tasks = resTask;
-
+      if (this.tasks.status !== 60) {
+        this.aggregationCollection.inWork = true;
+      } else {
+        this.aggregationCollection.inWork = false;
+      }
+      this.aggregationCollection.status = this.tasks.status;
       // Обновляем aggregationCollection
       const {product, line, dimensions} = resTask;
       this.aggregationCollection = {
@@ -258,6 +287,7 @@ class stateAggregation {
 
   createListAgrehate = async (agrid, info) => {
     const startTime = new Date(); // Записываем время начала выполнения функции
+    this.weight = 0;
     this.request_is_resolved = true;
     this.resetCountAggr();
     this.agregationLoading = false;
@@ -274,7 +304,7 @@ class stateAggregation {
         return null;
       }
       this.searchTail(resLevel);
-      if (resLevel.status === 50 && !info) {
+      if (resLevel.status === 50 && !info && typeof info !== 'string') {
         state.visibleMessageServer(true, 'Код отбракован');
         return null;
       }
@@ -322,7 +352,7 @@ class stateAggregation {
         this.auto_flag_aggregation = false;
       } else {
         const dm = resLevel.dm !== undefined ? resLevel.dm : resLevel.unit_id;
-        this.aggregationCollection.group = [{dm, check: true}];
+        this.addDMGroup({dm, check: true}, info);
         this.auto_flag_aggregation = true;
       }
 

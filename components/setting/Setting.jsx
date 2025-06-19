@@ -20,11 +20,15 @@ import {MyText} from '../UI/MyText';
 import {observer} from 'mobx-react-lite';
 import state_funcional from '../service/state/state_funcional';
 import {mastBlue} from '../../style/var_style';
+import Version from '../version/Version';
+import PublicCss from '../../style/PublicCss';
+import state_version from '../service/state/state_version';
 
 export const Setting = observer(({setAutoOpenSettings}) => {
   const [modalInpt, setModalInpt] = useState(false);
   const [isLoadin, setIsLoading] = useState(false);
   const [modalTheme, setModalTheme] = useState(false);
+  const [listVivible, setListVisible] = useState(false);
 
   const checkConnection = async () => {
     if ((await apiRequest.testServer()) !== undefined) {
@@ -77,7 +81,7 @@ export const Setting = observer(({setAutoOpenSettings}) => {
   ]);
   useEffect(() => {
     checkConnection();
-    connectionParameters.forEach(async p => {
+    connectionParameters.map(async p => {
       p.body = await checkStoreData(p.nameStorage);
       setTimeout(() => {
         setConnectionParameters(connectionParameters);
@@ -127,134 +131,147 @@ export const Setting = observer(({setAutoOpenSettings}) => {
     setAutoOpenSettings(true);
   };
 
-  return (
-    <View style={styles.containerSettings}>
-      <View style={styles.btnConnect}>
-        <Button onPress={checkConnection} title="Проверка связи" />
-      </View>
-      <ScrollView style={styles.ScrollView}>
-        <SubMenuSetting body="Настройки подключения" />
-        {isLoadin ? (
-          !modalInpt ? (
-            <View>
-              {connectionParameters.map(parameter => (
-                <OptionsComponent
-                  parameter={parameter}
-                  key={parameter.id}
-                  showInput={showInput}
+  if (!listVivible) {
+    return (
+      <View style={styles.containerSettings}>
+        <View style={styles.btnConnect}>
+          <Button onPress={checkConnection} title="Проверка связи" />
+        </View>
+        <Pressable onPress={() => setListVisible(!listVivible)}>
+          <Text style={styles.subMenu}>О версиях</Text>
+        </Pressable>
+        <Pressable style={[PublicCss.styles.btnContainer_sb, styles.mb]}>
+          <MyText>Версия приложения:</MyText>
+          <MyText>{state_version.version_app}</MyText>
+        </Pressable>
+        <ScrollView style={styles.ScrollView}>
+          <SubMenuSetting body="Настройки подключения" />
+          {isLoadin ? (
+            !modalInpt ? (
+              <View>
+                {connectionParameters.map(parameter => (
+                  <OptionsComponent
+                    parameter={parameter}
+                    key={parameter.id}
+                    showInput={showInput}
+                  />
+                ))}
+                <SubMenuSetting body="Настройки сканирования" />
+                <SwiftSettingComponent
+                  async_name="scan_camera"
+                  name="Использовать камеру для сканирования"
                 />
-              ))}
-              <SubMenuSetting body="Настройки сканирования" />
-              <SwiftSettingComponent
-                async_name="scan_camera"
-                name="Использовать камеру для сканирования"
-              />
-              <SwiftSettingComponent
-                async_name="auto_camera"
-                name="Автоматическое считывание через камеру"
-              />
-              <SubMenuSetting body="Настройки заданий" />
-              <SwiftSettingComponent
-                async_name="auto_task_complite"
-                name="Автоматически завершать задание"
-              />
-              <SubMenuSetting body="Настройки агрегирования" />
-              <SwiftSettingComponent
-                async_name="control_print_aggregation"
-                name="Контролировать печать агрегата"
-              />
-              <SwiftSettingComponent
-                style={{height: 'fit-content', marginBottom: 15}}
-                async_name="mode_scan_unit"
-                name={
-                  async_state.mode_scan_unit
-                    ? 'Режим работы c отсканированными кодами'
-                    : 'Режим работы с не отсканированными кодами'
-                }
-              />
-              <SwiftSettingComponent
-                async_name="check_modal_speed_aggr"
-                name="Контроль изменений при быстрой агрегации"
-              />
-              <SwiftSettingComponent
-                async_name="aggr_60_80"
-                name="Разрешить агрегацию введённых в оборот и нанесённых"
-              />
-              <SubMenuSetting body="Настройки наборов" />
-              <SwiftSettingComponent
-                async_name="control_print_sets"
-                name="Контролировать печать наборов"
-              />
-              <SubMenuSetting body="Настройки приложения" />
-              <MyText
-                onPress={() => state_funcional.setVisibleSelectFlag(true)}
-                style={styles.textSwift}>
-                Изменить стартовую страницу
-              </MyText>
-              <Modal
-                onRequestClose={() => {
-                  setModalTheme(!modalTheme);
-                }}
-                transparent={true}
-                animationType="slide"
-                visible={modalTheme}>
-                <Pressable
-                  onPress={() => {
+                <SwiftSettingComponent
+                  async_name="auto_camera"
+                  name="Автоматическое считывание через камеру"
+                />
+                <SubMenuSetting body="Настройки заданий" />
+                <SwiftSettingComponent
+                  async_name="auto_task_complite"
+                  name="Автоматически завершать задание"
+                />
+                <SubMenuSetting body="Настройки агрегирования" />
+                <SwiftSettingComponent
+                  async_name="control_print_aggregation"
+                  name="Контролировать печать агрегата"
+                />
+                <SwiftSettingComponent
+                  style={{height: 'fit-content', marginBottom: 15}}
+                  async_name="mode_scan_unit"
+                  name={
+                    async_state.mode_scan_unit
+                      ? 'Режим работы c отсканированными кодами'
+                      : 'Режим работы с не отсканированными кодами'
+                  }
+                />
+                <SwiftSettingComponent
+                  async_name="check_modal_speed_aggr"
+                  name="Контроль изменений при быстрой агрегации"
+                />
+                <SwiftSettingComponent
+                  async_name="aggr_60_80"
+                  name="Разрешить агрегацию введённых в оборот и нанесённых"
+                />
+                <SubMenuSetting body="Настройки наборов" />
+                <SwiftSettingComponent
+                  async_name="control_print_sets"
+                  name="Контролировать печать наборов"
+                />
+                <SubMenuSetting body="Настройки приложения" />
+                <MyText
+                  onPress={() => state_funcional.setVisibleSelectFlag(true)}
+                  style={styles.textSwift}>
+                  Изменить стартовую страницу
+                </MyText>
+                <Modal
+                  onRequestClose={() => {
                     setModalTheme(!modalTheme);
                   }}
-                  style={styles.modalThemeContainer}>
-                  <Pressable style={styles.modalVisibleThemeContainer}>
-                    <Text
-                      onPress={() => setTheme('light')}
-                      style={[styles.textSelectedTheme, {color: 'white'}]}>
-                      Светлая
-                    </Text>
-                    <Text
-                      onPress={() => setTheme('dark')}
-                      style={[styles.textSelectedTheme, {color: 'white'}]}>
-                      Тёмная
-                    </Text>
-                    <Text
-                      onPress={() => setTheme('system')}
-                      style={[styles.textSelectedTheme, {color: 'white'}]}>
-                      Системная
-                    </Text>
+                  transparent={true}
+                  animationType="slide"
+                  visible={modalTheme}>
+                  <Pressable
+                    onPress={() => {
+                      setModalTheme(!modalTheme);
+                    }}
+                    style={styles.modalThemeContainer}>
+                    <Pressable style={styles.modalVisibleThemeContainer}>
+                      <Text
+                        onPress={() => setTheme('light')}
+                        style={[styles.textSelectedTheme, {color: 'white'}]}>
+                        Светлая
+                      </Text>
+                      <Text
+                        onPress={() => setTheme('dark')}
+                        style={[styles.textSelectedTheme, {color: 'white'}]}>
+                        Тёмная
+                      </Text>
+                      <Text
+                        onPress={() => setTheme('system')}
+                        style={[styles.textSelectedTheme, {color: 'white'}]}>
+                        Системная
+                      </Text>
+                    </Pressable>
                   </Pressable>
-                </Pressable>
-              </Modal>
-              <SwiftSettingComponent
-                async_name="dubug_mode"
-                name="Режим отладки"
-              />
-              <MyText
-                style={styles.textSelectedTheme}
-                onPress={() => setModalTheme(true)}>
-                Тема приложения
-              </MyText>
-            </View>
-          ) : (
-            <View style={styles.myModal}>
-              <MyText>{nameInpt}</MyText>
-              <View style={styles.inptContainer}>
-                <TextInput
-                  style={styles.inpCls}
-                  placeholder=""
-                  onChangeText={changeOptions}
-                  value={bodyInpt}
+                </Modal>
+                <SwiftSettingComponent
+                  async_name="dubug_mode"
+                  name="Режим отладки"
                 />
-                <View style={styles.btnContainer}>
-                  <Button title="Отменить" onPress={closedResetModal} />
-                  <Button title="Сохранить" onPress={closedSaveModal} />
+                <MyText
+                  style={styles.textSelectedTheme}
+                  onPress={() => setModalTheme(true)}>
+                  Тема приложения
+                </MyText>
+              </View>
+            ) : (
+              <View style={styles.myModal}>
+                <MyText>{nameInpt}</MyText>
+                <View style={styles.inptContainer}>
+                  <TextInput
+                    style={styles.inpCls}
+                    placeholder=""
+                    onChangeText={changeOptions}
+                    value={bodyInpt}
+                  />
+                  <View style={styles.btnContainer}>
+                    <Button title="Отменить" onPress={closedResetModal} />
+                    <Button title="Сохранить" onPress={closedSaveModal} />
+                  </View>
                 </View>
               </View>
-            </View>
-          )
-        ) : (
-          <></>
-        )}
-      </ScrollView>
-    </View>
-  );
+            )
+          ) : (
+            <></>
+          )}
+        </ScrollView>
+      </View>
+    );
+  } else {
+    return (
+      <Version setListVisible={setListVisible} listVivible={listVivible} />
+    );
+  }
 });
 
 const styles = StyleSheet.create({
@@ -320,4 +337,12 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 50,
   },
+  subMenu: {
+    color: '#625e5ee0',
+    fontSize: 16,
+    textAlign: 'center',
+    width: '100%',
+    marginBottom: 5,
+  },
+  mb: {marginBottom: 25},
 });
