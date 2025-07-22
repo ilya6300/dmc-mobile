@@ -4,6 +4,10 @@ import state from '../service/state/state';
 
 export const BroadcastReceiverScaner = props => {
   BroadcastReceiver.setIntentActionConfig([
+    // {
+    //   action: 'com.android.scanner.broadcast',
+    //   dataKey: 'scandata',
+    // },
     {
       action: 'com.xcheng.scanner.action.BARCODE_DECODING_BROADCAST',
       datakey: 'EXTRA_BARCODE_DECODING_DATA',
@@ -14,6 +18,7 @@ export const BroadcastReceiverScaner = props => {
   ]);
 
   const onScan = value => {
+    console.log(value);
     try {
       let dm_id;
       let dm_id_fnc1;
@@ -38,6 +43,7 @@ export const BroadcastReceiverScaner = props => {
       if (dm_id.length === 20 && liderZeros !== null) {
         dm_id = dm_id.replace(/^00/, '');
       }
+      console.log({dm: dm_id, tail: tail});
       props.scanFunc({dm: dm_id, tail: tail});
     } catch (e) {
       console.error(e);

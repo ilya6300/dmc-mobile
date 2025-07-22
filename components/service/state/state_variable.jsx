@@ -18,6 +18,11 @@ class stateVariable {
     }
   };
 
+  toLocaleDateFormat = date => {
+    const formatDate = new Date(date);
+    return formatDate.toLocaleDateString();
+  };
+
   checkVariable = (variable, value) => {
     try {
       if (
@@ -50,9 +55,10 @@ class stateVariable {
     try {
       // Сокращает год до 2х знаков
       const createSDate = date => {
+        console.log('createSDate', date);
         const d = new Date(date).toLocaleDateString();
-        const end_d = String(d.match(/20d\d/));
-        const sd = d.replace(/20\d\d/, end_d);
+        const end_d = String(d.match(/\d\d$/));
+        const sd = d.replace(/\d\d\d\d$/, end_d);
         return sd;
       };
       // ММДД
@@ -68,8 +74,8 @@ class stateVariable {
       const convertorGGMMDD = date => {
         const d = new Date(date);
         const y = String(d.getFullYear()).slice(2);
-        const m = d.getMonth();
-        const day = d.getDate();
+        const m = (d.getMonth() + 1).toString().padStart(2, '0');
+        const day = d.getDate().toString().padStart(2, '0');
         const createStringDate = `${y}.${m}.${day}`;
         return createStringDate;
       };
@@ -83,7 +89,10 @@ class stateVariable {
         } else if (unit === 'YEARS') {
           m_date.setFullYear(m_date.getFullYear() + value);
         }
-        return m_date.toLocaleDateString();
+        const resultDate = `${m_date.getFullYear()}-${(m_date.getMonth() + 1)
+          .toString()
+          .padStart(2, '0')}-${m_date.getDate().toString().padStart(2, '0')}`;
+        return resultDate;
       };
       // Номер завода
       const factoryID = async factory_id => {
@@ -102,8 +111,25 @@ class stateVariable {
       };
       // Описание product
       const getProduct = async () => {
-        if (state_aggregation.aggregationCollection.product === null) {
-          return this.checkVariable('product', '');
+        console.log(
+          'state_aggregation.aggregationCollection.product',
+          typeof state_aggregation.aggregationCollection.product,
+          state_aggregation.aggregationCollection.product,
+        );
+        state_debug.addRowDebugAction(
+          `Описания продукции`,
+          `${state_aggregation.aggregationCollection.product}`,
+          tasksGreen,
+        );
+        if (
+          state_aggregation.aggregationCollection.product === null ||
+          state_aggregation.aggregationCollection.product.length === 0
+        ) {
+          const array = [0, 1, 2, 3];
+          array.map(a => {
+            this.checkVariable(`product${a}`, '');
+          });
+          return;
         }
         this.checkVariable(
           'product',
@@ -122,31 +148,6 @@ class stateVariable {
         }
       };
       // Вес
-      // const temp_data_dm = [
-      //   {dm: '0103665585002299215<bcS(;p2HCui93dGVz3101150578'},
-      //   {dm: '0103665585002299215<bcS(;p2HCui93dGVz3102150578'},
-      //   {dm: '0103665585002299215<bcS(;p2HCui93dGVz310315078'},
-      //   {dm: '0103665585002299215<bcS(;p2HCui93dGVz3104150f578'},
-      //   {dm: '0103665585002299215<bcS(;p2HCui93dGVz05150578'},
-      //   {dm: '0103665585002299215<bcS(;p2HCui93dGVz310378'},
-      // ];
-
-      // const getWeight = async () => {
-      //   let weight = 0;
-      //   state_aggregation.aggregationCollection.group.forEach(dm => {
-      //     const tail = String(dm.dm.match(/93.*310\d{7}$/));
-      //     if (tail !== 'null') {
-      //       const weight_dm_virgule = String(tail.match(/\d{7}$/));
-      //       const weight_dm = String(weight_dm_virgule.match(/\d{6}$/));
-      //       const virgule = String(weight_dm_virgule.match(/^\d/));
-      //       const integer = weight_dm.slice(-virgule);
-      //       const fractional = weight_dm.slice(0, 6 - virgule);
-      //       const weight_unit = Number(integer + '.' + fractional);
-      //       weight = weight + weight_unit;
-      //     }
-      //   });
-      //   return String(weight).slice(0, 7);
-      // };
       // Вес 3103
       const getWeightLiderZero = async len => {
         lengthWeight = String(Number(state_aggregation.weight) * 1000).padStart(
@@ -310,19 +311,6 @@ class stateVariable {
             );
           }
         }
-        // if (!state_aggregation.reprint && !state_aggregation.kigu) {
-        //   this.checkVariable(
-        //     'barcode',
-        //     state_aggregation.aggregationCollection.aggr_dm.match(/^\d{18}$/gm)
-        //       ? `00${state_aggregation.aggregationCollection.aggr_dm}`
-        //       : state_aggregation.aggregationCollection.aggr_dm,
-        //   );
-        // } else {
-        //   this.checkVariable(
-        //     'barcode',
-        //     `${state_aggregation.aggregationCollection.aggr_dm}${state_aggregation.tail}`,
-        //   );
-        // }
       }
       // sscc
       if (this.checkLifeVariable('sscc')) {
@@ -374,16 +362,26 @@ class stateVariable {
           state_aggregation.aggregationCollection.lifetime,
           state_aggregation.aggregationCollection.lifetime_unit,
         );
-        this.checkVariable('lifetime', l_Time);
+        this.checkVariable('lifetime', this.toLocaleDateFormat(l_Time));
       }
 
       // slifetime
       if (this.checkLifeVariable('slifetime')) {
+        const l_Time = lifeTime(
+          state_aggregation.aggregationCollection.mandate,
+          state_aggregation.aggregationCollection.lifetime,
+          state_aggregation.aggregationCollection.lifetime_unit,
+        );
         this.checkVariable('slifetime', createSDate(l_Time));
       }
 
       // expdate_17
       if (this.checkLifeVariable('expdate_17')) {
+        const l_Time = lifeTime(
+          state_aggregation.aggregationCollection.mandate,
+          state_aggregation.aggregationCollection.lifetime,
+          state_aggregation.aggregationCollection.lifetime_unit,
+        );
         this.checkVariable('expdate_17', convertorGGMMDD(l_Time));
       }
 

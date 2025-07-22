@@ -38,12 +38,16 @@ export const ResultComponent = observer(({setModalInfo, result, setDMFlag}) => {
             {new Date(result.dateProduction).toLocaleDateString()}
           </Text>
         </MyText>
-        <MyText style={styles.textMargin}>
-          Дата сериализации:
-          <Text style={styles.textResult}>
-            {new Date(result.dateSer).toLocaleDateString()}
-          </Text>
-        </MyText>
+        {result.dateSer !== null ? (
+          <MyText style={styles.textMargin}>
+            Дата сериализации:
+            <Text style={styles.textResult}>
+              {new Date(result.dateSer).toLocaleDateString()}
+            </Text>
+          </MyText>
+        ) : (
+          <></>
+        )}
         <MyText style={styles.textMargin}>
           Дата эмиссии:
           <Text style={styles.textResult}>

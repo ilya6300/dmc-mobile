@@ -400,7 +400,6 @@ class apiRequest {
         )}`,
         tasksGreen,
       );
-
     } catch (e) {
       console.error('upDateAggregationID', e);
       state_debug.addRowDebugAction(
@@ -552,6 +551,7 @@ class apiRequest {
       if (!state.printing_in_progress) {
         return;
       }
+      console.log('=== print ===>', print);
       const res = await axios.post(
         `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
         print,

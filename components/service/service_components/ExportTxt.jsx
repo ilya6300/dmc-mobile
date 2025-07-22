@@ -3,6 +3,7 @@ import React from 'react';
 import RNFS from 'react-native-fs';
 import state_debug from '../state/state_debug';
 import {MyText} from '../../UI/MyText';
+import state_version from '../state/state_version';
 
 export const ExportTxt = props => {
   const writeFile = async () => {
@@ -12,7 +13,7 @@ export const ExportTxt = props => {
     const fileContent = stringList.join('\n');
 
     // Путь к файлу, куда будет сохранен текст
-    const path = '/storage/emulated/0/Download/_logs_dmc_mobile.txt';
+    const path = `/storage/emulated/0/Download/logs_dmc_mobile_${state_version.version_app}.txt`;
 
     try {
       // Записываем содержимое в файл

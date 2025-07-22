@@ -103,7 +103,7 @@ export const AggregationCheck = ({
           </MyText>
         </ProgressBarSeccess>
         <MyText style={{color: clsMsg}}>{message}</MyText>
-        <ListChecAgrDm height={state.hDisplay * 0.65} />
+        <ListChecAgrDm height={state.hDisplay * 0.55} />
       </View>
     );
   });
@@ -118,22 +118,21 @@ export const AggregationCheck = ({
             Задание
             {state_aggregation.aggregationCollection.task}
           </Text>
-
-          {async_state.scan_camera ? (
-            state.loadingPage ? (
-              <QRScan scanFunc={checkDM}>
-                <AgregateInfo />
-              </QRScan>
-            ) : (
-              <></>
-            )
-          ) : (
-            <>
-              <BroadcastReceiverScaner scanFunc={checkDM} />
-              <AgregateInfo />
-            </>
-          )}
         </View>
+        {async_state.scan_camera ? (
+          state.loadingPage ? (
+            <QRScan scanFunc={checkDM}>
+              <AgregateInfo />
+            </QRScan>
+          ) : (
+            <></>
+          )
+        ) : (
+          <>
+            <BroadcastReceiverScaner scanFunc={checkDM} />
+            <AgregateInfo />
+          </>
+        )}
       </View>
     );
   } else {
@@ -149,6 +148,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
   containerAgregateInfo: {
-    height: '100%',
+    // height: '100%',
   },
 });

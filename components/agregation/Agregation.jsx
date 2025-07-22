@@ -284,7 +284,7 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
         </MyText>
 
         <MyText style={{color: clsMsg}}>{message}</MyText>
-        <ListChecAgrDm height={state.hDisplay * 0.65} />
+        <ListChecAgrDm height={state.hDisplay * 0.55} />
       </View>
     );
   });
@@ -369,28 +369,26 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
                 {state_aggregation.aggregationCollection.task}
               </Text>
             )}
-
-            {async_state.scan_camera &&
-            !state_aggregation.modal_printer_flag ? (
-              <>
-                {state.loadingPage ? (
-                  <QRScan scanFunc={checkNewDM}>
-                    <AgregateInfo />
-                  </QRScan>
-                ) : (
-                  <></>
-                )}
-              </>
-            ) : (
-              <View style={{height: '85%'}}>
-                {!state_aggregation.modal_printer_flag ? (
-                  <BroadcastReceiverScaner scanFunc={checkNewDM} />
-                ) : (
-                  <></>
-                )}
+          </View>
+        )}
+        {async_state.scan_camera && !state_aggregation.modal_printer_flag ? (
+          <>
+            {state.loadingPage ? (
+              <QRScan scanFunc={checkNewDM}>
                 <AgregateInfo />
-              </View>
+              </QRScan>
+            ) : (
+              <></>
             )}
+          </>
+        ) : (
+          <View style={{height: '85%'}}>
+            {!state_aggregation.modal_printer_flag ? (
+              <BroadcastReceiverScaner scanFunc={checkNewDM} />
+            ) : (
+              <></>
+            )}
+            <AgregateInfo />
           </View>
         )}
       </View>

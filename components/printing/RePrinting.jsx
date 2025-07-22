@@ -51,6 +51,7 @@ const RePrinting = observer(() => {
     try {
       state_aggregation.resetStructurListAggr();
       const resDm = await defineDM(dm_id.dm);
+      if (!resDm) return state.visibleMessageServer(true, 'Код не найден в БД');
       const task_dimensions = await apiRequest.getTask(resDm.dm.taskid);
       if (task_dimensions === undefined) {
         return state.visibleMessageServer(
@@ -76,7 +77,6 @@ const RePrinting = observer(() => {
       setDefineVisible(true);
     } catch (e) {
       state_debug.addRowDebugAction(`Cбор структуры упаковок`, `${e}`, error);
-      console.error(e);
     }
   };
 

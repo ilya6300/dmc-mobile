@@ -197,7 +197,8 @@ const styles = StyleSheet.create({
     right: 15,
   },
   itemMenu: {
-    fontSize: state.hDisplay * 0.046,
+    // fontSize: state.hDisplay * 0.046,
+    fontSize: 24,
   },
   aggr_container: {
     gap: 18,

@@ -20,6 +20,8 @@ import {ProgressBarSeccess} from '../UI/ProgressBarSeccess';
 import checkDm from './check.dm';
 import apiRequest from '../service/api/api.request';
 import Modal6080on from '../UI/Modal6080on';
+import IgnorTasksModal from './IgnorTasksModal';
+import IgnoreTasks from './IgnoreTasks';
 
 export const AgregationSpeed = observer(
   ({setHeaderVisible, setAgregationSpeed, agrCode}) => {
@@ -31,16 +33,43 @@ export const AgregationSpeed = observer(
     const [messageModal, setMessageModal] = useState('');
     const [flagMessageModal, setFlagMessageModal] = useState(false);
     const [removeFlagModal, setRemoveFlagModal] = useState(false);
+    const [modalTadkCkeckFlag, setModalTadkCkeckFlag] = useState(false);
 
     useLayoutEffect(() => {
       hideNavigationBar();
       setHeaderVisible(false);
     }, []);
 
+    const addOk = dm => {
+      setMessage();
+      scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
+      state_aggregation.addDMGroup(
+        {dm: dm.dm_id, check: true, new: true},
+        dm.tail,
+      );
+      state.setScanAllowed(true);
+      if (
+        state_aggregation.aggregation_counter ===
+        state_aggregation.aggregationCollection.size
+      ) {
+        completeAggrigate();
+      }
+      // state.setParameters('modal_60_80', false);
+    };
+
     const AgregateInfo = observer(() => {
       return (
         <View style={styles.containerAgregateInfo}>
           <BackHandlerComponent />
+          {!state_aggregation.save_ignor_tasks && modalTadkCkeckFlag ? (
+            <IgnorTasksModal
+              funcOk={() => addOk(valueDM)}
+              setModalTadkCkeckFlag={setModalTadkCkeckFlag}
+            />
+          ) : (
+            <></>
+          )}
+          <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
           <ProgressBarSeccess
             counter={state_aggregation.aggregationCollection.group.length}
             size={state_aggregation.aggregationCollection.size}>
@@ -54,7 +83,7 @@ export const AgregationSpeed = observer(
             </MyText>
           </ProgressBarSeccess>
           <MyText style={{color: clsMsg}}>{message}</MyText>
-          <ListChecAgrDm height={state.hDisplay * 0.65} />
+          <ListChecAgrDm height={state.hDisplay * 0.55} />
         </View>
       );
     });

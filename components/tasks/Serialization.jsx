@@ -135,7 +135,9 @@ export const Serialization = observer(
             validateDM !== 'null' &&
             dm_id.tail !== 'null'
           ) {
-            const numberTail = Number(dm_id.tail.match(/^\d\d/));
+            const numberTail91 = String(dm_id.tail.match(/91.*/));
+            const numberTail92 = String(dm_id.tail.match(/92.*/));
+            const numberTail93 = String(dm_id.tail.match(/93.*/));
             const checkDmBd = await apiRequest.dmInfo(dm_id.dm);
             console.log(checkDmBd, 'checkDmBd');
             if (checkDmBd && JSON.stringify(checkDmBd) !== '{}') {
@@ -155,20 +157,28 @@ export const Serialization = observer(
                 return state.visibleMessageServer(true, `КМ отбракован`);
               }
             }
-
             dmScan = {
-              status: 10,
+              status: 30,
               gtin: task.product.gtin,
               insert_by: 'tsd',
               crpt_state: 10,
-              dm_tail: dm_id.tail,
+              dm_tail: numberTail93 !== 'null' ? numberTail93.replace(/^/, '') : '',
               task: task.taskid,
               verification_device: 'T',
               volume: 0,
               weight: 0, // 3103 далее 6 знаков
-              dm_91: numberTail === 91 ? dm_id.tail : null,
-              dm_92: numberTail === 92 ? dm_id.tail : null,
-              dm_93: numberTail === 93 ? dm_id.tail : null,
+              dm_91:
+                numberTail91 && numberTail91 !== 'null'
+                  ? `${numberTail91.replace(/^/, '').replace(/92.*/, '')}`
+                  : null,
+              dm_92:
+                numberTail92 && numberTail92 !== 'null'
+                  ? `${numberTail92.replace(/^/, '').replace(/93.*/, '')}`
+                  : null,
+              dm_93:
+                numberTail93 && numberTail93 !== 'null'
+                  ? `${numberTail93.replace(/^/, '').replace(/$/gm, '')}`
+                  : null,
               // dm_8005: 'string', сиги
               crpt_template_idx: task.product.crpt_template_idx,
               dm: dm_id.dm, // убрать хвост
@@ -183,8 +193,6 @@ export const Serialization = observer(
         if (dmScan === null) {
           dmScan = await apiRequest.dmInfo(dm_id.dm);
         }
-        if (JSON.stringify(dmScan) === '{}' || dmScan === undefined) {
-        }
         if (dmScan.gtin !== task.product.gtin) {
           state.setScanAllowed(true);
           return scanError('gtin КМ не соответствует gtin задания ');
@@ -193,7 +201,7 @@ export const Serialization = observer(
           state.setScanAllowed(true);
           return scanError('Отсканированная КМ не соответствует заданию');
         }
-        if (dmScan.status === 30) {
+        if (dmScan.status === 30 && !task.use_printed_dm) {
           state.setScanAllowed(true);
           return scanError(`КМ "${dm_id.dm}" - уже сериализован`);
         }
@@ -216,12 +224,12 @@ export const Serialization = observer(
         if (!state.scan_allowed) {
           return;
         }
-        state.setScanAllowed(false);
         const patch_res = await apiRequest.patchDM(
           dm_id.dm,
           updateDM,
           'verified',
         );
+        state.setScanAllowed(false);
         if (patch_res === 200) {
           scanSeccess(dm_id.dm);
           const completeTasks = async () => {
