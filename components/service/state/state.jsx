@@ -24,6 +24,11 @@ class State {
   licensing = true;
   appActive = true;
 
+  structureDm = {
+    dm: null,
+    flag: false,
+  };
+
   server_msg_modal = false;
   server_message = '';
   server_status = 0;
@@ -38,6 +43,10 @@ class State {
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
+  };
+
+  setParametersStructureDM = (dm, flag) => {
+    this.structureDm = {...this.structureDm, dm: dm, flag: flag};
   };
 
   setScanAllowed = boolean => {

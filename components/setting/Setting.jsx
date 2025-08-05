@@ -158,6 +158,10 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                 ))}
                 <SubMenuSetting body="Настройки сканирования" />
                 <SwiftSettingComponent
+                  async_name="check_structure_dm"
+                  name="Проверять структуру кода"
+                />
+                <SwiftSettingComponent
                   async_name="scan_camera"
                   name="Использовать камеру для сканирования"
                 />

@@ -1,5 +1,6 @@
 import {error, tasksGreen} from '../../../style/var_style';
 import apiRequest from '../api/api.request';
+import state from './state';
 import state_aggregation from './state_aggregation';
 import state_debug from './state_debug';
 import state_sets from './state_sets';
@@ -287,6 +288,25 @@ class stateVariable {
       };
       // barcode
       if (this.checkLifeVariable('barcode')) {
+        const BuReG = /BU.*{barcode}/;
+        const BuStringBarcode = BuReG.test(
+          state_aggregation.aggregationCollection.printing_date.template_str
+            .template,
+        );
+        if (BuStringBarcode) {
+          console.log(state_aggregation.aggregationCollection.aggr_dm);
+          state_aggregation.aggregationCollection.aggr_dm =
+            state_aggregation.aggregationCollection.aggr_dm
+              .replace(//g, '&G')
+              .replace(/\u001d/g, '&G');
+          state_aggregation.aggregationCollection.aggr_dm =
+            state_aggregation.aggregationCollection.aggr_dm;
+          state_debug.addRowDebugAction(
+            `Код агрегата. Символ gs изменён на &G`,
+            `${state_aggregation.aggregationCollection.aggr_dm}`,
+            tasksGreen,
+          );
+        }
         if (!state_aggregation.reprint) {
           this.checkVariable(
             'barcode',

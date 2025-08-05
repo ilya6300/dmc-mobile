@@ -77,11 +77,12 @@ const styles = StyleSheet.create({
   resultContainerScanning: {
     flex: 1,
     justifyContent: 'space-between',
+    paddingBottom: 40,
     width: '100%',
   },
   infoContainer: {
-    marginTop: 20,
-    marginBottom: 20,
+    marginTop: 10,
+    marginBottom: 10,
     fontSize: 17,
   },
   textMargin: {

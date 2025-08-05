@@ -259,6 +259,11 @@ class stateAggregation {
       // Устанавливаем флаг загрузки
       this.agregationLoading = true;
       console.log('resTask', resTask);
+      console.log(
+        'this.aggregationCollection',
+        this.aggregationCollection,
+        this.structure_list_aggregation,
+      );
       return this.aggregationCollection.group;
     } catch (e) {
       console.error(e);
@@ -390,8 +395,11 @@ class stateAggregation {
   };
 
   getLine = async reprinting => {
+    console.log('tasks getLine', this.tasks);
+
     try {
       const line = await apiRequest.getLine(this.aggregationCollection.line);
+      console.log('lineID line', line);
       let lineID;
       lineID = line.aggregation_levels.find(
         l => l.level === this.aggregationCollection.level,
@@ -503,7 +511,7 @@ class stateAggregation {
           this.aggregationCollection.level === 0
         ) {
           this.kigu = true;
-          return 9;
+          return 99;
         } else {
           this.kigu = false;
           return lineID.generator_type;
@@ -542,8 +550,11 @@ class stateAggregation {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc();
       } else if (line === 2) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrSscc();
-      } else if (line === 9) {
+      } else if (line === 99) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu();
+      } else if (line === 3) {
+        this.aggregationCollection.aggr_dm =
+          await apiRequest.codegenAggrBelarus();
       }
       await state_variable.writeVariable();
       await apiRequest.tsdPrinting(this.aggregationCollection.printing_date);

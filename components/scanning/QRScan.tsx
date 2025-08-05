@@ -27,9 +27,7 @@ const QRScan = observer(props => {
   const [reboot, setReboot] = useState(true);
   useEffect(() => {
     requestPermission();
-  }, [
-    hasPermission
-  ]);
+  }, [hasPermission]);
 
   const [codeCollections, setCodeCollections] = useState([]);
 
@@ -48,7 +46,7 @@ const QRScan = observer(props => {
         if (String(codes[0].value) === history) {
           return;
         }
-        state.setParameters('dm', String(codes[0].value));
+        state.setParameters('dm', String(String(codes[0].value)));
         setHistory(String(codes[0].value));
         let dm_id = codes[0].value;
         console.log('codeScanner 1');
@@ -96,8 +94,16 @@ const QRScan = observer(props => {
               setCodeCollections([...codeCollections, String(codes[0].value)]);
             }
 
-            props.scanFunc({dm: dm_id, tail: tail});
-            console.log('codeScanner 3', dm_id);
+            props.scanFunc({
+              dm: dm_id,
+              tail: tail,
+              all_dm: codes[0].value,
+            });
+            console.log('codeScanner 3', {
+              dm: dm_id,
+              tail: tail,
+              all_dm: codes[0].value,
+            });
           } catch (e) {
             console.error(e);
           }
@@ -168,45 +174,45 @@ const QRScan = observer(props => {
           <Image style={styles.rebootIcon} source={rebootCamIcon} />
         </Pressable>
         {/* {state.appActive ? ( */}
-          <>
-            <View style={styles.cam}>
-              {scanBorder.visible ? (
-                <View
-                  style={{
-                    position: 'absolute',
-                    borderWidth: 2,
-                    borderStyle: 'solid',
-                    borderColor: props.color,
-                    zIndex: 999,
-                    overflow: 'hidden',
-                    left: scanBorder.x - 5,
-                    top: scanBorder.y - 5,
-                    width: scanBorder.w + 10,
-                    height: scanBorder.h + 10,
-                  }}></View>
-              ) : (
-                <></>
-              )}
-
-              <Camera
-                onLayout={e => camDimesions(e.nativeEvent.layout)}
-                style={styles.cam1}
-                device={device}
-                isActive={state.appActive}
-                codeScanner={codeScanner}
-              />
-            </View>
-            <View style={styles.childrenContainer}>{props.children}</View>
-            {async_state.auto_camera === false ? (
-              <ScanBtn
-                press={snapActive}
-                onPressIn={pressSnap}
-                onPressOut={upSnap}
-              />
+        <>
+          <View style={styles.cam}>
+            {scanBorder.visible ? (
+              <View
+                style={{
+                  position: 'absolute',
+                  borderWidth: 2,
+                  borderStyle: 'solid',
+                  borderColor: props.color,
+                  zIndex: 999,
+                  overflow: 'hidden',
+                  left: scanBorder.x - 5,
+                  top: scanBorder.y - 5,
+                  width: scanBorder.w + 10,
+                  height: scanBorder.h + 10,
+                }}></View>
             ) : (
               <></>
             )}
-          </>
+
+            <Camera
+              onLayout={e => camDimesions(e.nativeEvent.layout)}
+              style={styles.cam1}
+              device={device}
+              isActive={state.appActive}
+              codeScanner={codeScanner}
+            />
+          </View>
+          <View style={styles.childrenContainer}>{props.children}</View>
+          {async_state.auto_camera === false ? (
+            <ScanBtn
+              press={snapActive}
+              onPressIn={pressSnap}
+              onPressOut={upSnap}
+            />
+          ) : (
+            <></>
+          )}
+        </>
         {/* // ) : (
           // <></>
         // )} */}

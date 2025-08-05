@@ -13,6 +13,7 @@ import {ModalMessage} from './UI/ModalMessage';
 import {observer} from 'mobx-react-lite';
 import {ModalserverPing} from './UI/ModalserverPing';
 import async_state from './service/state/async_state';
+import {CheckStructureDM} from './scanning/CheckStructureDM';
 
 export const ConteinerApp = observer(props => {
   return (
@@ -60,6 +61,11 @@ export const ConteinerApp = observer(props => {
             color: async_state.black_theme ? whiteBack : blackBack,
           },
         ]}>
+        {state.structureDm.flag && state.structureDm.dm !== null ? (
+          <CheckStructureDM />
+        ) : (
+          <></>
+        )}
         <DeviceInfoComponent />
       </View>
     </View>
@@ -73,6 +79,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingLeft: 15,
     paddingRight: 15,
+    position: 'relative',
   },
   menuElContainer: {
     width: 30,

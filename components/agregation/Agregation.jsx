@@ -332,64 +332,25 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
             )}
           </TouchableOpacity>
         )}
-
-        {state_aggregation.modal_printer_flag ? (
-          <ModalPrinting
-            nextAggregationFunc={nextAggregationFunc}
-            completePrinting={completePrinting}
-          />
-        ) : (
-          <View>
-            <View>
-              {state_aggregation.aggregationCollection.printing_date !==
-              null ? (
-                <Button
-                  title="Повтор печати"
-                  onPress={async () =>
-                    await apiRequest.tsdPrinting(
-                      state_aggregation.aggregationCollection.printing_date,
-                    )
-                  }
-                />
-              ) : (
-                <></>
-              )}
-            </View>
-            {state_aggregation.aggregationCollection.aggr_gtin !== '' ? (
-              <Text
-                style={{color: !async_state.black_theme ? 'black' : 'white'}}>
-                Агрегация {state_aggregation.aggregationCollection.aggr_dm}.
-                Задание
-                {state_aggregation.aggregationCollection.task}
-              </Text>
-            ) : (
-              <Text
-                style={{color: !async_state.black_theme ? 'black' : 'white'}}>
-                Агрегация. Задание{' '}
-                {state_aggregation.aggregationCollection.task}
-              </Text>
-            )}
-          </View>
-        )}
-        {async_state.scan_camera && !state_aggregation.modal_printer_flag ? (
+        {!state_aggregation.modal_printer_flag ? (
           <>
-            {state.loadingPage ? (
+            {async_state.scan_camera ? (
               <QRScan scanFunc={checkNewDM}>
                 <AgregateInfo />
               </QRScan>
             ) : (
-              <></>
+              <View style={{height: '85%'}}>
+                <BroadcastReceiverScaner scanFunc={checkNewDM} />
+
+                <AgregateInfo />
+              </View>
             )}
           </>
         ) : (
-          <View style={{height: '85%'}}>
-            {!state_aggregation.modal_printer_flag ? (
-              <BroadcastReceiverScaner scanFunc={checkNewDM} />
-            ) : (
-              <></>
-            )}
-            <AgregateInfo />
-          </View>
+          <ModalPrinting
+            nextAggregationFunc={nextAggregationFunc}
+            completePrinting={completePrinting}
+          />
         )}
       </View>
     );

@@ -22,6 +22,9 @@ const DMInfo = () => {
   const [aggregateFlag, setAggregateFlag] = useState(false);
 
   const requestDm = async dm_id => {
+    if (!state.scan_allowed) return;
+    state.setParameters('scan_allowed', false);
+
     const dm = await apiRequest.dmInfo(dm_id.dm);
     const barcode = {
       type: '',
@@ -40,11 +43,14 @@ const DMInfo = () => {
       crpt_status: undefined,
     };
     if (state.server_status !== 200) {
-      return;
+      return state.setParameters('scan_allowed', true);
     }
     setModalInfo(false);
     if (JSON.stringify(dm) !== '{}' && dm !== undefined) {
       try {
+        if (async_state.check_structure_dm) {
+          state.setParametersStructureDM(dm_id.all_dm, true);
+        }
         barcode.code = dm.dm;
         barcode.gtin = dm.gtin;
         barcode.dateSer = dm.scandate;
@@ -80,11 +86,13 @@ const DMInfo = () => {
           barcode.aggregate = 'Не в агрегате';
         }
       } catch (e) {
+        console.error(e);
       } finally {
         setMessgae(dm_id.dm);
         setDMFlag(true);
         setResult(barcode);
         setModalInfo(true);
+        state.setParameters('scan_allowed', true);
       }
     } else {
       try {
@@ -110,6 +118,10 @@ const DMInfo = () => {
           true,
         );
         if (aggregatInfo === undefined) {
+          if (async_state.check_structure_dm) {
+            state.setParametersStructureDM(dm_id.all_dm, true);
+          }
+          state.setParameters('scan_allowed', true);
           return state.visibleMessageServer(
             true,
             `КМ "${dm_id.dm}" - отсутствует в базе!`,
@@ -135,11 +147,13 @@ const DMInfo = () => {
           barcode.aggregate = aggregatInfo.parent_id;
           setResult(barcode);
           setAggregateFlag(true);
+          state.setParameters('scan_allowed', true);
           return setModalInfo(true);
         } else {
           setMessgae(dm_id.dm);
           const gs = //;
           const datamatrix = gs.test(dm_id.dm);
+          state.setParameters('scan_allowed', true);
           if (!datamatrix) {
             return;
           }
@@ -217,6 +231,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   scanInfo: {
+    zIndex: 1,
     color: 'white',
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
     padding: 5,

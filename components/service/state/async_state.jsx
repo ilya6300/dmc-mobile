@@ -100,6 +100,7 @@ class asyncState {
   check_modal_speed_aggr = true; // Модальное окно подтверждения действий, при быстром изменении агрегации
   // Логирование
   dubug_mode = false;
+  check_structure_dm = true;
 
   checkSettings = async () => {
     try {
@@ -122,6 +123,7 @@ class asyncState {
       await this.getStoreDataStart('check_modal_speed_aggr', true);
       await this.getStoreDataStart('dubug_mode', false);
       await this.getStoreDataStart('aggr_60_80', false);
+      await this.getStoreDataStart('check_structure_dm', true);
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.getStoreTheme();

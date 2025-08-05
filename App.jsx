@@ -90,6 +90,7 @@ const App = observer(() => {
           setLoaded(true);
           clearInterval(loadId);
         }
+        console.log('checkLoad');
       }, 250);
     } catch (e) {
       console.error(e);
@@ -127,6 +128,7 @@ const App = observer(() => {
   };
 
   const selectMenu = e => {
+    state.setParametersStructureDM(null, false);
     state_aggregation.setTypeAggregation('');
     state_sets.setParameters('type_sets', '');
     if (e.event === 'info') {

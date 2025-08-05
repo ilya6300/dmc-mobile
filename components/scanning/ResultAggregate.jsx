@@ -81,6 +81,7 @@ const styles = StyleSheet.create({
   resultContainerScanning: {
     height: '100%',
     width: '100%',
+    paddingBottom: 40,
   },
   infoContainer: {
     marginTop: 10,

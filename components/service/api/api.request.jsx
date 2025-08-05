@@ -529,6 +529,47 @@ class apiRequest {
     }
   };
 
+  getInitialCode = async () => {
+    try {
+      const res = await req(
+        `aggregate/initial_code?taskid=${state_aggregation.aggregationCollection.task}&level=${state_aggregation.aggregationCollection.level}`,
+      );
+      if (res) {
+        console.log('getInitialCode', res.data.data.response.length + 1);
+        return res.data.data.response.length + 1;
+      }
+    } catch (e) {
+      console.error('getInitialCode', e);
+    }
+  };
+
+  codegenAggrBelarus = async () => {
+    const startTime = new Date();
+    const number = await this.getInitialCode();
+    try {
+      if (number) {
+        console.log(
+          `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${state_aggregation.aggregationCollection.level}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
+        );
+        const res = await reqAggr.post(
+          `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${state_aggregation.aggregationCollection.level}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
+        );
+        if (res) {
+          console.log('codegenAggrBelarus res', res.data['data']);
+          return res.data['data'].code;
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      await state_debug.addRowDebugTime(
+        `post-запрос codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${state_aggregation.aggregationCollection.level}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}}`,
+        startTime,
+        300,
+      );
+    }
+  };
+
   tsdPrinting = async print => {
     const startTime = new Date();
     try {
