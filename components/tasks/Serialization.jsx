@@ -151,7 +151,7 @@ export const Serialization = observer(
                   true,
                   `КМ не соответствует продукции (gtin) задания`,
                 );
-              } else if (checkDmBd.status > 30 && checkDmBd.status !== 50) {
+              } else if (checkDmBd.status >= 30 && checkDmBd.status !== 50) {
                 return state.visibleMessageServer(true, `КМ уже сериализован`);
               } else if (checkDmBd.status === 50) {
                 return state.visibleMessageServer(true, `КМ отбракован`);
@@ -162,7 +162,8 @@ export const Serialization = observer(
               gtin: task.product.gtin,
               insert_by: 'tsd',
               crpt_state: 10,
-              dm_tail: numberTail93 !== 'null' ? numberTail93.replace(/^/, '') : '',
+              dm_tail:
+                numberTail93 !== 'null' ? numberTail93.replace(/^/, '') : '',
               task: task.taskid,
               verification_device: 'T',
               volume: 0,
@@ -228,6 +229,7 @@ export const Serialization = observer(
           dm_id.dm,
           updateDM,
           'verified',
+          task.taskid,
         );
         state.setScanAllowed(false);
         if (patch_res === 200) {
@@ -320,6 +322,21 @@ export const Serialization = observer(
       } catch (e) {
         console.error(e);
       }
+    };
+
+    const ModalExitSerialization = () => {
+      return (
+        <View style={styles.modalContainer}>
+          <GrayInfo text="Вы уверены, что хотите прервать выполнение сериализации? Статус задания вернется на 'Готов к сериализации'" />
+          <View style={styles.btnContainer}>
+            <Button
+              onPress={() => setQueryClosed(false)}
+              title="   Продолжить   "
+            />
+            <Button onPress={interruptTask} title="        Прервать        " />
+          </View>
+        </View>
+      );
     };
 
     const ClosedModal = () => {
@@ -653,5 +670,17 @@ const styles = StyleSheet.create({
   },
   msgCls: {
     color: 'black',
+  },
+  modalContainer: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 50,
+  },
+  btnContainer: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
   },
 });
