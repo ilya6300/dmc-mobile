@@ -1,5 +1,5 @@
 import {View, StyleSheet, Button} from 'react-native';
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {MyText} from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import {observer} from 'mobx-react-lite';
@@ -14,13 +14,26 @@ export const QueryTaskAgregation = observer(
     setLoadingPage,
     setAutoFlag,
   }) => {
+    const [lvlAggr, setLvlAggr] = useState(null);
     useEffect(() => {
       if (!autoFlag) {
         state_aggregation.getInfoThisAggregate(task.taskid);
       }
+      const res = state_aggregation.getDimensions(task);
+      if (res) {
+        let aggrList = state_aggregation.structure_list_aggregation;
+        aggrList.length = 2;
+        console.log(
+          'QueryTaskAgregation',
+          aggrList,
+          state_aggregation.structure_list_aggregation,
+        );
+        setLvlAggr(aggrList);
+      }
     }, []);
 
-    const yesAggr = async () => {
+    const yesAggr = async e => {
+      console.log(e);
       try {
         if (autoFlag) {
           await state_aggregation.createListAgrehate(autoScanBuffer.dm);
@@ -38,7 +51,7 @@ export const QueryTaskAgregation = observer(
 
       setAutoFlag(false);
       setTimeout(() => {
-        setAggregationActive(true);
+        setAggregationActive({yes: true, level: e.level});
         setLoadingPage(true);
         setQuery(false);
       }, 400);
@@ -47,7 +60,7 @@ export const QueryTaskAgregation = observer(
     const noAggr = async () => {
       setLoadingPage(true);
       setQuery(false);
-      setAggregationActive(false);
+      // setAggregationActive(false);
       setAutoFlag(false);
       await state_aggregation.createListAgrehate(autoScanBuffer);
       if (autoFlag) {
@@ -55,20 +68,32 @@ export const QueryTaskAgregation = observer(
       }
     };
 
+    if (lvlAggr === null) return;
     return (
       <View style={styles.containerSerialization}>
         <View style={{gap: 15}}>
-          <MyText>
-            Вы хотите произвести агрегацию во время сериализации? Нажмите -
-            "Агрегировать"
-          </MyText>
+          {state_aggregation.structure_list_aggregation.length > 1 ? (
+            <MyText>
+              Вы хотите произвести агрегацию во время сериализации? Выберите
+              упаковку, до какого уровня будет происходит агрегация
+            </MyText>
+          ) : (
+            <MyText>
+              Вы хотите произвести агрегацию во время сериализации? Нажмите -
+              "Агрегировать"
+            </MyText>
+          )}
+
           <MyText>
             Если у Вас процесс агрегации это отдельная процедура, выберите -
             "Нет"
           </MyText>
         </View>
         <View style={styles.btnContainer}>
-          <Button title="Агрегировать" onPress={yesAggr} />
+          {lvlAggr.map(l => (
+            <Button title={l.name} onPress={() => yesAggr(l)} />
+          ))}
+
           <Button title="            Нет             " onPress={noAggr} />
         </View>
       </View>
@@ -87,7 +112,8 @@ const styles = StyleSheet.create({
   btnContainer: {
     width: '100%',
     display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: 'column',
+    gap: 15,
+    // justifyContent: 'space-between',
   },
 });

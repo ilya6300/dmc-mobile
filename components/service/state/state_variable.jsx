@@ -52,7 +52,7 @@ class stateVariable {
     }
   };
 
-  writeVariable = async () => {
+  writeVariable = async lvl => {
     try {
       // Сокращает год до 2х знаков
       const createSDate = date => {
@@ -209,7 +209,7 @@ class stateVariable {
               key,
             )
           ) {
-            if (Number(key) === state_aggregation.aggregationCollection.level) {
+            if (Number(key) === state_aggregation.aggregationCollection.lvl) {
               level.gtin =
                 state_aggregation.aggregationCollection.dimensions[key].gtin;
               level.name =
@@ -228,31 +228,48 @@ class stateVariable {
         let count;
         let upperLevel = true;
         if (
-          state_aggregation.type_aggretion === 'new' &&
-          state_aggregation.type_aggretion === 'serialization'
+          state_aggregation.type_aggretion === 'new' ||
+          (state_aggregation.type_aggretion === 'serialization' && lvl === 0)
         ) {
-          thisLevel = state_aggregation.aggregationCollection.level - 1;
+          console.log('allUnits 1');
+          thisLevel = lvl - 1;
           count = state_aggregation.aggregation_counter;
+        } else if (
+          state_aggregation.type_aggretion === 'new' ||
+          (state_aggregation.type_aggretion === 'serialization' && lvl === 1)
+        ) {
+          console.log('allUnits 2');
+          thisLevel = lvl;
+          count = state_aggregation.aggregation_counter_parent;
         } else {
-          thisLevel = state_aggregation.aggregationCollection.level;
+          console.log('allUnits 3');
+          thisLevel = lvl;
           count = 1;
         }
+        console.log(
+          'allUnits 4',
+          count,
+          lvl,
+          state_aggregation.type_aggretion === 'serialization',
+        );
         while (thisLevel >= 0) {
-          for (let key in state_aggregation.aggregationCollection.dimensions) {
+          for (let key in state_aggregation.structure_list_aggregation) {
             if (
-              state_aggregation.aggregationCollection.dimensions.hasOwnProperty(
-                key,
-              )
+              state_aggregation.structure_list_aggregation.hasOwnProperty(key)
             ) {
               if (Number(key) === thisLevel) {
                 if (upperLevel) {
-                  count = state_aggregation.aggregationCollection.group.length;
+                  count =
+                    state_aggregation.type_aggretion === 'serialization' &&
+                    lvl === 1
+                      ? state_aggregation.aggregationCollection.groupParent
+                          .length
+                      : state_aggregation.aggregationCollection.group.length;
                   upperLevel = false;
                 } else {
                   count =
                     count *
-                    state_aggregation.aggregationCollection.dimensions[key]
-                      .size;
+                    state_aggregation.structure_list_aggregation[key].size;
                 }
               }
             }
@@ -281,9 +298,7 @@ class stateVariable {
             return '';
           }
         } else {
-          return (
-            state_aggregation.aggregationCollection.complete_size_aggregat + 1
-          );
+          return state_aggregation.structure_list_aggregation[lvl].verified + 1;
         }
       };
       // barcode
@@ -343,7 +358,14 @@ class stateVariable {
       if (this.checkLifeVariable('pack_name')) {
         this.checkVariable(
           'pack_name',
-          state_aggregation.aggregationCollection.pack_name,
+          state_aggregation.structure_list_aggregation[lvl].name,
+        );
+      }
+      // taskid
+      if (this.checkLifeVariable('taskid')) {
+        this.checkVariable(
+          'taskid',
+          state_aggregation.aggregationCollection.task,
         );
       }
 

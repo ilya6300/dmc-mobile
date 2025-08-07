@@ -227,7 +227,7 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
 
   const completeAggrigate = async () => {
     try {
-      state_aggregation.printCodeAggregation();
+      state_aggregation.printCodeAggregation(state_aggregation.aggregationCollection.level);
       timeCouting();
       setDiscrepancyFinished(false);
     } catch (e) {

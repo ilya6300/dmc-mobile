@@ -168,6 +168,7 @@ class apiRequest {
     }
   };
   patchDM = async (dm_id, obj, event, task) => {
+    console.log('patchDM task', task);
     const startTime = new Date();
     try {
       const res = await req.patch(
@@ -222,18 +223,25 @@ class apiRequest {
     }
   };
 
-  patchAggrCount = async obj => {
+  patchAggrCount = async (obj, parent) => {
     const startTime = new Date();
     try {
       const res = await req.patch(
-        `/task_aggr_count_data/?taskid=${state_aggregation.aggregationCollection.task}&level=${state_aggregation.aggregationCollection.level}`,
+        `/task_aggr_count_data/?taskid=${
+          state_aggregation.aggregationCollection.task
+        }&level=${!parent ? state_aggregation.aggregationCollection.level : 1}`,
         obj,
       );
+      if (res) {
+        return res;
+      }
     } catch (e) {
       console.error(e);
     } finally {
       await state_debug.addRowDebugTime(
-        `patch-запрос /task_aggr_count_data/?taskid=${state_aggregation.aggregationCollection.task}&level=${state_aggregation.aggregationCollection.level}`,
+        `patch-запрос /task_aggr_count_data/?taskid=${
+          state_aggregation.aggregationCollection.task
+        }&level=${!parent ? state_aggregation.aggregationCollection.level : 1}`,
         startTime,
         300,
       );
@@ -271,7 +279,7 @@ class apiRequest {
     try {
       await req.patch(`task_count_data/${id}`, obj);
     } catch (e) {
-      console.error('patchDM', e);
+      console.error('patchDM', e, id, obj);
     } finally {
       await state_debug.addRowDebugTime(
         `patch-запрос task_count_data/${id}`,
@@ -465,36 +473,34 @@ class apiRequest {
 
   // Генерация кодо агрегации
 
-  codegenAggrDmc = async () => {
+  codegenAggrDmc = async lvl => {
     const startTime = new Date();
     try {
       const res = await reqAggr.post(
-        `codegen/dmc?aggregation_level=${state_aggregation.aggregationCollection.level}&product_gtin=${state_aggregation.aggregationCollection.gtin}&line_id=${state_aggregation.aggregationCollection.line}`,
+        `codegen/dmc?aggregation_level=${lvl}&product_gtin=${state_aggregation.aggregationCollection.gtin}&line_id=${state_aggregation.aggregationCollection.line}`,
       );
       return res.data['data'].code;
     } catch (e) {
       console.error(e);
     } finally {
       await state_debug.addRowDebugTime(
-        `post-запрос codegen/dmc?aggregation_level=${state_aggregation.aggregationCollection.level}&product_gtin=${state_aggregation.aggregationCollection.gtin}&line_id=${state_aggregation.aggregationCollection.line}`,
+        `post-запрос codegen/dmc?aggregation_level=${lvl}&product_gtin=${state_aggregation.aggregationCollection.gtin}&line_id=${state_aggregation.aggregationCollection.line}`,
         startTime,
         300,
       );
     }
   };
 
-  codegenAggrSscc = async () => {
+  codegenAggrSscc = async lvl => {
     const startTime = new Date();
     try {
-      const res = await reqAggr.post(
-        `codegen/sscc?aggregation_level=${state_aggregation.aggregationCollection.level}`,
-      );
+      const res = await reqAggr.post(`codegen/sscc?aggregation_level=${lvl}`);
       return res.data['data'].code;
     } catch (e) {
       console.error(e);
     } finally {
       await state_debug.addRowDebugTime(
-        `post-запрос codegen/sscc?aggregation_level=${state_aggregation.aggregationCollection.level}`,
+        `post-запрос codegen/sscc?aggregation_level=${lvl}`,
         startTime,
         300,
       );
@@ -543,16 +549,16 @@ class apiRequest {
     }
   };
 
-  codegenAggrBelarus = async () => {
+  codegenAggrBelarus = async lvl => {
     const startTime = new Date();
     const number = await this.getInitialCode();
     try {
       if (number) {
         console.log(
-          `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${state_aggregation.aggregationCollection.level}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
+          `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
         );
         const res = await reqAggr.post(
-          `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${state_aggregation.aggregationCollection.level}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
+          `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
         );
         if (res) {
           console.log('codegenAggrBelarus res', res.data['data']);
@@ -563,7 +569,7 @@ class apiRequest {
       console.error(e);
     } finally {
       await state_debug.addRowDebugTime(
-        `post-запрос codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${state_aggregation.aggregationCollection.level}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}}`,
+        `post-запрос codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}}`,
         startTime,
         300,
       );
@@ -592,7 +598,7 @@ class apiRequest {
       if (!state.printing_in_progress) {
         return;
       }
-      console.log('=== print ===>', print);
+      // console.log('=== print ===>', print);
       const res = await axios.post(
         `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
         print,
@@ -608,6 +614,7 @@ class apiRequest {
           }, концигурация принтера - ${JSON.stringify(print)}`,
           tasksGreen,
         );
+        return res;
       }
     } catch (e) {
       if (axios.isAxiosError(e)) {
@@ -643,7 +650,8 @@ class apiRequest {
     }
   };
 
-  postAggregation = async () => {
+  postAggregation = async parent => {
+    // if (!state_aggregation.aggregationCollection.aggr_dm) return;
     const aggr = state_aggregation.aggregationCollection.aggr_dm.replace(
       /(93.*)|(91.*)|(92.*)/g,
       '',
@@ -651,6 +659,7 @@ class apiRequest {
     const checkAggrIDinBD = await this.getAggregationID(aggr);
     const startTime = new Date();
     if (checkAggrIDinBD) {
+      console.log('checkAggrIDinBD', parent, checkAggrIDinBD);
       try {
         await this.patchAggregate(aggr, {
           status: 30,
@@ -663,19 +672,38 @@ class apiRequest {
     } else {
       try {
         const dateZ = new Date();
+        console.warn('postAggregation 2.1');
         const dateString = JSON.stringify(dateZ);
+        console.warn('postAggregation 2.2', dateZ);
         const date = dateString.replace(/.d*Z/g, '');
+        console.warn('postAggregation 2.3', date);
+        const isoString = dateZ.toISOString(); // Get ISO string directly
+
+        console.log('posraggregat', {
+          unit_id: aggr,
+          level:
+            parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
+          taskid: state_aggregation.aggregationCollection.task,
+          emission_date: JSON.parse(date),
+          status: 30,
+          datetime: JSON.parse(date),
+          number_in_task:
+            parent !== 1
+              ? state_aggregation.aggregationCollection.complete_size_aggregat
+              : state_aggregation.structure_list_aggregation[1].verified,
+        });
         const res = await axios.post(
           `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
           {
             unit_id: aggr,
-            level: state_aggregation.aggregationCollection.level,
+            level: !parent ? state_aggregation.aggregationCollection.level : 1,
             taskid: state_aggregation.aggregationCollection.task,
             emission_date: JSON.parse(date),
             status: 30,
             datetime: JSON.parse(date),
-            number_in_task:
-              state_aggregation.aggregationCollection.complete_size_aggregat,
+            number_in_task: !parent
+              ? state_aggregation.aggregationCollection.complete_size_aggregat
+              : state_aggregation.structure_list_aggregation[1].verified,
           },
         );
       } catch (e) {
@@ -686,6 +714,7 @@ class apiRequest {
           startTime,
           300,
         );
+        return true;
       }
     }
   };
@@ -712,27 +741,51 @@ class apiRequest {
     }
   };
 
-  buildAggregate = async (group, aggregat) => {
+  buildAggregate = async (aggregat, parent) => {
     const startTime = new Date();
     try {
+      console.log(
+        'state_aggregation.aggregationCollection.groupParent',
+        state_aggregation.aggregationCollection.groupParent,
+        state_aggregation.aggregationCollection.group,
+        parent,
+      );
+      const group =
+        parent !== 1
+          ? state_aggregation.aggregationCollection.group
+          : state_aggregation.aggregationCollection.groupParent;
       const content_dm = [];
       group.map(a => {
         content_dm.push(a.dm);
       });
+      console.log(
+        'group =====>',
+        group,
+        aggregat,
+        content_dm,
+        parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
+      );
       const res = await req.post('build_aggregate/', {
-        level: state_aggregation.aggregationCollection.level,
+        level: parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
         parent: aggregat,
         content: content_dm,
       });
       if (res) {
+        console.log('build_aggregate res', res);
+        if (parent === 1) {
+          state_aggregation.clearGroupAggregationParent();
+        }
         state_debug.addRowDebugAction(
-          `Агрегация ${aggregat}, уровень агрегата - ${state_aggregation.aggregationCollection.level}`,
+          `Агрегация ${aggregat}, уровень агрегата - ${
+            !parent ? state_aggregation.aggregationCollection.level : 1
+          }`,
           `Список - ${content_dm}`,
           tasksGreen,
         );
+        return true;
       }
     } catch (e) {
-      console.error('buildAggregate', e);
+      console.error('buildAggregate', JSON.stringify(e));
     } finally {
       await state_debug.addRowDebugTime(
         `post-запрос build_aggregate/`,
