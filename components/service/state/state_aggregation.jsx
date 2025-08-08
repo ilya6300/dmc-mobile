@@ -164,7 +164,7 @@ class stateAggregation {
 
   addDMGroup = async (el, tail) => {
     try {
-      console.log('addDMGroup', tail);
+      console.log('addDMGroup', el, tail);
       this.aggregation_counter = this.aggregation_counter + 1;
       this.aggregationCollection.group = [
         ...this.aggregationCollection.group,
@@ -173,7 +173,7 @@ class stateAggregation {
       console.log('addDMGroup', this.aggregationCollection.group);
       await this.checkWeight(tail);
     } catch (e) {
-      console.error('addDMGroup', e);
+      console.error('addDMGroup', e, el, tail);
     }
   };
 
@@ -187,11 +187,18 @@ class stateAggregation {
       console.log(
         'this.aggregationCollection.groupParent',
         this.aggregationCollection.groupParent,
+        this.aggregation_counter_parent,
       );
       return true;
     } catch (e) {
       console.error('addDMGroupParent', e);
     }
+  };
+
+  filterNewAggregate = () => {
+    this.aggregationCollection.group = this.aggregationCollection.group.filter(
+      dm => dm.new === true,
+    );
   };
 
   removeDMGroup = async el => {
@@ -352,6 +359,12 @@ class stateAggregation {
       ]);
       console.log('createListAgrehate 1', resLevel);
       if (resLevel === null) {
+        if (
+          this.type_aggretion !== 'new' &&
+          this.type_aggretion !== 'serialization'
+        ) {
+          state.visibleMessageServer(true, 'Уровень агрегации отсутствует');
+        }
         return null;
       }
       this.searchTail(resLevel);
@@ -705,9 +718,12 @@ class stateAggregation {
       );
       const patchRes = await apiRequest.patchAggrCount(
         {
-          verified: !parent
-            ? this.aggregationCollection.complete_size_aggregat + 1
-            : this.structure_list_aggregation[1].verified + 1,
+          verified:
+            parent !== 1
+              ? this.structure_list_aggregation[
+                  this.aggregationCollection.level
+                ].verified
+              : this.structure_list_aggregation[1].verified,
         },
         parent,
       );

@@ -224,6 +224,13 @@ class apiRequest {
   };
 
   patchAggrCount = async (obj, parent) => {
+    console.log(
+      'patchAggrCount',
+      state_aggregation.aggregationCollection.task,
+      !parent ? state_aggregation.aggregationCollection.level : 1,
+      obj,
+      parent,
+    );
     const startTime = new Date();
     try {
       const res = await req.patch(
@@ -431,7 +438,9 @@ class apiRequest {
     state_aggregation.setParameters('request_is_resolved', false);
     try {
       const res = await this.getAggregationID(agrid);
+      console.log('ressssq', res);
       if (res === undefined) {
+        console.log('freeDM', freeDM);
         const freeDM = await this.dmInfo(agrid);
         if (JSON.stringify(freeDM) === '{}') {
           return null;
@@ -461,6 +470,10 @@ class apiRequest {
           state_aggregation.type_aggretion === 'new' &&
           res.parent_id !== null
         ) {
+          state.visibleMessageServer(
+            true,
+            `КМ ${res.unit_id} уже находится в агрегате.`,
+          );
           return null;
         }
         return res;
@@ -751,9 +764,9 @@ class apiRequest {
         parent,
       );
       const group =
-        parent !== 1
-          ? state_aggregation.aggregationCollection.group
-          : state_aggregation.aggregationCollection.groupParent;
+        parent === 1 && state_aggregation.type_aggretion === 'serialization'
+          ? state_aggregation.aggregationCollection.groupParent
+          : state_aggregation.aggregationCollection.group;
       const content_dm = [];
       group.map(a => {
         content_dm.push(a.dm);
@@ -763,7 +776,8 @@ class apiRequest {
         group,
         aggregat,
         content_dm,
-        parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
+        parent,
+        state_aggregation.type_aggretion,
       );
       const res = await req.post('build_aggregate/', {
         level: parent !== 1 ? state_aggregation.aggregationCollection.level : 1,

@@ -85,15 +85,17 @@ export const AggregationPatch = observer(
     };
 
     const completeAggrigate = async () => {
+      console.log(
+        'completeAggrigate newGroupDm 1',
+        state_aggregation.aggregationCollection.group,
+        state_aggregation.aggregationCollection.aggr_gtin,
+      );
       try {
-        const newGroupDm = state_aggregation.aggregationCollection.group.filter(
-          dm => dm.new === true,
-        );
-
+        state_aggregation.filterNewAggregate()
         await apiRequest.buildAggregate(
-          newGroupDm,
           state_aggregation.aggregationCollection.aggr_gtin,
         );
+        console.log('completeAggrigate newGroupDm 2');
         await ungroupDm();
         setDiscrepancyFinished(false);
         closedFinishedModal();
@@ -260,7 +262,7 @@ export const AggregationPatch = observer(
           ) {
             return scanError('Текущий агрегат полон, добавить невозможно');
           } else {
-            await checkNewDM(dm_id.dm);
+            await checkNewDM(dm_id);
           }
         }
       } catch (e) {
@@ -270,9 +272,9 @@ export const AggregationPatch = observer(
     const responsHandler = async (res, dm_id) => {
       if (!res.isError) {
         setMessage();
-        scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
+        scanSeccess(`КМ ${dm_id.dm} добавлен в агрегат`);
         state_aggregation.addDMGroup(
-          {dm: dm_id, check: true, new: true},
+          {dm: dm_id.dm, check: true, new: true},
           dm_id.tail,
         );
         state.setScanAllowed(true);
@@ -283,7 +285,7 @@ export const AggregationPatch = observer(
     };
 
     const checkNewDM = async dm_id => {
-      const res = await checkDm.checkAggregation(dm_id, true);
+      const res = await checkDm.checkAggregation(dm_id.dm, true);
       await responsHandler(res, dm_id);
     };
 

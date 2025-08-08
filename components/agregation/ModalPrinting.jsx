@@ -37,7 +37,11 @@ export const ModalPrinting = observer(({completePrinting}) => {
           и подтвердите, что этикетка успешно распечатана.
         </MyText>
         <Button
-          // onPress={state_aggregation.printCodeAggregation}
+          onPress={() =>
+            state_aggregation.printCodeAggregation(
+              state_aggregation.aggregationCollection.level,
+            )
+          }
           title="Распечатать повторно"
         />
       </View>

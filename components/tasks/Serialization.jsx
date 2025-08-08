@@ -42,6 +42,7 @@ export const Serialization = observer(
     const [lvl, setLvl] = useState(0);
     const [loadingPage, setLoadingPage] = useState(false);
     const [inWork, setInWork] = useState(false);
+    const [addPrint, setAddPrint] = useState(true);
 
     useLayoutEffect(() => {
       state.setScanAllowed(true);
@@ -332,7 +333,7 @@ export const Serialization = observer(
     const nextAggregationFunc = async lvl => {
       try {
         await state_aggregation.setCompleteSizeAggregation(
-          state_aggregation.aggregationCollection.level,
+          lvl,
         );
         const res = await state_aggregation.nextAggregation(lvl);
         if (res) {
@@ -342,15 +343,24 @@ export const Serialization = observer(
               state_aggregation.aggregation_counter_parent,
             );
             if (
-              state_aggregation.aggregation_counter_parent ===
+              state_aggregation.aggregation_counter_parent + 1 !==
               state_aggregation.structure_list_aggregation[1].size
             ) {
+              if (!addPrint) {
+                setAddPrint(true);
+              } else {1
+                state_aggregation.addDMGroupParent(
+                  state_aggregation.aggregationCollection.aggr_dm,
+                );
+              }
+            } else {
+              state_aggregation.addDMGroupParent(
+                state_aggregation.aggregationCollection.aggr_dm,
+              );
+              setAddPrint(false);
               setLvl(1);
-               await state_aggregation.printCodeAggregation(1);
+              return await state_aggregation.printCodeAggregation(1);
             }
-            state_aggregation.addDMGroupParent(
-              state_aggregation.aggregationCollection.aggr_dm,
-            );
           }
           // await state_aggregation.setCompleteSizeAggregation(state_aggregation.aggregationCollection.level + 1);
         }

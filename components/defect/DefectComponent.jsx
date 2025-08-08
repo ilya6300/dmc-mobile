@@ -77,7 +77,7 @@ export const DefectComponent = () => {
             state_aggregation.aggregationCollection.task,
           );
           if (resCount) {
-            await this.patchAggrCount({
+            await apiRequest.patchAggrCount({
               verified: resCount.verified - listDM.length,
               defects: resCount.defects + listDM.length,
             });

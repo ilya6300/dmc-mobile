@@ -34,6 +34,7 @@ export const QueryTaskAgregation = observer(
 
     const yesAggr = async e => {
       console.log(e);
+      // state_aggregation.setTypeAggregation('serialization');
       try {
         if (autoFlag) {
           await state_aggregation.createListAgrehate(autoScanBuffer.dm);

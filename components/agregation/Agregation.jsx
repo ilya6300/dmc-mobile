@@ -99,8 +99,12 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
   const nextAggregationFunc = async () => {
     try {
       setDiscrepancyFinished(false);
-      await state_aggregation.setCompleteSizeAggregation();
-      await state_aggregation.nextAggregation();
+      await state_aggregation.setCompleteSizeAggregation(
+        state_aggregation.aggregationCollection.level,
+      );
+      await state_aggregation.nextAggregation(
+        state_aggregation.aggregationCollection.level,
+      );
       await state_aggregation.resetCountAggr();
       setMessage('');
     } catch (e) {
@@ -197,13 +201,13 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
     } else if (state_aggregation.aggregationCollection.level === 1) {
       setAggregateUnit(
         state_aggregation.aggregationCollection.amount /
-          state_aggregation.aggregationCollection.dimensions['0'].size,
+          state_aggregation.structure_list_aggregation[0].size,
       );
     } else if (state_aggregation.aggregationCollection.level === 2) {
       setAggregateUnit(
         state_aggregation.aggregationCollection.amount /
-          state_aggregation.aggregationCollection.dimensions['0'].size /
-          state_aggregation.aggregationCollection.dimensions['1'].size,
+          state_aggregation.structure_list_aggregation[0].size /
+          state_aggregation.structure_list_aggregation[1].size,
       );
     }
   };
@@ -227,7 +231,9 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
 
   const completeAggrigate = async () => {
     try {
-      state_aggregation.printCodeAggregation(state_aggregation.aggregationCollection.level);
+      state_aggregation.printCodeAggregation(
+        state_aggregation.aggregationCollection.level,
+      );
       timeCouting();
       setDiscrepancyFinished(false);
     } catch (e) {

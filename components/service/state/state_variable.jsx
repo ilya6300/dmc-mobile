@@ -286,17 +286,18 @@ class stateVariable {
           state_aggregation.type_aggretion !== 'serialization' &&
           state_sets.type_sets !== 'new'
         ) {
-          const count = await apiRequest.getAggregationID(
-            state_aggregation.aggregationCollection.aggr_dm,
-          );
-          if (
-            count.number_in_task !== null ||
-            count.number_in_task !== undefined
-          ) {
-            return count.number_in_task;
-          } else {
-            return '';
-          }
+          // const count = await apiRequest.getAggregationID(
+          //   state_aggregation.aggregationCollection.aggr_dm,
+          // );
+          // if (
+          //   count.number_in_task !== null ||
+          //   count.number_in_task !== undefined
+          // ) {
+          //   return count.number_in_task;
+          // } else {
+          //   return '';
+          // }
+          return state_aggregation.structure_list_aggregation[lvl].verified;
         } else {
           return state_aggregation.structure_list_aggregation[lvl].verified + 1;
         }
