@@ -31,7 +31,6 @@ export const CheckSet = observer(({setCheckSet}) => {
 
   const scanFunc = async dm_id => {
     try {
-      console.log(dm_id.dm);
       const dmID = state_aggregation.aggregationCollection.group.find(
         dm => dm.dm === dm_id.dm,
       );

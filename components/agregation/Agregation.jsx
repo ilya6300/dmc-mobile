@@ -78,7 +78,6 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
     state.setParameters('modal_60_80', false);
   };
   const responsHandler = async (res, dm_id) => {
-    console.log('responsHandler', dm_id);
     if (!res.isError) {
       if (state_aggregation.ignor_tasks && state_aggregation.save_ignor_tasks) {
         addOk(dm_id.dm, dm_id.tail);
@@ -145,7 +144,6 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
   };
 
   const closedFinishedModal = async status => {
-    console.log('inWork ====>', state_aggregation.aggregationCollection.inWork);
     if (!state_aggregation.aggregationCollection.inWork) {
       await apiRequest.updateTask(
         state_aggregation.aggregationCollection.task,
@@ -213,7 +211,6 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
   };
 
   useLayoutEffect(() => {
-    console.log('inWork ====>', state_aggregation.aggregationCollection.inWork);
     state_aggregation.setParameters('reprint', false);
     if (!state_aggregation.aggregationCollection.inWork) {
       apiRequest.updateTask(state_aggregation.aggregationCollection.task, {

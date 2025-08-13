@@ -9,10 +9,8 @@ const ListSets = observer(({assemblySet}) => {
   const [countPage, setCountPage] = useState(0);
 
   const getTasks = async () => {
-    console.log('ListSets');
     const res = await apiRequest.getAllTasksSets(countPage);
     if (res) {
-      console.log(res);
       if (countPage === 0) {
         setTasks(res);
       } else {

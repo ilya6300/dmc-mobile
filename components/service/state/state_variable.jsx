@@ -15,7 +15,7 @@ class stateVariable {
       const varReal = template.match(regString);
       return varReal;
     } catch (e) {
-      console.log('checkLifeVariable', `{${variable}}`, e);
+      console.error('checkLifeVariable', `{${variable}}`, e);
     }
   };
 
@@ -40,7 +40,6 @@ class stateVariable {
         ) {
           return;
         } else {
-          console.log('====>', variable);
           state_aggregation.aggregationCollection.printing_date.template_str.variable[
             `${variable}`
           ] = value;
@@ -56,7 +55,6 @@ class stateVariable {
     try {
       // Сокращает год до 2х знаков
       const createSDate = date => {
-        console.log('createSDate', date);
         const d = new Date(date).toLocaleDateString();
         const end_d = String(d.match(/\d\d$/));
         const sd = d.replace(/\d\d\d\d$/, end_d);
@@ -112,11 +110,6 @@ class stateVariable {
       };
       // Описание product
       const getProduct = async () => {
-        console.log(
-          'state_aggregation.aggregationCollection.product',
-          typeof state_aggregation.aggregationCollection.product,
-          state_aggregation.aggregationCollection.product,
-        );
         state_debug.addRowDebugAction(
           `Описания продукции`,
           `${state_aggregation.aggregationCollection.product}`,
@@ -231,27 +224,18 @@ class stateVariable {
           state_aggregation.type_aggretion === 'new' ||
           (state_aggregation.type_aggretion === 'serialization' && lvl === 0)
         ) {
-          console.log('allUnits 1');
           thisLevel = lvl - 1;
           count = state_aggregation.aggregation_counter;
         } else if (
           state_aggregation.type_aggretion === 'new' ||
           (state_aggregation.type_aggretion === 'serialization' && lvl === 1)
         ) {
-          console.log('allUnits 2');
           thisLevel = lvl;
           count = state_aggregation.aggregation_counter_parent;
         } else {
-          console.log('allUnits 3');
           thisLevel = lvl;
           count = 1;
         }
-        console.log(
-          'allUnits 4',
-          count,
-          lvl,
-          state_aggregation.type_aggretion === 'serialization',
-        );
         while (thisLevel >= 0) {
           for (let key in state_aggregation.structure_list_aggregation) {
             if (
@@ -286,18 +270,18 @@ class stateVariable {
           state_aggregation.type_aggretion !== 'serialization' &&
           state_sets.type_sets !== 'new'
         ) {
-          // const count = await apiRequest.getAggregationID(
-          //   state_aggregation.aggregationCollection.aggr_dm,
-          // );
-          // if (
-          //   count.number_in_task !== null ||
-          //   count.number_in_task !== undefined
-          // ) {
-          //   return count.number_in_task;
-          // } else {
-          //   return '';
-          // }
-          return state_aggregation.structure_list_aggregation[lvl].verified;
+          const count = await apiRequest.getAggregationID(
+            state_aggregation.aggregationCollection.aggr_dm,
+          );
+          if (
+            count.number_in_task !== null ||
+            count.number_in_task !== undefined
+          ) {
+            return count.number_in_task;
+          } else {
+            return '';
+          }
+          // return state_aggregation.structure_list_aggregation[lvl].verified;
         } else {
           return state_aggregation.structure_list_aggregation[lvl].verified + 1;
         }
@@ -310,7 +294,6 @@ class stateVariable {
             .template,
         );
         if (BuStringBarcode) {
-          console.log(state_aggregation.aggregationCollection.aggr_dm);
           state_aggregation.aggregationCollection.aggr_dm =
             state_aggregation.aggregationCollection.aggr_dm
               .replace(//g, '&G')

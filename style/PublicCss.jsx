@@ -28,7 +28,7 @@ class PublicCss {
       // alignItems: 'center',
       justifyContent: 'center',
       gap: 10,
-      top: 30,
+      // top: 30,
     },
     modalContainerTop: {
       position: 'absolute',
@@ -37,7 +37,7 @@ class PublicCss {
       justifyContent: 'center',
       gap: 50,
       zIndex: 99,
-      top: 0,
+      top: -50,
       left: 0,
       right: 0,
       bottom: 0,

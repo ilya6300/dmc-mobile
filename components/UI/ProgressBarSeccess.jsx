@@ -6,24 +6,18 @@ import {observer} from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
 
 export const ProgressBarSeccess = observer(props => {
-  console.log(
-    'aggregationCollection.group',
-    state_aggregation.aggregationCollection.group,
-  );
   const calcUnits = () => {
     if (state_aggregation.type_aggretion !== 'check') {
       const unitCollection =
         state_aggregation.aggregationCollection.group.filter(
           dm => !dm.check || dm.new,
         );
-      console.log('unitCollection', unitCollection);
       return unitCollection.length;
     } else {
       const unitCollection =
         state_aggregation.aggregationCollection.group.filter(
           dm => dm.check,
         );
-      console.log('unitCollection', unitCollection);
       return unitCollection.length;
     }
   };

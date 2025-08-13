@@ -59,7 +59,6 @@ export const DefectComponent = () => {
       if (aggregate.level === 0) {
         const listDM = await apiRequest.getAggregateList(dmValue.dm);
         // проверяем, что есть статус для определения изъятия или брака
-        console.log('obj_dm', obj_dm, obj_dm.status, dmFull);
         if (!obj_dm.status) {
           listDM.forEach(async dm => {
             await apiRequest.patchDM(dm.dm, obj_dm);

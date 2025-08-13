@@ -107,7 +107,6 @@ export const Serialization = observer(
     let useDM = [];
 
     const serialization = async (dm_id, dubleCam) => {
-      console.log('dm_id', dm_id);
       try {
         if (useDM.includes(dm_id.dm)) {
           state.setScanAllowed(true);
@@ -134,7 +133,6 @@ export const Serialization = observer(
         let dmScan = null;
         // Сценарий с типографскими КМ
         if (task.use_printed_dm) {
-          console.log('task.use_printed_dm', typeof dm_id.tail);
           const validateDM = String(dm_id.dm.match(/01\d{14}21.*/));
           if (
             validateDM !== null &&
@@ -145,7 +143,6 @@ export const Serialization = observer(
             const numberTail92 = String(dm_id.tail.match(/92.*/));
             const numberTail93 = String(dm_id.tail.match(/93.*/));
             const checkDmBd = await apiRequest.dmInfo(dm_id.dm);
-            console.log(checkDmBd, 'checkDmBd');
             if (checkDmBd && JSON.stringify(checkDmBd) !== '{}') {
               if (checkDmBd.taskid === null || checkDmBd.taskid === '') {
                 return state.visibleMessageServer(
@@ -284,7 +281,10 @@ export const Serialization = observer(
                   //Если агрегирование 1го уровня
                 } else {
                   setLvl(1);
-                  // await state_aggregation.setCompleteSizeAggregation();
+                  if (!async_state.control_print_aggregation) {
+                    await state_aggregation.setCompleteSizeAggregation();
+                  }
+
                   await state_aggregation.printCodeAggregation(1);
                   await state_aggregation.resetCountAggr();
                 }
@@ -316,13 +316,15 @@ export const Serialization = observer(
       return setQueryNoComplete(true);
     };
 
-    const completeAggrigateNoComplect = () => {
+    const completeAggrigateNoComplect = async () => {
       setQueryNoComplete(false);
       setLvl(0);
-      state_aggregation.printCodeAggregation(
+      const res = await state_aggregation.printCodeAggregation(
         state_aggregation.aggregationCollection.level,
       );
-      // nextAggregationFunc();
+      if (!async_state.control_print_aggregation && res) {
+        nextAggregationFunc(lvl);
+      }
     };
 
     const closedTasks = async () => {
@@ -332,38 +334,37 @@ export const Serialization = observer(
 
     const nextAggregationFunc = async lvl => {
       try {
-        await state_aggregation.setCompleteSizeAggregation(
-          lvl,
-        );
-        const res = await state_aggregation.nextAggregation(lvl);
-        if (res) {
-          if (aggregationActive.level === 1) {
-            console.log(
-              'state_aggregation.aggregation_counter_parent',
-              state_aggregation.aggregation_counter_parent,
-            );
-            if (
-              state_aggregation.aggregation_counter_parent + 1 !==
-              state_aggregation.structure_list_aggregation[1].size
-            ) {
-              if (!addPrint) {
-                setAddPrint(true);
-              } else {1
-                state_aggregation.addDMGroupParent(
-                  state_aggregation.aggregationCollection.aggr_dm,
-                );
-              }
-            } else {
-              state_aggregation.addDMGroupParent(
-                state_aggregation.aggregationCollection.aggr_dm,
-              );
-              setAddPrint(false);
-              setLvl(1);
-              return await state_aggregation.printCodeAggregation(1);
-            }
-          }
-          // await state_aggregation.setCompleteSizeAggregation(state_aggregation.aggregationCollection.level + 1);
+        if (async_state.control_print_aggregation) {
+          await state_aggregation.setCompleteSizeAggregation(lvl);
         }
+        const res = await state_aggregation.nextAggregation(lvl);
+        setTimeout(async () => {
+          if (res) {
+            if (aggregationActive.level === 1) {
+              if (
+                state_aggregation.aggregation_counter_parent <
+                state_aggregation.structure_list_aggregation[1].size
+              ) {
+                const checkParent = state_aggregation.addDMGroupParent(
+                  state_aggregation.aggregationCollection.aggr_dm,
+                  lvl,
+                );
+                if (checkParent) {
+                  if (
+                    state_aggregation.aggregation_counter_parent ===
+                    state_aggregation.structure_list_aggregation[1].size
+                  ) {
+                    setLvl(1);
+                    return await state_aggregation.printCodeAggregation(1);
+                    // }
+                  }
+                }
+              }
+            }
+            // await state_aggregation.setCompleteSizeAggregation(state_aggregation.aggregationCollection.level + 1);
+          }
+        }, 200);
+
         // await state_aggregation.resetCountAggr();
       } catch (e) {
         console.error(e);
@@ -407,11 +408,6 @@ export const Serialization = observer(
     };
 
     const completePrinting = aggr_id => {
-      console.log(
-        'completePrinting',
-        aggr_id.dm,
-        state_aggregation.aggregationCollection.aggr_dm,
-      );
       if (aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm) {
         return state.visibleMessageServer(
           true,

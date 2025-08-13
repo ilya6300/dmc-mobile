@@ -31,7 +31,6 @@ export const SetsStart = observer(({setHeaderVisible, setLocation}) => {
   }, [state_sets.type_sets]);
 
   const assemblySet = async e => {
-    console.log('assemblySet', JSON.stringify(e));
     await state_sets.assemblyStructure(e);
     setNewSet(true);
   };

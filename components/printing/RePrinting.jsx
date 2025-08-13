@@ -60,11 +60,6 @@ const RePrinting = observer(() => {
         );
       }
       for (let key in task_dimensions.dimensions) {
-        console.log(
-          'for (let key in task_dimensions.dimensions)',
-          key,
-          task_dimensions.dimensions[key],
-        );
         if (key >= resDm.level) {
           state_aggregation.updateStructureListAggr({
             level: key,

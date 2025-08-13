@@ -36,9 +36,6 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
         dm_id.dm,
         dm_id.tail,
       );
-      if (res) {
-        console.log('openAgregation res 1', res);
-      }
       if (state.server_status !== 200) {
         return;
       }
@@ -55,9 +52,6 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
         return state.setScanAllowed(false);
       } else if (state_aggregation.type_aggretion === 'new') {
         const res = await checkDm.checkAggregation(dm_id.dm, false);
-        if (res) {
-          console.log('resssssss', res);
-        }
         if (state_aggregation.structure_list_aggregation.length === 0) {
           return state.visibleMessageServer(
             true,
@@ -89,10 +83,6 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
           setAgregationCheck(true);
         }
       }
-      console.log(
-        'state_aggregation.type_aggretion',
-        state_aggregation.type_aggretion,
-      );
     } catch (e) {
       console.error('openAgregation error', e);
     }

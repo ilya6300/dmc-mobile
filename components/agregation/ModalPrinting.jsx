@@ -31,7 +31,26 @@ export const ModalPrinting = observer(({completePrinting}) => {
             ? `${state_aggregation.aggregationCollection.printing_date.setting_printer.host} порт принтера ${async_state.port_print_station}`
             : 'не удалось получить принтер'}
         </MyText>
-        <Image style={styles.imgPrinting} source={printingProgress} />
+        <MyText style={styles.infoText}>
+          Тип принтера:
+          {
+            state_aggregation.aggregationCollection.printing_date
+              ?.setting_printer.type_printer
+          }
+        </MyText>
+        <MyText style={styles.infoText}>
+          Шаблон печати:{' '}
+          {state_aggregation.aggregationCollection.printing_date?.template_str.template.slice(
+            0,
+            50,
+          )}
+          ...
+        </MyText>
+        {/* <View style={styles.imgPrintContainer}> */}
+        {/* <View></View> */}
+        {/* <Image style={styles.imgPrinting} source={printingProgress} /> */}
+        {/* </View> */}
+
         <MyText style={styles.infoText}>
           Этикетка агрегата отправлена на печать. Проверьте, пожалуйста, принтер
           и подтвердите, что этикетка успешно распечатана.
@@ -84,17 +103,12 @@ export const ModalPrinting = observer(({completePrinting}) => {
 
 const styles = StyleSheet.create({
   containerModalPrint: {
-    // flex: 1,
     width: '100%',
-    height: '80%',
-    // position: 'absolute',
-    // top: 0,
-    // left: 0,
-    // right: 0,
-    // bottom: 0,
-    // alignItems: 'center',
-    // justifyContent: 'center',
-    // backgroundColor: !async_state.black_theme ? whiteBack : blackBack,
+    height:
+      state_aggregation.type_aggretion === 'serialization'
+        ? state.hDisplay * 0.6
+        : state.hDisplay * 0.8,
+    justifyContent: 'space-between',
     zIndex: 199,
   },
   containerInfo: {
@@ -109,6 +123,7 @@ const styles = StyleSheet.create({
     width: 120,
     height: 130,
     opacity: 0.3,
+    left: '100%',
   },
   infoTextHeader: {
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
@@ -119,5 +134,11 @@ const styles = StyleSheet.create({
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
     borderRadius: 8,
     fontSize: 16,
+  },
+  imgPrintContainer: {
+    display: 'flex',
+    justifyContent: 'space-around',
+    flexDirection: 'row',
+    left: 0,
   },
 });

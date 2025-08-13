@@ -705,7 +705,6 @@ class structureDM {
             );
             const dmValid =
               result.dm.match(regValid) || result.dm.match(regValidTabak);
-            console.log('dmValid', dmValid);
             if (dmValid && String(dmValid).length === v.len) {
               const regGTIN = new RegExp(`^01\\d{${v['01']}}`);
               const regGTINtabak = new RegExp(`^\\d{${v['gtin']}}`);
@@ -723,7 +722,6 @@ class structureDM {
         }
       });
     });
-    console.log('result', result);
     return result;
   };
 }

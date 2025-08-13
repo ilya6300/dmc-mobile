@@ -85,22 +85,22 @@ export const AggregationPatch = observer(
     };
 
     const completeAggrigate = async () => {
-      console.log(
-        'completeAggrigate newGroupDm 1',
-        state_aggregation.aggregationCollection.group,
-        state_aggregation.aggregationCollection.aggr_gtin,
-      );
       try {
-        state_aggregation.filterNewAggregate()
+        // if (res) {
+        const group = JSON.parse(
+          JSON.stringify(state_aggregation.aggregationCollection.group),
+        );
+        state_aggregation.filterNewAggregate();
         await apiRequest.buildAggregate(
           state_aggregation.aggregationCollection.aggr_gtin,
         );
-        console.log('completeAggrigate newGroupDm 2');
+        state_aggregation.saveCollectionGroup(group);
         await ungroupDm();
         setDiscrepancyFinished(false);
         closedFinishedModal();
         setConfirm(false);
         state_aggregation.filterActiveGroupAggregation();
+        // }
       } catch (e) {
         console.error(e);
       }
@@ -134,6 +134,7 @@ export const AggregationPatch = observer(
       } finally {
         setCollectionIsFinished(false);
         setDiscrepancyFinished(false);
+        return true;
       }
     };
 

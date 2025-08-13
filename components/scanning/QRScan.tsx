@@ -49,9 +49,7 @@ const QRScan = observer(props => {
         state.setParameters('dm', String(String(codes[0].value)));
         setHistory(String(codes[0].value));
         let dm_id = codes[0].value;
-        console.log('codeScanner 1');
         const tail = String(codes[0].value.match(/.*/));
-        console.log('codeScanner 2');
         if (String(codes[0].type) === 'data-matrix') {
           try {
             let dm_id_fnc1;
@@ -64,7 +62,6 @@ const QRScan = observer(props => {
             } else {
               dm_id_fnc1 = String(codes[0].value);
             }
-            console.log('codeScanner 4');
             setScanBorder({
               x: codes[0].frame.x * (layoutCamDimesions.w / scanFrame.height),
               y: codes[0].frame.y * (layoutCamDimesions.h / scanFrame.width),
@@ -79,9 +76,7 @@ const QRScan = observer(props => {
             if (!props.aggregat_check_print) {
               dm_id = dm_id_fnc1.replace(/(93.*)|(91.*)|(92.*)/g, '');
             }
-            console.log(dm_id);
             const liderZeros = String(dm_id.match(/^00/));
-            console.log('codeScanner 5');
             if (dm_id.length === 20 && liderZeros === null) {
               dm_id = dm_id.replace(/^00/, '');
             }
@@ -95,11 +90,6 @@ const QRScan = observer(props => {
             }
 
             props.scanFunc({
-              dm: dm_id,
-              tail: tail,
-              all_dm: codes[0].value,
-            });
-            console.log('codeScanner 3', {
               dm: dm_id,
               tail: tail,
               all_dm: codes[0].value,

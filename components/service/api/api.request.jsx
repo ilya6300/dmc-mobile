@@ -168,7 +168,6 @@ class apiRequest {
     }
   };
   patchDM = async (dm_id, obj, event, task) => {
-    console.log('patchDM task', task);
     const startTime = new Date();
     try {
       const res = await req.patch(
@@ -192,10 +191,6 @@ class apiRequest {
       }
       if (res.status === 200 && event === 'defects_v') {
         const resCount = await this.checkCountDM(task);
-        console.log('dvdvdvdv', resCount, task, {
-          verified: resCount.verified - 1,
-          defects: resCount.defects + 1,
-        });
         if (resCount) {
           await this.updateCountTask(task, {
             verified: resCount.verified - 1,
@@ -224,19 +219,19 @@ class apiRequest {
   };
 
   patchAggrCount = async (obj, parent) => {
-    console.log(
-      'patchAggrCount',
-      state_aggregation.aggregationCollection.task,
-      !parent ? state_aggregation.aggregationCollection.level : 1,
-      obj,
-      parent,
-    );
     const startTime = new Date();
     try {
       const res = await req.patch(
         `/task_aggr_count_data/?taskid=${
           state_aggregation.aggregationCollection.task
-        }&level=${!parent ? state_aggregation.aggregationCollection.level : 1}`,
+        }&level=${
+          parent !== 1 && state_aggregation.type_aggretion === 'serialization'
+            ? state_aggregation.aggregationCollection.level
+            : parent === 1 &&
+              state_aggregation.type_aggretion === 'serialization'
+            ? 1
+            : state_aggregation.aggregationCollection.level
+        }`,
         obj,
       );
       if (res) {
@@ -438,9 +433,7 @@ class apiRequest {
     state_aggregation.setParameters('request_is_resolved', false);
     try {
       const res = await this.getAggregationID(agrid);
-      console.log('ressssq', res);
       if (res === undefined) {
-        console.log('freeDM', freeDM);
         const freeDM = await this.dmInfo(agrid);
         if (JSON.stringify(freeDM) === '{}') {
           return null;
@@ -554,7 +547,6 @@ class apiRequest {
         `aggregate/initial_code?taskid=${state_aggregation.aggregationCollection.task}&level=${state_aggregation.aggregationCollection.level}`,
       );
       if (res) {
-        console.log('getInitialCode', res.data.data.response.length + 1);
         return res.data.data.response.length + 1;
       }
     } catch (e) {
@@ -567,14 +559,10 @@ class apiRequest {
     const number = await this.getInitialCode();
     try {
       if (number) {
-        console.log(
-          `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
-        );
         const res = await reqAggr.post(
           `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
         );
         if (res) {
-          console.log('codegenAggrBelarus res', res.data['data']);
           return res.data['data'].code;
         }
       }
@@ -611,7 +599,6 @@ class apiRequest {
       if (!state.printing_in_progress) {
         return;
       }
-      // console.log('=== print ===>', print);
       const res = await axios.post(
         `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
         print,
@@ -664,7 +651,6 @@ class apiRequest {
   };
 
   postAggregation = async parent => {
-    // if (!state_aggregation.aggregationCollection.aggr_dm) return;
     const aggr = state_aggregation.aggregationCollection.aggr_dm.replace(
       /(93.*)|(91.*)|(92.*)/g,
       '',
@@ -672,12 +658,18 @@ class apiRequest {
     const checkAggrIDinBD = await this.getAggregationID(aggr);
     const startTime = new Date();
     if (checkAggrIDinBD) {
-      console.log('checkAggrIDinBD', parent, checkAggrIDinBD);
       try {
         await this.patchAggregate(aggr, {
           status: 30,
           number_in_task:
-            state_aggregation.aggregationCollection.complete_size_aggregat,
+            parent === 1 && state_aggregation.type_aggretion === 'serialization'
+              ? state_aggregation.structure_list_aggregation[1].verified
+              : parent !== 1 &&
+                state_aggregation.type_aggretion === 'serialization'
+              ? state_aggregation.structure_list_aggregation[0].verified
+              : state_aggregation.structure_list_aggregation[
+                  state_aggregation.aggregationCollection.level
+                ].verified,
         });
       } catch (e) {
         console.error('postAggregation 1', e);
@@ -691,20 +683,6 @@ class apiRequest {
         const date = dateString.replace(/.d*Z/g, '');
         console.warn('postAggregation 2.3', date);
         const isoString = dateZ.toISOString(); // Get ISO string directly
-
-        console.log('posraggregat', {
-          unit_id: aggr,
-          level:
-            parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
-          taskid: state_aggregation.aggregationCollection.task,
-          emission_date: JSON.parse(date),
-          status: 30,
-          datetime: JSON.parse(date),
-          number_in_task:
-            parent !== 1
-              ? state_aggregation.aggregationCollection.complete_size_aggregat
-              : state_aggregation.structure_list_aggregation[1].verified,
-        });
         const res = await axios.post(
           `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
           {
@@ -714,9 +692,16 @@ class apiRequest {
             emission_date: JSON.parse(date),
             status: 30,
             datetime: JSON.parse(date),
-            number_in_task: !parent
-              ? state_aggregation.aggregationCollection.complete_size_aggregat
-              : state_aggregation.structure_list_aggregation[1].verified,
+            number_in_task:
+              parent === 1 &&
+              state_aggregation.type_aggretion === 'serialization'
+                ? state_aggregation.structure_list_aggregation[1].verified 
+                : parent !== 1 &&
+                  state_aggregation.type_aggretion === 'serialization'
+                ? state_aggregation.structure_list_aggregation[0].verified 
+                : state_aggregation.structure_list_aggregation[
+                    state_aggregation.aggregationCollection.level
+                  ].verified ,
           },
         );
       } catch (e) {
@@ -757,12 +742,6 @@ class apiRequest {
   buildAggregate = async (aggregat, parent) => {
     const startTime = new Date();
     try {
-      console.log(
-        'state_aggregation.aggregationCollection.groupParent',
-        state_aggregation.aggregationCollection.groupParent,
-        state_aggregation.aggregationCollection.group,
-        parent,
-      );
       const group =
         parent === 1 && state_aggregation.type_aggretion === 'serialization'
           ? state_aggregation.aggregationCollection.groupParent
@@ -771,21 +750,12 @@ class apiRequest {
       group.map(a => {
         content_dm.push(a.dm);
       });
-      console.log(
-        'group =====>',
-        group,
-        aggregat,
-        content_dm,
-        parent,
-        state_aggregation.type_aggretion,
-      );
       const res = await req.post('build_aggregate/', {
         level: parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
         parent: aggregat,
         content: content_dm,
       });
       if (res) {
-        console.log('build_aggregate res', res);
         if (parent === 1) {
           state_aggregation.clearGroupAggregationParent();
         }

@@ -64,7 +64,6 @@ class stateSets {
         startTime,
         500,
       );
-      console.log('assemblyStructure', JSON.stringify(this.setCollection));
     }
   };
 
@@ -87,7 +86,6 @@ class stateSets {
           }
         }
       }
-      console.log('addCountSet', JSON.stringify(this.setCollection));
       return true;
     } catch (e) {
       console.error(e);

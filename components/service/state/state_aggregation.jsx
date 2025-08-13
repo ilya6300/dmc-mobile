@@ -164,31 +164,29 @@ class stateAggregation {
 
   addDMGroup = async (el, tail) => {
     try {
-      console.log('addDMGroup', el, tail);
       this.aggregation_counter = this.aggregation_counter + 1;
       this.aggregationCollection.group = [
         ...this.aggregationCollection.group,
         el,
       ];
-      console.log('addDMGroup', this.aggregationCollection.group);
       await this.checkWeight(tail);
     } catch (e) {
       console.error('addDMGroup', e, el, tail);
     }
   };
 
-  addDMGroupParent = async dm => {
+  saveCollectionGroup = group => {
+    this.aggregationCollection.group = group;
+  };
+
+  addDMGroupParent = async (dm, lvl) => {
+    if (lvl === 1 && async_state.control_print_aggregation) return;
     try {
       this.aggregation_counter_parent = this.aggregation_counter_parent + 1;
       this.aggregationCollection.groupParent = [
         ...this.aggregationCollection.groupParent,
         {dm: dm.replace(/(93.*)|(91.*)|(92.*)/g, '')},
       ];
-      console.log(
-        'this.aggregationCollection.groupParent',
-        this.aggregationCollection.groupParent,
-        this.aggregation_counter_parent,
-      );
       return true;
     } catch (e) {
       console.error('addDMGroupParent', e);
@@ -228,11 +226,6 @@ class stateAggregation {
         defects: task.aggregates[key]?.defects,
       });
     }
-    console.log(
-      'getDimensions task',
-      task.dimensions,
-      this.structure_list_aggregation,
-    );
     return true;
   };
 
@@ -289,9 +282,6 @@ class stateAggregation {
       const currentLevel = this.aggregationCollection.level;
       const currentDimension = resSize[0].dimensions[currentLevel];
       this.aggregationCollection.template = currentDimension.template.template;
-      console.log('currentLevel', currentLevel);
-      console.log('resSize[0]', resSize[0], currentDimension);
-      console.log('currentDimension', currentDimension.template);
       if (!currentDimension && this.type_aggretion === 'new') {
         state.visibleMessageServer(
           true,
@@ -305,18 +295,8 @@ class stateAggregation {
       this.aggregationCollection.dimensions = await this.getDimensions(
         resSize[0],
       );
-      console.log(
-        'this.aggregationCollection.dimensions',
-        this.aggregationCollection.dimensions,
-      );
       // Устанавливаем флаг загрузки
       this.agregationLoading = true;
-      console.log('resTask', resTask);
-      console.log(
-        'this.aggregationCollection',
-        this.aggregationCollection,
-        this.structure_list_aggregation,
-      );
       return this.aggregationCollection.group;
     } catch (e) {
       console.error(e);
@@ -357,7 +337,6 @@ class stateAggregation {
           ? apiRequest.getAggregateList(agrid)
           : Promise.resolve([]),
       ]);
-      console.log('createListAgrehate 1', resLevel);
       if (resLevel === null) {
         if (
           this.type_aggretion !== 'new' &&
@@ -404,6 +383,7 @@ class stateAggregation {
           this.aggregationCollection.group = resAggregateList.map(a => ({
             dm: a.dm,
             check: false,
+            new: false,
           }));
           this.aggregationCollection.gtin = resAggregateList[0].gtin;
         } else {
@@ -411,6 +391,7 @@ class stateAggregation {
           this.aggregationCollection.group = aggr_res.map(a => ({
             dm: a.unit_id,
             check: false,
+            new: false,
           }));
         }
         this.auto_flag_aggregation = false;
@@ -433,7 +414,6 @@ class stateAggregation {
   };
 
   getTypePrinter = printer => {
-    console.log('printer ====>', printer);
     let lang_printer;
     if (
       printer.type !== 0 &&
@@ -454,10 +434,8 @@ class stateAggregation {
   };
 
   getLine = async (lvl, reprinting) => {
-    // console.log('tasks getLine', this.tasks);
     try {
       const line = await apiRequest.getLine(this.aggregationCollection.line);
-      // console.log('lineID line', line);
       let lineID;
       lineID = line.aggregation_levels.find(l => l.level === lvl);
       if (lineID === undefined) {
@@ -469,7 +447,6 @@ class stateAggregation {
         }
       }
       if (lineID) {
-        console.log('lineID', lineID, line.aggregation_levels, lvl);
         let lang_printer = '';
         this.aggregationCollection.aggregation_components = lineID;
         let printer = null;
@@ -602,7 +579,6 @@ class stateAggregation {
       state.setPrintingInProgress(true);
       // рефактор lvl
       const line = await this.getLine(lvl);
-      console.log('getLine api', line, lvl);
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,
@@ -622,62 +598,22 @@ class stateAggregation {
         this.aggregationCollection.printing_date,
       );
       if (res) {
-        // console.log('vprintCodeAggregation');
         if (async_state.control_print_aggregation) {
           this.setModalPrinterFlag(true);
         } else {
           this.nextAggregation(lvl);
-          this.setCompleteSizeAggregation(this.aggregationCollection.level);
+          this.setCompleteSizeAggregation(lvl);
         }
         // this.setCompleteSizeAggregation();
         // this.resetCountAggr();
         state.setScanAllowed(true);
+        return res;
       }
     } catch (e) {
       // const err = e.toJSON();
       console.error('printCodeAggregation', e);
     }
   };
-
-  // printCodeAggregationParent = async () => {
-  //   try {
-  //     state.setPrintingInProgress(true);
-  //     // рефактор lvl
-  //     const line = await this.getLine(1);
-  //     console.log('getLine api', line, 1);
-  //     if (line === 0) {
-  //       this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(1);
-  //     } else if (line === 2) {
-  //       this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrSscc(
-  //         1,
-  //       );
-  //     } else if (line === 99) {
-  //       this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu();
-  //     } else if (line === 3) {
-  //       this.aggregationCollection.aggr_dm =
-  //         await apiRequest.codegenAggrBelarus(1);
-  //     }
-  //     await state_variable.writeVariable();
-  //     const res = await apiRequest.tsdPrinting(
-  //       this.aggregationCollection.printing_date,
-  //     );
-  //     if (res) {
-  //       console.log('vprintCodeAggregation');
-  //       if (async_state.control_print_aggregation) {
-  //         this.setModalPrinterFlag(true);
-  //       } else {
-  //         this.nextAggregation(1);
-  //         this.setCompleteSizeAggregation(1);
-  //       }
-  //       // this.setCompleteSizeAggregation();
-  //       // this.resetCountAggr();
-  //       state.setScanAllowed(true);
-  //     }
-  //   } catch (e) {
-  //     // const err = e.toJSON();
-  //     console.error('printCodeAggregation', e);
-  //   }
-  // };
 
   rePrinting = async dm_id => {
     state.setPrintingInProgress(true);
@@ -719,18 +655,19 @@ class stateAggregation {
       const patchRes = await apiRequest.patchAggrCount(
         {
           verified:
-            parent !== 1
-              ? this.structure_list_aggregation[
+            parent === 1 && this.type_aggretion === 'serialization'
+              ? this.structure_list_aggregation[1].verified
+              : parent !== 1 && this.type_aggretion === 'serialization'
+              ? this.structure_list_aggregation[0].verified
+              : this.structure_list_aggregation[
                   this.aggregationCollection.level
-                ].verified
-              : this.structure_list_aggregation[1].verified,
+                ].verified,
         },
         parent,
       );
       if (patchRes) {
         this.resetCountAggr();
         this.clearGroupAggregation();
-        // this.clearGroupAggregationParent();
       }
       return true;
     } catch (e) {
