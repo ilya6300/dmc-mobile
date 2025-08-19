@@ -5,7 +5,7 @@ const SubMenuSetting = props => {
   return <Text style={styles.subMenu}>{props.body}</Text>;
 };
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(+{
   subMenu: {
     color: '#625e5ee0',
     fontSize: 16,

@@ -268,26 +268,7 @@ export const Serialization = observer(
                 state_aggregation.aggregation_counter ===
                 state_aggregation.structure_list_aggregation[0].size
               ) {
-                if (
-                  state_aggregation.aggregationCollection.amount /
-                    state_aggregation.structure_list_aggregation[0].size !==
-                  state_aggregation.structure_list_aggregation[0].verified
-                ) {
-                  setLvl(0);
-                  // Если только агрегирование 0 уровня
-                  await state_aggregation.printCodeAggregation(
-                    state_aggregation.aggregationCollection.level,
-                  );
-                  //Если агрегирование 1го уровня
-                } else {
-                  setLvl(1);
-                  if (!async_state.control_print_aggregation) {
-                    await state_aggregation.setCompleteSizeAggregation();
-                  }
-
-                  await state_aggregation.printCodeAggregation(1);
-                  await state_aggregation.resetCountAggr();
-                }
+                completeAggrigateNoComplect();
               }
             }
           } else {
@@ -345,6 +326,7 @@ export const Serialization = observer(
                 state_aggregation.aggregation_counter_parent <
                 state_aggregation.structure_list_aggregation[1].size
               ) {
+                console.log('nextAggregationFunc setTimeout');
                 const checkParent = state_aggregation.addDMGroupParent(
                   state_aggregation.aggregationCollection.aggr_dm,
                   lvl,

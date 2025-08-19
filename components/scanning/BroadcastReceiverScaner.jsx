@@ -1,21 +1,10 @@
 import {useEffect} from 'react';
 import {BroadcastReceiver} from 'react-native-broadcast-receiver';
 import state from '../service/state/state';
+import state_broadcast from '../service/state/state_broadcast';
 
 export const BroadcastReceiverScaner = props => {
-  BroadcastReceiver.setIntentActionConfig([
-    {
-      action: 'com.android.scanner.broadcast',
-      datakey: 'scandata',
-    },
-    {
-      action: 'com.xcheng.scanner.action.BARCODE_DECODING_BROADCAST',
-      datakey: 'EXTRA_BARCODE_DECODING_DATA',
-    },
-    {action: 'DATA_SCAN', datakey: 'com.hht.emdk.datawedge.data_string'},
-    {action: 'android.intent.action.SCANRESULT', datakey: 'value'},
-    {action: 'android.intent.ACTION_DECODE_DATA', datakey: 'barcode_string'},
-  ]);
+  BroadcastReceiver.setIntentActionConfig(state_broadcast.broadcast_data);
 
   const onScan = value => {
     try {

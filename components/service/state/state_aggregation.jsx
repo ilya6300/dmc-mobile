@@ -180,13 +180,16 @@ class stateAggregation {
   };
 
   addDMGroupParent = async (dm, lvl) => {
+    console.log('addDMGroupParent 1', lvl);
     if (lvl === 1 && async_state.control_print_aggregation) return;
     try {
+      console.log('addDMGroupParent 2');
       this.aggregation_counter_parent = this.aggregation_counter_parent + 1;
       this.aggregationCollection.groupParent = [
         ...this.aggregationCollection.groupParent,
         {dm: dm.replace(/(93.*)|(91.*)|(92.*)/g, '')},
       ];
+      console.log('addDMGroupParent 3');
       return true;
     } catch (e) {
       console.error('addDMGroupParent', e);
@@ -671,7 +674,7 @@ class stateAggregation {
       }
       return true;
     } catch (e) {
-      console.error(e);
+      console.error('nextAggregation', e);
     }
   };
 }

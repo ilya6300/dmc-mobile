@@ -23,6 +23,7 @@ import {mastBlue} from '../../style/var_style';
 import Version from '../version/Version';
 import PublicCss from '../../style/PublicCss';
 import state_version from '../service/state/state_version';
+import {BroadCastInstruction} from './BroadCastInstruction';
 
 export const Setting = observer(({setAutoOpenSettings}) => {
   const [modalInpt, setModalInpt] = useState(false);
@@ -242,6 +243,7 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                   async_name="dubug_mode"
                   name="Режим отладки"
                 />
+                <BroadCastInstruction />
                 <MyText
                   style={styles.textSelectedTheme}
                   onPress={() => setModalTheme(true)}>
