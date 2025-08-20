@@ -99,11 +99,15 @@ class asyncState {
   aggr_60_80 = false; // Разрешить агрегаты 60 и 80 статуса
   check_modal_speed_aggr = true; // Модальное окно подтверждения действий, при быстром изменении агрегации
   // Логирование
-  dubug_mode = false;
-  check_structure_dm = true;
+  dubug_mode = false; // Режим логирвоания
+  check_structure_dm = true; // проверять структуру штучного кода
+  _1с = null; // Работа с 1С
+  _1с_login = '';
+  _1с_password = '';
 
   checkSettings = async () => {
     try {
+      null;
       await this.getStoreDataStart('server', '10.76.10.102');
       await this.getStoreDataStart('port', '8025');
       await this.getStoreDataStart('port_print_station', '8033');
@@ -124,6 +128,9 @@ class asyncState {
       await this.getStoreDataStart('dubug_mode', false);
       await this.getStoreDataStart('aggr_60_80', false);
       await this.getStoreDataStart('check_structure_dm', true);
+      await this.getStoreDataStart('_1с', false);
+      await this.getStoreDataStart('_1с_login', '');
+      await this.getStoreDataStart('_1с_password', '');
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.getStoreTheme();

@@ -20,6 +20,7 @@ import {TestComponent} from './components/service/service_components/TestCompone
 import {NotFoundLicenging} from './components/error/NotFoundLicenging';
 import {SetsStart} from './components/sets/SetsStart';
 import state_sets from './components/service/state/state_sets';
+import {Component1C} from './components/1c/Component1C';
 
 const App = observer(() => {
   const [headerVisible, setHeaderVisible] = useState(true);
@@ -35,6 +36,7 @@ const App = observer(() => {
   const [defectFlag, setDefectFlag] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [debug, setDebug] = useState(false);
+  const [_1s, set1S] = useState(false);
 
   const appState = useRef(AppState.currentState);
 
@@ -114,6 +116,7 @@ const App = observer(() => {
     defect,
     debug,
     sets,
+    __1s,
     name,
   ) => {
     setInfoDM(info);
@@ -125,6 +128,7 @@ const App = observer(() => {
     setLocation(name);
     setDebug(debug);
     setSetsFlag(sets);
+    set1S(__1s);
   };
 
   const selectMenu = e => {
@@ -134,6 +138,7 @@ const App = observer(() => {
     if (e.event === 'info') {
       movePage(
         true,
+        false,
         false,
         false,
         false,
@@ -154,6 +159,7 @@ const App = observer(() => {
         false,
         false,
         false,
+        false,
         'Настройки',
       );
     }
@@ -162,6 +168,7 @@ const App = observer(() => {
         false,
         false,
         true,
+        false,
         false,
         false,
         false,
@@ -183,6 +190,7 @@ const App = observer(() => {
         true,
         false,
         false,
+        false,
         'Отбраковка',
       );
     }
@@ -193,6 +201,7 @@ const App = observer(() => {
         false,
         false,
         true,
+        false,
         false,
         false,
         false,
@@ -212,6 +221,7 @@ const App = observer(() => {
         false,
         false,
         false,
+        false,
         'Сбор агрегата',
       );
       state_aggregation.setTypeAggregation('new');
@@ -223,6 +233,7 @@ const App = observer(() => {
         false,
         false,
         true,
+        false,
         false,
         false,
         false,
@@ -242,6 +253,7 @@ const App = observer(() => {
         false,
         false,
         false,
+        false,
         'Проверить агрегат',
       );
       state_aggregation.setTypeAggregation('check');
@@ -253,6 +265,7 @@ const App = observer(() => {
         false,
         false,
         true,
+        false,
         false,
         false,
         false,
@@ -272,6 +285,7 @@ const App = observer(() => {
         false,
         true,
         false,
+        false,
         'Логирование',
       );
     }
@@ -289,6 +303,7 @@ const App = observer(() => {
         false,
         false,
         true,
+        false,
         'Сбор набора',
       );
     }
@@ -303,6 +318,7 @@ const App = observer(() => {
         false,
         false,
         true,
+        false,
         'Проверка набора',
       );
     }
@@ -319,7 +335,22 @@ const App = observer(() => {
         false,
         true,
         false,
+        false,
         'Логирование',
+      );
+    }
+    if (e.event === '_1c') {
+      movePage(
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        'Обмен с 1С',
       );
     }
     setMenu(false);
@@ -385,6 +416,7 @@ const App = observer(() => {
           ) : (
             <></>
           )}
+          {_1s ? <Component1C /> : <></>}
         </ConteinerApp>
       </View>
     );

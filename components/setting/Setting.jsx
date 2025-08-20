@@ -80,15 +80,40 @@ export const Setting = observer(({setAutoOpenSettings}) => {
       placeholder: 'Введите имя ТСД',
     },
   ]);
+
+  const [connection1C, setConnection1C] = useState([
+    {
+      id: 1,
+      name: 'Логин 1С:',
+      body: '',
+      nameStorage: '_1с_login',
+      placeholder: 'Введите логин для api 1с',
+    },
+    {
+      id: 2,
+      name: 'Пароль 1С',
+      body: '',
+      nameStorage: '_1с_password',
+      placeholder: 'Введите пароль для api 1с',
+    },
+  ]);
   useEffect(() => {
     checkConnection();
     connectionParameters.map(async p => {
       p.body = await checkStoreData(p.nameStorage);
       setTimeout(() => {
         setConnectionParameters(connectionParameters);
-        setIsLoading(true);
+        // setIsLoading(true);
       }, 100);
     });
+
+    connection1C.map(async p => {
+      p.body = await checkStoreData(p.nameStorage);
+      setTimeout(() => {
+        setConnection1C(connection1C);
+      }, 100);
+    });
+    setIsLoading(true);
   }, []);
 
   const showInput = parameter => {
@@ -239,6 +264,18 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                     </Pressable>
                   </Pressable>
                 </Modal>
+                <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" />
+                {async_state._1с ? (
+                  connection1C.map(parameter => (
+                    <OptionsComponent
+                      parameter={parameter}
+                      key={parameter.id}
+                      showInput={showInput}
+                    />
+                  ))
+                ) : (
+                  <></>
+                )}
                 <SwiftSettingComponent
                   async_name="dubug_mode"
                   name="Режим отладки"

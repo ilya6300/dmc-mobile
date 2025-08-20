@@ -24,6 +24,7 @@ class PublicCss {
     containerAgregation: {
       flex: 1,
       width: state.wDisplay,
+      // height: state.hDisplay,
       padding: 10,
       // alignItems: 'center',
       justifyContent: 'center',
