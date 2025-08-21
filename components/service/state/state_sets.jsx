@@ -132,8 +132,12 @@ class stateSets {
     try {
       state_aggregation.setParameters('modal_printer_flag', true);
       await state_aggregation.getInfoThisAggregate(this.setCollection.task);
-      await state_aggregation.getLine();
-      await state_aggregation.printCodeAggregation();
+      await state_aggregation.getLine(
+        state_aggregation.aggregationCollection.level,
+      );
+      await state_aggregation.printCodeAggregation(
+        state_aggregation.aggregationCollection.level,
+      );
       return true;
     } catch (e) {
       console.error(e);

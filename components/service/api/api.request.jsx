@@ -695,13 +695,13 @@ class apiRequest {
             number_in_task:
               parent === 1 &&
               state_aggregation.type_aggretion === 'serialization'
-                ? state_aggregation.structure_list_aggregation[1].verified 
+                ? state_aggregation.structure_list_aggregation[1].verified
                 : parent !== 1 &&
                   state_aggregation.type_aggretion === 'serialization'
-                ? state_aggregation.structure_list_aggregation[0].verified 
+                ? state_aggregation.structure_list_aggregation[0].verified
                 : state_aggregation.structure_list_aggregation[
                     state_aggregation.aggregationCollection.level
-                  ].verified ,
+                  ].verified,
           },
         );
       } catch (e) {
@@ -781,6 +781,7 @@ class apiRequest {
 
   // Получить юникодшаблона
   getCodeTemplate = async (id, printer, type) => {
+    console.log('getCodeTemplate printer', id, printer, type);
     const startTime = new Date();
     try {
       state.serverPing(true);

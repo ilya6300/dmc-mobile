@@ -22,7 +22,11 @@ export const QueryTaskAgregation = observer(
       const res = state_aggregation.getDimensions(task);
       if (res) {
         let aggrList = state_aggregation.structure_list_aggregation;
-        aggrList.length = 2;
+        if (aggrList.length > 2) {
+          aggrList.length = 2;
+        }
+
+        console.log('lvlAggr', lvlAggr, aggrList);
         setLvlAggr(aggrList);
       }
     }, []);
@@ -62,36 +66,37 @@ export const QueryTaskAgregation = observer(
       }
     };
 
-    if (lvlAggr === null) return;
-    return (
-      <View style={styles.containerSerialization}>
-        <View style={{gap: 15}}>
-          {state_aggregation.structure_list_aggregation.length > 1 ? (
+    if (lvlAggr === null || !lvlAggr) {
+      return;
+    } else {
+      return (
+        <View style={styles.containerSerialization}>
+          <View style={{gap: 15}}>
+            {state_aggregation.structure_list_aggregation.length > 1 ? (
+              <MyText>
+                Вы хотите произвести агрегацию во время сериализации? Выберите
+                упаковку, до какого уровня будет происходит агрегация
+              </MyText>
+            ) : (
+              <MyText>
+                Вы хотите произвести агрегацию во время сериализации? Нажмите -
+                "Агрегировать"
+              </MyText>
+            )}
             <MyText>
-              Вы хотите произвести агрегацию во время сериализации? Выберите
-              упаковку, до какого уровня будет происходит агрегация
+              Если у Вас процесс агрегации это отдельная процедура, выберите -
+              "Нет"
             </MyText>
-          ) : (
-            <MyText>
-              Вы хотите произвести агрегацию во время сериализации? Нажмите -
-              "Агрегировать"
-            </MyText>
-          )}
-
-          <MyText>
-            Если у Вас процесс агрегации это отдельная процедура, выберите -
-            "Нет"
-          </MyText>
+          </View>
+          <View style={styles.btnContainer}>
+            {lvlAggr.map(l => (
+              <Button title={l.name} onPress={() => yesAggr(l)} />
+            ))}
+            <Button title="            Нет             " onPress={noAggr} />
+          </View>
         </View>
-        <View style={styles.btnContainer}>
-          {lvlAggr.map(l => (
-            <Button title={l.name} onPress={() => yesAggr(l)} />
-          ))}
-
-          <Button title="            Нет             " onPress={noAggr} />
-        </View>
-      </View>
-    );
+      );
+    }
   },
 );
 
