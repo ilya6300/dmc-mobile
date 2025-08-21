@@ -97,6 +97,11 @@ const SetNew = observer(({setNewSet}) => {
     }
   };
 
+  const exitSet = () => {
+    state_aggregation.setParameters('modal_printer_flag', false);
+    setNewSet(false);
+  };
+
   const checkDM = async dm_id => {
     if (!state.scan_allowed || state_aggregation.modal_printer_flag) return;
     try {
@@ -104,12 +109,12 @@ const SetNew = observer(({setNewSet}) => {
       if (!result.isError) {
         const res = state_sets.addCountSet(result);
         if (res) {
-          if (async_state.control_print_sets) {
-            state_aggregation.setParameters(
-              'state_aggregation.modal_printer_flag',
-              true,
-            );
-          }
+          // if (async_state.control_print_sets) {
+          //   state_aggregation.setParameters(
+          //     'modal_printer_flag',
+          //     true,
+          //   );
+          // }
           setMessage(`КМ ${dm_id.dm} успешно добавлен в набор`);
           setClsMsg(tasksGreen);
         } else {
@@ -125,7 +130,12 @@ const SetNew = observer(({setNewSet}) => {
 
   const nextAggregationFunc = async () => {
     setMessage('');
-    const res = await state_aggregation.nextAggregation();
+    state_aggregation.setCompleteSizeAggregation(
+      state_aggregation.aggregationCollection.level,
+    );
+    const res = await state_aggregation.nextAggregation(
+      state_aggregation.aggregationCollection.level,
+    );
     if (res) {
       await state_aggregation.setCompleteSizeAggregation();
       state_sets.clearSet();
@@ -150,7 +160,7 @@ const SetNew = observer(({setNewSet}) => {
         <MyText style={{fontSize: 16}}>
           Задание: {state_sets.setCollection.task}
         </MyText>
-        <Button title="Выход" onPress={() => setNewSet(false)} />
+        <Button title="Выход" onPress={exitSet} />
       </View>
 
       {!state_aggregation.modal_printer_flag ? (

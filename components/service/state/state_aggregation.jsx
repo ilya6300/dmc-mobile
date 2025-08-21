@@ -695,6 +695,7 @@ class stateAggregation {
         this.aggregationCollection.aggr_dm.replace(/(92.*)|(91.*)|(93.*)/g, ''),
         parent,
       );
+      console.log("nextAggregation this.structure_list_aggregation", this.structure_list_aggregation)
       const patchRes = await apiRequest.patchAggrCount(
         {
           verified:
@@ -709,8 +710,19 @@ class stateAggregation {
         parent,
       );
       if (patchRes) {
+        console.log("patchRes",  {
+          verified:
+            parent === 1 && this.type_aggretion === 'serialization'
+              ? this.structure_list_aggregation[1].verified
+              : parent !== 1 && this.type_aggretion === 'serialization'
+              ? this.structure_list_aggregation[0].verified
+              : this.structure_list_aggregation[
+                  this.aggregationCollection.level
+                ].verified,
+        }, parent)
         this.resetCountAggr();
         this.clearGroupAggregation();
+        state_sets.clearSet();
       }
       return true;
     } catch (e) {
