@@ -284,6 +284,7 @@ class stateAggregation {
 
       const currentLevel = this.aggregationCollection.level;
       const currentDimension = resSize[0].dimensions[currentLevel];
+      console.log('currentDimension', currentDimension);
       this.aggregationCollection.template = currentDimension.template.template;
       if (!currentDimension && this.type_aggretion === 'new') {
         state.visibleMessageServer(
@@ -418,22 +419,85 @@ class stateAggregation {
 
   getTypePrinter = printer => {
     let lang_printer;
+    let print = printer.printers[0];
     if (
-      printer.type !== 0 &&
-      printer.type !== 4 &&
-      printer.type !== 8 &&
-      printer.type !== 9
+      print.type !== 0 &&
+      print.type !== 4 &&
+      print.type !== 8 &&
+      print.type !== 9
     ) {
       return state.visibleMessageServer(
         true,
         'Работа с данным принтером не поддерживается. В текущей версии реализована работа с TSC (tspl) и Godex (ezpl)',
       );
-    } else if (printer.type === 4 || printer.type === 8) {
+    } else if (print.type === 4 || print.type === 8) {
       lang_printer = 'tspl';
-    } else if (printer.type === 0 || printer.type === 9) {
+    } else if (print.type === 0 || print.type === 9) {
       lang_printer = 'ezpl';
     }
     return lang_printer;
+  };
+
+  // Получить шаблон
+  getTemplate = async (lang_printer, printer, lvl) => {
+    console.log('getTemplate 99', lang_printer, printer, lvl);
+    try {
+      let resTemplate;
+      let template;
+      const product = await apiRequest.getGtin(this.aggregationCollection.gtin);
+      if (
+        product.template_id !== null &&
+        product.template_id &&
+        JSON.stringify(product.template_id) !== '{}' &&
+        product.template_id !== ''
+      ) {
+        resTemplate = await apiRequest.getPrintTemplates(product.template_id);
+        state_debug.addRowDebugAction(
+          `Получен шаблон из карточки продукции`,
+          `${resTemplate}`,
+          tasksGreen,
+        );
+      } else {
+        const templateDimensionsID = this.structure_list_aggregation.find(
+          d => Number(d.level) === Number(lvl),
+        );
+        console.log('getTemplate templateDimensionsID', templateDimensionsID);
+
+        if (
+          templateDimensionsID.template.template &&
+          templateDimensionsID.template.template !== ''
+        ) {
+          resTemplate = templateDimensionsID.template.template;
+          state_debug.addRowDebugAction(
+            `Получен шаблон из уровня агрегации продукции`,
+            `${resTemplate}`,
+            tasksGreen,
+          );
+        } else {
+          state_debug.addRowDebugAction(
+            `Получен шаблон из уровня агрегации линии`,
+            `${resTemplate}`,
+            tasksGreen,
+          );
+          resTemplate = printer.template.template;
+        }
+      }
+      const regIdLbEditor = /labeleditor_/;
+      if (regIdLbEditor.test(resTemplate)) {
+        const regID = resTemplate.match(/\d*$/);
+        const stringCodeTemplate = await apiRequest.getCodeTemplate(
+          Number(regID),
+          printer.printers[0],
+          lang_printer,
+        );
+        template = stringCodeTemplate;
+      } else {
+        template = resTemplate;
+      }
+      return template;
+    } catch (e) {
+      console.error('getTemplate', e);
+    }
   };
 
   getLine = async (lvl, reprinting) => {
@@ -450,13 +514,23 @@ class stateAggregation {
         }
       }
       if (lineID) {
+        console.log('lineID', lineID);
         let lang_printer = '';
         this.aggregationCollection.aggregation_components = lineID;
         let printer = null;
         if (!reprinting && !async_state.printer_free) {
-          printer = lineID.printers[0];
+          printer = lineID;
         } else {
-          printer = JSON.parse(async_state.printer_reprinting);
+          // const printers = JSON.parse(async_state.printer_reprinting);
+          printer = {printers: [JSON.parse(async_state.printer_reprinting)]};
+
+          // printer.push(printers);
+          console.log(
+            'getLine printer',
+            JSON.stringify(printer),
+            printer.printers,
+            // printer.printers[0],
+          );
         }
         if (printer === undefined) {
           state_debug.addRowDebugAction(
@@ -469,71 +543,28 @@ class stateAggregation {
             'Ошибка! Принтер не найден. Выберите свободный принтер или добавьте принтер агрегата в линию и создайте новое задание!',
           );
         }
-        let template;
-        lang_printer = this.getTypePrinter(printer);
-        const resTemplate = this.aggregationCollection.template;
-        if (
-          resTemplate === null ||
-          resTemplate === undefined ||
-          JSON.stringify(resTemplate) === '{}' ||
-          resTemplate === ''
-        ) {
-          const templateDimensionsID = this.structure_list_aggregation.find(
-            d => Number(d.level) === Number(lvl),
-          );
-          let templateDimensions;
-          if (
-            templateDimensionsID &&
-            templateDimensionsID.template.template !== ''
-          ) {
-            templateDimensions = templateDimensionsID.template.template;
-            if (templateDimensions !== '') {
-              template = templateDimensionsID.template.template;
-            }
-          } else {
-            const regIdLbEditor = /labeleditor_/;
-            if (regIdLbEditor.test(lineID.template.template)) {
-              // state_debug.addRowDebugAction(
-              //   'Шаблон новой версии',
-              //   lineID.template.template,
-              //   tasksGreen,
-              // );
-              lang_printer = this.getTypePrinter(printer);
-              const regID = lineID.template.template.match(/\d*$/);
-              const stringCodeTemplate = await apiRequest.getCodeTemplate(
-                Number(regID),
-                printer,
-                lang_printer,
-              );
-              template = stringCodeTemplate;
-            } else {
-              template = lineID.template.template;
-            }
-          }
-          // Проверка на шаблон версии редактора этикеток labeleditor_
-        } else {
-          const regIdLbEditor = /labeleditor_/;
-          if (regIdLbEditor.test(resTemplate)) {
-            const regID = resTemplate.match(/\d*$/);
-            const stringCodeTemplate = await apiRequest.getCodeTemplate(
-              Number(regID),
-              printer,
-              lang_printer,
-            );
-            template = stringCodeTemplate;
-          } else {
-            template = resTemplate;
-          }
-        }
 
+        // Шаблон
+        // let template;
+        lang_printer = this.getTypePrinter(printer);
+        const printTemplate = await this.getTemplate(
+          lang_printer,
+          printer,
+          lvl,
+        );
+        // Шаблон конец
+        console.log('lineID printTemplate', printTemplate);
         this.aggregationCollection.printing_date = {
           template_str: {
-            template: template,
+            template: printTemplate,
             variable: {},
           },
           setting_printer: {
-            host: printer.ip !== undefined ? printer.ip : printer.host,
-            port: printer.port,
+            host:
+              printer.printers[0].ip !== undefined
+                ? printer.printers[0].ip
+                : printer.printers[0].host,
+            port: printer.printers[0].port,
             type_printer: lang_printer,
             number_labels: 1,
             printer_resolution: 300,
@@ -553,7 +584,7 @@ class stateAggregation {
       }
     } catch (e) {
       state_debug.addRowDebugAction(`Ошибка! getLine`, `${e}`, error);
-      console.error('getLine', e);
+      console.error('getLine e', e);
     } finally {
       state_debug.addRowDebugAction(
         `getLine`,
@@ -564,6 +595,7 @@ class stateAggregation {
     }
   };
 
+  // console.log() не используется?????
   refreshPrinterData = async printer => {
     this.aggregationCollection.printing_date = {
       ...this.aggregationCollection,
@@ -633,11 +665,19 @@ class stateAggregation {
         setTimeout(async () => {
           this.reprint = true;
           // рефактор lvl
-          await this.getLine(this.aggregationCollection.level, true);
-          await state_variable.writeVariable(this.aggregationCollection.level);
-          await apiRequest.tsdPrinting(
-            this.aggregationCollection.printing_date,
+          const res = await this.getLine(
+            this.aggregationCollection.level,
+            true,
           );
+          if (res) {
+            console.log('res res res');
+            await state_variable.writeVariable(
+              this.aggregationCollection.level,
+            );
+            await apiRequest.tsdPrinting(
+              this.aggregationCollection.printing_date,
+            );
+          }
         }, 200);
       }
     } catch (e) {
