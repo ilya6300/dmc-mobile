@@ -101,9 +101,13 @@ class asyncState {
   // Логирование
   dubug_mode = false; // Режим логирвоания
   check_structure_dm = true; // проверять структуру штучного кода
-  _1с = null; // Работа с 1С
+  _1с = false; // Работа с 1С
   _1с_login = '';
   _1с_password = '';
+  _1с_url = '';
+  _1с_port = '';
+  _1с_name_bd = '';
+
 
   checkSettings = async () => {
     try {
@@ -131,6 +135,9 @@ class asyncState {
       await this.getStoreDataStart('_1с', false);
       await this.getStoreDataStart('_1с_login', '');
       await this.getStoreDataStart('_1с_password', '');
+      await this.getStoreDataStart('_1с_url', '');
+      await this.getStoreDataStart('_1с_port', '80');
+      await this.getStoreDataStart('_1с_name_bd', 'ut11');
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.getStoreTheme();

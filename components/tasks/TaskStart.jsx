@@ -1,5 +1,5 @@
 import {View, StyleSheet, Button, Text} from 'react-native';
-import React from 'react';
+import React, {useEffect} from 'react';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
 import QRScan from '../scanning/QRScan';
@@ -17,6 +17,14 @@ export const TaskStart = ({
   openListTasks,
   dmHistory,
 }) => {
+  // Автодебагер
+  useEffect(() => {
+    beginAutoSerialization({
+      dm: '0103665585002190215*SgNS:ZeJpes',
+      task: '93dGVz',
+    });
+  }, []);
+
   const beginAutoSerialization = async dm_id => {
     let temp_history = dm_id.dm;
     try {

@@ -1,6 +1,7 @@
 import {StyleSheet} from 'react-native';
 import state from '../components/service/state/state';
 import async_state from '../components/service/state/async_state';
+import {tasksGreen, whiteBack} from './var_style';
 
 class PublicCss {
   styles = StyleSheet.create({
@@ -53,6 +54,24 @@ class PublicCss {
     },
     hd7: {
       height: state.hDisplay * 0.7,
+    },
+    taskContainer: {
+      marginBottom: 8,
+      backgroundColor: tasksGreen,
+      paddingLeft: 8,
+      paddingRight: 8,
+      paddingBottom: 12,
+      paddingTop: 12,
+      gap: 3,
+      borderRadius: 15,
+    },
+    taskItemBody: {
+      backgroundColor: whiteBack,
+      borderTopLeftRadius: 5,
+      borderTopRightRadius: 5,
+      borderBottomLeftRadius: 15,
+      borderBottomRightRadius: 15,
+      padding: 10,
     },
   });
 }

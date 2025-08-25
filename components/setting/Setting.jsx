@@ -96,27 +96,52 @@ export const Setting = observer(({setAutoOpenSettings}) => {
       nameStorage: '_1с_password',
       placeholder: 'Введите пароль для api 1с',
     },
+
+    {
+      id: 3,
+      name: 'ip-адрес БД 1С',
+      body: '',
+      nameStorage: '_1с_url',
+      placeholder: 'Введите ip-адрес БД 1С',
+    },
+    {
+      id: 4,
+      name: 'Порт БД 1С',
+      body: '',
+      nameStorage: '_1с_port',
+      placeholder: 'Введите порт БД 1с',
+    },
+    {
+      id: 5,
+      name: 'Имя БД в 1С',
+      body: '',
+      nameStorage: '_1с_name_bd',
+      placeholder: 'Введите имя БД в 1С',
+    },
   ]);
   useEffect(() => {
     checkConnection();
     connectionParameters.map(async p => {
       p.body = await checkStoreData(p.nameStorage);
-      setTimeout(() => {
-        setConnectionParameters(connectionParameters);
-        // setIsLoading(true);
-      }, 100);
+      setConnectionParameters(connectionParameters);
     });
 
     connection1C.map(async p => {
       p.body = await checkStoreData(p.nameStorage);
-      setTimeout(() => {
-        setConnection1C(connection1C);
-      }, 100);
+      setConnection1C(connection1C);
     });
-    setIsLoading(true);
+    setTimeout(() => {
+      setIsLoading(true);
+    }, 100);
   }, []);
 
   const showInput = parameter => {
+    console.log(
+      parameter.name,
+      parameter.body,
+      parameter.nameStorage,
+      parameter,
+    );
     setNameInpt(parameter.name);
     setBodyInpt(parameter.body);
     setIdInpt(parameter.nameStorage);
@@ -125,6 +150,7 @@ export const Setting = observer(({setAutoOpenSettings}) => {
 
   const storeData = async (name, value) => {
     try {
+      console.log(name, value);
       await AsyncStorage.setItem(name, value);
       async_state[`${name}`] = await AsyncStorage.getItem(name);
     } catch (e) {
@@ -146,8 +172,15 @@ export const Setting = observer(({setAutoOpenSettings}) => {
     if (parametrID) {
       parametrID.body = bodyInpt;
       await storeData(parametrID.nameStorage, parametrID.body);
+      setConnectionParameters(connectionParameters);
     }
-    setConnectionParameters(connectionParameters);
+    const paramet1CrID = connection1C.find(p => p.nameStorage === idInpt);
+    if (paramet1CrID) {
+      paramet1CrID.body = bodyInpt;
+      await storeData(paramet1CrID.nameStorage, paramet1CrID.body);
+      setConnection1C(connection1C);
+    }
+
     setModalInpt(false);
   };
 

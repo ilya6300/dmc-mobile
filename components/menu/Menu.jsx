@@ -182,8 +182,8 @@ export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
           ))
         : collectionMenu.map(c =>
             (async_state.dubug_mode && c.event === 'debug') ||
-            (async_state._1c && c.event === '_1c') ||
-            (c.event !== 'debug' && c.event !== '_1c') ? (
+            (async_state._1с && c.event === '_1с') ||
+            (c.event !== 'debug' && c.event !== '_1с') ? (
               <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
                 <Text
                   style={[

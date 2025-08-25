@@ -20,6 +20,7 @@
     "react-native": "0.74.5",
     "react-native-broadcast-receiver": "^0.5.0",
     "react-native-config": "^1.5.5",
+    "react-native-date-picker": "^5.0.13",
     "react-native-device-info": "^11.1.0",
     "react-native-fs": "^2.20.0",
     "react-native-navigation-bar-color": "^2.0.2",
