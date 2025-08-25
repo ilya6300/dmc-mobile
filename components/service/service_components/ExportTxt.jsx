@@ -4,6 +4,7 @@ import RNFS from 'react-native-fs';
 import state_debug from '../state/state_debug';
 import {MyText} from '../../UI/MyText';
 import state_version from '../state/state_version';
+import state from '../state/state';
 
 export const ExportTxt = props => {
   const writeFile = async () => {
@@ -18,7 +19,9 @@ export const ExportTxt = props => {
     try {
       // Записываем содержимое в файл
       await RNFS.writeFile(path, fileContent, 'utf8');
+      state.visibleMessageServer(true, 'Файл сохранён в папку загрузки на устройсте.');
     } catch (error) {
+      state.visibleMessageServer(true, 'Ошибка при создании файла.');
       console.error('Ошибка при создании файла:', error);
     }
   };
