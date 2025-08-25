@@ -339,7 +339,7 @@ const App = observer(() => {
         'Логирование',
       );
     }
-    if (e.event === '_1c') {
+    if (e.event === '_1с') {
       movePage(
         false,
         false,

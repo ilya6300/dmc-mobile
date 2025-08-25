@@ -5,6 +5,8 @@ class state1C {
     makeAutoObservable(this);
   }
 
+  dateStart = null
+  dateEnd = null
   documets_1c = [];
 
   setParameters = (parametr, value) => {

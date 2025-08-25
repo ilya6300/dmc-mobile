@@ -11,6 +11,13 @@ class asyncState {
 
   getStoreDataStart = async (name, value) => {
     try {
+      console.log(
+        'getStoreDataStart 1',
+        name,
+        value,
+        typeof value,
+        await AsyncStorage.getItem(name),
+      );
       if ((await AsyncStorage.getItem(name)) === null) {
         await AsyncStorage.setItem(name, String(value));
         return (this[`${name}`] = value);
@@ -107,7 +114,6 @@ class asyncState {
   _1с_url = '';
   _1с_port = '';
   _1с_name_bd = '';
-
 
   checkSettings = async () => {
     try {

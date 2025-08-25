@@ -62,7 +62,7 @@ export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
       {
         id: 9,
         name: '1С обмен',
-        event: '_1c',
+        event: '_1с',
       },
     ];
   //   : [

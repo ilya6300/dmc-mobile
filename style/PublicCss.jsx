@@ -73,6 +73,9 @@ class PublicCss {
       borderBottomRightRadius: 15,
       padding: 10,
     },
+    centerH: {
+      alignItems: 'center',
+    },
   });
 }
 export default new PublicCss();
