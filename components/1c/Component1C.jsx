@@ -7,29 +7,53 @@ import state_1c from '../service/state/state_1c';
 import ListDocument1c from './ListDocument1c';
 import {DateInputUI} from '../UI/input/DateInputUI';
 import async_state from '../service/state/async_state';
+import {MyText} from '../UI/MyText';
 
 export const Component1C = observer(() => {
-  const getDate = () => {
-    const start = new Date();
-    state_1c.setParameters('dateStart', start);
-    state_1c.setParameters('dateEnd', new Date());
+  const getDate = async () => {
+    try {
+      let start = new Date();
+
+      start = new Date(start.setDate(start.getDate() - 7));
+
+      state_1c.setParameters('dateStart', start);
+      state_1c.setParameters('dateEnd', new Date());
+
+      // state_1c.setParameters('dateStart', String(start).replace(/T.*/gm, ''));
+      // state_1c.setParameters(
+      //   'dateEnd',
+      //   String(new Date()).replace(/T.*/gm, ''),
+      // );
+      console.log('Component1C дни', start);
+      return true;
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   const getDocumets = async () => {
-    await apiRequest1c.getAllDocunets();
+    const resDate = await getDate();
+    if (resDate) {
+      console.log('getDocumets', state_1c.dateStart, state_1c.dateEnd);
+      await apiRequest1c.getAllDocunets();
+    }
   };
   useEffect(() => {
-    console.log('Component1C', async_state._1с, typeof async_state._1с);
     getDocumets();
   }, []);
-  return (
-    <View style={PublicCss.styles.containerAgregation}>
-      <DateInputUI />
-      {state_1c.documets_1c.length !== 0 ? (
-        <ListDocument1c />
-      ) : (
-        <Text>Нет документов</Text>
-      )}
-    </View>
-  );
+
+  if (state_1c.dateStart !== null) {
+    return (
+      <View style={PublicCss.styles.containerAgregation}>
+        <DateInputUI />
+        {state_1c.documets_1c.length !== 0 ? (
+          <ListDocument1c />
+        ) : (
+          <Text>Нет документов</Text>
+        )}
+      </View>
+    );
+  } else {
+    return <MyText>fsdf</MyText>;
+  }
 });

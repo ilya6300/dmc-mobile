@@ -17,13 +17,6 @@ export const TaskStart = ({
   openListTasks,
   dmHistory,
 }) => {
-  // Автодебагер
-  useEffect(() => {
-    beginAutoSerialization({
-      dm: '0103665585002190215*SgNS:ZeJpes',
-      task: '93dGVz',
-    });
-  }, []);
 
   const beginAutoSerialization = async dm_id => {
     let temp_history = dm_id.dm;

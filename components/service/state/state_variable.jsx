@@ -15,6 +15,7 @@ class stateVariable {
       const varReal = template.match(regString);
       return varReal;
     } catch (e) {
+      state_debug.addRowDebugAction(`Ошибка переменной ${variable}`, e, error);
       console.error('checkLifeVariable', `{${variable}}`, e);
     }
   };
@@ -293,9 +294,13 @@ class stateVariable {
         const aggr = await apiRequest.getAggregationID(
           state_aggregation.aggregationCollection.aggr_dm,
         );
-        if (aggr) {
-          return aggr.place_in_warehouse;
+        let place_in_warehouse;
+        if (aggr.place_in_warehouse !== null && aggr.place_in_warehouse) {
+          place_in_warehouse = aggr.place_in_warehouse;
+        } else {
+          place_in_warehouse = '';
         }
+        return place_in_warehouse;
       };
 
       // barcode
