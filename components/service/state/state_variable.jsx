@@ -286,14 +286,33 @@ class stateVariable {
           return state_aggregation.structure_list_aggregation[lvl].verified + 1;
         }
       };
+
+      //cell
+      const getCell = async () => {
+        if (state_aggregation.type_aggretion === 'serialization') return;
+        const aggr = await apiRequest.getAggregationID(
+          state_aggregation.aggregationCollection.aggr_dm,
+        );
+        if (aggr) {
+          return aggr.place_in_warehouse;
+        }
+      };
+
       // barcode
       if (this.checkLifeVariable('barcode')) {
+        const BuTsplGsReG = /BARCODE.*{barcode}/;
+
         const BuReG = /BU.*{barcode}/;
-        const BuStringBarcode = BuReG.test(
+        const BuStringBarcodeGodex = BuReG.test(
           state_aggregation.aggregationCollection.printing_date.template_str
             .template,
         );
-        if (BuStringBarcode) {
+        const BuStringBarcodeTSPL = BuTsplGsReG.test(
+          state_aggregation.aggregationCollection.printing_date.template_str
+            .template,
+        );
+        // Беларусы godex
+        if (BuStringBarcodeGodex) {
           state_aggregation.aggregationCollection.aggr_dm =
             state_aggregation.aggregationCollection.aggr_dm
               .replace(//g, '&G')
@@ -302,6 +321,20 @@ class stateVariable {
             state_aggregation.aggregationCollection.aggr_dm;
           state_debug.addRowDebugAction(
             `Код агрегата. Символ gs изменён на &G`,
+            `${state_aggregation.aggregationCollection.aggr_dm}`,
+            tasksGreen,
+          );
+        }
+        // Беларусы tspl
+        if (BuStringBarcodeTSPL) {
+          state_aggregation.aggregationCollection.aggr_dm =
+            state_aggregation.aggregationCollection.aggr_dm
+              .replace(//g, '!102')
+              .replace(/\u001d/g, '!102');
+          state_aggregation.aggregationCollection.aggr_dm =
+            state_aggregation.aggregationCollection.aggr_dm;
+          state_debug.addRowDebugAction(
+            `Код агрегата. Символ gs изменён на !102`,
             `${state_aggregation.aggregationCollection.aggr_dm}`,
             tasksGreen,
           );
@@ -605,6 +638,10 @@ class stateVariable {
           'sizing_l',
           state_aggregation.aggregationCollection.beer_volume_ml / 1000,
         );
+      }
+      // cell
+      if (this.checkLifeVariable('cell')) {
+        this.checkVariable('cell', await getCell());
       }
     } catch (e) {
       console.error('writeVariable', e);
