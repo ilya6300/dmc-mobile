@@ -1,5 +1,5 @@
 import {View, Text, StyleSheet, Button} from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import state from '../service/state/state';
 import async_state from '../service/state/async_state';
 import QRScan from '../scanning/QRScan';
@@ -46,6 +46,12 @@ const RePrinting = observer(() => {
       console.error(e);
     }
   };
+
+  // test
+  // useEffect(() => {
+  //   scanDM({dm: '0103665585002190215*SgNS:ZeJpes', tail: '93dGVz'});
+  // }, []);
+  //
 
   const scanDM = async dm_id => {
     try {

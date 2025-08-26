@@ -11,6 +11,7 @@ class stateVariable {
       const template =
         state_aggregation.aggregationCollection.printing_date.template_str
           .template;
+      console.log('checkLifeVariable', variable, varReal);
       const regString = new RegExp(`{${variable}}`);
       const varReal = template.match(regString);
       return varReal;
@@ -52,6 +53,11 @@ class stateVariable {
   };
 
   writeVariable = async lvl => {
+    console.log(
+      'write wereble ',
+      state_aggregation.aggregationCollection.printing_date.template_str
+        .template,
+    );
     try {
       // Сокращает год до 2х знаков
       const createSDate = date => {
@@ -116,29 +122,54 @@ class stateVariable {
           tasksGreen,
         );
         if (
-          state_aggregation.aggregationCollection.product === null ||
-          state_aggregation.aggregationCollection.product.length === 0
+          (state_aggregation.aggregationCollection.product === null &&
+            state_aggregation.aggregationCollection.product.length === 0 &&
+            aggregationCollection.printing_date.template_str.template.includes(
+              'product0',
+            )) ||
+          (state_aggregation.aggregationCollection.product === null &&
+            state_aggregation.aggregationCollection.product.length === 0 &&
+            aggregationCollection.printing_date.template_str.template.includes(
+              'product1',
+            )) ||
+          (state_aggregation.aggregationCollection.product === null &&
+            state_aggregation.aggregationCollection.product.length === 0 &&
+            aggregationCollection.printing_date.template_str.template.includes(
+              'product2',
+            )) ||
+          (state_aggregation.aggregationCollection.product === null &&
+            state_aggregation.aggregationCollection.product.length === 0 &&
+            aggregationCollection.printing_date.template_str.template.includes(
+              'product3',
+            ))
         ) {
+          console.log('stringProducs 1');
           const array = [0, 1, 2, 3];
           array.map(a => {
             this.checkVariable(`product${a}`, '');
           });
-          return;
-        }
-        this.checkVariable(
-          'product',
-          state_aggregation.aggregationCollection.product,
-        );
-        const stringProducs =
-          state_aggregation.aggregationCollection.product.split(`\n`);
-        let indx = 0;
-        while (indx < 50) {
-          if (indx + 1 <= stringProducs.length) {
-            this.checkVariable(`product${indx}`, stringProducs[indx]);
-            indx++;
-          } else {
-            indx = 51;
-          }
+        } else {
+          this.checkVariable(
+            'product',
+            state_aggregation.aggregationCollection.product,
+          );
+          // const stringProducs =
+          //   state_aggregation.aggregationCollection.product.split(`\n`);
+          // let indx = 0;
+          // console.log(
+          //   'stringProducs 2',
+          //   stringProducs,
+          //   state_aggregation.aggregationCollection.product,
+          // );
+          // while (indx < 50) {
+          //   if (indx + 1 <= stringProducs.length) {
+          //     console.log(`product${indx}`, stringProducs[indx]);
+          //     this.checkVariable(`product${indx}`, stringProducs[indx]);
+          //     indx++;
+          //   } else {
+          //     indx = 51;
+          //   }
+          // }
         }
       };
       // Вес
@@ -273,14 +304,17 @@ class stateVariable {
           const count = await apiRequest.getAggregationID(
             state_aggregation.aggregationCollection.aggr_dm,
           );
-          if (
-            count.number_in_task !== null ||
-            count.number_in_task !== undefined
-          ) {
-            return count.number_in_task;
+          if (count) {
+            if (
+              count.number_in_task !== null ||
+              count.number_in_task !== undefined
+            ) {
+              return count.number_in_task;
+            }
           } else {
             return '';
           }
+
           // return state_aggregation.structure_list_aggregation[lvl].verified;
         } else {
           return state_aggregation.structure_list_aggregation[lvl].verified + 1;
@@ -289,81 +323,28 @@ class stateVariable {
 
       //cell
       const getCell = async () => {
-        if (state_aggregation.type_aggretion === 'serialization') return;
-        const aggr = await apiRequest.getAggregationID(
-          state_aggregation.aggregationCollection.aggr_dm,
-        );
-        if (aggr) {
-          return aggr.place_in_warehouse;
+        try {
+          const aggr = await apiRequest.getAggregationID(
+            state_aggregation.aggregationCollection.aggr_dm,
+          );
+
+          let place_in_warehouse;
+          if (aggr) {
+            if (aggr.place_in_warehouse !== null) {
+              place_in_warehouse = aggr.place_in_warehouse;
+            } else {
+              place_in_warehouse = '';
+            }
+          } else {
+            place_in_warehouse = '';
+          }
+
+          return place_in_warehouse;
+        } catch (e) {
+          console.error('getCell error', e);
         }
       };
 
-      // barcode
-      if (this.checkLifeVariable('barcode')) {
-        const BuTsplGsReG = /BARCODE.*{barcode}/;
-
-        const BuReG = /BU.*{barcode}/;
-        const BuStringBarcodeGodex = BuReG.test(
-          state_aggregation.aggregationCollection.printing_date.template_str
-            .template,
-        );
-        const BuStringBarcodeTSPL = BuTsplGsReG.test(
-          state_aggregation.aggregationCollection.printing_date.template_str
-            .template,
-        );
-        // Беларусы godex
-        if (BuStringBarcodeGodex) {
-          state_aggregation.aggregationCollection.aggr_dm =
-            state_aggregation.aggregationCollection.aggr_dm
-              .replace(//g, '&G')
-              .replace(/\u001d/g, '&G');
-          state_aggregation.aggregationCollection.aggr_dm =
-            state_aggregation.aggregationCollection.aggr_dm;
-          state_debug.addRowDebugAction(
-            `Код агрегата. Символ gs изменён на &G`,
-            `${state_aggregation.aggregationCollection.aggr_dm}`,
-            tasksGreen,
-          );
-        }
-        // Беларусы tspl
-        if (BuStringBarcodeTSPL) {
-          state_aggregation.aggregationCollection.aggr_dm =
-            state_aggregation.aggregationCollection.aggr_dm
-              .replace(//g, '!102')
-              .replace(/\u001d/g, '!102');
-          state_aggregation.aggregationCollection.aggr_dm =
-            state_aggregation.aggregationCollection.aggr_dm;
-          state_debug.addRowDebugAction(
-            `Код агрегата. Символ gs изменён на !102`,
-            `${state_aggregation.aggregationCollection.aggr_dm}`,
-            tasksGreen,
-          );
-        }
-        if (!state_aggregation.reprint) {
-          this.checkVariable(
-            'barcode',
-            state_aggregation.aggregationCollection.aggr_dm.match(/^\d{18}$/gm)
-              ? `00${state_aggregation.aggregationCollection.aggr_dm}`
-              : state_aggregation.aggregationCollection.aggr_dm,
-          );
-        } else {
-          if (!state_aggregation.kigu) {
-            this.checkVariable(
-              'barcode',
-              state_aggregation.aggregationCollection.aggr_dm.match(
-                /^\d{18}$/gm,
-              )
-                ? `00${state_aggregation.aggregationCollection.aggr_dm}`
-                : state_aggregation.aggregationCollection.aggr_dm,
-            );
-          } else {
-            this.checkVariable(
-              'barcode',
-              `${state_aggregation.aggregationCollection.aggr_dm}${state_aggregation.tail}`,
-            );
-          }
-        }
-      }
       // sscc
       if (this.checkLifeVariable('sscc')) {
         this.checkVariable(
@@ -642,6 +623,67 @@ class stateVariable {
       // cell
       if (this.checkLifeVariable('cell')) {
         this.checkVariable('cell', await getCell());
+      }
+      // barcode
+      if (this.checkLifeVariable('barcode')) {
+        const BuTsplGsReG = /BARCODE.*{barcode}/;
+        const BuReG = /BU.*{barcode}/;
+        let barcode = state_aggregation.aggregationCollection.aggr_dm;
+        const BuStringBarcodeGodex = BuReG.test(
+          state_aggregation.aggregationCollection.printing_date.template_str
+            .template,
+        );
+        const BuStringBarcodeTSPL = BuTsplGsReG.test(
+          state_aggregation.aggregationCollection.printing_date.template_str
+            .template,
+        );
+        if (state_aggregation.reprint) {
+          // Беларусы godex
+          if (BuStringBarcodeGodex) {
+            barcode = state_aggregation.aggregationCollection.aggr_dm
+              .replace(//g, '&G')
+              .replace(/\u001d/g, '&G');
+            // state_aggregation.aggregationCollection.aggr_dm =
+            //   state_aggregation.aggregationCollection.aggr_dm;
+            state_debug.addRowDebugAction(
+              `Код агрегата. Символ gs изменён на &G`,
+              `${state_aggregation.aggregationCollection.aggr_dm}`,
+              tasksGreen,
+            );
+          }
+          // Беларусы tspl
+          if (BuStringBarcodeTSPL) {
+            barcode = state_aggregation.aggregationCollection.aggr_dm
+              .replace(//g, '!102')
+              .replace(/\u001d/g, '!102');
+            // state_aggregation.aggregationCollection.aggr_dm =
+            //   state_aggregation.aggregationCollection.aggr_dm;
+            state_debug.addRowDebugAction(
+              `Код агрегата. Символ gs изменён на !102`,
+              `${state_aggregation.aggregationCollection.aggr_dm}`,
+              tasksGreen,
+            );
+          }
+        }
+
+        if (!state_aggregation.reprint) {
+          this.checkVariable(
+            'barcode',
+            barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
+          );
+        } else {
+          if (!state_aggregation.kigu) {
+            this.checkVariable(
+              'barcode',
+              barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
+            );
+          } else {
+            this.checkVariable(
+              'barcode',
+              `${barcode}${state_aggregation.tail}`,
+            );
+          }
+        }
       }
     } catch (e) {
       console.error('writeVariable', e);

@@ -22,6 +22,12 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
   const [_agregationSpeed, setAgregationSpeed] = useState(false);
   const [agrCode, setAgrCode] = useState('');
 
+  // тест
+  // useEffect(() => {
+  //   openAgregation({dm: '0103665585002190215*SgNS:ZeJpes', tail: '93dGVz'});
+  // }, []);
+  //
+
   const openAgregation = async dm_id => {
     try {
       let _dm_id;

@@ -781,7 +781,19 @@ class apiRequest {
 
   // Получить юникодшаблона
   getCodeTemplate = async (id, printer, type) => {
-    console.log('getCodeTemplate printer', id, printer, type);
+    console.log('getCodeTemplate printer', id, printer, type, {
+      template: {
+        id_template: id,
+        is_update: true,
+      },
+      setting_printer: {
+        host: printer.ip !== undefined ? printer.ip : printer.host,
+        port: printer.port,
+        type_printer: type,
+        number_labels: 1,
+        printer_resolution: printer.dpi,
+      },
+    });
     const startTime = new Date();
     try {
       state.serverPing(true);
@@ -801,17 +813,18 @@ class apiRequest {
           },
         },
       );
+      console.log('getCodeTemplate', res.data);
       if (res.data.success) {
         return res.data.data;
       } else {
         return 'false';
       }
     } catch (e) {
-      console.error('getCodeTemplate errr', e);
+      console.error('getCodeTemplate errr', JSON.stringify(e));
       state.serverPing(false);
       if (axios.isAxiosError(e)) {
         const err = e.toJSON();
-        console.error(err);
+        console.error(JSON.stringify(err));
         console.error('message', err.message);
         state.visibleMessageServer(
           false,

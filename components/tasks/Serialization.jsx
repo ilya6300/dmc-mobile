@@ -44,6 +44,8 @@ export const Serialization = observer(
     const [inWork, setInWork] = useState(false);
     const [addPrint, setAddPrint] = useState(true);
 
+    
+
     useLayoutEffect(() => {
       state.setScanAllowed(true);
       state_aggregation.setParameters('reprint', false);

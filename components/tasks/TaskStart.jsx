@@ -17,6 +17,10 @@ export const TaskStart = ({
   openListTasks,
   dmHistory,
 }) => {
+  // Тест
+  // useEffect(() => {}, []);
+  //
+
   const beginAutoSerialization = async dm_id => {
     let temp_history = dm_id.dm;
     try {

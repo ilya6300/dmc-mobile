@@ -452,6 +452,7 @@ class stateAggregation {
         product.template_id !== ''
       ) {
         resTemplate = await apiRequest.getPrintTemplates(product.template_id);
+        console.log('getTemplate 991', resTemplate);
         state_debug.addRowDebugAction(
           `Получен шаблон из карточки продукции`,
           `${resTemplate}`,
@@ -473,13 +474,20 @@ class stateAggregation {
             `${resTemplate}`,
             tasksGreen,
           );
+          console.log('getTemplate 992', resTemplate, templateDimensionsID);
         } else {
+          console.log(
+            `Получен шаблон из уровня агрегации линии`,
+            `${printer.template.template}`,
+          );
           state_debug.addRowDebugAction(
             `Получен шаблон из уровня агрегации линии`,
-            `${resTemplate}`,
+            `${printer.template.template}`,
             tasksGreen,
           );
+
           resTemplate = printer.template.template;
+          console.log('getTemplate 993', resTemplate);
         }
       }
       const regIdLbEditor = /labeleditor_/;
@@ -494,6 +502,13 @@ class stateAggregation {
       } else {
         template = resTemplate;
       }
+      console.log('getTemplate 994', template);
+      console.log(
+        'get template шаблон ',
+        template,
+        resTemplate,
+        regIdLbEditor.test(resTemplate),
+      );
       return template;
     } catch (e) {
       console.error('getTemplate', e);
@@ -586,11 +601,6 @@ class stateAggregation {
       state_debug.addRowDebugAction(`Ошибка! getLine`, `${e}`, error);
       console.error('getLine e', e);
     } finally {
-      state_debug.addRowDebugAction(
-        `getLine`,
-        `${JSON.stringify(this.aggregationCollection.printing_date)}`,
-        error,
-      );
       await state_variable.writeVariable(this.aggregationCollection.level);
     }
   };
@@ -695,7 +705,10 @@ class stateAggregation {
         this.aggregationCollection.aggr_dm.replace(/(92.*)|(91.*)|(93.*)/g, ''),
         parent,
       );
-      console.log("nextAggregation this.structure_list_aggregation", this.structure_list_aggregation)
+      console.log(
+        'nextAggregation this.structure_list_aggregation',
+        this.structure_list_aggregation,
+      );
       const patchRes = await apiRequest.patchAggrCount(
         {
           verified:
@@ -710,16 +723,20 @@ class stateAggregation {
         parent,
       );
       if (patchRes) {
-        console.log("patchRes",  {
-          verified:
-            parent === 1 && this.type_aggretion === 'serialization'
-              ? this.structure_list_aggregation[1].verified
-              : parent !== 1 && this.type_aggretion === 'serialization'
-              ? this.structure_list_aggregation[0].verified
-              : this.structure_list_aggregation[
-                  this.aggregationCollection.level
-                ].verified,
-        }, parent)
+        console.log(
+          'patchRes',
+          {
+            verified:
+              parent === 1 && this.type_aggretion === 'serialization'
+                ? this.structure_list_aggregation[1].verified
+                : parent !== 1 && this.type_aggretion === 'serialization'
+                ? this.structure_list_aggregation[0].verified
+                : this.structure_list_aggregation[
+                    this.aggregationCollection.level
+                  ].verified,
+          },
+          parent,
+        );
         this.resetCountAggr();
         this.clearGroupAggregation();
         state_sets.clearSet();

@@ -8,6 +8,7 @@ export const BroadcastReceiverScaner = props => {
 
   const onScan = value => {
     try {
+      console.log(value);
       let dm_id;
       let dm_id_fnc1;
       const tail = String(value.match(/.*/));
