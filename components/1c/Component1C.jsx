@@ -8,27 +8,25 @@ import ListDocument1c from './ListDocument1c';
 import {DateInputUI} from '../UI/input/DateInputUI';
 import async_state from '../service/state/async_state';
 import {MyText} from '../UI/MyText';
+import {Document1C} from './Document1C';
+import {GrayInfo} from '../UI/GrayInfo';
 
 export const Component1C = observer(() => {
   const getDate = async () => {
     try {
       let start = new Date();
-
       start = new Date(start.setDate(start.getDate() - 7));
-
       state_1c.setParameters('dateStart', start);
       state_1c.setParameters('dateEnd', new Date());
-
-      // state_1c.setParameters('dateStart', String(start).replace(/T.*/gm, ''));
-      // state_1c.setParameters(
-      //   'dateEnd',
-      //   String(new Date()).replace(/T.*/gm, ''),
-      // );
-      console.log('Component1C дни', start);
       return true;
     } catch (e) {
       console.error(e);
     }
+  };
+
+  const viewDocument = document => {
+    console.log('viewDocument', document);
+    state_1c.setParameters('document_1c', document);
   };
 
   const getDocumets = async () => {
@@ -43,17 +41,22 @@ export const Component1C = observer(() => {
   }, []);
 
   if (state_1c.dateStart !== null) {
-    return (
-      <View style={PublicCss.styles.containerAgregation}>
-        <DateInputUI />
-        {state_1c.documets_1c.length !== 0 ? (
-          <ListDocument1c />
-        ) : (
-          <Text>Нет документов</Text>
-        )}
-      </View>
-    );
-  } else {
-    return <MyText>fsdf</MyText>;
+    if (state_1c.document_1c === null) {
+      return (
+        <View style={PublicCss.styles.containerPosiTop}>
+          <DateInputUI />
+          {state_1c.documets_1c.length !== 0 ? (
+            <ListDocument1c
+              onRefresh={() => getDocumets()}
+              viewDocument={viewDocument}
+            />
+          ) : (
+            <GrayInfo text="Нет документов за выбранный период" />
+          )}
+        </View>
+      );
+    } else {
+      return <Document1C />;
+    }
   }
 });

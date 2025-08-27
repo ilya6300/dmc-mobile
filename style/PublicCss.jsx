@@ -32,6 +32,16 @@ class PublicCss {
       gap: 10,
       // top: 30,
     },
+    containerPosiTop: {
+      flex: 1,
+      width: state.wDisplay,
+      // height: state.hDisplay,
+      padding: 10,
+      alignItems: 'center',
+      // justifyContent: 'center',
+      gap: 30,
+      // top: 30,
+    },
     modalContainerTop: {
       position: 'absolute',
       flex: 1,
@@ -72,10 +82,10 @@ class PublicCss {
       borderBottomLeftRadius: 15,
       borderBottomRightRadius: 15,
       padding: 10,
+      justifyContent: 'space-between',
+      // alignItems: 'flex-start',
     },
-    centerH: {
-      alignItems: 'center',
-    },
+    
   });
 }
 export default new PublicCss();

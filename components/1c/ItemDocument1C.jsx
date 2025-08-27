@@ -5,10 +5,12 @@ import {tasksGreen} from '../../style/var_style';
 
 export const ItemDocument1C = props => {
   return (
-    <Pressable style={PublicCss.styles.taskContainer}>
+    <Pressable
+      onPress={() => props.viewDocument(props.d)}
+      style={PublicCss.styles.taskContainer}>
       <View style={PublicCss.styles.taskItemBody}>
         <Text style={styles.rowContainer}>
-          Документ: <Text style={styles.textName}>{props.d.doc_name}</Text>
+          <Text style={styles.textName}>{props.d.doc_name}</Text>
         </Text>
         <Text style={styles.rowContainer}>
           Организация: {` `}
@@ -17,7 +19,7 @@ export const ItemDocument1C = props => {
         <Text style={styles.rowContainer}>
           Менеджер: <Text style={styles.textName}>{props.d.doc_manager}</Text>
         </Text>
-        <Text>
+        <Text style={styles.rowContainer}>
           Комментарий:{' '}
           <Text style={styles.textName}>{props.d.doc_comment}</Text>
         </Text>
@@ -32,7 +34,8 @@ const styles = StyleSheet.create({
     borderBottomColor: tasksGreen,
     borderBottomWidth: 2,
     borderBottomStyle: 'solid',
-    fontSize: 15,
+    fontSize: 13,
+    color: 'black',
   },
   textName: {
     color: 'black',

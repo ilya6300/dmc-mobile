@@ -1,5 +1,5 @@
 import {View, Text, StyleSheet, Button} from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import state from '../service/state/state';
 import async_state from '../service/state/async_state';
 import QRScan from '../scanning/QRScan';
@@ -11,6 +11,7 @@ import {observer} from 'mobx-react-lite';
 import {error, mastBlue, whiteBack} from '../../style/var_style';
 import {ListPrinters} from '../agregation/ListPrinters';
 import state_debug from '../service/state/state_debug';
+import PublicCss from '../../style/PublicCss';
 
 const RePrinting = observer(() => {
   const [defineVisible, setDefineVisible] = useState(false);
@@ -46,6 +47,12 @@ const RePrinting = observer(() => {
       console.error(e);
     }
   };
+
+  // test
+  // useEffect(() => {
+  //   scanDM({dm: '0103665585002190215*SgNS:ZeJpes', tail: '93dGVz'});
+  // }, []);
+  //
 
   const scanDM = async dm_id => {
     try {
@@ -152,7 +159,7 @@ const RePrinting = observer(() => {
   };
 
   return (
-    <View>
+    <View style={PublicCss.styles.containerAgregation}>
       <ListPrinters height={state.hDisplay * 0.75} />
       {!defineVisible ? (
         <View style={styles.containerRe}>
@@ -193,9 +200,10 @@ const RePrinting = observer(() => {
 
 const styles = StyleSheet.create({
   containerRe: {
-    flex: 1,
+    // flex: 1,
     gap: 30,
     width: '100%',
+    height: '80%',
     alignItems: 'center',
     justifyContent: 'center',
   },
