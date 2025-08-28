@@ -629,6 +629,7 @@ class stateVariable {
         const BuTsplGsReG = /BARCODE.*{barcode}/;
         const BuReG = /BU.*{barcode}/;
         let barcode = state_aggregation.aggregationCollection.aggr_dm;
+        let gs = ``;
         const BuStringBarcodeGodex = BuReG.test(
           state_aggregation.aggregationCollection.printing_date.template_str
             .template,
@@ -640,27 +641,29 @@ class stateVariable {
         if (state_aggregation.reprint) {
           // Беларусы godex
           if (BuStringBarcodeGodex) {
-            barcode = state_aggregation.aggregationCollection.aggr_dm
-              .replace(//g, '&G')
-              .replace(/\u001d/g, '&G');
+            // barcode = state_aggregation.aggregationCollection.aggr_dm
+            //   .replace(//g, '&G')
+            //   .replace(/\u001d/g, '&G');
+            gs = '&G';
             // state_aggregation.aggregationCollection.aggr_dm =
             //   state_aggregation.aggregationCollection.aggr_dm;
             state_debug.addRowDebugAction(
               `Код агрегата. Символ gs изменён на &G`,
-              `${state_aggregation.aggregationCollection.aggr_dm}`,
+              ``,
               tasksGreen,
             );
           }
           // Беларусы tspl
           if (BuStringBarcodeTSPL) {
-            barcode = state_aggregation.aggregationCollection.aggr_dm
-              .replace(//g, '!102')
-              .replace(/\u001d/g, '!102');
+            // barcode = state_aggregation.aggregationCollection.aggr_dm
+            //   .replace(//g, '!102')
+            //   .replace(/\u001d/g, '!102');
+            gs = '!102';
             // state_aggregation.aggregationCollection.aggr_dm =
             //   state_aggregation.aggregationCollection.aggr_dm;
             state_debug.addRowDebugAction(
               `Код агрегата. Символ gs изменён на !102`,
-              `${state_aggregation.aggregationCollection.aggr_dm}`,
+              ``,
               tasksGreen,
             );
           }
@@ -678,9 +681,13 @@ class stateVariable {
               barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
             );
           } else {
+            console.log(
+              'barcode barcode',
+              `${barcode}${gs}${state_aggregation.tail}`,
+            );
             this.checkVariable(
               'barcode',
-              `${barcode}${state_aggregation.tail}`,
+              `${barcode}${gs}${state_aggregation.tail}`,
             );
           }
         }
