@@ -252,14 +252,16 @@ class stateVariable {
         let count;
         let upperLevel = true;
         if (
-          state_aggregation.type_aggretion === 'new' ||
-          (state_aggregation.type_aggretion === 'serialization' && lvl === 0)
+          // state_aggregation.type_aggretion === 'new' ||
+          state_aggregation.type_aggretion === 'serialization' &&
+          lvl === 0
         ) {
           thisLevel = lvl - 1;
           count = state_aggregation.aggregation_counter;
         } else if (
-          state_aggregation.type_aggretion === 'new' ||
-          (state_aggregation.type_aggretion === 'serialization' && lvl === 1)
+          // state_aggregation.type_aggretion === 'new' ||
+          state_aggregation.type_aggretion === 'serialization' &&
+          lvl === 1
         ) {
           thisLevel = lvl;
           count = state_aggregation.aggregation_counter_parent;
@@ -267,6 +269,7 @@ class stateVariable {
           thisLevel = lvl;
           count = 1;
         }
+
         while (thisLevel >= 0) {
           for (let key in state_aggregation.structure_list_aggregation) {
             if (
