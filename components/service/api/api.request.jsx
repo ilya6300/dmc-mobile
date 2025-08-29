@@ -7,6 +7,7 @@ import {error, tasksGreen} from '../../../style/var_style';
 import state_debug from '../state/state_debug';
 import checkDm from '../../agregation/check.dm';
 import {createHash} from 'react-native-quick-crypto';
+import state_scan_code from '../state/state_scan_code';
 
 class apiRequest {
   testServer = async () => {
@@ -496,12 +497,13 @@ class apiRequest {
       );
     }
   };
-
+  
   codegenAggrSscc = async lvl => {
     const startTime = new Date();
     try {
       const res = await reqAggr.post(`codegen/sscc?aggregation_level=${lvl}`);
-      return res.data['data'].code;
+
+      return state_scan_code.checkSSCC(res.data['data'].code);
     } catch (e) {
       console.error(e);
     } finally {
@@ -750,12 +752,14 @@ class apiRequest {
       group.map(a => {
         content_dm.push(a.dm);
       });
+
       const res = await req.post('build_aggregate/', {
         level: parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
         parent: aggregat,
         content: content_dm,
       });
       if (res) {
+        console.log('buildAggregate parent', parent);
         if (parent === 1) {
           state_aggregation.clearGroupAggregationParent();
         }

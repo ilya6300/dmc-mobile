@@ -321,6 +321,7 @@ export const Serialization = observer(
           await state_aggregation.setCompleteSizeAggregation(lvl);
         }
         const res = await state_aggregation.nextAggregation(lvl);
+        console.log(" nextAggregationFunc res", res)
         setTimeout(async () => {
           if (res) {
             if (aggregationActive.level === 1) {
