@@ -3,7 +3,7 @@ import React, {useLayoutEffect, useState} from 'react';
 import {error, tasksGreen} from '../../style/var_style';
 import state_aggregation from '../service/state/state_aggregation';
 import {
-  hideNavigationBar,
+  // hideNavigationBar,
   showNavigationBar,
 } from 'react-native-navigation-bar-color';
 import {ProgressBarSeccess} from '../UI/ProgressBarSeccess';
@@ -26,7 +26,7 @@ export const AggregationCheck = ({
   const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
 
   useLayoutEffect(() => {
-    hideNavigationBar();
+    // hideNavigationBar();
     setHeaderVisible(false);
   }, []);
 

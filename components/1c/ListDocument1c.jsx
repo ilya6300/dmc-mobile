@@ -11,7 +11,7 @@ const ListDocument1c = observer(({onRefresh, viewDocument}) => {
       refreshControl={
         <RefreshControl refreshing={false} onRefresh={onRefresh} />
       }>
-      {state_1c.documets_1c.map(d => (
+      {state_1c.documents_1c.map(d => (
         <ItemDocument1C d={d} key={d.doc_uid} viewDocument={viewDocument} />
       ))}
     </ScrollView>

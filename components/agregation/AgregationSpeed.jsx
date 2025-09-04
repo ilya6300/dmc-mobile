@@ -1,7 +1,7 @@
 import {View, Text, Button, StyleSheet} from 'react-native';
 import React, {useLayoutEffect, useState} from 'react';
 import {
-  hideNavigationBar,
+  // hideNavigationBar,
   showNavigationBar,
 } from 'react-native-navigation-bar-color';
 import state_aggregation from '../service/state/state_aggregation';
@@ -36,7 +36,7 @@ export const AgregationSpeed = observer(
     const [modalTadkCkeckFlag, setModalTadkCkeckFlag] = useState(false);
 
     useLayoutEffect(() => {
-      hideNavigationBar();
+      // hideNavigationBar();
       setHeaderVisible(false);
     }, []);
 

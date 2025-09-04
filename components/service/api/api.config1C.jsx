@@ -39,24 +39,49 @@ req1C.interceptors.request.use(async config => {
 });
 
 req1C.interceptors.response.use(
-  config => {
-    return config;
+  response => {
+    return response;
   },
-  async e => {
-    if (axios.isAxiosError(e)) {
-      if (e.code === 'ERR_NETWORK') {
+  async error => {
+    if (axios.isAxiosError(error)) {
+      if (error.code === 'ERR_NETWORK') {
         state.visibleMessageServer(
           false,
-          `Ошибка соединения с БД 1С, проверьте настройки подключения в настрйоках приложения`,
+          `Ошибка соединения с БД 1С, проверьте настройки подключения в настройках приложения`,
         );
-        console.error(
-          'req1C ERR_NETWORK',
-          e,
-          `http://${async_state._1с_url}:${async_state._1с_port}/${async_state._1с_name_bd}/hs/`,
-        );
+        console.error('req1C ERR_NETWORK', error);
+      } else if (error.response) {
+        const {status, data} = error.response;
+
+        // Пытаемся получить сообщение об ошибке разными способами
+        let errorMessage = 'Ошибка сервера';
+
+        if (typeof data === 'string') {
+          // Если ответ в виде строки, пытаемся распарсить как JSON
+          try {
+            const parsedData = JSON.parse(data);
+            errorMessage =
+              parsedData.message || parsedData.Message || errorMessage;
+          } catch (e) {
+            errorMessage = data; // Используем строку как есть
+          }
+        } else if (typeof data === 'object' && data !== null) {
+          // Если ответ уже объект
+          errorMessage = data.message || data.Message || errorMessage;
+        }
+
+        if (status === 403) {
+          const url = error.config.url;
+          if (!url.includes('DMC_Mark?doc_uid')) {
+            state.visibleMessageServer(false, `Ошибка 1С: ${errorMessage}`);
+          }
+        } else {
+          console.error('req1C Server Error:', status, errorMessage);
+        }
       }
-      console.error('req1C', e);
     }
-    // return Promise.reject(e);
+
+    // Всегда пробрасываем ошибку дальше
+    return Promise.reject(error);
   },
 );

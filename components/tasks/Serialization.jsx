@@ -1,6 +1,6 @@
 import {View, Text, Button, StyleSheet, ActivityIndicator} from 'react-native';
 import React, {useEffect, useLayoutEffect, useState} from 'react';
-import {hideNavigationBar} from 'react-native-navigation-bar-color';
+// import {hideNavigationBar} from 'react-native-navigation-bar-color';
 import {blackBack, error, tasksGreen, whiteBack} from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
@@ -57,7 +57,7 @@ export const Serialization = observer(
       }
 
       state_aggregation.setTypeAggregation('serialization');
-      hideNavigationBar();
+      // hideNavigationBar();
       if (autoFlag) {
         serialization(autoScanBuffer);
       }
@@ -423,7 +423,7 @@ export const Serialization = observer(
               <View style={styles.containerSerializationVerification}>
                 <MyText style={styles.taskSerializationText}>
                   Верифицировано из
-                  <MyText style={styles.taskSerializationTextAmount}>
+                  <MyText style={PublicCss.styles.taskSerializationTextAmount}>
                     {task.amount}
                   </MyText>
                 </MyText>
@@ -443,11 +443,17 @@ export const Serialization = observer(
                       </View>
                       <View>
                         <MyText>
-                          <MyText style={styles.taskSerializationTextAmount}>
+                          <MyText
+                            style={
+                              PublicCss.styles.taskSerializationTextAmount
+                            }>
                             {state_aggregation.aggregation_counter}
                           </MyText>
                           из
-                          <MyText style={styles.taskSerializationTextAmount}>
+                          <MyText
+                            style={
+                              PublicCss.styles.taskSerializationTextAmount
+                            }>
                             {
                               state_aggregation.structure_list_aggregation[0]
                                 .size
@@ -473,16 +479,23 @@ export const Serialization = observer(
                           :
                         </MyText>
                       </View>
-                      <View style={styles.taskSerializationTextAmount}>
+                      <View
+                        style={PublicCss.styles.taskSerializationTextAmount}>
                         <MyText style>
-                          <MyText style={styles.taskSerializationTextAmount}>
+                          <MyText
+                            style={
+                              PublicCss.styles.taskSerializationTextAmount
+                            }>
                             {
                               state_aggregation.structure_list_aggregation[0]
                                 .verified
                             }
                           </MyText>{' '}
                           из{' '}
-                          <MyText style={styles.taskSerializationTextAmount}>
+                          <MyText
+                            style={
+                              PublicCss.styles.taskSerializationTextAmount
+                            }>
                             {state_aggregation.aggregationCollection.amount /
                               state_aggregation.structure_list_aggregation[0]
                                 .size}
@@ -504,11 +517,18 @@ export const Serialization = observer(
                         </View>
                         <View>
                           <MyText>
-                            <MyText style={styles.taskSerializationTextAmount}>
+                            <MyText
+                              style={
+                                PublicCss.PublicCss.styles
+                                  .taskSerializationTextAmount
+                              }>
                               {state_aggregation.aggregation_counter_parent}
                             </MyText>
                             из
-                            <MyText style={styles.taskSerializationTextAmount}>
+                            <MyText
+                              style={
+                                PublicCss.styles.taskSerializationTextAmount
+                              }>
                               {
                                 state_aggregation.structure_list_aggregation[1]
                                   .size

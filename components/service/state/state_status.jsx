@@ -219,6 +219,49 @@ class stateStatus {
       info: 'Удалено',
     },
   ];
+
+  status_task_1c = [
+    {
+      status: 0,
+      name: 'undefined',
+      info: 'Неопределено, в обмене АПИ не участвует',
+    },
+    {
+      status: 10,
+      name: 'created',
+      info: 'Создан',
+    },
+    {
+      status: 20,
+      name: 'ReadyForUploadToDCT',
+      info: 'Готов к выгрузке в ТСД – использовать для определения что док готов к загрузке)',
+    },
+    {
+      status: 30,
+      name: 'UploadedToDCT',
+      info: 'Выгружен в тсд – примет значение после получения PATCH от клиента что документ получен, для исключения выдачи готовых для других тсд',
+    },
+    {
+      status: 40,
+      name: 'DownloadedFromDCT',
+      info: 'Загружен из ТСД',
+    },
+    {
+      status: 50,
+      name: 'CompletedPartially',
+      info: 'Завершен частично, т.е. не все отсканировали',
+    },
+    {
+      status: 60,
+      name: 'Completed',
+      info: 'Завершен полностью',
+    },
+    {
+      status: 70,
+      name: 'Errors',
+      info: 'Содержит ошибки',
+    },
+  ];
 }
 
 export default new stateStatus();

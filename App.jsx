@@ -416,7 +416,7 @@ const App = observer(() => {
           ) : (
             <></>
           )}
-          {_1s ? <Component1C /> : <></>}
+          {_1s ? <Component1C setHeaderVisible={setHeaderVisible} /> : <></>}
         </ConteinerApp>
       </View>
     );

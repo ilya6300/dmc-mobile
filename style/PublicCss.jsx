@@ -22,6 +22,13 @@ class PublicCss {
       flexDirection: 'row',
       justifyContent: 'space-between',
     },
+    heightContainerSb: {
+      // flex: 1,
+      height: '70%',
+
+      flexDirection: 'column',
+      justifyContent: 'space-between',
+    },
     containerAgregation: {
       flex: 1,
       width: state.wDisplay,
@@ -35,10 +42,12 @@ class PublicCss {
     containerPosiTop: {
       flex: 1,
       width: state.wDisplay,
-      // height: state.hDisplay,
+      // height: state.hDisplay * 0.7,
+      // height: '100%',
+
       padding: 10,
       alignItems: 'center',
-      // justifyContent: 'center',
+      // justifyContent: 'space-between',
       gap: 30,
       // top: 30,
     },
@@ -85,7 +94,14 @@ class PublicCss {
       justifyContent: 'space-between',
       // alignItems: 'flex-start',
     },
-    
+    w100: {
+      width: '100%',
+    },
+    taskSerializationTextAmount: {
+      color: tasksGreen,
+      fontSize: 22,
+      fontWeight: 'bold',
+    },
   });
 }
 export default new PublicCss();

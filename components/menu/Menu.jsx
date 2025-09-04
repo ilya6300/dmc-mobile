@@ -65,44 +65,6 @@ export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
         event: '_1с',
       },
     ];
-  //   : [
-  //       {
-  //         id: 1,
-  //         name: 'Информация по коду',
-  //         event: 'info',
-  //       },
-
-  //       {
-  //         id: 2,
-  //         name: 'Сериализация',
-  //         event: 'tasks',
-  //       },
-  //       {
-  //         id: 3,
-  //         name: 'Агрегация',
-  //         event: 'agregation',
-  //       },
-  //       {
-  //         id: 4,
-  //         name: 'Наборы',
-  //         event: 'sets',
-  //       },
-  //       {
-  //         id: 5,
-  //         name: 'Отбраковка',
-  //         event: 'defect',
-  //       },
-  //       {
-  //         id: 6,
-  //         name: 'Повтор печати',
-  //         event: 'printing',
-  //       },
-  //       {
-  //         id: 7,
-  //         name: 'Настройки',
-  //         event: 'setting',
-  //       },
-  //     ];
 
   const collectionMenuAggregation = [
     {

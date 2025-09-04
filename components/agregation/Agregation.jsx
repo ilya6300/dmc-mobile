@@ -6,7 +6,7 @@ import QRScan from '../scanning/QRScan';
 import {error, mastBlue, tasksGreen} from '../../style/var_style';
 import {GrayInfo} from '../UI/GrayInfo';
 import {
-  hideNavigationBar,
+  // hideNavigationBar,
   showNavigationBar,
 } from 'react-native-navigation-bar-color';
 import apiRequest from '../service/api/api.request';
@@ -219,10 +219,10 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
     }
 
     setHeaderVisible(false);
-    hideNavigationBar();
-    if (state_aggregation.auto_flag_aggregation) {
+    // hideNavigationBar();
+    // if (state_aggregation.auto_flag_aggregation) {
       // state_aggregation.incrementCountAggr();
-    }
+    // }
     checkAggregateUnit();
   }, []);
 

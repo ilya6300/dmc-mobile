@@ -1,5 +1,5 @@
 import {View, Text} from 'react-native';
-import React, {useEffect} from 'react';
+import React, {useEffect, useLayoutEffect} from 'react';
 import PublicCss from '../../style/PublicCss';
 import apiRequest1c from '../service/api/api.request.1c';
 import {observer} from 'mobx-react-lite';
@@ -11,31 +11,37 @@ import {MyText} from '../UI/MyText';
 import {Document1C} from './Document1C';
 import {GrayInfo} from '../UI/GrayInfo';
 
-export const Component1C = observer(() => {
+export const Component1C = observer(({setHeaderVisible}) => {
   const getDate = async () => {
     try {
-      let start = new Date();
-      start = new Date(start.setDate(start.getDate() - 7));
-      state_1c.setParameters('dateStart', start);
-      state_1c.setParameters('dateEnd', new Date());
+      if (state_1c.dateStart === null || state_1c.dateEnd === null) {
+        let start = new Date();
+        state_1c.transformDate(start);
+        start = new Date(start.setDate(start.getDate() - 7));
+        state_1c.setParameters('dateStart', start);
+        state_1c.setParameters('dateEnd', new Date());
+      }
       return true;
     } catch (e) {
       console.error(e);
     }
   };
 
-  const viewDocument = document => {
-    console.log('viewDocument', document);
-    state_1c.setParameters('document_1c', document);
+  const viewDocument = async document => {
+    state_1c.setParameters('document_1c_comment', document.doc_comment);
+    await apiRequest1c.getDocumentUUID(document.doc_uid);
   };
 
   const getDocumets = async () => {
+    setHeaderVisible(true);
     const resDate = await getDate();
     if (resDate) {
       console.log('getDocumets', state_1c.dateStart, state_1c.dateEnd);
       await apiRequest1c.getAllDocunets();
     }
   };
+
+  setHeaderVisible(true);
   useEffect(() => {
     getDocumets();
   }, []);
@@ -45,7 +51,7 @@ export const Component1C = observer(() => {
       return (
         <View style={PublicCss.styles.containerPosiTop}>
           <DateInputUI />
-          {state_1c.documets_1c.length !== 0 ? (
+          {state_1c.documents_1c.length !== 0 ? (
             <ListDocument1c
               onRefresh={() => getDocumets()}
               viewDocument={viewDocument}
@@ -56,7 +62,7 @@ export const Component1C = observer(() => {
         </View>
       );
     } else {
-      return <Document1C />;
+      return <Document1C setHeaderVisible={setHeaderVisible} />;
     }
   }
 });

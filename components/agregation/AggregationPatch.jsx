@@ -5,7 +5,7 @@ import {MyText} from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import async_state from '../service/state/async_state';
 import {
-  hideNavigationBar,
+  // hideNavigationBar,
   showNavigationBar,
 } from 'react-native-navigation-bar-color';
 import apiRequest from '../service/api/api.request';
@@ -54,7 +54,7 @@ export const AggregationPatch = observer(
     };
 
     useLayoutEffect(() => {
-      hideNavigationBar();
+      // hideNavigationBar();
       setHeaderVisible(false);
     }, []);
 
