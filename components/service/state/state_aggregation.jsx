@@ -424,6 +424,7 @@ class stateAggregation {
     if (
       print.type !== 0 &&
       print.type !== 4 &&
+      print.type !== 6 &&
       print.type !== 8 &&
       print.type !== 9
     ) {
@@ -433,7 +434,7 @@ class stateAggregation {
       );
     } else if (print.type === 4 || print.type === 8) {
       lang_printer = 'tspl';
-    } else if (print.type === 0 || print.type === 9) {
+    } else if (print.type === 0 || print.type === 9 || print.type === 6) {
       lang_printer = 'ezpl';
     }
     return lang_printer;
