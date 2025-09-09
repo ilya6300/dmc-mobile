@@ -20,6 +20,7 @@ import {GrayInfo} from '../UI/GrayInfo';
 import {ModeAggregatePrinter} from '../agregation/ModeAggregatePrinter';
 import state_debug from '../service/state/state_debug';
 import {NoCompectCheck} from '../agregation/NoCompectCheck';
+import state_scan_code from '../service/state/state_scan_code';
 
 export const Serialization = observer(
   ({
@@ -43,8 +44,6 @@ export const Serialization = observer(
     const [loadingPage, setLoadingPage] = useState(false);
     const [inWork, setInWork] = useState(false);
     const [addPrint, setAddPrint] = useState(true);
-
-    
 
     useLayoutEffect(() => {
       state.setScanAllowed(true);
@@ -321,7 +320,7 @@ export const Serialization = observer(
           await state_aggregation.setCompleteSizeAggregation(lvl);
         }
         const res = await state_aggregation.nextAggregation(lvl);
-        console.log(" nextAggregationFunc res", res)
+        console.log(' nextAggregationFunc res', res);
         setTimeout(async () => {
           if (res) {
             if (aggregationActive.level === 1) {
@@ -393,14 +392,17 @@ export const Serialization = observer(
     };
 
     const completePrinting = aggr_id => {
-      if (aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm) {
-        return state.visibleMessageServer(
-          true,
-          'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего агрегата. Если КМ не распечатан или потерян, распечатайте повторно',
-        );
+      const print = state_scan_code.completePrinting(aggr_id);
+      // if (aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm) {
+      //   return state.visibleMessageServer(
+      //     true,
+      //     'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего агрегата. Если КМ не распечатан или потерян, распечатайте повторно',
+      //   );
+      // }
+      if (print) {
+        nextAggregationFunc(lvl);
+        state_aggregation.setModalPrinterFlag(false);
       }
-      nextAggregationFunc(lvl);
-      state_aggregation.setModalPrinterFlag(false);
     };
 
     const SerialisationInfo = observer(() => {

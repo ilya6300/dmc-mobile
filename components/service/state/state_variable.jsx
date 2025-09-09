@@ -11,7 +11,6 @@ class stateVariable {
       const template =
         state_aggregation.aggregationCollection.printing_date.template_str
           .template;
-      console.log('checkLifeVariable', variable, varReal);
       const regString = new RegExp(`{${variable}}`);
       const varReal = template.match(regString);
       return varReal;
@@ -27,37 +26,32 @@ class stateVariable {
 
   checkVariable = (variable, value) => {
     try {
-      if (
-        variable === undefined ||
-        value === null ||
-        value === undefined ||
-        variable === null
-      ) {
-        return;
-      } else {
-        if (
-          !this.checkLifeVariable(variable) &&
-          this.checkLifeVariable(variable) === null
-        ) {
-          return;
-        } else {
-          state_aggregation.aggregationCollection.printing_date.template_str.variable[
-            `${variable}`
-          ] = value;
-        }
-      }
+      console.log('debug variable', variable, value);
+      state_aggregation.aggregationCollection.printing_date.template_str.variable[
+        `${variable}`
+      ] = value;
     } catch (e) {
       console.error(e);
       state_debug.addRowDebugAction(`Ошибка переменной ${variable}`, e, error);
     }
   };
 
+  getAllVariable = () => {
+    try {
+      const variables =
+        state_aggregation.aggregationCollection.printing_date.template_str.template.match(
+          /"{.*}"/gm,
+        );
+      variables.forEach(v => {
+        this.checkVariable(v.replace(/["\{\}']/gm, ''), '');
+      });
+    } catch (e) {
+      console.error('getAllVariable  =', r);
+    }
+  };
+
   writeVariable = async lvl => {
-    console.log(
-      'write wereble ',
-      state_aggregation.aggregationCollection.printing_date.template_str
-        .template,
-    );
+    this.getAllVariable();
     try {
       // Сокращает год до 2х знаков
       const createSDate = date => {
@@ -121,56 +115,45 @@ class stateVariable {
           `${state_aggregation.aggregationCollection.product}`,
           tasksGreen,
         );
+        // if (
+        //   (state_aggregation.aggregationCollection.product === null &&
+        //     state_aggregation.aggregationCollection.product.length === 0 &&
+        //     aggregationCollection.printing_date.template_str.template.includes(
+        //       'product0',
+        //     )) ||
+        //   (state_aggregation.aggregationCollection.product === null &&
+        //     state_aggregation.aggregationCollection.product.length === 0 &&
+        //     aggregationCollection.printing_date.template_str.template.includes(
+        //       'product1',
+        //     )) ||
+        //   (state_aggregation.aggregationCollection.product === null &&
+        //     state_aggregation.aggregationCollection.product.length === 0 &&
+        //     aggregationCollection.printing_date.template_str.template.includes(
+        //       'product2',
+        //     )) ||
+        //   (state_aggregation.aggregationCollection.product === null &&
+        //     state_aggregation.aggregationCollection.product.length === 0 &&
+        //     aggregationCollection.printing_date.template_str.template.includes(
+        //       'product3',
+        //     ))
+        // ) {
         if (
-          (state_aggregation.aggregationCollection.product === null &&
-            state_aggregation.aggregationCollection.product.length === 0 &&
-            aggregationCollection.printing_date.template_str.template.includes(
-              'product0',
-            )) ||
-          (state_aggregation.aggregationCollection.product === null &&
-            state_aggregation.aggregationCollection.product.length === 0 &&
-            aggregationCollection.printing_date.template_str.template.includes(
-              'product1',
-            )) ||
-          (state_aggregation.aggregationCollection.product === null &&
-            state_aggregation.aggregationCollection.product.length === 0 &&
-            aggregationCollection.printing_date.template_str.template.includes(
-              'product2',
-            )) ||
-          (state_aggregation.aggregationCollection.product === null &&
-            state_aggregation.aggregationCollection.product.length === 0 &&
-            aggregationCollection.printing_date.template_str.template.includes(
-              'product3',
-            ))
-        ) {
-          console.log('stringProducs 1');
-          const array = [0, 1, 2, 3];
-          array.map(a => {
-            this.checkVariable(`product${a}`, '');
-          });
-        } else {
-          this.checkVariable(
-            'product',
-            state_aggregation.aggregationCollection.product,
-          );
-          // const stringProducs =
-          //   state_aggregation.aggregationCollection.product.split(`\n`);
-          // let indx = 0;
-          // console.log(
-          //   'stringProducs 2',
-          //   stringProducs,
-          //   state_aggregation.aggregationCollection.product,
-          // );
-          // while (indx < 50) {
-          //   if (indx + 1 <= stringProducs.length) {
-          //     console.log(`product${indx}`, stringProducs[indx]);
-          //     this.checkVariable(`product${indx}`, stringProducs[indx]);
-          //     indx++;
-          //   } else {
-          //     indx = 51;
-          //   }
-          // }
-        }
+          !state_aggregation.aggregationCollection.product &&
+          state_aggregation.aggregationCollection.product === null &&
+          state_aggregation.aggregationCollection.product.length === 0
+        )
+          return;
+        const array = [0, 1, 2, 3, 4, 5, 6];
+        const bodyProducs =
+          state_aggregation.aggregationCollection.product.split(`\n`);
+        array.map(i => {
+          if (!bodyProducs[i]) return;
+          this.checkVariable(`product${i}`, bodyProducs[i]);
+        });
+        this.checkVariable(
+          'product',
+          state_aggregation.aggregationCollection.product,
+        );
       };
       // Вес
       // Вес 3103
@@ -630,6 +613,7 @@ class stateVariable {
       // barcode
       if (this.checkLifeVariable('barcode')) {
         const BuTsplGsReG = /BARCODE.*{barcode}/;
+        // Беларусы godex
         const BuReG = /BU.*{barcode}/;
         let barcode = state_aggregation.aggregationCollection.aggr_dm;
         let gs = ``;
@@ -637,6 +621,7 @@ class stateVariable {
           state_aggregation.aggregationCollection.printing_date.template_str
             .template,
         );
+        // Беларусы tspl
         const BuStringBarcodeTSPL = BuTsplGsReG.test(
           state_aggregation.aggregationCollection.printing_date.template_str
             .template,
@@ -644,12 +629,7 @@ class stateVariable {
         if (state_aggregation.reprint) {
           // Беларусы godex
           if (BuStringBarcodeGodex) {
-            // barcode = state_aggregation.aggregationCollection.aggr_dm
-            //   .replace(//g, '&G')
-            //   .replace(/\u001d/g, '&G');
             gs = '&G';
-            // state_aggregation.aggregationCollection.aggr_dm =
-            //   state_aggregation.aggregationCollection.aggr_dm;
             state_debug.addRowDebugAction(
               `Код агрегата. Символ gs изменён на &G`,
               ``,
@@ -658,12 +638,7 @@ class stateVariable {
           }
           // Беларусы tspl
           if (BuStringBarcodeTSPL) {
-            // barcode = state_aggregation.aggregationCollection.aggr_dm
-            //   .replace(//g, '!102')
-            //   .replace(/\u001d/g, '!102');
             gs = '!102';
-            // state_aggregation.aggregationCollection.aggr_dm =
-            //   state_aggregation.aggregationCollection.aggr_dm;
             state_debug.addRowDebugAction(
               `Код агрегата. Символ gs изменён на !102`,
               ``,
@@ -673,10 +648,7 @@ class stateVariable {
         }
 
         if (!state_aggregation.reprint) {
-          this.checkVariable(
-            'barcode',
-            barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
-          );
+          this.checkVariable('barcode', barcode);
         } else {
           if (!state_aggregation.kigu) {
             this.checkVariable(
@@ -684,10 +656,6 @@ class stateVariable {
               barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
             );
           } else {
-            console.log(
-              'barcode barcode',
-              `${barcode}${gs}${state_aggregation.tail}`,
-            );
             this.checkVariable(
               'barcode',
               `${barcode}${gs}${state_aggregation.tail}`,

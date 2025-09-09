@@ -95,6 +95,7 @@ const DMInfo = () => {
         state.setParameters('scan_allowed', true);
       }
     } else {
+      state.setParametersStructureDM('', false);
       try {
         const barcode = {
           type: '',
@@ -119,7 +120,6 @@ const DMInfo = () => {
         );
         if (aggregatInfo === undefined) {
           if (async_state.check_structure_dm) {
-            state.setParametersStructureDM(dm_id.all_dm, true);
           }
           state.setParameters('scan_allowed', true);
           return state.visibleMessageServer(

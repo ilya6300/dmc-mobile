@@ -17,6 +17,7 @@ export const CheckStructureDM = observer(() => {
         transleteY.setValue(gestureState.dy);
       }
     },
+
     onPanResponderRelease: (_, gestureState) => {
       if (gestureState.dy < -50) {
         Animated.spring(transleteY, {
@@ -32,10 +33,13 @@ export const CheckStructureDM = observer(() => {
     },
   });
   const [result, setResult] = useState(null);
+
   useEffect(() => {
     setResult(state_structure_dm.checkGroupDm(state.structureDm.dm));
   }, [state.scan_allowed]);
+
   if (result === null) return;
+
   return (
     <Animated.View
       style={{
@@ -47,9 +51,7 @@ export const CheckStructureDM = observer(() => {
         style={[
           styles.containerModalVisible,
           {
-            backgroundColor: !async_state.black_theme
-              ? '#3b3838'
-              : '#b9b9b9',
+            backgroundColor: !async_state.black_theme ? '#3b3838' : '#b9b9b9',
           },
         ]}>
         {result.valid ? (

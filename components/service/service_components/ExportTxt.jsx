@@ -14,7 +14,7 @@ export const ExportTxt = props => {
     const fileContent = stringList.join('\n');
 
     // Путь к файлу, куда будет сохранен текст
-    const path = `/storage/emulated/0/Download/logs_dmc_mobile_${state_version.version_app}.txt`;
+    const path = `/storage/emulated/0/Download/log_dmc_mobile_${state_version.version_app}.txt`;
 
     try {
       // Записываем содержимое в файл

@@ -16,6 +16,7 @@ import state_aggregation from '../service/state/state_aggregation';
 import {ModalPrinting} from '../agregation/ModalPrinting';
 import {SetsInfo} from './SetInfo';
 import {hideNavigationBar} from 'react-native-navigation-bar-color';
+import state_scan_code from '../service/state/state_scan_code';
 
 const SetNew = observer(({setNewSet}) => {
   const [message, setMessage] = useState('');
@@ -143,15 +144,49 @@ const SetNew = observer(({setNewSet}) => {
   };
 
   const completePrinting = aggr_id => {
-    if (aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm) {
-      return state.visibleMessageServer(
-        true,
-        'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего набора. Если КМ не распечатан или потерян, распечатайте повторно',
-      );
+    const print = state_scan_code.completePrinting(aggr_id);
+    // const checkGS =
+    //   state_aggregation.aggregationCollection.aggr_dm.includes(``);
+    // state_debug.addRowDebugAction(
+    //   `Тест контрольное окно - `,
+    //   `дм - ${aggr_id.dm}, tail -  ${aggr_id?.tail}, gs  - ${
+    //     checkGS ? 'есть' : 'нет'
+    //   }`,
+    //   tasksGreen,
+    // );
+    // if (
+    //   aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm &&
+    //   !checkGS
+    // ) {
+    //   state_debug.addRowDebugAction(
+    //     `Контрольное окно печати`,
+    //     `Отсканировано - ${aggr_id.dm}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
+    //     error,
+    //   );
+    //   return state.visibleMessageServer(
+    //     true,
+    //     'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего набора. Если КМ не распечатан или потерян, распечатайте повторно',
+    //   );
+    // }
+    // if (
+    //   `${aggr_id.dm}${aggr_id?.tail}` !==
+    //     state_aggregation.aggregationCollection.aggr_dm &&
+    //   checkGS
+    // ) {
+    //   state_debug.addRowDebugAction(
+    //     `Контрольное окно печати c gs`,
+    //     `Отсканировано - ${aggr_id.dm}${aggr_id.tail}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
+    //     error,
+    //   );
+    //   return state.visibleMessageServer(
+    //     true,
+    //     'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего набора. Если КМ не распечатан или потерян, распечатайте повторно',
+    //   );
+    // }
+    if (print) {
+      nextAggregationFunc();
+      state_aggregation.setModalPrinterFlag(false);
     }
-
-    nextAggregationFunc();
-    state_aggregation.setModalPrinterFlag(false);
   };
 
   return (

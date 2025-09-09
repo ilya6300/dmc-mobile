@@ -26,6 +26,7 @@ import IgnoreTasks from './IgnoreTasks';
 import IgnorTasksModal from './IgnorTasksModal';
 import {NoCompectCheck} from './NoCompectCheck';
 import Modal6080on from '../UI/Modal6080on';
+import state_scan_code from '../service/state/state_scan_code';
 
 export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
   const [collectionIsFinished, setCollectionIsFinished] = useState(false);
@@ -239,14 +240,20 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
   };
 
   const completePrinting = aggr_id => {
-    if (aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm) {
-      return state.visibleMessageServer(
-        true,
-        'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего агрегата. Если КМ не распечатан или потерян, распечатайте повторно',
-      );
+    const print = state_scan_code.completePrinting(aggr_id);
+
+    if (print) {
+      nextAggregationFunc();
+      state_aggregation.setModalPrinterFlag(false);
     }
-    nextAggregationFunc();
-    state_aggregation.setModalPrinterFlag(false);
+    // if (aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm) {
+    //   return state.visibleMessageServer(
+    //     true,
+    //     'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего агрегата. Если КМ не распечатан или потерян, распечатайте повторно',
+    //   );
+    // }
+    // nextAggregationFunc();
+    // state_aggregation.setModalPrinterFlag(false);
   };
 
   const AgregateInfo = observer(() => {

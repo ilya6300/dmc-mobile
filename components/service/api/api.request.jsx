@@ -497,12 +497,12 @@ class apiRequest {
       );
     }
   };
-  
+
   codegenAggrSscc = async lvl => {
     const startTime = new Date();
     try {
       const res = await reqAggr.post(`codegen/sscc?aggregation_level=${lvl}`);
-
+      console.log('codegenAggrSscc', res.data['data'].code);
       return state_scan_code.checkSSCC(res.data['data'].code);
     } catch (e) {
       console.error(e);
@@ -626,12 +626,14 @@ class apiRequest {
           state.visibleMessageServer(true, 'Ошибка! 404');
           return;
         } else if (err.status === 422) {
-          state.visibleMessageServer(
-            false,
-            // 'Печать невозможна! Убедитесь, установлен ли у вас редактор этикеток DMC!',
-            e.request._response.message,
+          state_debug.addRowDebugAction(
+            `Печать`,
+            `Ошибка при печати: ${String(e.request._response)}`,
+            error,
           );
+          state.visibleMessageServer(false, String(e.request._response));
         } else if (err.message === 'Network Error') {
+          // 'Печать невозможна! Убедитесь, установлен ли у вас редактор этикеток DMC!',
           state.visibleMessageServer(false, 'printing Network Error');
         } else {
           state.visibleMessageServer(true, String(e.request._response));
