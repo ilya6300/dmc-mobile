@@ -21,12 +21,6 @@ class apiRequest {
       const res = await req(`dm/dm?dm_id=${encodeURIComponent(dm)}`);
       return res.data['data'];
     } catch (e) {
-      if (e.code === 'ERR_NETWORK') {
-        // state.visibleMessageServer(
-        //   true,
-        //   'Ошибка! Подключение к серверу отсутвует!',
-        // );
-      }
       console.error(e);
     } finally {
       await state_debug.addRowDebugTime(

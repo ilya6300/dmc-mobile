@@ -20,6 +20,7 @@ import {TestComponent} from './components/service/service_components/TestCompone
 import {NotFoundLicenging} from './components/error/NotFoundLicenging';
 import {SetsStart} from './components/sets/SetsStart';
 import state_sets from './components/service/state/state_sets';
+import KeepAwake from 'react-native-keep-awake';
 
 const App = observer(() => {
   const [headerVisible, setHeaderVisible] = useState(true);
@@ -349,6 +350,9 @@ const App = observer(() => {
     return (
       <View style={styles.loadContainer}>
         {/* <TestComponent /> */}
+        {/* Блокировка ухода в сон */}
+        <KeepAwake />
+        {/*  */}
         <ConteinerApp
           name={location}
           onPress={handlerMenu}

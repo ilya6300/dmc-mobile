@@ -22,6 +22,7 @@
     "react-native-config": "^1.5.5",
     "react-native-device-info": "^11.1.0",
     "react-native-fs": "^2.20.0",
+    "react-native-keep-awake": "^4.0.0",
     "react-native-navigation-bar-color": "^2.0.2",
     "react-native-quick-crypto": "^0.7.13",
     "react-native-sound-player": "^0.14.3",
