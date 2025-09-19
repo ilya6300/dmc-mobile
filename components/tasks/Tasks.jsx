@@ -123,6 +123,7 @@ const Tasks = ({setHeaderVisible}) => {
         setCountPage={setCountPage}
         setTaskDano={setTaskDano}
         setAutoFlag={setAutoFlag}
+        setAutoOpenTask={setAutoOpenTask}
       />
     );
   }

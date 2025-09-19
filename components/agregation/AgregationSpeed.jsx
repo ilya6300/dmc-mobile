@@ -22,6 +22,7 @@ import apiRequest from '../service/api/api.request';
 import Modal6080on from '../UI/Modal6080on';
 import IgnorTasksModal from './IgnorTasksModal';
 import IgnoreTasks from './IgnoreTasks';
+import state_scan_code from '../service/state/state_scan_code';
 
 export const AgregationSpeed = observer(
   ({setHeaderVisible, setAgregationSpeed, agrCode}) => {
@@ -136,11 +137,11 @@ export const AgregationSpeed = observer(
       setValueDM(dm_id);
       setDuble(dm_id.dm);
       const dmID = state_aggregation.aggregationCollection.group.find(
-        dm => dm.dm === dm_id.dm,
+        dm =>
+          dm.dm === dm_id.dm || dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
       );
       if (dmID) {
         setRemoveFlagModal(true);
-
         if (async_state.check_modal_speed_aggr) {
           setMessageModal(
             `Вы уверены, что хотите изъять код ${dm_id.dm} из агрегата`,
@@ -149,7 +150,7 @@ export const AgregationSpeed = observer(
           setFlagMessageModal(true);
         } else {
           await updateParent(dm_id.dm, null);
-          state_aggregation.removeDMGroup(dm_id.dm);
+          state_aggregation.removeDMGroup(dm.dm);
           state.setScanAllowed(true);
         }
       } else {
@@ -167,7 +168,7 @@ export const AgregationSpeed = observer(
         if (check) {
           if (async_state.check_modal_speed_aggr) {
             setMessageModal(
-              `Вы уверены, что хотите добавить код ${dm_id} в текущий агрегата`,
+              `Вы уверены, что хотите добавить код ${dm_id.dm} в текущий агрегата`,
             );
             setTimeout(() => {
               state.setScanAllowed(false);

@@ -6,6 +6,7 @@ import QRScan from '../scanning/QRScan';
 import {GrayInfo} from '../UI/GrayInfo';
 import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
 import state from '../service/state/state';
+import auto_test_state from '../service/state/auto_test_state';
 
 export const TaskStart = ({
   setAutoScanBuffer,
@@ -17,13 +18,15 @@ export const TaskStart = ({
   openListTasks,
   dmHistory,
 }) => {
-  // Тест
-  // useEffect(() => {
-  //   beginAutoSerialization({dm: '0103665585002190215BI48HvNZknH*', tail: "93dGVz"});
-  // }, []);
-  //
+  // Автотестирование
+  useEffect(() => {
+    if (auto_test_state.auto_test && auto_test_state.auto_scan_tasks) {
+      auto_test_state.autoTesting(beginAutoSerialization);
+    }
+  }, []);
 
   const beginAutoSerialization = async dm_id => {
+    console.log('beginAutoSerialization');
     let temp_history = dm_id.dm;
     try {
       if (!state.scan_allowed) {

@@ -89,15 +89,16 @@ class State {
   setRePrinting = boolean => {
     this.re_printing = boolean;
   };
-
   visibleMessageServer = async (boolean, message) => {
     runInAction(() => {
       if (boolean) {
         this.server_msg_modal = boolean;
         if (boolean) {
           this.server_message = message;
-          setTimeout(async () => {
-            runInAction((this.server_msg_modal = false));
+          setTimeout(() => {
+            runInAction(() => {
+              this.server_msg_modal = false;
+            });
           }, 5000);
         }
       } else if (message !== undefined && !boolean) {

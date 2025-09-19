@@ -8,6 +8,8 @@ import {error, tasksGreen} from '../../../style/var_style';
 import checkDm from '../../agregation/check.dm';
 import state_sets from './state_sets';
 import state_funcional from './state_funcional';
+import auto_test_state from './auto_test_state';
+import state_scan_code from './state_scan_code';
 
 class stateAggregation {
   constructor() {
@@ -30,6 +32,7 @@ class stateAggregation {
   tail = '';
   reprint = false;
   weight = 0;
+  aggr_00 = null;
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
@@ -181,16 +184,14 @@ class stateAggregation {
   };
 
   addDMGroupParent = (dm, lvl) => {
-    console.log('addDMGroupParent 1', lvl);
-    if (lvl === 1 && async_state.control_print_aggregation) return;
+    // if (lvl === 1 && async_state.control_print_aggregation) return;
     try {
-      console.log('addDMGroupParent 2');
       this.aggregation_counter_parent = this.aggregation_counter_parent + 1;
       this.aggregationCollection.groupParent = [
         ...this.aggregationCollection.groupParent,
         {dm: dm.replace(/(93.*)|(91.*)|(92.*)/g, '')},
       ];
-      console.log('addDMGroupParent 3');
+      console.log('addDMGroupParent 3', this.aggregationCollection.groupParent);
       return true;
     } catch (e) {
       console.error('addDMGroupParent', e);
@@ -209,9 +210,12 @@ class stateAggregation {
       this.type_aggretion === 'speed' ||
       this.type_aggretion === 'patch'
     ) {
+      console.log(el, this.aggregationCollection.group);
       this.aggregation_counter = this.aggregation_counter - 1;
       return (this.aggregationCollection.group =
-        this.aggregationCollection.group.filter(dm => dm.dm !== el));
+        this.aggregationCollection.group.filter(
+          dm => dm.dm !== el && dm.dm !== state_scan_code.checkSsccOr(el),
+        ));
     }
     if (state_sets.type_sets === 'new') {
       state_sets.removeDM(el);
@@ -382,9 +386,11 @@ class stateAggregation {
         }
       }
       this.aggregationCollection.task = resLevel.taskid;
+      console.log('resAggregateList 1', resAggregateList);
 
       if (this.type_aggretion !== 'new') {
-        if (resAggregateList.length !== 0) {
+        if (resAggregateList && resAggregateList?.length !== 0) {
+          console.log('resAggregateList 2');
           this.aggregationCollection.group = resAggregateList.map(a => ({
             dm: a.dm,
             check: false,
@@ -392,6 +398,8 @@ class stateAggregation {
           }));
           this.aggregationCollection.gtin = resAggregateList[0].gtin;
         } else {
+          console.log('resAggregateList 3');
+
           const aggr_res = await apiRequest.getAllAggregates(agrid);
           this.aggregationCollection.group = aggr_res.map(a => ({
             dm: a.unit_id,
@@ -446,52 +454,52 @@ class stateAggregation {
     try {
       let resTemplate;
       let template;
-      const product = await apiRequest.getGtin(this.aggregationCollection.gtin);
+      // const product = await apiRequest.getGtin(this.aggregationCollection.gtin);
+      // if (
+      //   product.template_id !== null &&
+      //   product.template_id &&
+      //   JSON.stringify(product.template_id) !== '{}' &&
+      //   product.template_id !== ''
+      // ) {
+      //   resTemplate = await apiRequest.getPrintTemplates(product.template_id);
+      //   console.log('getTemplate 991', resTemplate);
+      //   state_debug.addRowDebugAction(
+      //     `Получен шаблон из карточки продукции`,
+      //     `${resTemplate}`,
+      //     tasksGreen,
+      //   );
+      // } else {
+      const templateDimensionsID = this.structure_list_aggregation.find(
+        d => Number(d.level) === Number(lvl),
+      );
+      console.log('getTemplate templateDimensionsID', templateDimensionsID);
+
       if (
-        product.template_id !== null &&
-        product.template_id &&
-        JSON.stringify(product.template_id) !== '{}' &&
-        product.template_id !== ''
+        templateDimensionsID.template.template &&
+        templateDimensionsID.template.template !== ''
       ) {
-        resTemplate = await apiRequest.getPrintTemplates(product.template_id);
-        console.log('getTemplate 991', resTemplate);
+        resTemplate = templateDimensionsID.template.template;
         state_debug.addRowDebugAction(
-          `Получен шаблон из карточки продукции`,
+          `Получен шаблон из уровня агрегации продукции`,
           `${resTemplate}`,
           tasksGreen,
         );
+        console.log('getTemplate 992', resTemplate, templateDimensionsID);
       } else {
-        const templateDimensionsID = this.structure_list_aggregation.find(
-          d => Number(d.level) === Number(lvl),
+        console.log(
+          `Получен шаблон из уровня агрегации линии`,
+          `${printer.template.template}`,
         );
-        console.log('getTemplate templateDimensionsID', templateDimensionsID);
+        state_debug.addRowDebugAction(
+          `Получен шаблон из уровня агрегации линии`,
+          `${printer.template.template}`,
+          tasksGreen,
+        );
 
-        if (
-          templateDimensionsID.template.template &&
-          templateDimensionsID.template.template !== ''
-        ) {
-          resTemplate = templateDimensionsID.template.template;
-          state_debug.addRowDebugAction(
-            `Получен шаблон из уровня агрегации продукции`,
-            `${resTemplate}`,
-            tasksGreen,
-          );
-          console.log('getTemplate 992', resTemplate, templateDimensionsID);
-        } else {
-          console.log(
-            `Получен шаблон из уровня агрегации линии`,
-            `${printer.template.template}`,
-          );
-          state_debug.addRowDebugAction(
-            `Получен шаблон из уровня агрегации линии`,
-            `${printer.template.template}`,
-            tasksGreen,
-          );
-
-          resTemplate = printer.template.template;
-          console.log('getTemplate 993', resTemplate);
-        }
+        resTemplate = printer.template.template;
+        console.log('getTemplate 993', resTemplate);
       }
+      // }
       const regIdLbEditor = /labeleditor_/;
       if (regIdLbEditor.test(resTemplate)) {
         const regID = resTemplate.match(/\d*$/);
@@ -654,6 +662,11 @@ class stateAggregation {
         }
         // this.setCompleteSizeAggregation();
         // this.resetCountAggr();
+        if (auto_test_state.auto_test) {
+          setTimeout(() => {
+            auto_test_state.setParametrs('wait', false);
+          }, 1000);
+        }
         state.setScanAllowed(true);
         return res;
       }
@@ -705,24 +718,34 @@ class stateAggregation {
     try {
       console.log('nextAgregation dm', this.aggregationCollection.aggr_dm);
       const postRes = await apiRequest.postAggregation(parent);
+      console.log('nextAgregation dm 2');
       const resBuild = await apiRequest.buildAggregate(
         this.aggregationCollection.aggr_dm.replace(/(92.*)|(91.*)|(93.*)/g, ''),
         parent,
       );
+      console.log('nextAgregation dm 3');
+      const verified =
+        parent === 1 && this.type_aggretion === 'serialization'
+          ? this.structure_list_aggregation[1].verified
+          : parent !== 1 && this.type_aggretion === 'serialization'
+          ? this.structure_list_aggregation[0].verified
+          : this.structure_list_aggregation[this.aggregationCollection.level]
+              .verified;
+      console.log('nextAgregation dm 4');
       const patchRes = await apiRequest.patchAggrCount(
         {
-          verified:
-            parent === 1 && this.type_aggretion === 'serialization'
-              ? this.structure_list_aggregation[1].verified
-              : parent !== 1 && this.type_aggretion === 'serialization'
-              ? this.structure_list_aggregation[0].verified
-              : this.structure_list_aggregation[
-                  this.aggregationCollection.level
-                ].verified,
+          verified: verified,
         },
         parent,
       );
       if (patchRes) {
+        // if (auto_test_state.auto_test) {
+        //   auto_test_state.checkCountAfter(
+        //     verified + 2,
+        //     patchRes.verified,
+        //     'Ошибка счётчиков в агрегации',
+        //   );
+        // }
         this.resetCountAggr();
         this.clearGroupAggregation();
         if (state_sets.type_sets === 'new') {

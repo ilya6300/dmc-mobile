@@ -46,7 +46,7 @@ class stateVariable {
         this.checkVariable(v.replace(/["\{\}']/gm, ''), '');
       });
     } catch (e) {
-      console.error('getAllVariable  =', r);
+      console.error('getAllVariable  =', e);
     }
   };
 
@@ -647,21 +647,25 @@ class stateVariable {
           }
         }
 
-        if (!state_aggregation.reprint) {
-          this.checkVariable('barcode', barcode);
+        // if (!state_aggregation.reprint) {
+        //   this.checkVariable('barcode', barcode);
+        // } else {
+        if (!state_aggregation.kigu) {
+          this.checkVariable(
+            'barcode',
+            barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
+          );
         } else {
-          if (!state_aggregation.kigu) {
-            this.checkVariable(
-              'barcode',
-              barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
-            );
-          } else {
-            this.checkVariable(
-              'barcode',
-              `${barcode}${gs}${state_aggregation.tail}`,
-            );
-          }
+          this.checkVariable(
+            'barcode',
+            `${
+              !state_aggregation.reprint
+                ? barcode
+                : `${barcode}${gs}${state_aggregation.tail}`
+            }`,
+          );
         }
+        // }
       }
     } catch (e) {
       console.error('writeVariable', e);

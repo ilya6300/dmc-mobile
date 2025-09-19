@@ -3,11 +3,12 @@ import React, {useEffect, useState} from 'react';
 import {MyText} from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import {observer} from 'mobx-react-lite';
+import auto_test_state from '../service/state/auto_test_state';
 
 export const QueryTaskAgregation = observer(
   ({
     setQuery,
-    setAggregationActive,
+    // setAggregationActive,
     autoScanBuffer,
     autoFlag,
     task,
@@ -25,7 +26,7 @@ export const QueryTaskAgregation = observer(
         if (aggrList.length > 2) {
           aggrList.length = 2;
         }
-
+        state_aggregation.setParameters('type_aggretion', 'serialization');
         console.log('lvlAggr', lvlAggr, aggrList);
         setLvlAggr(aggrList);
       }
@@ -49,7 +50,10 @@ export const QueryTaskAgregation = observer(
 
       setAutoFlag(false);
       setTimeout(() => {
-        setAggregationActive({yes: true, level: e.level});
+        state_aggregation.setParameters('aggregationActive', {
+          yes: true,
+          level: e.level,
+        });
         setLoadingPage(true);
         setQuery(false);
       }, 400);
@@ -58,6 +62,7 @@ export const QueryTaskAgregation = observer(
     const noAggr = async () => {
       setLoadingPage(true);
       setQuery(false);
+      state_aggregation.setParameters('aggregationActive', false);
       // setAggregationActive(false);
       setAutoFlag(false);
       await state_aggregation.createListAgrehate(autoScanBuffer);
@@ -65,6 +70,28 @@ export const QueryTaskAgregation = observer(
         state_aggregation.getInfoThisAggregate(task.taskid);
       }
     };
+
+    // Автотестирование
+
+    useEffect(() => {
+      if (auto_test_state.auto_test) {
+        clearInterval(auto_test_state.intervalID);
+        const indxLevel = auto_test_state.indx;
+        console.log(
+          'auto_test_state.autoTestTasks[indxLevel]',
+          auto_test_state.autoTestTasks[indxLevel],
+        );
+        if (auto_test_state.autoTestTasks[indxLevel]?.level === 0) {
+          noAggr();
+        }
+        if (auto_test_state.autoTestTasks[indxLevel]?.level === 1) {
+          yesAggr({level: 0});
+        }
+        if (!auto_test_state.autoTestTasks[indxLevel] || auto_test_state.autoTestTasks[indxLevel].level === 2) {
+          yesAggr({level: 1});
+        }
+      }
+    }, []);
 
     if (lvlAggr === null || !lvlAggr) {
       return;

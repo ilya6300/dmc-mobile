@@ -1,4 +1,4 @@
-import {tasksGreen} from '../../../style/var_style';
+import {error, tasksGreen} from '../../../style/var_style';
 import state from './state';
 import state_aggregation from './state_aggregation';
 import state_debug from './state_debug';
@@ -11,6 +11,16 @@ class stateScanCode {
     // } else {
     return value;
     // }
+  };
+
+  checkSsccOr = value => {
+    console.log('checkSsccOr 2', value);
+    if (/^\d{18}$/.test(value)) {
+      return `00${value}`;
+    }
+    if (/^00\d{18}$/.test(value)) {
+      return value.replace(/^00/g, '');
+    }
   };
 
   // Основная функция сканирования
@@ -51,6 +61,7 @@ class stateScanCode {
       state_aggregation.aggregationCollection.aggr_dm.includes(``);
     if (
       aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm &&
+      aggr_id.dm !== `00${state_aggregation.aggregationCollection.aggr_dm}` &&
       !checkGS
     ) {
       state_debug.addRowDebugAction(
@@ -68,6 +79,12 @@ class stateScanCode {
         state_aggregation.aggregationCollection.aggr_dm &&
       checkGS
     ) {
+      console.log(
+        '`${aggr_id.dm}${aggr_id?.tail}`',
+        `${aggr_id.dm}${aggr_id?.tail}`,
+        state_aggregation.aggregationCollection.aggr_dm,
+        checkGS,
+      );
       state_debug.addRowDebugAction(
         `Контрольное окно печати c gs`,
         `Отсканировано - ${aggr_id.dm}${aggr_id.tail}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
@@ -80,7 +97,7 @@ class stateScanCode {
     }
     // nextAggregationFunc();
     // state_aggregation.setModalPrinterFlag(false);
-    return true
+    return {status: 200};
   };
 }
 export default new stateScanCode();

@@ -22,6 +22,7 @@ import {ModeAgregationComponent} from './ModeAgregationComponent';
 import checkDm from './check.dm';
 import PublicCss from '../../style/PublicCss';
 import Modal6080on from '../UI/Modal6080on';
+import state_scan_code from '../service/state/state_scan_code';
 
 export const AggregationPatch = observer(
   ({agrCode, setHeaderVisible, setAgregationPatch, setAgrCode}) => {
@@ -230,11 +231,15 @@ export const AggregationPatch = observer(
         setValueDM(dm_id.dm);
         if (
           state_aggregation.aggregationCollection.group.find(
-            dm => dm.dm === dm_id.dm,
+            dm =>
+              dm.dm === dm_id.dm ||
+              dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
           )
         ) {
           const dmID = state_aggregation.aggregationCollection.group.find(
-            dm => dm.dm === dm_id.dm,
+            dm =>
+              dm.dm === dm_id.dm ||
+              dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
           );
           // КМ есть в списке агрегата
           if (!dmID.check) {
@@ -466,7 +471,7 @@ export const AggregationPatch = observer(
               )}
             </>
           ) : (
-            <View style={{height: '85%'}}>
+            <View>
               {!state_aggregation.modal_printer_flag ? (
                 <BroadcastReceiverScaner scanFunc={checkDM} />
               ) : (
@@ -515,8 +520,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   containerAgregateInfo: {
-    height: '100%',
-    width: '100%',
-    gap: 15,
+    // height: '100%',
+    // width: '100%',
+    // gap: 15,
   },
 });

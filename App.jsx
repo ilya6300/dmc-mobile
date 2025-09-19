@@ -16,7 +16,7 @@ import {observer} from 'mobx-react-lite';
 import {SelectStartPage} from './components/setting/SelectStartPage';
 import {DefectComponent} from './components/defect/DefectComponent';
 import {DebugPage} from './components/debug/DebugPage';
-import {TestComponent} from './components/service/service_components/TestComponent';
+import {TestComponent} from './components/service/autoTest/TestComponent';
 import {NotFoundLicenging} from './components/error/NotFoundLicenging';
 import {SetsStart} from './components/sets/SetsStart';
 import state_sets from './components/service/state/state_sets';
@@ -129,6 +129,7 @@ const App = observer(() => {
   };
 
   const selectMenu = e => {
+    // console.log('selectMenu', e.event);
     state.setParametersStructureDM(null, false);
     state_aggregation.setTypeAggregation('');
     state_sets.setParameters('type_sets', '');
@@ -349,9 +350,8 @@ const App = observer(() => {
   } else if (loaded && !state_funcional.visible_start_select) {
     return (
       <View style={styles.loadContainer}>
-        {/* <TestComponent /> */}
         {/* Блокировка ухода в сон */}
-        <KeepAwake />
+        {!async_state.allow_sleep ? <KeepAwake /> : <></>}
         {/*  */}
         <ConteinerApp
           name={location}
@@ -367,6 +367,7 @@ const App = observer(() => {
           ) : (
             <></>
           )}
+          {/* <TestComponent selectMenu={selectMenu} /> */}
           {settings ? <Setting /> : <></>}
           {infoDM ? <DMInfo /> : <></>}
           {tasksFlag ? <Tasks setHeaderVisible={setHeaderVisible} /> : <></>}

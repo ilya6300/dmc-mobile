@@ -242,7 +242,7 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
   const completePrinting = aggr_id => {
     const print = state_scan_code.completePrinting(aggr_id);
 
-    if (print) {
+    if (print.status === 200) {
       nextAggregationFunc();
       state_aggregation.setModalPrinterFlag(false);
     }

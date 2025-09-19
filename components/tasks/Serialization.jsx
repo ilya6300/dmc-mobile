@@ -21,6 +21,7 @@ import {ModeAggregatePrinter} from '../agregation/ModeAggregatePrinter';
 import state_debug from '../service/state/state_debug';
 import {NoCompectCheck} from '../agregation/NoCompectCheck';
 import state_scan_code from '../service/state/state_scan_code';
+import auto_test_state from '../service/state/auto_test_state';
 
 export const Serialization = observer(
   ({
@@ -31,15 +32,16 @@ export const Serialization = observer(
     autoScanBuffer,
     setTaskDano,
     setAutoFlag,
+    setAutoOpenTask,
   }) => {
     const [query, setQuery] = useState(true);
     const [queryClosed, setQueryClosed] = useState(false);
     const [closedModalFlag, setClosedModalFlag] = useState(false);
 
-    const [aggregationActive, setAggregationActive] = useState({
-      yes: false,
-      level: 0,
-    });
+    // const [aggregationActive, setAggregationActive] = useState({
+    //   yes: false,
+    //   level: 0,
+    // });
     const [lvl, setLvl] = useState(0);
     const [loadingPage, setLoadingPage] = useState(false);
     const [inWork, setInWork] = useState(false);
@@ -69,9 +71,22 @@ export const Serialization = observer(
       state_aggregation.aggregationCollection.task = task.taskid;
     }, []);
 
+    // Автотестирование
+    useEffect(() => {
+      if (auto_test_state.auto_test) {
+        auto_test_state.autoTesting(
+          serialization,
+          setSerialization,
+          setAutoOpenTask,
+        );
+      }
+    }, []);
+    //
+
     const [loadingTasks, setLoadingTasks] = useState(false);
     const updateClosedTask = async statusNumber => {
       state.writeScanMessage('');
+      setAutoOpenTask(true);
       setSerialization(false);
       state_aggregation.setModalPrinterFlag(false);
       setHeaderVisible(true);
@@ -113,7 +128,7 @@ export const Serialization = observer(
           state.setScanAllowed(true);
           return scanError(`КМ "${dm_id.dm}" - уже отсканирован`);
         }
-        if (aggregationActive.yes) {
+        if (state_aggregation.aggregationActive?.yes) {
           if (
             state_aggregation.aggregation_counter ===
             state_aggregation.structure_list_aggregation[0].size
@@ -198,6 +213,19 @@ export const Serialization = observer(
         if (dmScan === null) {
           dmScan = await apiRequest.dmInfo(dm_id.dm);
         }
+
+        if (
+          dmScan.status >= 30 &&
+          dmScan.status !== 50 &&
+          !task.use_printed_dm
+        ) {
+          state.setScanAllowed(true);
+          return scanError(`КМ "${dm_id.dm}" - уже сериализован`);
+        }
+        if (dmScan.status === 50) {
+          state.setScanAllowed(true);
+          return scanError(`КМ "${dm_id.dm}" отбракован!`);
+        }
         if (dmScan.gtin !== task.product.gtin) {
           state.setScanAllowed(true);
           return scanError('gtin КМ не соответствует gtin задания ');
@@ -205,14 +233,6 @@ export const Serialization = observer(
         if (dmScan.taskid !== task.taskid && !task.use_printed_dm) {
           state.setScanAllowed(true);
           return scanError('Отсканированная КМ не соответствует заданию');
-        }
-        if (dmScan.status === 30 && !task.use_printed_dm) {
-          state.setScanAllowed(true);
-          return scanError(`КМ "${dm_id.dm}" - уже сериализован`);
-        }
-        if (dmScan.status === 50) {
-          state.setScanAllowed(true);
-          return scanError(`КМ "${dm_id.dm}" отбракован!`);
         }
         if (dubleCam) {
           state.setScanAllowed(true);
@@ -257,10 +277,11 @@ export const Serialization = observer(
           };
           state.writeScanMessage(`КМ ${dm_id.dm} успешно отсканирован`);
           await completeTasks();
-          if (aggregationActive.yes) {
+          if (state_aggregation.aggregationActive?.yes) {
             if (dmScan.aggregate !== null) {
               scanError(`КМ "${dm_id.dm}" находится уже в другом агрегате`);
             } else {
+              console.log();
               state_aggregation.addDMGroup(
                 {dm: dm_id.dm, check: true},
                 dm_id.tail,
@@ -283,6 +304,8 @@ export const Serialization = observer(
       } catch (e) {
         state.setScanAllowed(true);
         console.error(e);
+      } finally {
+        return true;
       }
     };
 
@@ -299,6 +322,9 @@ export const Serialization = observer(
     };
 
     const completeAggrigateNoComplect = async () => {
+      if (auto_test_state.auto_test) {
+        auto_test_state.setParametrs('wait', true);
+      }
       setQueryNoComplete(false);
       setLvl(0);
       const res = await state_aggregation.printCodeAggregation(
@@ -323,7 +349,7 @@ export const Serialization = observer(
         console.log(' nextAggregationFunc res', res);
         setTimeout(async () => {
           if (res) {
-            if (aggregationActive.level === 1) {
+            if (state_aggregation.aggregationActive.level === 1) {
               if (
                 state_aggregation.aggregation_counter_parent <
                 state_aggregation.structure_list_aggregation[1].size
@@ -351,7 +377,7 @@ export const Serialization = observer(
 
         // await state_aggregation.resetCountAggr();
       } catch (e) {
-        console.error(e);
+        console.error('nextAggregationFunc e', e);
       }
     };
 
@@ -436,7 +462,7 @@ export const Serialization = observer(
                   {state.count_verification}
                 </MyText>
               </View>
-              {aggregationActive.yes ? (
+              {state_aggregation.aggregationActive?.yes ? (
                 <View style={styles.containerSerializationDefects}>
                   <MyText style={styles.taskSerializationText}>
                     <View>
@@ -462,7 +488,7 @@ export const Serialization = observer(
                       </View>
                     </View>
                   </MyText>
-                  {aggregationActive.level === 0 ? (
+                  {state_aggregation.aggregationActive.level === 0 ? (
                     <MyText>
                       <View>
                         <MyText style={styles.taskSerializationText}>
@@ -543,8 +569,8 @@ export const Serialization = observer(
       return (
         <QueryTaskAgregation
           autoScanBuffer={autoScanBuffer}
-          aggregationActive={aggregationActive}
-          setAggregationActive={setAggregationActive}
+          // aggregationActive={aggregationActive}
+          // setAggregationActive={setAggregationActive}
           setQuery={setQuery}
           autoFlag={autoFlag}
           task={task}
@@ -598,7 +624,7 @@ export const Serialization = observer(
           ) : (
             <></>
           )}
-          {aggregationActive.yes ? (
+          {state_aggregation.aggregationActive?.yes ? (
             <ModeAggregatePrinter height={state.hDisplay * 0.6} />
           ) : (
             <></>

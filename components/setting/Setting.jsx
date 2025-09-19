@@ -243,6 +243,10 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                   async_name="dubug_mode"
                   name="Режим отладки"
                 />
+                <SwiftSettingComponent
+                  async_name="allow_sleep"
+                  name="Разрешить уходить в сон"
+                />
                 <BroadCastInstruction />
                 <MyText
                   style={styles.textSelectedTheme}

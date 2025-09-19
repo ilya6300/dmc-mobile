@@ -183,7 +183,7 @@ const SetNew = observer(({setNewSet}) => {
     //     'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего набора. Если КМ не распечатан или потерян, распечатайте повторно',
     //   );
     // }
-    if (print) {
+    if (print.status === 200) {
       nextAggregationFunc();
       state_aggregation.setModalPrinterFlag(false);
     }

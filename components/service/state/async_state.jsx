@@ -98,9 +98,9 @@ class asyncState {
   // один код, чтобы её изъять. false - отсканировать список код и изъять остальные
   aggr_60_80 = false; // Разрешить агрегаты 60 и 80 статуса
   check_modal_speed_aggr = true; // Модальное окно подтверждения действий, при быстром изменении агрегации
-  // Логирование
-  dubug_mode = false;
-  check_structure_dm = true;
+  dubug_mode = false; // Логирование
+  check_structure_dm = true; // Показывать результат сканирования структуры марки в "Информации по коду"
+  allow_sleep = false; // Разрешить уходить приложению в сон
 
   checkSettings = async () => {
     try {
@@ -124,6 +124,7 @@ class asyncState {
       await this.getStoreDataStart('dubug_mode', false);
       await this.getStoreDataStart('aggr_60_80', false);
       await this.getStoreDataStart('check_structure_dm', true);
+      await this.getStoreDataStart('allow_sleep', false);
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.getStoreTheme();

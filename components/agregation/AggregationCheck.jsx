@@ -17,6 +17,7 @@ import {BackHandlerComponent} from '../UI/BackHandlerComponent';
 import {ListChecAgrDm} from './ListChecAgrDm';
 import audio_state from '../service/state/audio_state';
 import PublicCss from '../../style/PublicCss';
+import state_scan_code from '../service/state/state_scan_code';
 
 export const AggregationCheck = ({
   setHeaderVisible,
@@ -63,11 +64,16 @@ export const AggregationCheck = ({
     setValueDM(dm_id.dm);
     if (
       state_aggregation.aggregationCollection.group.find(
-        dm => dm.dm === dm_id.dm,
+        dm => dm.dm === dm_id.dm || dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
       )
     ) {
       const dmID = state_aggregation.aggregationCollection.group.find(
-        dm => dm.dm === dm_id.dm,
+        dm => dm.dm === dm_id.dm || dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
+      );
+      console.log(
+        'state_scan_code.checkSsccOr(dm.dm);',
+        state_aggregation.aggregationCollection.group,
+        dmID,
       );
       // КМ есть в списке агрегата
       if (!dmID.check) {

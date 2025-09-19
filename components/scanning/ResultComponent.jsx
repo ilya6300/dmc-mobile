@@ -1,10 +1,19 @@
 import {View, StyleSheet, ScrollView, Button, Text} from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import {MyText} from '../UI/MyText';
 import {observer} from 'mobx-react-lite';
 import {LoaderBlueRow} from '../UI/LoaderBlueRow';
+import auto_test_state from '../service/state/auto_test_state';
 
 export const ResultComponent = observer(({setModalInfo, result, setDMFlag}) => {
+  useEffect(() => {
+    if (auto_test_state.auto_test) {
+      setTimeout(() => {
+        setModalInfo(false);
+      }, 2000);
+    }
+  }, []);
+
   const closeResultContainer = () => {
     setDMFlag(false);
     setModalInfo(false);

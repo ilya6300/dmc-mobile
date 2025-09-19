@@ -1,5 +1,5 @@
 import {StyleSheet, Text, View} from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {ResultComponent} from './ResultComponent';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
@@ -11,6 +11,7 @@ import state from '../service/state/state';
 import {error, mastBlue, tasksGreen} from '../../style/var_style';
 import {ResultAggregate} from './ResultAggregate';
 import state_aggregation from '../service/state/state_aggregation';
+import auto_test_state from '../service/state/auto_test_state';
 
 const DMInfo = () => {
   const [modalInfo, setModalInfo] = useState(false);
@@ -21,7 +22,14 @@ const DMInfo = () => {
   const [dmFlag, setDMFlag] = useState(false);
   const [aggregateFlag, setAggregateFlag] = useState(false);
 
+  useEffect(() => {
+    if (auto_test_state.auto_test) {
+      auto_test_state.autoTesting(requestDm);
+    }
+  }, []);
+
   const requestDm = async dm_id => {
+    console.log('requestDm', state.scan_allowed);
     if (!state.scan_allowed) return;
     state.setParameters('scan_allowed', false);
 
