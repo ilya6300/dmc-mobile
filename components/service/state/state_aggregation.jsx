@@ -125,6 +125,7 @@ class stateAggregation {
   // };
 
   clearGroupAggregation = () => {
+    console.log('clearGroupAggregation');
     this.aggregationCollection.group = [];
   };
   clearGroupAggregationParent = () => {
@@ -173,7 +174,9 @@ class stateAggregation {
         ...this.aggregationCollection.group,
         el,
       ];
-      await this.checkWeight(tail);
+      if (tail) {
+        await this.checkWeight(tail);
+      }
     } catch (e) {
       console.error('addDMGroup', e, el, tail);
     }
@@ -184,7 +187,7 @@ class stateAggregation {
   };
 
   addDMGroupParent = (dm, lvl) => {
-    // if (lvl === 1 && async_state.control_print_aggregation) return;
+    if (lvl === 1 && async_state.control_print_aggregation) return;
     try {
       this.aggregation_counter_parent = this.aggregation_counter_parent + 1;
       this.aggregationCollection.groupParent = [
@@ -223,6 +226,7 @@ class stateAggregation {
   };
 
   getDimensions = async task => {
+    console.log('tasktasktasktask', task);
     this.resetStructurListAggr();
     for (let key in task.dimensions) {
       this.updateStructureListAggr({
@@ -232,6 +236,7 @@ class stateAggregation {
         template: task.dimensions[key].template,
         verified: task.aggregates[key]?.verified,
         defects: task.aggregates[key]?.defects,
+        gtin: task.dimensions[key]?.gtin,
       });
     }
     return true;
@@ -240,6 +245,7 @@ class stateAggregation {
   getInfoThisAggregate = async taskID => {
     const startTime = new Date(); // Записываем время начала выполнения функции
     try {
+      console.log('getInfoThisAggregate');
       // Параллельно выполняем запросы, если они независимы
       const [resTask, resSize] = await Promise.all([
         apiRequest.getTask(taskID),
@@ -247,66 +253,79 @@ class stateAggregation {
           `?size=1&number=0&tasks=${encodeURIComponent(taskID)}`,
         ),
       ]);
+      console.log('resTask', resTask);
+      if (resTask) {
+        console.log('resTask 1');
+        // Обновляем состояние задачи
+        console.log('resTask == ok', resTask);
+        this.tasks = resTask;
+        if (this.tasks.status !== 60) {
+          this.aggregationCollection.inWork = true;
+        } else {
+          this.aggregationCollection.inWork = false;
+        }
+        this.aggregationCollection.status = this.tasks.status;
+        // Обновляем aggregationCollection
+        console.log('resTask', resTask);
+        const {product, line, dimensions} = resTask;
+        this.aggregationCollection = {
+          ...this.aggregationCollection,
+          gtin: product.gtin,
+          amount: resTask.amount,
+          line: line.id,
+          mandate: resTask.mandate,
+          product_name: product.name,
+          lifetime: product.lifetime,
+          expiration_date: resTask.expiration_date,
+          lifetime_unit: product.lifetime_unit,
+          assortment_number: product.assortment_number,
+          shift_number: resTask.shift_number,
+          stock_number: resTask.stock_number,
+          boiler_number: resTask.boiler_number,
+          factory: product.factory_number_id,
+          product: product.short_name,
+          additional_text: product.additional_text,
+          ean13barcode: product.barcode || product.gtin.replace(/^0/, ''),
+          dimensions,
 
-      // Обновляем состояние задачи
-      this.tasks = resTask;
-      if (this.tasks.status !== 60) {
-        this.aggregationCollection.inWork = true;
-      } else {
-        this.aggregationCollection.inWork = false;
-      }
-      this.aggregationCollection.status = this.tasks.status;
-      // Обновляем aggregationCollection
-      const {product, line, dimensions} = resTask;
-      this.aggregationCollection = {
-        ...this.aggregationCollection,
-        gtin: product.gtin,
-        amount: resTask.amount,
-        line: line.id,
-        mandate: resTask.mandate,
-        product_name: product.name,
-        lifetime: product.lifetime,
-        lifetime_unit: product.lifetime_unit,
-        assortment_number: product.assortment_number,
-        shift_number: resTask.shift_number,
-        stock_number: resTask.stock_number,
-        boiler_number: resTask.boiler_number,
-        factory: product.factory_number_id,
-        product: product.short_name,
-        additional_text: product.additional_text,
-        ean13barcode: product.barcode || product.gtin.replace(/^0/, ''),
-        dimensions,
+          beer_volume_ml: product.beer_volume_ml,
+          complete_size_aggregat:
+            resTask.aggregates[this.aggregationCollection.level]?.verified || 0,
+        };
 
-        beer_volume_ml: product.beer_volume_ml,
-        complete_size_aggregat:
-          resTask.aggregates[this.aggregationCollection.level]?.verified || 0,
-      };
-
-      // Проверяем, есть ли данные в resSize
-      if (resSize.length === 0) {
-        return null;
-      }
-      console.log('restask', resTask);
-      const currentLevel = this.aggregationCollection.level;
-      const currentDimension = resSize[0].dimensions[currentLevel];
-      console.log('currentDimension', currentDimension);
-      this.aggregationCollection.template = currentDimension.template.template;
-      if (!currentDimension && this.type_aggretion === 'new') {
-        state.visibleMessageServer(
-          true,
-          'Это последний уровень агрегации, последующая сборка невозможна.',
+        // Проверяем, есть ли данные в resSize
+        if (resSize.length === 0) {
+          return null;
+        }
+        console.log('restask', resTask);
+        const currentLevel = this.aggregationCollection.level;
+        const currentDimension = resSize[0].dimensions[currentLevel];
+        console.log('currentDimension', currentDimension);
+        this.aggregationCollection.template =
+          currentDimension.template.template;
+        if (!currentDimension && this.type_aggretion === 'new') {
+          state.visibleMessageServer(
+            true,
+            'Это последний уровень агрегации, последующая сборка невозможна.',
+          );
+          return null;
+        }
+        // Обновляем pack_name и size
+        this.aggregationCollection.pack_name = currentDimension.name;
+        this.aggregationCollection.size = currentDimension.size;
+        this.aggregationCollection.dimensions = await this.getDimensions(
+          resSize[0],
         );
-        return null;
+        console.log(
+          'this.aggregationCollection.dimensions',
+          this.structure_list_aggregation,
+        );
+        // Устанавливаем флаг загрузки
+        this.agregationLoading = true;
+        return this.aggregationCollection.group;
+      } else {
+        console.log('resTask 2');
       }
-      // Обновляем pack_name и size
-      this.aggregationCollection.pack_name = currentDimension.name;
-      this.aggregationCollection.size = currentDimension.size;
-      this.aggregationCollection.dimensions = await this.getDimensions(
-        resSize[0],
-      );
-      // Устанавливаем флаг загрузки
-      this.agregationLoading = true;
-      return this.aggregationCollection.group;
     } catch (e) {
       console.error(e);
     } finally {
@@ -346,6 +365,7 @@ class stateAggregation {
           ? apiRequest.getAggregateList(agrid)
           : Promise.resolve([]),
       ]);
+      console.log('resLevel 1', resLevel);
       if (resLevel === null) {
         if (
           this.type_aggretion !== 'new' &&
@@ -355,6 +375,7 @@ class stateAggregation {
         }
         return null;
       }
+
       this.searchTail(resLevel);
       if (resLevel.status === 50 && !info && typeof info !== 'string') {
         state.visibleMessageServer(true, 'Код отбракован');
@@ -371,6 +392,8 @@ class stateAggregation {
         this.type_aggretion === 'serialization' ||
         this.type_aggretion === 'new'
       ) {
+        console.log('resLevel 33');
+
         if (resLevel.unit_id === undefined) {
           this.aggregationCollection.level = 0;
           if (
@@ -386,11 +409,12 @@ class stateAggregation {
         }
       }
       this.aggregationCollection.task = resLevel.taskid;
-      console.log('resAggregateList 1', resAggregateList);
 
-      if (this.type_aggretion !== 'new') {
+      if (
+        this.type_aggretion !== 'new' &&
+        this.type_aggretion !== 'serialization'
+      ) {
         if (resAggregateList && resAggregateList?.length !== 0) {
-          console.log('resAggregateList 2');
           this.aggregationCollection.group = resAggregateList.map(a => ({
             dm: a.dm,
             check: false,
@@ -398,9 +422,8 @@ class stateAggregation {
           }));
           this.aggregationCollection.gtin = resAggregateList[0].gtin;
         } else {
-          console.log('resAggregateList 3');
-
           const aggr_res = await apiRequest.getAllAggregates(agrid);
+
           this.aggregationCollection.group = aggr_res.map(a => ({
             dm: a.unit_id,
             check: false,
@@ -409,9 +432,11 @@ class stateAggregation {
         }
         this.auto_flag_aggregation = false;
       } else {
-        const dm = resLevel.dm !== undefined ? resLevel.dm : resLevel.unit_id;
-        this.addDMGroup({dm, check: true}, info);
-        this.auto_flag_aggregation = true;
+        if (this.type_aggretion !== 'serialization') {
+          const dm = resLevel.dm !== undefined ? resLevel.dm : resLevel.unit_id;
+          this.addDMGroup({dm, check: true}, info);
+          this.auto_flag_aggregation = true;
+        }
       }
 
       return this.getInfoThisAggregate(this.aggregationCollection.task);
@@ -449,7 +474,7 @@ class stateAggregation {
   };
 
   // Получить шаблон
-  getTemplate = async (lang_printer, printer, lvl) => {
+  getTemplate = async (lang_printer, printer, lvl, line) => {
     console.log('getTemplate 99', lang_printer, printer, lvl);
     try {
       let resTemplate;
@@ -472,10 +497,15 @@ class stateAggregation {
       const templateDimensionsID = this.structure_list_aggregation.find(
         d => Number(d.level) === Number(lvl),
       );
-      console.log('getTemplate templateDimensionsID', templateDimensionsID);
+      console.log(
+        'getTemplate templateDimensionsID',
+        templateDimensionsID,
+        templateDimensionsID.template.template ||
+          templateDimensionsID.template.template !== '',
+      );
 
       if (
-        templateDimensionsID.template.template &&
+        templateDimensionsID.template.template ||
         templateDimensionsID.template.template !== ''
       ) {
         resTemplate = templateDimensionsID.template.template;
@@ -488,20 +518,26 @@ class stateAggregation {
       } else {
         console.log(
           `Получен шаблон из уровня агрегации линии`,
-          `${printer.template.template}`,
+          // `${printer.template.template}`,
+          line,
         );
         state_debug.addRowDebugAction(
           `Получен шаблон из уровня агрегации линии`,
-          `${printer.template.template}`,
+          line.template.template,
           tasksGreen,
         );
 
-        resTemplate = printer.template.template;
+        resTemplate = line.template.template;
         console.log('getTemplate 993', resTemplate);
       }
       // }
       const regIdLbEditor = /labeleditor_/;
       if (regIdLbEditor.test(resTemplate)) {
+        console.log(
+          'getTemplate 993.5',
+          template,
+          regIdLbEditor.test(resTemplate),
+        );
         const regID = resTemplate.match(/\d*$/);
         const stringCodeTemplate = await apiRequest.getCodeTemplate(
           Number(regID),
@@ -529,7 +565,17 @@ class stateAggregation {
     try {
       const line = await apiRequest.getLine(this.aggregationCollection.line);
       let lineID;
-      console.log('lineline', line);
+      console.log(
+        'this.aggregationCollection.line',
+        this.aggregationCollection,
+      );
+      if (!line)
+        return state_debug.addRowDebugAction(
+          `Не удалось найти линию`,
+          `${this.aggregationCollection.line}`,
+          error,
+        );
+      console.log('lineline', line.aggregation_levels[lvl].template);
       lineID = line.aggregation_levels.find(l => l.level === lvl);
       if (lineID === undefined) {
         // рефактор левел
@@ -577,6 +623,7 @@ class stateAggregation {
           lang_printer,
           printer,
           lvl,
+          line.aggregation_levels[lvl],
         );
         // Шаблон конец
         console.log('lineID printTemplate', printTemplate);
@@ -649,6 +696,18 @@ class stateAggregation {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrBelarus(lvl);
       }
+      // Запись в массив кода агрегата в автотестирование
+      if (auto_test_state.auto_test) {
+        // auto_test_state.autoTestTasksArrayUpdater(
+        //   'dataAggrDM',
+        //   this.aggregationCollection.aggr_dm,
+        //   auto_test_state.indx + 1,
+        // );
+        // console.log(
+        //   'dataAggrDM',
+        //   auto_test_state.autoTestTasks[auto_test_state.indx + 1],
+        // );
+      }
       await state_variable.writeVariable(lvl);
       const res = await apiRequest.tsdPrinting(
         this.aggregationCollection.printing_date,
@@ -716,7 +775,11 @@ class stateAggregation {
 
   nextAggregation = async parent => {
     try {
-      console.log('nextAgregation dm', this.aggregationCollection.aggr_dm);
+      console.log(
+        'nextAgregation dm',
+        this.aggregationCollection.aggr_dm,
+        parent,
+      );
       const postRes = await apiRequest.postAggregation(parent);
       console.log('nextAgregation dm 2');
       const resBuild = await apiRequest.buildAggregate(
@@ -731,17 +794,18 @@ class stateAggregation {
           ? this.structure_list_aggregation[0].verified
           : this.structure_list_aggregation[this.aggregationCollection.level]
               .verified;
-      console.log('nextAgregation dm 4');
+      console.log('nextAgregation dm 4', postRes, resBuild);
       const patchRes = await apiRequest.patchAggrCount(
         {
           verified: verified,
         },
         parent,
       );
+      console.log('nextAggregation patchRes', patchRes);
       if (patchRes) {
         // if (auto_test_state.auto_test) {
         //   auto_test_state.checkCountAfter(
-        //     verified + 2,
+        //     verified + 1,
         //     patchRes.verified,
         //     'Ошибка счётчиков в агрегации',
         //   );

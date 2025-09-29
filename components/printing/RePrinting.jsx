@@ -11,6 +11,7 @@ import {observer} from 'mobx-react-lite';
 import {error, mastBlue, whiteBack} from '../../style/var_style';
 import {ListPrinters} from '../agregation/ListPrinters';
 import state_debug from '../service/state/state_debug';
+import auto_test_state from '../service/state/auto_test_state';
 
 const RePrinting = observer(() => {
   const [defineVisible, setDefineVisible] = useState(false);
@@ -40,6 +41,7 @@ const RePrinting = observer(() => {
           type: 'aggr',
           level: aggr.level,
         };
+        console.log('RePrinting component', aggr, dm_id);
         return data;
       }
     } catch (e) {
@@ -47,11 +49,27 @@ const RePrinting = observer(() => {
     }
   };
 
-  // test
-  // useEffect(() => {
-  //   scanDM({dm: '0103665585002190215*SgNS:ZeJpes', tail: '93dGVz'});
-  // }, []);
-  //
+  useEffect(() => {
+    if (auto_test_state.auto_test) {
+      auto_test_state.autoTesting(scanDM, setDefineVisible);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (auto_test_state.auto_test) {
+      setTimeout(() => {
+        selectRePrinting(
+          state_aggregation.structure_list_aggregation[
+            auto_test_state.reprint_indx
+          ],
+        );
+        auto_test_state.setParametrs(
+          'reprint_indx',
+          auto_test_state.reprint_indx >= 4 ? 0 : auto_test_state.reprint_indx,
+        );
+      }, 2000);
+    }
+  }, [auto_test_state.manual_start && defineVisible]);
 
   const scanDM = async dm_id => {
     try {
@@ -81,6 +99,14 @@ const RePrinting = observer(() => {
         );
       }
       setDefineVisible(true);
+      console.log(
+        'reprinting 2',
+        {
+          level: auto_test_state.reprint_indx,
+          name: `Тест упаковки индкс ${auto_test_state.reprint_indx}`,
+        },
+        dm_id,
+      );
     } catch (e) {
       state_debug.addRowDebugAction(`Cбор структуры упаковок`, `${e}`, error);
     }
@@ -88,12 +114,14 @@ const RePrinting = observer(() => {
 
   const selectRePrinting = async item => {
     try {
+      console.log('selectRePrinting', item, dmState);
       if (Number(dmState.level) === Number(item.level)) {
         await state_aggregation.rePrinting(dmState.unit_id);
       } else if (Number(dmState.level) === Number(item.level) + 1) {
         await state_aggregation.rePrinting(dmState.parent_id);
       } else if (dmState.level === undefined) {
         if (Number(item.level) === 0) {
+          console.log('selectRePrinting 2', dmState);
           await state_aggregation.rePrinting(dmState.aggregate);
         } else if (Number(item.level) === 1) {
           const level0 = await apiRequest.getAggregationID(dmState.aggregate);
@@ -153,6 +181,10 @@ const RePrinting = observer(() => {
         error,
       );
     } finally {
+      // auto_test_state.setParametrs(
+      //   'reprint_indx',
+      //   auto_test_state.reprint_indx >= 4 ? 0 : auto_test_state.reprint_indx,
+      // );
       setDefineVisible(false);
     }
   };

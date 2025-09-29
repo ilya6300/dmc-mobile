@@ -125,9 +125,14 @@ class apiRequest {
     const startTime = new Date(); // Записываем время начала выполнения функции
     try {
       const res = await req(`tasks/unified_query${url}`);
-      return res.data['data']['response'];
+      console.log("getAllTasksCreateAggregate.data['data']['response']", res);
+      if (res.status === 200) {
+        console.log('getAllTasksCreateAggregate ok');
+        return res.data['data']['response'];
+      }
+      console.log('getAllTasksCreateAggregate мимо');
     } catch (e) {
-      console.error(e);
+      console.error('getAllTasksCreateAggregate', e);
     } finally {
       await state_debug.addRowDebugTime(
         `get-запрос tasks/unified_query${url}`,
@@ -141,7 +146,15 @@ class apiRequest {
     const startTime = new Date(); // Записываем время начала выполнения функции
     try {
       const res = await req(`tasks/unified_query?tasks=${task}`);
-      return res.data.data.response[0];
+      console.log('getTasks 00', task, res.data.data.response[0]);
+
+      if (res.status === 200) {
+        console.log('getTasks 01', task, res.data.data.response[0]);
+
+        return res.data.data.response[0];
+      } else {
+        console.error('Не удалось получить задание');
+      }
     } catch (e) {
       console.error('getTask', e);
     } finally {
@@ -154,6 +167,7 @@ class apiRequest {
   };
   checkCountDM = async task => {
     const res = await req(`task_count_data/${task}`);
+    console.log('checkCountDM', res.data.data);
     if (res) {
       return res.data.data;
     }
@@ -243,9 +257,16 @@ class apiRequest {
       if (res.status === 200) {
         if (obj.verified) {
           if (auto_test_state.auto_test) {
-            auto_test_state.checkCountAfter(
+            console.log(
               obj.verified + 1,
               res.verified,
+              obj,
+              res.data.data,
+              'Ошибка счётчиков в агрегации',
+            );
+            auto_test_state.checkCountAfter(
+              obj.verified + 1,
+              res.data.data.verified,
               'Ошибка счётчиков в агрегации',
             );
           }
@@ -358,7 +379,7 @@ class apiRequest {
             return res.data['data']['response'];
           } else {
             console.log('mutatiom sscc getAggregateList res 2', res.data.data);
-            const resAggr = await this.metationSSCCCode(
+            const resAggr = await this.mutationSSCCCode(
               agrid,
               `dm?size=${state.size_response}&aggregate`,
               'get',
@@ -394,8 +415,18 @@ class apiRequest {
           state.size_response
         }&number=0&parent_id=${encodeURIComponent(agrid)}`,
       );
-
-      return res.data['data']['response'];
+      console.log('getAllAggregates res', res.data.data.response);
+      if (res.data.data.response.length !== 0) {
+        return res.data.data.response;
+      } else {
+        const mutation = await this.mutationSSCCCode(
+          agrid,
+          `aggregate/?size=${state.size_response}&number=0&parent_id`,
+          'get',
+        );
+        console.log('mutation', mutation.response);
+        return mutation.response;
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -411,8 +442,9 @@ class apiRequest {
 
   cache = new Map();
 
-  metationSSCCCode = async (id, url, method) => {
+  mutationSSCCCode = async (id, url, method) => {
     if (/^\d{18}$/.test(id)) {
+      console.log('mutationSSCCCode 18', id, url, method);
       const resAggr = await req[method](`${url}=00${encodeURIComponent(id)}`);
       if (resAggr) {
         state_aggregation.setParameters('aggr_00', resAggr.data.data.unit_id);
@@ -420,6 +452,14 @@ class apiRequest {
       }
     }
     if (/^\d{20}$/.test(id)) {
+      console.log(
+        'mutationSSCCCode 20',
+        id,
+        url,
+        method,
+        'отправляю - ',
+        id.replace(/^00/, ''),
+      );
       const resAggr = await req(
         `${url}=${encodeURIComponent(id.replace(/^00/, ''))}`,
       );
@@ -428,6 +468,7 @@ class apiRequest {
         return resAggr.data['data'];
       }
     }
+    return undefined;
   };
 
   // новая
@@ -457,7 +498,7 @@ class apiRequest {
   //     state.setParameters('scan_allowed', true);
   //     console.error('getAggregationID', e, e.status);
   //     if (e.status === 404) {
-  //       return await this.metationSSCCCode(
+  //       return await this.mutationSSCCCode(
   //         id,
   //         'aggregate/unit_id?unit_id',
   //         'get',
@@ -500,7 +541,7 @@ class apiRequest {
   //       //   }
   //       // }
   //     }
-  //     return undefined;
+  //     // return undefined;
   //   } finally {
   //     await state_debug.addRowDebugTime(
   //       `get-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
@@ -565,7 +606,7 @@ class apiRequest {
       ) {
         console.error('getAggregationID error 2', e);
         if (e.status === 404) {
-          return await this.metationSSCCCode(
+          return await this.mutationSSCCCode(
             id,
             'aggregate/unit_id?unit_id',
             'get',
@@ -634,6 +675,7 @@ class apiRequest {
     state_aggregation.setParameters('request_is_resolved', false);
     try {
       const res = await this.getAggregationID(agrid);
+
       if (res === undefined) {
         const freeDM = await this.dmInfo(agrid);
         if (JSON.stringify(freeDM) === '{}') {
@@ -782,6 +824,7 @@ class apiRequest {
   tsdPrinting = async print => {
     const startTime = new Date();
     try {
+      console.log('printprint', print);
       state_debug.addRowDebugAction(
         `Отправка на печать`,
         `api печати: url - ${async_state.server}, порт - ${
@@ -789,6 +832,7 @@ class apiRequest {
         }, концигурация принтера - ${JSON.stringify(print)}`,
         tasksGreen,
       );
+      console.log('tsdPrinting', JSON.stringify(print));
       if (
         state_aggregation.aggregationCollection.printing_date.template_str
           .template === 'false'
@@ -863,7 +907,11 @@ class apiRequest {
     console.log('postAggregation', aggr);
 
     if (auto_test_state.auto_test) {
-      auto_test_state.addDataAggrDM(aggr);
+      auto_test_state.autoTestTasksArrayUpdater(
+        'dataAggrDM',
+        {dm: aggr},
+        auto_test_state.indx + 1,
+      );
     }
     const checkAggrIDinBD = await this.getAggregationID(aggr);
     console.log('postAggregation 0', checkAggrIDinBD, aggr);
@@ -1047,6 +1095,7 @@ class apiRequest {
         if (parent === 1) {
           state_aggregation.clearGroupAggregationParent();
         }
+        state_aggregation.clearGroupAggregation();
         state_debug.addRowDebugAction(
           `Агрегация ${aggregat}, уровень агрегата - ${
             !parent ? state_aggregation.aggregationCollection.level : 1

@@ -38,6 +38,7 @@ class stateScanCode {
     } else {
       dm_id_fnc1 = String(value);
     }
+
     // if (!props.aggregat_check_print) {
     dm_id = dm_id_fnc1.replace(/(93.*)|(91.*)|(92.*)/g, '');
     // } else {
@@ -57,11 +58,41 @@ class stateScanCode {
 
   // контрольное окно печати
   completePrinting = aggr_id => {
+    let chekLiderHiddenSimbol = false;
+    // console.log(
+    //   'completePrinting !checkGS',
+    //   aggr_id.dm,
+    //   state_aggregation.aggregationCollection.aggr_dm,
+    //   aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm &&
+    //     aggr_id.dm !== `00${state_aggregation.aggregationCollection.aggr_dm}`,
+    //   /^''/.test(aggr_id.dm),
+    //   /^'ё'/.test(aggr_id.dm),
+    //   String(aggr_id.dm).charCodeAt(0) === 29,
+    //   String(aggr_id.dm).charCodeAt(0) === 232,
+    // );
+    if (
+      /^''/.test(aggr_id.dm) ||
+      /^'ё'/.test(aggr_id.dm) ||
+      String(aggr_id.dm).charCodeAt(0) === 29 ||
+      String(aggr_id.dm).charCodeAt(0) === 232
+    ) {
+      chekLiderHiddenSimbol = true;
+    }
+
     const checkGS =
       state_aggregation.aggregationCollection.aggr_dm.includes(``);
+    console.log(
+      'completePrinting !checkGS',
+      `${chekLiderHiddenSimbol ? aggr_id.dm.replace(/^./, '') : aggr_id.dm}`,
+      state_aggregation.aggregationCollection.aggr_dm,
+      `${aggr_id.dm}${aggr_id?.tail}`,
+      `${aggr_id.dm.replace(/^./, '')}${aggr_id?.tail}`,
+    );
     if (
-      aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm &&
-      aggr_id.dm !== `00${state_aggregation.aggregationCollection.aggr_dm}` &&
+      (chekLiderHiddenSimbol ? aggr_id.dm.replace(/^./, '') : aggr_id.dm) !==
+        state_aggregation.aggregationCollection.aggr_dm &&
+      (chekLiderHiddenSimbol ? aggr_id.dm.replace(/^./, '') : aggr_id.dm) !==
+        `00${state_aggregation.aggregationCollection.aggr_dm}` &&
       !checkGS
     ) {
       state_debug.addRowDebugAction(
@@ -75,16 +106,11 @@ class stateScanCode {
       );
     }
     if (
-      `${aggr_id.dm}${aggr_id?.tail}` !==
-        state_aggregation.aggregationCollection.aggr_dm &&
+      (chekLiderHiddenSimbol
+        ? `${aggr_id.dm.replace(/^./, '')}${aggr_id?.tail}`
+        : `${aggr_id.dm}${aggr_id?.tail}`) !== state_aggregation.aggregationCollection.aggr_dm &&
       checkGS
     ) {
-      console.log(
-        '`${aggr_id.dm}${aggr_id?.tail}`',
-        `${aggr_id.dm}${aggr_id?.tail}`,
-        state_aggregation.aggregationCollection.aggr_dm,
-        checkGS,
-      );
       state_debug.addRowDebugAction(
         `Контрольное окно печати c gs`,
         `Отсканировано - ${aggr_id.dm}${aggr_id.tail}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,

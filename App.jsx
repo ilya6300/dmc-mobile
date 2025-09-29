@@ -129,7 +129,8 @@ const App = observer(() => {
   };
 
   const selectMenu = e => {
-    // console.log('selectMenu', e.event);
+    console.log('selectMenu', e);
+    if (!e) return;
     state.setParametersStructureDM(null, false);
     state_aggregation.setTypeAggregation('');
     state_sets.setParameters('type_sets', '');

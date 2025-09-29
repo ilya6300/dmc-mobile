@@ -127,8 +127,9 @@ const DMInfo = () => {
           true,
         );
         if (aggregatInfo === undefined) {
-          if (async_state.check_structure_dm) {
-          }
+          // if (async_state.check_structure_dm) {
+          // }
+
           state.setParameters('scan_allowed', true);
           return state.visibleMessageServer(
             true,
@@ -140,6 +141,7 @@ const DMInfo = () => {
           const _dm_status_task = state_status.status_dm.find(
             s => aggregatInfo.status === s.status,
           );
+          console.log('aggregatInfo', aggregatInfo);
           if (aggregatInfo.status >= 30 && aggregatInfo.status !== 50) {
             barcode.status_dm_color = tasksGreen;
           } else if (
@@ -151,6 +153,7 @@ const DMInfo = () => {
           } else {
             barcode.status_dm_color = '';
           }
+          barcode.dateProduction = task.mandate;
           barcode.status_dm = _dm_status_task.info;
           barcode.aggregate = aggregatInfo.parent_id;
           setResult(barcode);

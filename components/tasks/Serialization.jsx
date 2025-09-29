@@ -71,7 +71,6 @@ export const Serialization = observer(
       state_aggregation.aggregationCollection.task = task.taskid;
     }, []);
 
-    // Автотестирование
     useEffect(() => {
       if (auto_test_state.auto_test) {
         auto_test_state.autoTesting(
@@ -81,7 +80,6 @@ export const Serialization = observer(
         );
       }
     }, []);
-    //
 
     const [loadingTasks, setLoadingTasks] = useState(false);
     const updateClosedTask = async statusNumber => {
@@ -346,9 +344,10 @@ export const Serialization = observer(
           await state_aggregation.setCompleteSizeAggregation(lvl);
         }
         const res = await state_aggregation.nextAggregation(lvl);
-        console.log(' nextAggregationFunc res', res);
-        setTimeout(async () => {
-          if (res) {
+
+        if (res) {
+          setTimeout(async () => {
+            console.log(' nextAggregationFunc res', res);
             if (state_aggregation.aggregationActive.level === 1) {
               if (
                 state_aggregation.aggregation_counter_parent <
@@ -372,8 +371,8 @@ export const Serialization = observer(
               }
             }
             // await state_aggregation.setCompleteSizeAggregation(state_aggregation.aggregationCollection.level + 1);
-          }
-        }, 200);
+          }, 200);
+        }
 
         // await state_aggregation.resetCountAggr();
       } catch (e) {

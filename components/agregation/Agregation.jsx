@@ -289,7 +289,7 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
 
         <MyText style={styles.agregationText}>
           Собрано "{state_aggregation.aggregationCollection.pack_name}"{' '}
-          {state_aggregation.aggregationCollection.complete_size_aggregat} из{' '}
+          {state_aggregation.structure_list_aggregation[state_aggregation.aggregationCollection.level].verified} из{' '}
           {aggregateUnit / state_aggregation.aggregationCollection.size}
         </MyText>
 

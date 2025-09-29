@@ -80,18 +80,25 @@ class stateVariable {
       };
       // Расчитываем срок годности
       const lifeTime = (mandate, value, unit) => {
-        const m_date = new Date(mandate);
-        if (unit === 'DAYS') {
-          m_date.setDate(m_date.getDate() + value);
-        } else if (unit === 'MONTHS') {
-          m_date.setMonth(m_date.getMonth() + value);
-        } else if (unit === 'YEARS') {
-          m_date.setFullYear(m_date.getFullYear() + value);
+        if (
+          state_aggregation.aggregationCollection.expiration_date !== null &&
+          state_aggregation.aggregationCollection.expiration_date !== ''
+        ) {
+          return state_aggregation.aggregationCollection.expiration_date;
+        } else {
+          const m_date = new Date(mandate);
+          if (unit === 'DAYS') {
+            m_date.setDate(m_date.getDate() + value);
+          } else if (unit === 'MONTHS') {
+            m_date.setMonth(m_date.getMonth() + value);
+          } else if (unit === 'YEARS') {
+            m_date.setFullYear(m_date.getFullYear() + value);
+          }
+          const resultDate = `${m_date.getFullYear()}-${(m_date.getMonth() + 1)
+            .toString()
+            .padStart(2, '0')}-${m_date.getDate().toString().padStart(2, '0')}`;
+          return resultDate;
         }
-        const resultDate = `${m_date.getFullYear()}-${(m_date.getMonth() + 1)
-          .toString()
-          .padStart(2, '0')}-${m_date.getDate().toString().padStart(2, '0')}`;
-        return resultDate;
       };
       // Номер завода
       const factoryID = async factory_id => {
@@ -137,23 +144,33 @@ class stateVariable {
         //       'product3',
         //     ))
         // ) {
+        // console.log(
+        //   'state_aggregation.aggregationCollection.product',
+        //   state_aggregation.aggregationCollection.product,
+        //   !state_aggregation.aggregationCollection.product &&
+        //     state_aggregation.aggregationCollection.product === null &&
+        //     state_aggregation.aggregationCollection.product.length === '',
+        // );
         if (
           !state_aggregation.aggregationCollection.product &&
           state_aggregation.aggregationCollection.product === null &&
-          state_aggregation.aggregationCollection.product.length === 0
+          state_aggregation.aggregationCollection.product.length === ''
         )
-          return;
+          return '';
         const array = [0, 1, 2, 3, 4, 5, 6];
-        const bodyProducs =
-          state_aggregation.aggregationCollection.product.split(`\n`);
-        array.map(i => {
-          if (!bodyProducs[i]) return;
-          this.checkVariable(`product${i}`, bodyProducs[i]);
-        });
-        this.checkVariable(
-          'product',
-          state_aggregation.aggregationCollection.product,
-        );
+        if (state_aggregation.aggregationCollection.product.includes(`\n`)) {
+          const bodyProducs =
+            state_aggregation.aggregationCollection.product.split(`\n`);
+          array.map(i => {
+            if (!bodyProducs[i]) return;
+            this.checkVariable(`product${i}`, bodyProducs[i]);
+          });
+        } else {
+          this.checkVariable(
+            'product',
+            state_aggregation.aggregationCollection.product,
+          );
+        }
       };
       // Вес
       // Вес 3103
@@ -205,28 +222,30 @@ class stateVariable {
       //
       // Получить уровень агрегации
       const getDimensions = () => {
-        const level = {
-          gtin: '',
-          name: '',
-          size: null,
-        };
-        for (let key in state_aggregation.aggregationCollection.dimensions) {
-          if (
-            state_aggregation.aggregationCollection.dimensions.hasOwnProperty(
-              key,
-            )
-          ) {
-            if (Number(key) === state_aggregation.aggregationCollection.lvl) {
-              level.gtin =
-                state_aggregation.aggregationCollection.dimensions[key].gtin;
-              level.name =
-                state_aggregation.aggregationCollection.dimensions[key].name;
-              level.size =
-                state_aggregation.aggregationCollection.dimensions[key].size;
-            }
-          }
-        }
-        return level;
+        // const level = {
+        //   gtin: '',
+        //   name: '',
+        //   size: null,
+        // };
+        // console.log(
+        //   'state_aggregation.aggregationCollection.dimensions',
+        //   state_aggregation.structure_list_aggregation,
+        // );
+        // for (let key in state_aggregation.structure_list_aggregation) {
+        //   if (
+        //     state_aggregation.structure_list_aggregation.hasOwnProperty(key)
+        //   ) {
+        //     if (Number(key) === state_aggregation.aggregationCollection.lvl) {
+        //       level.gtin =
+        //         state_aggregation.structure_list_aggregation[key].gtin;
+        //       level.name =
+        //         state_aggregation.structure_list_aggregation[key].name;
+        //       level.size =
+        //         state_aggregation.structure_list_aggregation[key].size;
+        //     }
+        //   }
+        // }
+        return state_aggregation.structure_list_aggregation[lvl];
       };
 
       // Расчитать количество штучного количетсва в агрегате
@@ -503,7 +522,9 @@ class stateVariable {
       if (this.checkLifeVariable('package_size')) {
         this.checkVariable(
           'package_size',
-          state_aggregation.aggregationCollection.group.length,
+          state_aggregation.type_aggretion === 'serialization' && lvl === 1
+            ? state_aggregation.aggregationCollection.groupParent.length
+            : state_aggregation.aggregationCollection.group.length,
         );
       }
 
@@ -576,7 +597,10 @@ class stateVariable {
 
       // pack_gtin
       if (this.checkLifeVariable('pack_gtin')) {
-        this.checkVariable('pack_gtin', getDimensions().gtin);
+        this.checkVariable(
+          'pack_gtin',
+          getDimensions().gtin !== null ? getDimensions().gtin : '',
+        );
       }
 
       // pack_name
@@ -656,6 +680,7 @@ class stateVariable {
             barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
           );
         } else {
+          console.log('state_aggregation.tail', state_aggregation.tail);
           this.checkVariable(
             'barcode',
             `${

@@ -4,6 +4,8 @@ import apiRequest from '../api/api.request';
 import auto_test_settings from './auto_test_settings';
 import state_aggregation from './state_aggregation';
 import async_state from './async_state';
+import state_autotest_serialisation from '../autoTest/serialisation/state_autotest_serialisation';
+import state_autotest_reprint from '../autoTest/reprint/state_autotest_reprint';
 
 class autoTestState {
   constructor() {
@@ -14,7 +16,7 @@ class autoTestState {
   auto_test = false; // включение автотестирования
   manual_start = false; // запуск автотеста через кнопку
   indx = 0; // index в autoTestTasks
-  indxDM = 320; // c какой КМ из задания начинаем отсчёт
+  indxDM = 0; // c какой КМ из задания начинаем отсчёт
   funcMove = null; // функция перехода на страницу
   listDM = null; // список км из задания
   intervalID = null; // интервал сброса
@@ -22,26 +24,7 @@ class autoTestState {
   wait = false; // принудительная пауза
   auto_scan_tasks = true; // определяет поведение взятие в работу задания для сериализации, путём сканирования или выбора из списка, если отключено
   printer_control_aggr_old = null; // Сохраняем настройки контроля печати
-  dataAggrDM = []; // массив напечатанных кодов агрегатов
-
-  setParametrs = (name, value) => {
-    this[`${name}`] = value;
-  };
-
-  addDataAggrDM = aggr => {
-    this.dataAggrDM = [...this.dataAggrDM, aggr];
-  };
-
-  fakeDMList = [
-    {
-      all_dm: 'è0103665585902190215)gWaaanOxpii↔93dGVz',
-      dm: '0103665585902190215)gWvfKnOxpii',
-      status: 10,
-      tail: '↔93dGVz',
-    },
-  ];
-
-  fakeDMStatusList = [50];
+  reprint_indx = 0; // индекс уровня упаковки для функции selectRePrinting
 
   autoTestTasks = [
     {
@@ -61,10 +44,41 @@ class autoTestState {
       level: 0, // 0 - без, 1 - один уровень, 2 - два уровня
       listError: [],
     },
+    {
+      event: 'printing',
+      name: 'Повтор печати',
+      check: false,
+      error: false,
+      active: false,
+      // dataAggrDM: [], // массив напечатанных кодов агрегатов
+      dataAggrDM: [{dm: `0103665585002299215-'TfjxiW3;L9`, tail: '93dGVz'}], // массив напечатанных кодов агрегатов
+
+      listError: [],
+    },
   ];
+
+  setParametrs = (name, value) => {
+    this[`${name}`] = value;
+  };
+
+  autoTestTasksNameUpdater = (name, value) => {
+    this.autoTestTasks[name] = value;
+  };
+  autoTestTasksArrayUpdater = (name, value, index) => {
+    this.autoTestTasks[index][name] = [
+      ...this.autoTestTasks[index][name],
+      value,
+    ];
+    console.log('autoTestTasksArrayUpdater 2', this.autoTestTasks[index][name]);
+  };
 
   // Переход к следующей проверке по меню
   nextCheck = () => {
+    console.log(
+      'printing1 ',
+      this.autoTestTasks[this.indx].event,
+      'printing' === this.autoTestTasks[this.indx].event,
+    );
     setTimeout(() => {
       this.setParametrs('indx', this.indx + 1);
       this.funcMove(this.autoTestTasks[this.indx]);
@@ -156,202 +170,31 @@ class autoTestState {
     }
   };
 
-  // Тест Инфо по коду
-  testInfoDM = async func => {
-    try {
-      let i = 0;
-      const intervalID = setInterval(async () => {
-        await func(this.listDM[i]);
-        if (i === 2) {
-          clearInterval(intervalID);
-          this.updateAutoTestTasks('check', true);
-          this.setParametrs('indx', this.indx + 1);
-          console.log('this.autoTestTasks', this.autoTestTasks);
-          this.funcMove(this.autoTestTasks[this.indx]);
-        }
-        i++;
-      }, auto_test_settings.settings.dm_info.dm_info_speed);
-    } catch (e) {
-      console.error('testInfoDM', e);
-      this.updateAutoTestTasks('error', true);
-    }
-  };
-
-  // Тест сериализации
-  // iFakeDM = 0;
-  serialisationFakeDM = async (func, closed, closed2) => {
-    try {
-      iFakeDM = 0;
-      console.log(
-        'serialisationFakeDM 1',
-        this.fakeDMList,
-        this.fakeDMList[iFakeDM].dm,
-      );
-      const intervalFakeDM = setInterval(async () => {
-        console.log('serialisationFakeDM2', iFakeDM);
-
-        await func(this.fakeDMList[iFakeDM].dm);
-        iFakeDM = iFakeDM + 1;
-        if (iFakeDM >= this.fakeDMList.length) {
-          console.log('serialisationFakeDM 3');
-          clearInterval(intervalFakeDM);
-          this.serialisationFakeStatus(func, closed, closed2);
-        }
-      }, auto_test_settings.settings.serialisation.serialisation_speed);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  serialisationFakeStatus = async (func, closed, closed2) => {
-    let fakeStatusList = 0;
-    console.log('serialisationFakeStatus 1', this.listDM[this.indxDM].dm),
-      {status: this.fakeDMStatusList[fakeStatusList], fakeStatusList};
-    const intervalFakeStatus = setInterval(async () => {
-      const tempCount = state.count_verification;
-      const resStatus = await apiRequest.patchDM(
-        this.listDM[this.indxDM].dm,
-        {status: this.fakeDMStatusList[fakeStatusList]},
-        '',
-        auto_test_settings.settings.task.taskid,
-      );
-      if (resStatus === 200) {
-        //   console.log('resStatus.data.data 1', resStatus);
-
-        const resFunc = await func(this.listDM[this.indxDM]);
-        //   console.log('resStatus.data.data 2', this.listDM[this.indxDM]);
-        if (resFunc) {
-          const countCheck = await apiRequest.checkCountDM(
-            auto_test_settings.settings.task.taskid,
-          );
-          console.log(
-            'tempCount, countCheck.verified',
-            tempCount,
-            countCheck.verified,
-          );
-          if (countCheck) {
-            this.checkCountAfter(
-              tempCount,
-              countCheck.verified,
-              'Верифицировался КМ который не должен верифицироваться',
-            );
-          }
-        }
-      }
-
-      console.log('fakeStatusList 1', fakeStatusList);
-      if (fakeStatusList === this.fakeDMStatusList.length) {
-        console.log('fakeStatusList 2');
-
-        clearInterval(intervalFakeStatus);
-        closed2(true);
-        closed(false);
-      }
-      fakeStatusList++;
-      this.setParametrs('indxDM', this.indxDM + 1);
-    }, auto_test_settings.settings.serialisation.serialisation_speed);
-  };
-
-  testSerialisation = async (func, closed, closed2) => {
-    try {
-      if (
-        auto_test_settings.settings.serialisation.count_serial_1 === null &&
-        this.autoTestTasks[this.indx].level === 1
-      ) {
-        this.setParametrs(
-          'printer_control_aggr_old',
-          async_state.control_print_aggregation,
-        );
-        async_state.getStoreData('control_print_aggregation', false);
-        auto_test_settings.getSizeAggregate();
-      }
-      // async_state.
-      // count - сколько нужно отсканировать кодов
-      const count =
-        this.autoTestTasks[this.indx].level === 0
-          ? auto_test_settings.settings.serialisation.count_serial_0
-          : this.autoTestTasks[this.indx].level === 1
-          ? auto_test_settings.settings.serialisation.count_serial_1
-          : auto_test_settings.settings.serialisation.count_serial_2;
-      let i = 0;
-      this.intervalID = setInterval(async () => {
-        // если wait и level с агрегированием, то ждём контрольное окно печати
-        if (this.wait) return;
-
-        if (!this.listDM[this.indxDM]) {
-          this.setParametrs('wait', true);
-          return state.visibleMessageServer(
-            true,
-            'КМ доступных к сериализации в задание нет',
-          );
-        }
-        const resFunc = await func(this.listDM[this.indxDM]);
-        if (
-          this.listDM[this.indxDM].status === 10 ||
-          this.listDM[this.indxDM].status === 20
-        ) {
-          if (resFunc) {
-            i++;
-            const tempCount = state.count_verification;
-            const countCheck = await apiRequest.checkCountDM(
-              auto_test_settings.settings.task.taskid,
-            );
-            if (countCheck) {
-              this.checkCountAfter(
-                tempCount,
-                countCheck.verified,
-                'Не прибавился счётчик верификации',
-              );
-            }
-          }
-        }
-        if (i >= count) {
-          if (this.autoTestTasks[this.indx].level === 0) {
-            clearInterval(this.intervalID);
-            await this.serialisationFakeDM(func, closed, closed2);
-          } else {
-            clearInterval(this.intervalID);
-            closed2(true);
-            closed(false);
-          }
-          // Проверка, есть ли последующие уровни с агрегатом для проверки
-          if (this.dimensions[this.autoTestTasks[this.indx].level]) {
-            this.autoTestTasks[this.indx].level =
-              this.autoTestTasks[this.indx].level + 1;
-          } else {
-            this.setParametrs('indx', this.indx + 1);
-            this.updateAutoTestTasks('check', true);
-            async_state.getStoreData(
-              'control_print_aggregation',
-              this.printer_control_aggr_old,
-            );
-            console.log('Сериализация завершена');
-          }
-          return;
-        }
-        this.setParametrs('indxDM', this.indxDM + 1);
-      }, auto_test_settings.settings.serialisation.serialisation_speed);
-    } catch (e) {
-      console.error('testSerialisation', e);
-    }
-  };
-
   // Метод приниающий в себя метод считывания марки с разных страниц
   autoTesting = async (func, closed, closed2) => {
     if (!this.manual_start) return;
     // Инфо по коду
     if (this.autoTestTasks[this.indx].event === 'info') {
       if (auto_test_settings.settings.dm_info.active) {
-        this.testInfoDM(func);
+        state_autotest_serialisation.testInfoDM(func);
         this.updateAutoTestTasks('active', true);
       } else {
         this.nextCheck();
       }
     }
+    // Сериализация
     if (this.autoTestTasks[this.indx].event === 'tasks') {
       if (auto_test_settings.settings.serialisation.active) {
-        this.testSerialisation(func, closed, closed2);
+        state_autotest_serialisation.testSerialisation(func, closed, closed2);
         this.updateAutoTestTasks('active', true);
+      } else {
+        this.nextCheck();
+      }
+    }
+    // Повтор печати
+    if (this.autoTestTasks[this.indx].event === 'printing') {
+      if (auto_test_settings.settings.reprint.active) {
+        state_autotest_reprint.testRePrint(func, closed);
       } else {
         this.nextCheck();
       }
