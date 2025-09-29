@@ -153,7 +153,11 @@ const DMInfo = () => {
           } else {
             barcode.status_dm_color = '';
           }
-          barcode.dateProduction = task.mandate;
+          const task = await apiRequest.getTask(aggregatInfo.taskid);
+          if (task) {
+            barcode.dateProduction = task.mandate;
+            barcode.date_task = task.taskdate;
+          }
           barcode.status_dm = _dm_status_task.info;
           barcode.aggregate = aggregatInfo.parent_id;
           setResult(barcode);

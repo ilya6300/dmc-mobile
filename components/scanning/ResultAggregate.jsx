@@ -55,9 +55,15 @@ export const ResultAggregate = observer(
           </Text>
         </MyText>
         <MyText style={styles.textMargin}>
-          Дата задания:
+          Дата производства:
           <Text style={styles.textResult}>
             {new Date(result.dateProduction).toLocaleDateString()}
+          </Text>
+        </MyText>
+        <MyText style={styles.textMargin}>
+          Дата задания:
+          <Text style={styles.textResult}>
+            {new Date(result.date_task).toLocaleDateString()}
           </Text>
         </MyText>
         <MyText style={styles.textMargin}>

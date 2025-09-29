@@ -40,7 +40,7 @@ export const ResultComponent = observer(({setModalInfo, result, setDMFlag}) => {
           </Text>
         </MyText>
 
-        <LoaderBlueRow />
+        <LoaderBlueRow dm={result.code}/>
         <MyText style={styles.textMargin}>
           Дата производства:
           <Text style={styles.textResult}>

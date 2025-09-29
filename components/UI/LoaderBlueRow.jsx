@@ -6,9 +6,14 @@ import crptApi from '../service/api/crpt.api';
 
 export const LoaderBlueRow = ({dm}) => {
   let widthLine = 0;
-  useLayoutEffect(() => {
+
+  const getStatus = async () => {
+    await crptApi.getCrptStatus(dm);
+  };
+  useEffect(() => {
+    console.log(dm);
     crptApi.resetApi();
-    crptApi.getCrptStatus(dm);
+    getStatus();
   }, []);
   useEffect(() => {
     const timerLoader = setInterval(() => {
