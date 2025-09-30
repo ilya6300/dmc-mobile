@@ -38,8 +38,7 @@ class checkDM {
       ) {
         if (
           this.result._dm.gtin !==
-            state_aggregation.aggregationCollection.gtin &&
-          !state_aggregation.ignor_tasks
+            state_aggregation.aggregationCollection.gtin 
         ) {
           await this.updateResult(`GTIN ${dm_id} не соответствует заданию!`);
           return this.result;

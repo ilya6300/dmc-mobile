@@ -29,6 +29,7 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
   //
 
   const openAgregation = async dm_id => {
+    state_aggregation.setParameters('ignor_tasks', false);
     try {
       let _dm_id;
       if (_dm_id === dm_id.dm) {

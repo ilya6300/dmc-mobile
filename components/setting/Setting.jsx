@@ -138,14 +138,21 @@ export const Setting = observer(({setAutoOpenSettings}) => {
         <View style={styles.btnConnect}>
           <Button onPress={checkConnection} title="Проверка связи" />
         </View>
-        <Pressable onPress={() => setListVisible(!listVivible)}>
-          <Text style={styles.subMenu}>О версиях</Text>
-        </Pressable>
-        <Pressable style={[PublicCss.styles.btnContainer_sb, styles.mb]}>
-          <MyText>Версия приложения:</MyText>
-          <MyText>{state_version.version_app}</MyText>
-        </Pressable>
+
         <ScrollView style={styles.ScrollView}>
+          {/* <Pressable onPress={() => setListVisible(!listVivible)}> */}
+          <View style={styles.btnConnect}>
+            <Button
+              onPress={() => setListVisible(!listVivible)}
+              title="Список исправлений по версиям"
+            />
+          </View>
+          {/* <Text style={styles.subMenu}>О версиях</Text> */}
+          {/* </Pressable> */}
+          <Pressable style={[PublicCss.styles.btnContainer_sb, styles.mb]}>
+            <MyText>Версия приложения:</MyText>
+            <MyText>{state_version.version_app}</MyText>
+          </Pressable>
           <SubMenuSetting body="Настройки подключения" />
           {isLoadin ? (
             !modalInpt ? (

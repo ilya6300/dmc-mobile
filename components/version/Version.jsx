@@ -1,4 +1,4 @@
-import {View, Text, Pressable, StyleSheet} from 'react-native';
+import {View, Text, Pressable, StyleSheet, Button} from 'react-native';
 import React, {useState} from 'react';
 import ListVersion from './ListVersion';
 import {MyText} from '../UI/MyText';
@@ -9,14 +9,16 @@ import state_version from '../service/state/state_version';
 
 const Version = ({setListVisible, listVivible}) => {
   return (
-    <View style={PublicCss.styles.hd7}>
-      <Pressable onPress={() => setListVisible(!listVivible)}>
+    <View style={[PublicCss.styles.hd7, {width: state.wDisplay * 0.9}]}>
+      {/* <Pressable onPress={() => setListVisible(!listVivible)}>
         <Text style={styles.subMenu}>О версиях</Text>
       </Pressable>
       <Pressable style={[PublicCss.styles.btnContainer_sb, styles.mb]}>
         <MyText>Версия приложения:</MyText>
+
         <MyText>{state_version.version_app}</MyText>
-      </Pressable>
+      </Pressable> */}
+      <Button title="Назад" onPress={() => setListVisible(!listVivible)} />
       <ListVersion />
     </View>
   );
