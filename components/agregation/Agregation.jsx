@@ -66,7 +66,6 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
     state.setScanAllowed(true);
   };
   const addOk = (dm_id, tail) => {
-    setMessage();
     scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
     state_aggregation.addDMGroup({dm: dm_id, check: true, new: true}, tail);
     state.setScanAllowed(true);
@@ -289,8 +288,12 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
 
         <MyText style={styles.agregationText}>
           Собрано "{state_aggregation.aggregationCollection.pack_name}"{' '}
-          {state_aggregation.structure_list_aggregation[state_aggregation.aggregationCollection.level].verified} из{' '}
-          {aggregateUnit / state_aggregation.aggregationCollection.size}
+          {
+            state_aggregation.structure_list_aggregation[
+              state_aggregation.aggregationCollection.level
+            ].verified
+          }{' '}
+          из {aggregateUnit / state_aggregation.aggregationCollection.size}
         </MyText>
 
         <MyText style={{color: clsMsg}}>{message}</MyText>

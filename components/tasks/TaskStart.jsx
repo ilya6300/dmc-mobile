@@ -26,7 +26,6 @@ export const TaskStart = ({
   }, []);
 
   const beginAutoSerialization = async dm_id => {
-    console.log('beginAutoSerialization');
     let temp_history = dm_id.dm;
     try {
       if (!state.scan_allowed) {
@@ -53,12 +52,26 @@ export const TaskStart = ({
         );
       } else {
         const task = await apiRequest.getTask(dm.taskid);
-        setTimeout(() => {
-          setTask(task);
-          setAutoFlag(true);
-          setAutoOpenTask(false);
-          setSerialization(true);
-        }, 500);
+        if (task) {
+          if (task.status !== 6 && task.status !== 7) {
+            return state.visibleMessageServer(
+              true,
+              `Недопустимый статус задания для сериализации`,
+            );
+          } else {
+            setTask(task);
+            setAutoFlag(true);
+            setAutoOpenTask(false);
+            setSerialization(true);
+          }
+        }
+        // setTimeout(() => {
+        //   setTask(task);
+        //   setAutoFlag(true);
+        //   setAutoOpenTask(false);
+        //   setSerialization(true);
+        // }, 500);
+        console.log('debag task', task);
       }
     } catch (e) {
       state.setScanAllowed(true);

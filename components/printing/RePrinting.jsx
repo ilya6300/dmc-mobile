@@ -41,7 +41,6 @@ const RePrinting = observer(() => {
           type: 'aggr',
           level: aggr.level,
         };
-        console.log('RePrinting component', aggr, dm_id);
         return data;
       }
     } catch (e) {
@@ -99,14 +98,6 @@ const RePrinting = observer(() => {
         );
       }
       setDefineVisible(true);
-      console.log(
-        'reprinting 2',
-        {
-          level: auto_test_state.reprint_indx,
-          name: `Тест упаковки индкс ${auto_test_state.reprint_indx}`,
-        },
-        dm_id,
-      );
     } catch (e) {
       state_debug.addRowDebugAction(`Cбор структуры упаковок`, `${e}`, error);
     }
@@ -114,14 +105,12 @@ const RePrinting = observer(() => {
 
   const selectRePrinting = async item => {
     try {
-      console.log('selectRePrinting', item, dmState);
       if (Number(dmState.level) === Number(item.level)) {
         await state_aggregation.rePrinting(dmState.unit_id);
       } else if (Number(dmState.level) === Number(item.level) + 1) {
         await state_aggregation.rePrinting(dmState.parent_id);
       } else if (dmState.level === undefined) {
         if (Number(item.level) === 0) {
-          console.log('selectRePrinting 2', dmState);
           await state_aggregation.rePrinting(dmState.aggregate);
         } else if (Number(item.level) === 1) {
           const level0 = await apiRequest.getAggregationID(dmState.aggregate);

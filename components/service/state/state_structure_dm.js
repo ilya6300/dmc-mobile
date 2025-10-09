@@ -678,7 +678,6 @@ class structureDM {
       gtin: '',
       tail: '',
     };
-    console.log('checkGroupDm', dm);
     if (dm === null) return;
     if (result?.dm.charCodeAt(0) === 232 || result?.dm.charCodeAt(0) === 29) {
       result = {...result, fnc1: 'FNC1', dm: dm.slice(1)};

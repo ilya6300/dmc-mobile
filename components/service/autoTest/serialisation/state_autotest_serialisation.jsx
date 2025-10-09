@@ -54,15 +54,9 @@ class stateAutotestSerialisation {
           const resFunc = await func(
             auto_test_state.listDM[auto_test_state.indxDM],
           );
-          //   console.log('resStatus.data.data 2', auto_test_state.listDM[auto_test_state.indxDM]);
           if (resFunc) {
             const countCheck = await apiRequest.checkCountDM(
               auto_test_settings.settings.task.taskid,
-            );
-            console.log(
-              'tempCount, countCheck.verified',
-              tempCount,
-              countCheck.verified,
             );
             if (countCheck) {
               this.setParametrs('test_scan_allowed', false);
@@ -75,11 +69,7 @@ class stateAutotestSerialisation {
           }
         }
       }
-
-      console.log('fakeStatusList 1', fakeStatusList);
       if (fakeStatusList === this.fakeDMStatusList.length) {
-        console.log('fakeStatusList 2');
-
         clearInterval(intervalFakeStatus);
         closed2(true);
         closed(false);
@@ -90,7 +80,6 @@ class stateAutotestSerialisation {
   };
 
   testSerialisation = async (func, closed, closed2) => {
-    console.log('testSerialisation');
     this.setParametrs('test_scan_allowed', true);
     let i = 0;
     try {
@@ -139,7 +128,6 @@ class stateAutotestSerialisation {
               const countCheck = await apiRequest.checkCountDM(
                 auto_test_settings.settings.task.taskid,
               );
-              console.log('testserialisation ==countCheck==>', countCheck);
               if (countCheck) {
                 i++;
                 this.setParametrs('test_scan_allowed', true);
@@ -152,12 +140,6 @@ class stateAutotestSerialisation {
             }
           }
         }
-        console.log(
-          '====>',
-          i,
-          count,
-          auto_test_state.autoTestTasks[auto_test_state.indx].level,
-        );
         if (i >= count) {
           if (auto_test_state.autoTestTasks[auto_test_state.indx].level === 0) {
             clearInterval(auto_test_state.intervalID);
@@ -182,7 +164,6 @@ class stateAutotestSerialisation {
               auto_test_state.printer_control_aggr_old,
             );
             if (this.wait) return;
-            console.log('Сериализация завершена', auto_test_state.indx);
             auto_test_state.nextCheck();
           }
           return;

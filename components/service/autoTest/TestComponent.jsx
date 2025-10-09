@@ -8,7 +8,6 @@ import PublicCss from '../../../style/PublicCss';
 
 export const TestComponent = observer(({selectMenu}) => {
   useEffect(() => {
-    // console.log('TestComponent');
     auto_test_state.setParametrs('auto_test', true);
   }, []);
 

@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {req, reqAggr} from '../api/api.config';
 import {Appearance} from 'react-native';
-import {makeAutoObservable} from 'mobx';
+import {makeAutoObservable, runInAction} from 'mobx';
 import state_debug from './state_debug';
 
 class asyncState {
@@ -13,13 +13,21 @@ class asyncState {
     try {
       if ((await AsyncStorage.getItem(name)) === null) {
         await AsyncStorage.setItem(name, String(value));
-        return (this[`${name}`] = value);
+        runInAction(() => {
+          this[`${name}`] = value;
+        });
       } else if ((await AsyncStorage.getItem(name)) === 'true') {
-        this[`${name}`] = true;
+        runInAction(() => {
+          this[`${name}`] = true;
+        });
       } else if ((await AsyncStorage.getItem(name)) === 'false') {
-        this[`${name}`] = false;
+        runInAction(() => {
+          this[`${name}`] = false;
+        });
       } else {
-        this[`${name}`] = await AsyncStorage.getItem(name);
+        runInAction(async () => {
+          this[`${name}`] = await AsyncStorage.getItem(name);
+        });
       }
     } catch (e) {
       console.error(e);
@@ -29,13 +37,15 @@ class asyncState {
   getStoreTheme = async theme => {
     const colortheme = Appearance.getColorScheme();
     const getthemeDevice = async () => {
-      if (colortheme === 'light') {
-        this.getStoreData('black_theme', false);
-        this.black_theme = false;
-      } else {
-        this.getStoreData('black_theme', true);
-        this.black_theme = true;
-      }
+      runInAction(() => {
+        if (colortheme === 'light') {
+          this.getStoreData('black_theme', false);
+          this.black_theme = false;
+        } else {
+          this.getStoreData('black_theme', true);
+          this.black_theme = true;
+        }
+      });
     };
     try {
       if (
@@ -44,17 +54,17 @@ class asyncState {
       ) {
         await AsyncStorage.setItem('mode_theme', 'system');
         await getthemeDevice();
-        return (this.mode_theme = 'system');
+        this.mode_theme = 'system';
       }
       if (theme === 'light') {
         await AsyncStorage.setItem('mode_theme', 'light');
         this.getStoreData('black_theme', false);
-        return (this.mode_theme = 'system');
+        this.mode_theme = 'system';
       }
       if (theme === 'dark') {
         await AsyncStorage.setItem('mode_theme', 'dark');
         this.getStoreData('black_theme', true);
-        return (this.mode_theme = 'system');
+        this.mode_theme = 'system';
       }
     } catch (e) {
       console.error(e);
@@ -63,6 +73,7 @@ class asyncState {
 
   getStoreData = async (name, value) => {
     this[`${name}`] = value;
+    console.log(`Изменение настроек ${name} на ${value}`);
     await AsyncStorage.setItem(name, String(value));
     await this.setUrlServer();
     await this.setUrlAggregation();
@@ -101,6 +112,7 @@ class asyncState {
   dubug_mode = false; // Логирование
   check_structure_dm = true; // Показывать результат сканирования структуры марки в "Информации по коду"
   allow_sleep = false; // Разрешить уходить приложению в сон
+  big_font_my_text = false; // Увеличить шрифт компонента MyText
 
   checkSettings = async () => {
     try {
@@ -125,6 +137,7 @@ class asyncState {
       await this.getStoreDataStart('aggr_60_80', false);
       await this.getStoreDataStart('check_structure_dm', true);
       await this.getStoreDataStart('allow_sleep', false);
+      await this.getStoreDataStart('big_font_my_text', false);
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.getStoreTheme();
@@ -132,7 +145,15 @@ class asyncState {
     } catch (e) {
       console.error(e);
     } finally {
-      this._loaded = true;
+      runInAction(() => {
+        setTimeout(() => {
+          console.log('Настройки подключения:');
+          console.log(
+            `Адрес сервера ${this.server}, порт сервера ${this.port}, порт сервера печати ${this.port_print_station}`,
+          );
+          this._loaded = true;
+        }, 10);
+      });
     }
   };
 }

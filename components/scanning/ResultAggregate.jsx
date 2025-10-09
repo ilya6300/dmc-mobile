@@ -22,7 +22,12 @@ export const ResultAggregate = observer(
             {state_aggregation.aggregationCollection.gtin}
           </Text>
         </MyText>
-
+        <MyText style={styles.textMargin}>
+          Продукция:{' '}
+          <Text style={styles.textResult}>
+            {result.production}
+          </Text>
+        </MyText>
         <MyText style={styles.textMargin}>
           Уровень агрегации:{' '}
           <Text style={styles.textResult}>

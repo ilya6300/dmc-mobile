@@ -11,7 +11,6 @@ export const LoaderBlueRow = ({dm}) => {
     await crptApi.getCrptStatus(dm);
   };
   useEffect(() => {
-    console.log(dm);
     crptApi.resetApi();
     getStatus();
   }, []);

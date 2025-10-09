@@ -9,31 +9,7 @@ export const BroadcastReceiverScaner = props => {
 
   const onScan = value => {
     try {
-      console.log(value);
-      // let dm_id;
-      // let dm_id_fnc1;
-      // const tail = String(value.match(/.*/));
-      // state.setParameters('dm', value);
-      // const fnc1 = String(value).match(/^./);
-      // if (
-      //   String(fnc1).charCodeAt(0) === 29 ||
-      //   String(fnc1).charCodeAt(0) === 232
-      // ) {
-      //   dm_id_fnc1 = String(value).replace(/^./, '');
-      // } else {
-      //   dm_id_fnc1 = String(value);
-      // }
-      // if (!props.aggregat_check_print) {
-      //   dm_id = dm_id_fnc1.replace(/(93.*)|(91.*)|(92.*)/g, '');
-      // } else {
-      //   dm_id = dm_id_fnc1;
-      // }
-      // const liderZeros = String(dm_id.match(/^00/));
-      // if (dm_id.length === 20 && liderZeros !== null) {
-      //   dm_id = dm_id.replace(/^00/, '');
-      // }
-      // props.scanFunc({dm: dm_id, tail: tail, all_dm: value});
-      props.scanFunc(state_scan_code.scaningCode(value));
+          props.scanFunc(state_scan_code.scaningCode(value));
     } catch (e) {
       console.error(e);
     }

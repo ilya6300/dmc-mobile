@@ -4,6 +4,7 @@ import state from '../state/state';
 import audio_state from '../state/audio_state';
 import DeviceInfo from 'react-native-device-info';
 import axiosRetry from 'axios-retry';
+import {FileLogger, LogLevel} from 'react-native-file-logger';
 
 export const req = axios.create({
   baseURL: async_state.url,
@@ -39,6 +40,10 @@ req.interceptors.request.use(async config => {
   if (config.url !== 'dmc_db_version' && !config.__retryCount) {
     state.serverPing(true);
   }
+  console.log(
+    `Запрос по api - ${config.baseURL}${config.url}.`,
+    config.data ? `Переданные данные ${JSON.stringify(config.data)}` : '',
+  );
   return config;
 });
 
@@ -50,6 +55,9 @@ req.interceptors.response.use(
     if (config.status === 200 && config.config.url === 'dmc_db_version') {
       state.setErrorPing(false);
       state.setParameters('audio_error', true);
+    }
+    if (async_state.dubug_mode) {
+      console.debug(config.data.data);
     }
     return config;
   },

@@ -5,10 +5,7 @@ class stateAutotestReprint {
   testRePrint = (func, closed) => {
     let i = 0;
     const intervalID = setInterval(async () => {
-      console.log(
-        'testRePrint',
-        auto_test_state.autoTestTasks[auto_test_state.indx].dataAggrDM[i],
-      );
+
       if (auto_test_state.wait) return;
       await func(
         auto_test_state.autoTestTasks[auto_test_state.indx].dataAggrDM[i],

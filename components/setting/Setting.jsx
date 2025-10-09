@@ -251,6 +251,10 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                   name="Режим отладки"
                 />
                 <SwiftSettingComponent
+                  async_name="big_font_my_text"
+                  name="Увеличить шрифт"
+                />
+                <SwiftSettingComponent
                   async_name="allow_sleep"
                   name="Разрешить уходить в сон"
                 />

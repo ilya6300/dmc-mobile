@@ -29,7 +29,6 @@ const DMInfo = () => {
   }, []);
 
   const requestDm = async dm_id => {
-    console.log('requestDm', state.scan_allowed);
     if (!state.scan_allowed) return;
     state.setParameters('scan_allowed', false);
 
@@ -127,10 +126,8 @@ const DMInfo = () => {
           true,
         );
         if (aggregatInfo === undefined) {
-          // if (async_state.check_structure_dm) {
-          // }
-
           state.setParameters('scan_allowed', true);
+          console.warn(`КМ "${dm_id.dm}" - отсутствует в базе!`);
           return state.visibleMessageServer(
             true,
             `КМ "${dm_id.dm}" - отсутствует в базе!`,
@@ -141,7 +138,6 @@ const DMInfo = () => {
           const _dm_status_task = state_status.status_dm.find(
             s => aggregatInfo.status === s.status,
           );
-          console.log('aggregatInfo', aggregatInfo);
           if (aggregatInfo.status >= 30 && aggregatInfo.status !== 50) {
             barcode.status_dm_color = tasksGreen;
           } else if (
@@ -157,6 +153,10 @@ const DMInfo = () => {
           if (task) {
             barcode.dateProduction = task.mandate;
             barcode.date_task = task.taskdate;
+            const product = await apiRequest.getGtin(task.product.gtin);
+            if (product) {
+              barcode.production = product.name;
+            }
           }
           barcode.status_dm = _dm_status_task.info;
           barcode.aggregate = aggregatInfo.parent_id;

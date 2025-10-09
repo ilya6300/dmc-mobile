@@ -35,7 +35,6 @@ export const CheckStructureDM = observer(() => {
   const [result, setResult] = useState(null);
 
   useEffect(() => {
-    console.log('state.structureDm', state.structureDm);
     setResult(state_structure_dm.checkGroupDm(state.structureDm.dm));
   }, [state.scan_allowed]);
 

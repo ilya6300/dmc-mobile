@@ -106,7 +106,12 @@ export const AgregationSpeed = observer(
 
     const updateParent = async (dm_id, value) => {
       if (state_aggregation.aggregationCollection.level === 0) {
-        apiRequest.patchDM(dm_id, {aggregate: value});
+        apiRequest.patchDM(
+          dm_id,
+          {aggregate: value},
+          'drop',
+          state_aggregation.aggregationCollection.task,
+        );
       } else {
         apiRequest.upDateAggregationID(dm_id, {parent_id: value});
       }

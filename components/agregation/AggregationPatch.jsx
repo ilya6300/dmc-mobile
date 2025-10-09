@@ -109,11 +109,16 @@ export const AggregationPatch = observer(
 
     const ungroupDm = async () => {
       try {
-        state_aggregation.aggregationCollection.group.forEach(a => {
+        state_aggregation.aggregationCollection.group.forEach(async a => {
           if (!async_state.mode_scan_unit) {
             if (!a.check) {
               if (state_aggregation.aggregationCollection.level === 0) {
-                apiRequest.patchDM(a.dm, {aggregate: null});
+                apiRequest.patchDM(
+                  a.dm,
+                  {aggregate: null},
+                  'drop',
+                  state_aggregation.aggregationCollection.task,
+                );
               } else {
                 apiRequest.upDateAggregationID(a.dm, {parent_id: null});
               }
@@ -121,7 +126,12 @@ export const AggregationPatch = observer(
           } else {
             if (a.check && !a.new) {
               if (state_aggregation.aggregationCollection.level === 0) {
-                apiRequest.patchDM(a.dm, {aggregate: null});
+                apiRequest.patchDM(
+                  a.dm,
+                  {aggregate: null},
+                  'drop',
+                  state_aggregation.aggregationCollection.task,
+                );
               } else {
                 apiRequest.upDateAggregationID(a.dm, {parent_id: null});
               }
@@ -145,7 +155,12 @@ export const AggregationPatch = observer(
           if (!async_state.mode_scan_unit) {
             if (!a.check) {
               if (state_aggregation.aggregationCollection.level === 0) {
-                apiRequest.patchDM(a.dm, {aggregate: null, status: 50});
+                apiRequest.patchDM(
+                  a.dm,
+                  {aggregate: null, status: 50},
+                  'defects_v',
+                  state_aggregation.aggregationCollection.task,
+                );
               } else {
                 apiRequest.upDateAggregationID(a.dm, {
                   parent_id: null,
@@ -156,7 +171,12 @@ export const AggregationPatch = observer(
           } else {
             if (a.check && !a.new) {
               if (state_aggregation.aggregationCollection.level === 0) {
-                apiRequest.patchDM(a.dm, {aggregate: null, status: 50});
+                apiRequest.patchDM(
+                  a.dm,
+                  {aggregate: null, status: 50},
+                  'defects_v',
+                  state_aggregation.aggregationCollection.task,
+                );
               } else {
                 apiRequest.upDateAggregationID(a.dm, {
                   parent_id: null,
@@ -318,10 +338,10 @@ export const AggregationPatch = observer(
               <Text style={{color: tasksGreen}}>Изъять</Text> -
               неотсканированные марки будут изъяты из текущего агрегата
             </MyText>
-            <MyText style={styles.infoText}>
+            {/* <MyText style={styles.infoText}>
               <Text style={{color: error}}>Отбраковать</Text> -
               неотсканированные марки будут помечены как брак и изъяты
-            </MyText>
+            </MyText> */}
             <MyText style={styles.infoText}>
               <Text style={{color: mastBlue}}>Продолжить</Text> - продолжить
               работу с агрегированием
@@ -335,11 +355,11 @@ export const AggregationPatch = observer(
                 onPress={() => writeNameAction('complete')}
               />
 
-              <Button
+              {/* <Button
                 title="Отбраковать"
                 color={error}
                 onPress={() => writeNameAction('defected')}
-              />
+              /> */}
             </View>
             <View style={styles.subContainerBtn}>
               <Button title="Продолжить" onPress={continueAgregation} />

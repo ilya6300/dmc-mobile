@@ -21,6 +21,7 @@ import {NotFoundLicenging} from './components/error/NotFoundLicenging';
 import {SetsStart} from './components/sets/SetsStart';
 import state_sets from './components/service/state/state_sets';
 import KeepAwake from 'react-native-keep-awake';
+import {FileLogger, Logger, LogLevel} from 'react-native-file-logger';
 
 const App = observer(() => {
   const [headerVisible, setHeaderVisible] = useState(true);
@@ -36,6 +37,29 @@ const App = observer(() => {
   const [defectFlag, setDefectFlag] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [debug, setDebug] = useState(false);
+
+  // Логирование react-native-file-logger
+  // Настройка кастомного формата с московским временем
+  const moscowTimeFormatter = (level, message, context) => {
+    const now = new Date();
+    const moscowTime = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+    const timestamp = moscowTime
+      .toISOString()
+      .replace('T', ' ')
+      .substring(0, 19);
+    const levelText = ['INFO', 'WARN', 'ERROR'][level - 1] || 'DEBUG';
+
+    return `[${timestamp}] [${levelText}] ${message}`;
+  };
+
+  // Инициализация с кастомным форматером
+  FileLogger.configure({
+    formatter: moscowTimeFormatter,
+    maximumFileSize: 1024 * 1024 * 10,
+    maximumNumberOfFiles: 10,
+    dailyRolling: true,
+    logsDirectory: '/sdcard/Download/dmc/logs',
+  });
 
   const appState = useRef(AppState.currentState);
 
@@ -62,8 +86,12 @@ const App = observer(() => {
           appState.current.match(/inactive|background/) &&
           nextAppState === 'active'
         ) {
+          console.log('Приложение запущено');
           state.setParameters('appActive', true);
         } else {
+          console.log(
+            'Приложение свёрнуто, отправлено работать в фоновом режиме',
+          );
           state.setParameters('appActive', false);
         }
         appState.current = nextAppState;
@@ -91,7 +119,6 @@ const App = observer(() => {
           setLoaded(true);
           clearInterval(loadId);
         }
-        console.log('checkLoad');
       }, 250);
     } catch (e) {
       console.error(e);
@@ -106,7 +133,7 @@ const App = observer(() => {
     await async_state.checkSettings();
   };
 
-  const movePage = (
+  const movePage = async (
     info,
     setting,
     task,
@@ -126,10 +153,10 @@ const App = observer(() => {
     setLocation(name);
     setDebug(debug);
     setSetsFlag(sets);
+    console.log(`Переход на ${name}`);
   };
 
   const selectMenu = e => {
-    console.log('selectMenu', e);
     if (!e) return;
     state.setParametersStructureDM(null, false);
     state_aggregation.setTypeAggregation('');

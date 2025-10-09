@@ -70,11 +70,6 @@ export const AggregationCheck = ({
       const dmID = state_aggregation.aggregationCollection.group.find(
         dm => dm.dm === dm_id.dm || dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
       );
-      console.log(
-        'state_scan_code.checkSsccOr(dm.dm);',
-        state_aggregation.aggregationCollection.group,
-        dmID,
-      );
       // КМ есть в списке агрегата
       if (!dmID.check) {
         setDuble(dm_id.dm);

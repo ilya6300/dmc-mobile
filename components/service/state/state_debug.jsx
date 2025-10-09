@@ -21,35 +21,36 @@ class stateDebug {
   list_debug = [];
 
   addRowDebugAction = async (name, message, color) => {
-    const date = new Date();
-    this.list_debug = [
-      ...this.list_debug,
-      new Log(this.row_id, name, message, color, date.toLocaleTimeString()),
-    ];
-    this.row_id = this.row_id + 1;
+    // const date = new Date();
+    // this.list_debug = [
+    //   ...this.list_debug,
+    //   new Log(this.row_id, name, message, color, date.toLocaleTimeString()),
+    // ];
+    // this.row_id = this.row_id + 1;
   };
 
   addRowDebugTime = async (name, startTime, limit) => {
-    const endTime = new Date();
-    const executionTime = endTime - startTime;
-    const date = new Date();
-    this.list_debug = [
-      ...this.list_debug,
-      new Log(
-        this.row_id,
-        name,
-        `${executionTime} ms`,
-        executionTime < 150
-          ? tasksGreen
-          : executionTime > limit
-          ? error
-          : !async_state.black_theme
-          ? 'black'
-          : 'white',
-        date.toLocaleTimeString(),
-      ),
-    ];
-    this.row_id = this.row_id + 1;
+    // const endTime = new Date();
+    // const executionTime = endTime - startTime;
+    // const date = new Date();
+    // this.list_debug = [
+    //   ...this.list_debug,
+    //   new Log(
+    //     this.row_id,
+    //     name,
+    //     `${executionTime} ms`,
+    //     executionTime < 150
+    //       ? tasksGreen
+    //       : executionTime > limit
+    //       ? error
+    //       : !async_state.black_theme
+    //       ? 'black'
+    //       : 'white',
+    //     date.toLocaleTimeString(),
+    //   ),
+    //   console.log(name, date.toLocaleTimeString()),
+    // ];
+    // this.row_id = this.row_id + 1;
   };
 }
 

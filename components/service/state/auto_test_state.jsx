@@ -69,16 +69,10 @@ class autoTestState {
       ...this.autoTestTasks[index][name],
       value,
     ];
-    console.log('autoTestTasksArrayUpdater 2', this.autoTestTasks[index][name]);
   };
 
   // Переход к следующей проверке по меню
   nextCheck = () => {
-    console.log(
-      'printing1 ',
-      this.autoTestTasks[this.indx].event,
-      'printing' === this.autoTestTasks[this.indx].event,
-    );
     setTimeout(() => {
       this.setParametrs('indx', this.indx + 1);
       this.funcMove(this.autoTestTasks[this.indx]);
@@ -138,7 +132,6 @@ class autoTestState {
     if (resTaskID) {
       this.setParametrs('count_serialisation', resTaskID.amount);
       this.getDemensions(resTaskID);
-      console.log('getDemensions', this.dimensions);
       this.listDM = (
         await apiRequest.getDmInTask(auto_test_settings.settings.task.taskid)
       ).map(dm => {
@@ -199,7 +192,6 @@ class autoTestState {
         this.nextCheck();
       }
     }
-    console.log('autoTesting', this.listDM[0]);
   };
 }
 export default new autoTestState();

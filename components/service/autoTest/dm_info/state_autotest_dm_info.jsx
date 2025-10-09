@@ -11,7 +11,6 @@ class stateAutotestDmInfo {
           clearInterval(intervalID);
           auto_test_state.updateAutoTestTasks('check', true);
           auto_test_state.setParametrs('indx', auto_test_state.indx + 1);
-          console.log('auto_test_state.autoTestTasks', auto_test_state.autoTestTasks);
           auto_test_state.funcMove(auto_test_state.autoTestTasks[auto_test_state.indx]);
         }
         i++;

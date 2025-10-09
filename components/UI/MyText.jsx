@@ -7,7 +7,10 @@ export const MyText = props => {
   return (
     <Text
       style={[
-        {color: !async_state.black_theme ? blackBack : whiteBack},
+        {
+          color: !async_state.black_theme ? blackBack : whiteBack,
+          fontSize: !async_state.big_font_my_text ? 14 : 17,
+        },
         props.style,
       ]}
       onPress={props.onPress}

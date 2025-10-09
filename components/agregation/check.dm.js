@@ -14,6 +14,10 @@ class checkDM {
   updateResult = async message => {
     state.setScanAllowed(true);
     this.result.error = message;
+    console.error(
+      `Ошибка агрегации! ${state_aggregation.aggregationCollection.task}`,
+      message,
+    );
     state_debug.addRowDebugAction(
       `Ошибка агрегации! ${state_aggregation.aggregationCollection.task}`,
       message,
@@ -37,8 +41,7 @@ class checkDM {
         this.result._dm !== undefined
       ) {
         if (
-          this.result._dm.gtin !==
-            state_aggregation.aggregationCollection.gtin 
+          this.result._dm.gtin !== state_aggregation.aggregationCollection.gtin
         ) {
           await this.updateResult(`GTIN ${dm_id} не соответствует заданию!`);
           return this.result;
@@ -89,6 +92,7 @@ class checkDM {
           return this.result;
         }
       }
+
       if (this.result._dm.status < 30) {
         await this.updateResult(
           `Неподходящий статус. Статус: ${this.result._dm.status}`,
@@ -139,7 +143,7 @@ class checkDM {
       }
     } catch (e) {
       console.error(e);
-    } 
+    }
   };
 
   checkPreaggr = dm => {

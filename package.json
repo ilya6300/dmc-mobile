@@ -21,6 +21,7 @@
     "react-native-broadcast-receiver": "^0.5.0",
     "react-native-config": "^1.5.5",
     "react-native-device-info": "^11.1.0",
+    "react-native-file-logger": "^0.7.1",
     "react-native-fs": "^2.20.0",
     "react-native-keep-awake": "^4.0.0",
     "react-native-navigation-bar-color": "^2.0.2",

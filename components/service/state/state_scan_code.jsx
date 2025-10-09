@@ -14,7 +14,6 @@ class stateScanCode {
   };
 
   checkSsccOr = value => {
-    console.log('checkSsccOr 2', value);
     if (/^\d{18}$/.test(value)) {
       return `00${value}`;
     }
@@ -38,38 +37,19 @@ class stateScanCode {
     } else {
       dm_id_fnc1 = String(value);
     }
-
-    // if (!props.aggregat_check_print) {
     dm_id = dm_id_fnc1.replace(/(93.*)|(91.*)|(92.*)/g, '');
-    // } else {
-    //   dm_id = dm_id_fnc1;
-    // }
-    // const liderZeros = String(dm_id.match(/^00/));
-    // if (dm_id.length === 20 && liderZeros !== null) {
-    //   dm_id = dm_id.replace(/^00/, '');
-    // }
     state_debug.addRowDebugAction(
       `Отсканирован код - `,
       `${value.replace(//gm, '\u001d')}`,
       tasksGreen,
     );
+    console.log(`Отсканирован код ${value}`);
     return {dm: this.checkSSCC(dm_id), tail: tail, all_dm: value};
   };
 
   // контрольное окно печати
   completePrinting = aggr_id => {
     let chekLiderHiddenSimbol = false;
-    // console.log(
-    //   'completePrinting !checkGS',
-    //   aggr_id.dm,
-    //   state_aggregation.aggregationCollection.aggr_dm,
-    //   aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm &&
-    //     aggr_id.dm !== `00${state_aggregation.aggregationCollection.aggr_dm}`,
-    //   /^''/.test(aggr_id.dm),
-    //   /^'ё'/.test(aggr_id.dm),
-    //   String(aggr_id.dm).charCodeAt(0) === 29,
-    //   String(aggr_id.dm).charCodeAt(0) === 232,
-    // );
     if (
       /^''/.test(aggr_id.dm) ||
       /^'ё'/.test(aggr_id.dm) ||
@@ -81,13 +61,6 @@ class stateScanCode {
 
     const checkGS =
       state_aggregation.aggregationCollection.aggr_dm.includes(``);
-    console.log(
-      'completePrinting !checkGS',
-      `${chekLiderHiddenSimbol ? aggr_id.dm.replace(/^./, '') : aggr_id.dm}`,
-      state_aggregation.aggregationCollection.aggr_dm,
-      `${aggr_id.dm}${aggr_id?.tail}`,
-      `${aggr_id.dm.replace(/^./, '')}${aggr_id?.tail}`,
-    );
     if (
       (chekLiderHiddenSimbol ? aggr_id.dm.replace(/^./, '') : aggr_id.dm) !==
         state_aggregation.aggregationCollection.aggr_dm &&
@@ -95,6 +68,10 @@ class stateScanCode {
         `00${state_aggregation.aggregationCollection.aggr_dm}` &&
       !checkGS
     ) {
+      console.error(
+        `Контрольное окно печати`,
+        `Отсканировано - ${aggr_id.dm}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
+      );
       state_debug.addRowDebugAction(
         `Контрольное окно печати`,
         `Отсканировано - ${aggr_id.dm}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
@@ -108,9 +85,14 @@ class stateScanCode {
     if (
       (chekLiderHiddenSimbol
         ? `${aggr_id.dm.replace(/^./, '')}${aggr_id?.tail}`
-        : `${aggr_id.dm}${aggr_id?.tail}`) !== state_aggregation.aggregationCollection.aggr_dm &&
+        : `${aggr_id.dm}${aggr_id?.tail}`) !==
+        state_aggregation.aggregationCollection.aggr_dm &&
       checkGS
     ) {
+      console.error(
+        `Контрольное окно печати c gs`,
+        `Отсканировано - ${aggr_id.dm}${aggr_id.tail}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
+      );
       state_debug.addRowDebugAction(
         `Контрольное окно печати c gs`,
         `Отсканировано - ${aggr_id.dm}${aggr_id.tail}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
@@ -121,8 +103,7 @@ class stateScanCode {
         'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего набора. Если КМ не распечатан или потерян, распечатайте повторно',
       );
     }
-    // nextAggregationFunc();
-    // state_aggregation.setModalPrinterFlag(false);
+    console.log('Контрольное окно печати', 'Отсканирован верный код');
     return {status: 200};
   };
 }

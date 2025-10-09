@@ -45,7 +45,7 @@ export const Serialization = observer(
     const [lvl, setLvl] = useState(0);
     const [loadingPage, setLoadingPage] = useState(false);
     const [inWork, setInWork] = useState(false);
-    const [addPrint, setAddPrint] = useState(true);
+    // const [addPrint, setAddPrint] = useState(true);
 
     useLayoutEffect(() => {
       state.setScanAllowed(true);
@@ -54,8 +54,20 @@ export const Serialization = observer(
       state.readCounterVerification(task.count.verified, task.count.defects);
       setHeaderVisible(false);
       if (task.status === 6) {
+        console.log(
+          'Взято задание в сериализацию ',
+          task.taskid,
+          'Статус задания "Готов к сериализации на линии" изменён на "Идёт сериализация на линии"',
+        );
+
         apiRequest.updateTask(task.taskid, {status: 7});
       } else {
+        console.log(
+          'Взято задание в сериализацию ',
+          task.taskid,
+          'Статус задания "Идёт сериализация на линии"',
+        );
+        disableClosedTask();
         setInWork(true);
       }
 
@@ -89,7 +101,14 @@ export const Serialization = observer(
       state_aggregation.setModalPrinterFlag(false);
       setHeaderVisible(true);
       if (!inWork) {
+        console.log(
+          'Задание',
+          task.taskid,
+          'Статус задания "Идёт сериализация на линии" изменён на "Готов к сериализации на линии"',
+        );
         apiRequest.updateTask(task.taskid, {status: statusNumber});
+      } else {
+        console.log('Задание', task.taskid, 'закрыто без изменения статуса');
       }
     };
 
@@ -101,13 +120,14 @@ export const Serialization = observer(
     const scanSeccess = dm => {
       setClsBarcodeColor(tasksGreen);
       audio_state.soundSeccess();
+      console.log(`${dm} успешно сериализован`);
       state_debug.addRowDebugAction(
         `Сериализация задания ${task.taskid}`,
         `${dm} успешно сериализован`,
         tasksGreen,
       );
     };
-    const scanError = async (message, dm) => {
+    const scanError = async message => {
       audio_state.soundError();
       setClsBarcodeColor(error);
       state_debug.addRowDebugAction(
@@ -115,10 +135,18 @@ export const Serialization = observer(
         message,
         error,
       );
+      console.error(`Сериализация задания ${task.taskid}`, message);
       state.setScanAllowed(true);
       return await state.writeScanMessage(message);
     };
     let useDM = [];
+
+    const disableClosedTask = () => {
+      state.visibleMessageServer(
+        true,
+        'Задание взято в работу при статусе "Идёт процесс сериализации на линии". Завершать задание запрещено',
+      );
+    };
 
     const serialization = async (dm_id, dubleCam) => {
       try {
@@ -128,7 +156,8 @@ export const Serialization = observer(
         }
         if (state_aggregation.aggregationActive?.yes) {
           if (
-            state_aggregation.aggregation_counter ===
+            // state_aggregation.aggregation_counter ===
+            state_aggregation.aggregationCollection.group.length ===
             state_aggregation.structure_list_aggregation[0].size
           ) {
             state.setScanAllowed(true);
@@ -279,13 +308,13 @@ export const Serialization = observer(
             if (dmScan.aggregate !== null) {
               scanError(`КМ "${dm_id.dm}" находится уже в другом агрегате`);
             } else {
-              console.log();
               state_aggregation.addDMGroup(
                 {dm: dm_id.dm, check: true},
                 dm_id.tail,
               );
               if (
-                state_aggregation.aggregation_counter ===
+                // state_aggregation.aggregation_counter ===
+                state_aggregation.aggregationCollection.group.length ===
                 state_aggregation.structure_list_aggregation[0].size
               ) {
                 completeAggrigateNoComplect();
@@ -347,13 +376,11 @@ export const Serialization = observer(
 
         if (res) {
           setTimeout(async () => {
-            console.log(' nextAggregationFunc res', res);
             if (state_aggregation.aggregationActive.level === 1) {
               if (
                 state_aggregation.aggregation_counter_parent <
                 state_aggregation.structure_list_aggregation[1].size
               ) {
-                console.log('nextAggregationFunc setTimeout');
                 const checkParent = state_aggregation.addDMGroupParent(
                   state_aggregation.aggregationCollection.aggr_dm,
                   lvl,
@@ -474,7 +501,11 @@ export const Serialization = observer(
                       <View>
                         <MyText>
                           <MyText style={styles.taskSerializationTextAmount}>
-                            {state_aggregation.aggregation_counter}
+                            {/* {state_aggregation.aggregation_counter} */}
+                            {
+                              state_aggregation.aggregationCollection.group
+                                .length
+                            }
                           </MyText>
                           из
                           <MyText style={styles.taskSerializationTextAmount}>
@@ -507,6 +538,8 @@ export const Serialization = observer(
                         <MyText style>
                           <MyText style={styles.taskSerializationTextAmount}>
                             {
+                              // state_aggregation.aggregationCollection.group
+                              //   .length
                               state_aggregation.structure_list_aggregation[0]
                                 .verified
                             }
@@ -535,7 +568,11 @@ export const Serialization = observer(
                         <View>
                           <MyText>
                             <MyText style={styles.taskSerializationTextAmount}>
-                              {state_aggregation.aggregation_counter_parent}
+                              {/* {state_aggregation.aggregation_counter_parent} */}
+                              {
+                                state_aggregation.aggregationCollection
+                                  .groupParent.length
+                              }
                             </MyText>
                             из
                             <MyText style={styles.taskSerializationTextAmount}>
@@ -609,7 +646,11 @@ export const Serialization = observer(
                 color={tasksGreen}
               />
             ) : (
-              <></>
+              <Button
+                onPress={disableClosedTask}
+                title="Завершить"
+                color="#c9c0c0"
+              />
             )}
             <Button
               onPress={() => setQueryClosed(true)}

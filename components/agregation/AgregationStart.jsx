@@ -43,10 +43,11 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
         dm_id.dm,
         dm_id.tail,
       );
+
       if (state.server_status !== 200) {
         return;
       }
-      if (res === null) {
+      if (res === null && state_aggregation.type_aggretion !== 'new') {
         return;
       }
       setAgrCode(dm_id.dm);

@@ -27,7 +27,6 @@ export const QueryTaskAgregation = observer(
           aggrList.length = 2;
         }
         state_aggregation.setParameters('type_aggretion', 'serialization');
-        console.log('lvlAggr', lvlAggr, aggrList);
         setLvlAggr(aggrList);
       }
     }, []);
@@ -50,6 +49,7 @@ export const QueryTaskAgregation = observer(
 
       setAutoFlag(false);
       setTimeout(() => {
+        console.log(`Выбран режим сериализации с агрегацией ${e.level} уровня`);
         state_aggregation.setParameters('aggregationActive', {
           yes: true,
           level: e.level,
@@ -60,6 +60,7 @@ export const QueryTaskAgregation = observer(
     };
 
     const noAggr = async () => {
+      console.log('Выбран режим сериализации без агрегации');
       setLoadingPage(true);
       setQuery(false);
       state_aggregation.setParameters('aggregationActive', false);
@@ -77,17 +78,16 @@ export const QueryTaskAgregation = observer(
       if (auto_test_state.auto_test) {
         clearInterval(auto_test_state.intervalID);
         const indxLevel = auto_test_state.indx;
-        console.log(
-          'auto_test_state.autoTestTasks[indxLevel]',
-          auto_test_state.autoTestTasks[indxLevel],
-        );
         if (auto_test_state.autoTestTasks[indxLevel]?.level === 0) {
           noAggr();
         }
         if (auto_test_state.autoTestTasks[indxLevel]?.level === 1) {
           yesAggr({level: 0});
         }
-        if (!auto_test_state.autoTestTasks[indxLevel] || auto_test_state.autoTestTasks[indxLevel].level === 2) {
+        if (
+          !auto_test_state.autoTestTasks[indxLevel] ||
+          auto_test_state.autoTestTasks[indxLevel].level === 2
+        ) {
           yesAggr({level: 1});
         }
       }
@@ -117,7 +117,7 @@ export const QueryTaskAgregation = observer(
           </View>
           <View style={styles.btnContainer}>
             {lvlAggr.map(l => (
-              <Button title={l.name} onPress={() => yesAggr(l)} />
+              <Button key={l.name} title={l.name} onPress={() => yesAggr(l)} />
             ))}
             <Button title="            Нет             " onPress={noAggr} />
           </View>

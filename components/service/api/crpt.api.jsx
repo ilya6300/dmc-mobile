@@ -14,7 +14,6 @@ class CrptApi {
     const res = await apiRequest.crptStatus(dm_id);
     if (res) {
       this.crpt_status = res;
-      console.log('getCrptStatus', dm_id, res);
     }
   };
 }
