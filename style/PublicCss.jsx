@@ -30,6 +30,15 @@ class PublicCss {
       gap: 10,
       // top: 30,
     },
+    containerAgregationTop: {
+      flex: 1,
+      width: state.wDisplay,
+      padding: 10,
+      // alignItems: 'center',
+      // justifyContent: 'center',
+      gap: 10,
+      // top: 30,
+    },
     modalContainerTop: {
       position: 'absolute',
       flex: 1,

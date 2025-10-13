@@ -147,9 +147,11 @@ class checkDM {
   };
 
   checkPreaggr = dm => {
-    if (/PREAGGR_/.test(dm.unit_id) || /PREAGGR_/.test(dm.parent_id)) {
+    if (/PREAGGR_/.test(dm.unit_id) || /PREAGGR_/.test(dm.parent_id) || /PREAGGR_/.test(dm.aggregate)) {
+      console.log('PREAGGR_ true');
       return true;
     } else {
+      console.log('PREAGGR_ false', dm);
       return false;
     }
   };

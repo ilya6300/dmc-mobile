@@ -3,6 +3,7 @@ import apiRequest from '../api/api.request';
 import state from './state';
 import state_aggregation from './state_aggregation';
 import state_debug from './state_debug';
+import state_scan_code from './state_scan_code';
 import state_sets from './state_sets';
 
 class stateVariable {
@@ -629,16 +630,39 @@ class stateVariable {
             barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
           );
         } else {
-          this.checkVariable(
-            'barcode',
-            `${
-              !state_aggregation.reprint
-                ? barcode
-                : `${barcode}${gs}${state_aggregation.tail}`
-            }`,
-          );
+          // this.checkVariable(
+          //   'barcode',
+          //   `${
+          //     !state_aggregation.reprint
+          //       ? barcode
+          //       : state_aggregation.reprint && !state_scan_code.this_lvl
+          //       ? `${barcode}${gs}${state_aggregation.tail}`
+          //       : state_scan_code.scan_dm
+          //   }`,
+          // );
+          if (!state_aggregation.reprint) {
+            this.checkVariable('barcode', barcode);
+          }
+          if (state_aggregation.reprint && !state_scan_code.this_lvl) {
+            this.checkVariable(
+              'barcode',
+              `${barcode}${gs}${state_aggregation.tail}`,
+            );
+          }
+          if (state_aggregation.reprint && state_scan_code.this_lvl) {
+            this.checkVariable('barcode', state_scan_code.scan_dm);
+          }
         }
         // }
+        console.log(
+          'state_scan_code.scan_dm 1',
+          state_scan_code.scan_dm,
+          state_scan_code.this_lvl,
+        );
+
+        if (state_aggregation.reprint && state_scan_code.this_lvl) {
+          console.log('state_scan_code.scan_dm 2', state_scan_code.scan_dm);
+        }
       }
     } catch (e) {
       console.error('writeVariable', e);

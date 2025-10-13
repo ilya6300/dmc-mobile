@@ -119,7 +119,10 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
       setValueDm(dm_id);
       // const checkResutl = await checkDm.checkAggregation(dm_id.dm);
       const dmID = state_aggregation.aggregationCollection.group.find(
-        dm => dm.dm === dm_id.dm,
+        dm =>
+          dm.dm === dm_id.dm ||
+          dm.dm === `00${dm_id.dm}` ||
+          `00${dm.dm}` === dm_id.dm,
       );
       if (
         state_aggregation.aggregation_counter ===

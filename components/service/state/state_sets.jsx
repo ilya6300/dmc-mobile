@@ -58,12 +58,6 @@ class stateSets {
         `${e.message}`,
         error,
       );
-    } finally {
-      await state_debug.addRowDebugTime(
-        'Получение информации по набору',
-        startTime,
-        500,
-      );
     }
   };
 

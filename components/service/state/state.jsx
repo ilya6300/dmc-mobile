@@ -2,6 +2,7 @@ import apiRequest from '../api/api.request';
 import {Dimensions} from 'react-native';
 import {makeAutoObservable, runInAction} from 'mobx';
 import {error, tasksGreen} from '../../../style/var_style';
+import state_debug from './state_debug';
 
 class State {
   constructor() {
@@ -67,14 +68,21 @@ class State {
   };
 
   setPingIndicator = async ok => {
+    const color =
+      state_debug.accumulator < 150 &&
+      state_debug.accumulator !== 'server error'
+        ? tasksGreen
+        : state_debug.accumulator >= 150 && state_debug.accumulator < 300
+        ? 'orange'
+        : error;
     if (ok) {
-      this.pingName = 'server ok!';
-      this.pingIndicator = tasksGreen;
-      this.pingBorder = tasksGreen;
+      this.pingName = state_debug.accumulator;
+      // this.pingIndicator = color;
+      this.pingBorder = color;
     } else {
       this.pingName = 'server error';
-      this.pingIndicator = error;
-      this.pingBorder = error;
+      // this.pingBorder = color;
+      this.pingIndicator = color;
     }
   };
 

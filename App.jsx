@@ -22,6 +22,7 @@ import {SetsStart} from './components/sets/SetsStart';
 import state_sets from './components/service/state/state_sets';
 import KeepAwake from 'react-native-keep-awake';
 import {FileLogger, Logger, LogLevel} from 'react-native-file-logger';
+import { DiagnosticNet } from './components/device/DiagnosticNet';
 
 const App = observer(() => {
   const [headerVisible, setHeaderVisible] = useState(true);
@@ -37,6 +38,7 @@ const App = observer(() => {
   const [defectFlag, setDefectFlag] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [debug, setDebug] = useState(false);
+  const [diagNet, setDiagNet] = useState(false);
 
   // Логирование react-native-file-logger
   // Настройка кастомного формата с московским временем
@@ -142,6 +144,7 @@ const App = observer(() => {
     defect,
     debug,
     sets,
+    diag_net,
     name,
   ) => {
     setInfoDM(info);
@@ -153,6 +156,7 @@ const App = observer(() => {
     setLocation(name);
     setDebug(debug);
     setSetsFlag(sets);
+    setDiagNet(diag_net);
     console.log(`Переход на ${name}`);
   };
 
@@ -164,6 +168,7 @@ const App = observer(() => {
     if (e.event === 'info') {
       movePage(
         true,
+        false,
         false,
         false,
         false,
@@ -184,6 +189,7 @@ const App = observer(() => {
         false,
         false,
         false,
+        false,
         'Настройки',
       );
     }
@@ -192,6 +198,7 @@ const App = observer(() => {
         false,
         false,
         true,
+        false,
         false,
         false,
         false,
@@ -213,6 +220,7 @@ const App = observer(() => {
         true,
         false,
         false,
+        false,
         'Отбраковка',
       );
     }
@@ -223,6 +231,7 @@ const App = observer(() => {
         false,
         false,
         true,
+        false,
         false,
         false,
         false,
@@ -242,6 +251,7 @@ const App = observer(() => {
         false,
         false,
         false,
+        false,
         'Сбор агрегата',
       );
       state_aggregation.setTypeAggregation('new');
@@ -253,6 +263,7 @@ const App = observer(() => {
         false,
         false,
         true,
+        false,
         false,
         false,
         false,
@@ -272,6 +283,7 @@ const App = observer(() => {
         false,
         false,
         false,
+        false,
         'Проверить агрегат',
       );
       state_aggregation.setTypeAggregation('check');
@@ -283,6 +295,7 @@ const App = observer(() => {
         false,
         false,
         true,
+        false,
         false,
         false,
         false,
@@ -302,6 +315,7 @@ const App = observer(() => {
         false,
         true,
         false,
+        false,
         'Логирование',
       );
     }
@@ -319,6 +333,7 @@ const App = observer(() => {
         false,
         false,
         true,
+        false,
         'Сбор набора',
       );
     }
@@ -333,6 +348,7 @@ const App = observer(() => {
         false,
         false,
         true,
+        false,
         'Проверка набора',
       );
     }
@@ -349,7 +365,22 @@ const App = observer(() => {
         false,
         true,
         false,
+        false,
         'Логирование',
+      );
+    }
+    if (e.event === 'diag_net') {
+      movePage(
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        'Диагностика сети',
       );
     }
     setMenu(false);
@@ -410,6 +441,7 @@ const App = observer(() => {
           )}
           {defectFlag ? <DefectComponent /> : <></>}
           {debug ? <DebugPage /> : <></>}
+          {diagNet ? <DiagnosticNet /> : <></>}
           {setsFlag ? (
             <SetsStart
               setHeaderVisible={setHeaderVisible}

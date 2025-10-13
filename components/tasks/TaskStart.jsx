@@ -54,6 +54,7 @@ export const TaskStart = ({
         const task = await apiRequest.getTask(dm.taskid);
         if (task) {
           if (task.status !== 6 && task.status !== 7) {
+            state.setScanAllowed(true);
             return state.visibleMessageServer(
               true,
               `Недопустимый статус задания для сериализации`,

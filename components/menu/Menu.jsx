@@ -51,6 +51,11 @@ export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
           name: 'Логирование',
           event: 'debug',
         },
+        {
+          id: 9,
+          name: "Диагностика сети",
+          event: "diag_net"
+        }
       ]
     : [
         {
@@ -89,6 +94,11 @@ export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
           name: 'Настройки',
           event: 'setting',
         },
+        {
+          id: 8,
+          name: "Диагностика сети",
+          event: "diag_net"
+        }
       ];
 
   const collectionMenuAggregation = [

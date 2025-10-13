@@ -4,6 +4,7 @@ import apiRequest from '../api/api.request';
 import state from '../state/state';
 import {MyText} from '../../UI/MyText';
 import {observer} from 'mobx-react-lite';
+import {error, tasksGreen} from '../../../style/var_style';
 
 export const PingServer = observer(() => {
   const pingServer = async () => {
@@ -16,13 +17,34 @@ export const PingServer = observer(() => {
 
   return (
     <View style={styles.onlineContainer}>
-      <MyText>{state.pingName}</MyText>
+      <MyText
+        style={{
+          color:
+            state.pingName < 150 && state.pingName !== 'server error'
+              ? tasksGreen
+              : state.pingName >= 150 && state.pingName < 300
+              ? 'orange'
+              : error,
+        }}>
+        {state.pingName}
+        {state.pingName !== 'server error' ? ' ms' : ''}
+      </MyText>
       <View
         style={[
           styles.indicatorOnline,
           {
-            backgroundColor: state.pingIndicator,
-            borderColor: state.pingBorder,
+            backgroundColor:
+              state.pingName < 150 && state.pingName !== 'server error'
+                ? tasksGreen
+                : state.pingName >= 150 && state.pingName < 300
+                ? 'orange'
+                : error,
+            borderColor:
+              state.pingName < 150 && state.pingName !== 'server error'
+                ? tasksGreen
+                : state.pingName >= 150 && state.pingName < 300
+                ? 'orange'
+                : error,
           },
         ]}></View>
     </View>

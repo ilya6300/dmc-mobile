@@ -16,20 +16,25 @@ class apiRequest {
     const res = await req('dmc_db_version', {timeout: 2000});
     return res.data.success;
   };
+  testServerPing = async () => {
+    const res = await req('dmc_db_version', {timeout: 1000});
+    return res.data.success;
+  };
 
   dmInfo = async dm => {
     const startTime = new Date();
     try {
       const res = await req(`dm/dm?dm_id=${encodeURIComponent(dm)}`);
-      return res.data['data'];
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `get-запрос dm/dm?dm_id=${encodeURIComponent(dm)}`,
+          startTime,
+          300,
+        );
+        return res.data['data'];
+      }
     } catch (e) {
       console.error(e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `get-запрос dm/dm?dm_id=${encodeURIComponent(dm)}`,
-        startTime,
-        300,
-      );
     }
   };
   getGtin = async gtin => {
@@ -54,15 +59,16 @@ class apiRequest {
     const startTime = new Date();
     try {
       const res = await req(`lines/get_line/${id_line}`);
-      return res.data['data'];
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `get-запрос lines/get_line/${id_line}`,
+          startTime,
+          300,
+        );
+        return res.data['data'];
+      }
     } catch (e) {
       console.error(e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `get-запрос lines/get_line/${id_line}`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -72,6 +78,13 @@ class apiRequest {
       const allManualLine = await req(
         'lines/?size=100&number=0&is_manual=True',
       );
+      if (allManualLine) {
+        await state_debug.addRowDebugTime(
+          `get-запрос lines/?size=100&number=0&is_manual=True=${countPage}&${'lines'}statuses=6&statuses=7`,
+          startTime,
+          300,
+        );
+      }
       const resManualLine = JSON.parse(allManualLine.request._response).data[
         'response'
       ];
@@ -82,15 +95,16 @@ class apiRequest {
       const res = await req(
         `tasks/unified_query?size=5&number=${countPage}&${lines}statuses=6&statuses=7`,
       );
-      return res.data['data']['response'];
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `get-запрос tasks/unified_query?size=5&number=${countPage}&${'lines'}statuses=6&statuses=7`,
+          startTime,
+          300,
+        );
+        return res.data['data']['response'];
+      }
     } catch (e) {
       console.error(e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `get-запрос tasks/unified_query?size=5&number=${countPage}&${'lines'}statuses=6&statuses=7`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -100,15 +114,16 @@ class apiRequest {
       const res = await req(
         `tasks/unified_query?size=5&number=${countPage}&statuses=60&statuses=60`,
       );
-      return res.data['data']['response'];
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `Получаем задания для наборов. tasks/unified_query?size=5&number=${countPage}&statuses=60&statuses=61`,
+          startTime,
+          300,
+        );
+        return res.data['data']['response'];
+      }
     } catch (e) {
       console.error('getAllTasksSets error', e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `Получаем задания для наборов. tasks/unified_query?size=5&number=${countPage}&statuses=60&statuses=61`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -125,17 +140,18 @@ class apiRequest {
     const startTime = new Date(); // Записываем время начала выполнения функции
     try {
       const res = await req(`tasks/unified_query${url}`);
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `get-запрос tasks/unified_query${url}`,
+          startTime,
+          300,
+        );
+      }
       if (res.status === 200) {
         return res.data['data']['response'];
       }
     } catch (e) {
       console.error('getAllTasksCreateAggregate', e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `get-запрос tasks/unified_query${url}`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -143,6 +159,13 @@ class apiRequest {
     const startTime = new Date(); // Записываем время начала выполнения функции
     try {
       const res = await req(`tasks/unified_query?tasks=${task}`);
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `get-запрос tasks/unified_query?tasks=${task}`,
+          startTime,
+          300,
+        );
+      }
       if (res.status === 200) {
         return res.data.data.response[0];
       } else {
@@ -150,12 +173,6 @@ class apiRequest {
       }
     } catch (e) {
       console.error('getTask', e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `get-запрос tasks/unified_query?tasks=${task}`,
-        startTime,
-        300,
-      );
     }
   };
   checkCountDM = async task => {
@@ -179,6 +196,13 @@ class apiRequest {
         `dm/dm?dm_id=${encodeURIComponent(dm_id)}`,
         obj,
       );
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `patch-запрос dm/dm?dm_id=${encodeURIComponent(dm_id)}`,
+          startTime,
+          300,
+        );
+      }
       if (res.status === 200 && event === 'verified') {
         const resCount = await this.updateCountTask(task, {
           verified: state.count_verification + 1,
@@ -204,21 +228,11 @@ class apiRequest {
       if (res.status === 200 && event === 'defects_v') {
         console.log(`Отбракован ${dm_id}. Задания ${task}`);
         const resCount = await this.checkCountDM(task);
-
         if (resCount) {
-          // const resDM = await this.dmInfo(dm_id);
-          // if (resDM) {
-          // if (obj.status) {
           await this.updateCountTask(task, {
             verified: resCount.verified - 1,
             defects: resCount.defects + 1,
           });
-          // } else {
-          //   await this.updateCountTask(task, {
-          //     defects: resCount.defects + 1,
-          //   });
-          // }
-          // }
         }
       }
       if (res.status === 200 && event === 'drop') {
@@ -237,12 +251,6 @@ class apiRequest {
     } catch (e) {
       console.error('patchDM', e);
       state.setScanAllowed(true);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `patch-запрос dm/dm?dm_id=${encodeURIComponent(dm_id)}`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -262,6 +270,17 @@ class apiRequest {
         }`,
         obj,
       );
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `patch-запрос /task_aggr_count_data/?taskid=${
+            state_aggregation.aggregationCollection.task
+          }&level=${
+            !parent ? state_aggregation.aggregationCollection.level : 1
+          }`,
+          startTime,
+          300,
+        );
+      }
       if (res.status === 200) {
         if (obj.verified) {
           if (auto_test_state.auto_test) {
@@ -276,40 +295,34 @@ class apiRequest {
       }
     } catch (e) {
       console.error(e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `patch-запрос /task_aggr_count_data/?taskid=${
-          state_aggregation.aggregationCollection.task
-        }&level=${!parent ? state_aggregation.aggregationCollection.level : 1}`,
-        startTime,
-        300,
-      );
     }
   };
 
   postDM = async obj => {
     const startTime = new Date();
     try {
-      await req.post('dm', obj);
+      const res = await req.post('dm', obj);
+      if (res) {
+        await state_debug.addRowDebugTime(`post-запрос dm`, startTime, 300);
+      }
     } catch (e) {
       console.error(e);
-    } finally {
-      await state_debug.addRowDebugTime(`post-запрос dm`, startTime, 300);
     }
   };
 
   patchListDM = async obj => {
     const startTime = new Date();
     try {
-      await req.patch('dm/list_dm', obj);
+      const res = await req.patch('dm/list_dm', obj);
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `patch-запрос dm/list_dm`,
+          startTime,
+          300,
+        );
+      }
     } catch (e) {
       console.error(e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `patch-запрос dm/list_dm`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -317,32 +330,34 @@ class apiRequest {
     const startTime = new Date();
     try {
       const res = await req.patch(`task_count_data/${id}`, obj);
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `patch-запрос task_count_data/${id}`,
+          startTime,
+          300,
+        );
+      }
       if (res.status === 200) {
         return res.data.data;
       }
     } catch (e) {
       console.error('patchDM', e, id, obj);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `patch-запрос task_count_data/${id}`,
-        startTime,
-        300,
-      );
     }
   };
 
   updateTask = async (taskid, obj) => {
     const startTime = new Date();
     try {
-      await req.patch(`tasks/${taskid}`, obj);
+      const res = await req.patch(`tasks/${taskid}`, obj);
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `patch-запрос tasks/${taskid}`,
+          startTime,
+          300,
+        );
+      }
     } catch (e) {
       console.error(e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `patch-запрос tasks/${taskid}`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -350,15 +365,16 @@ class apiRequest {
     const startTime = new Date();
     try {
       const res = await req('factory_numbers');
-      return res.data.data.response;
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `get-запрос factory_numbers`,
+          startTime,
+          300,
+        );
+        return res.data.data.response;
+      }
     } catch (e) {
       console.error(e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `get-запрос factory_numbers`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -373,6 +389,13 @@ class apiRequest {
         state_aggregation.type_aggretion !== 'new'
       ) {
         if (res) {
+          await state_debug.addRowDebugTime(
+            `get-запрос dm?size=${
+              state.size_response
+            }&aggregate=${encodeURIComponent(agrid)}`,
+            startTime,
+            300,
+          );
           if (res.data['data']['response'].length !== 0) {
             return res.data['data']['response'];
           } else {
@@ -391,14 +414,6 @@ class apiRequest {
       }
     } catch (e) {
       console.error('getTask', e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `get-запрос dm?size=${
-          state.size_response
-        }&aggregate=${encodeURIComponent(agrid)}`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -410,6 +425,15 @@ class apiRequest {
           state.size_response
         }&number=0&parent_id=${encodeURIComponent(agrid)}`,
       );
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `get-запрос aggregate/?size=${
+            state.size_response
+          }&number=0&parent_id=${encodeURIComponent(agrid)}`,
+          startTime,
+          300,
+        );
+      }
       if (res.data.data.response.length !== 0) {
         return res.data.data.response;
       } else {
@@ -422,14 +446,6 @@ class apiRequest {
       }
     } catch (e) {
       console.error(e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `get-запрос aggregate/?size=${
-          state.size_response
-        }&number=0&parent_id=${encodeURIComponent(agrid)}`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -437,17 +453,33 @@ class apiRequest {
 
   mutationSSCCCode = async (id, url, method) => {
     if (/^\d{18}$/.test(id)) {
+      const startTime = new Date();
       const resAggr = await req[method](`${url}=00${encodeURIComponent(id)}`);
       if (resAggr) {
+        await state_debug.addRowDebugTime(
+          `${method}-запрос ${url}=00${
+            state.size_response
+          }&number=0&parent_id=${encodeURIComponent(agrid)}`,
+          startTime,
+          300,
+        );
         state_aggregation.setParameters('aggr_00', resAggr.data.data.unit_id);
         return resAggr.data['data'];
       }
     }
     if (/^\d{20}$/.test(id)) {
+      const startTime = new Date();
       const resAggr = await req(
         `${url}=${encodeURIComponent(id.replace(/^00/, ''))}`,
       );
       if (resAggr) {
+        await state_debug.addRowDebugTime(
+          `${method}-запрос ${url}=${
+            state.size_response
+          }&number=0&parent_id=${encodeURIComponent(agrid)}`,
+          startTime,
+          300,
+        );
         state_aggregation.setParameters('aggr_00', resAggr.data.data.unit_id);
         return resAggr.data['data'];
       }
@@ -577,8 +609,18 @@ class apiRequest {
         `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
       );
       if (resAggr !== undefined) {
+        await state_debug.addRowDebugTime(
+          `get-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
+          startTime,
+          300,
+        );
         return resAggr.data['data'];
       } else {
+        await state_debug.addRowDebugTime(
+          `get-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
+          startTime,
+          300,
+        );
         return undefined;
       }
     } catch (e) {
@@ -600,11 +642,6 @@ class apiRequest {
       console.error('getAggregationID error 3', e);
     } finally {
       this.cache.delete(id);
-      await state_debug.addRowDebugTime(
-        `get-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -617,6 +654,13 @@ class apiRequest {
           `aggregate/unit_id?unit_id=${encodeURIComponent(resID.unit_id)}`,
           obj,
         );
+        if (res) {
+          await state_debug.addRowDebugTime(
+            `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
+            startTime,
+            300,
+          );
+        }
         if (obj.status) {
           const resCount = await this.checkCountAggr(
             state_aggregation.aggregationCollection.task,
@@ -657,12 +701,6 @@ class apiRequest {
         `Отбраковка`,
         `Ошибка приложения - ${e}`,
         JSON.stringify(error),
-      );
-    } finally {
-      await state_debug.addRowDebugTime(
-        `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
-        startTime,
-        300,
       );
     }
   };
@@ -728,15 +766,16 @@ class apiRequest {
       const res = await reqAggr.post(
         `codegen/dmc?aggregation_level=${lvl}&product_gtin=${state_aggregation.aggregationCollection.gtin}&line_id=${state_aggregation.aggregationCollection.line}`,
       );
-      return res.data['data'].code;
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `post-запрос codegen/dmc?aggregation_level=${lvl}&product_gtin=${state_aggregation.aggregationCollection.gtin}&line_id=${state_aggregation.aggregationCollection.line}`,
+          startTime,
+          300,
+        );
+        return res.data['data'].code;
+      }
     } catch (e) {
       console.error(e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `post-запрос codegen/dmc?aggregation_level=${lvl}&product_gtin=${state_aggregation.aggregationCollection.gtin}&line_id=${state_aggregation.aggregationCollection.line}`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -744,15 +783,16 @@ class apiRequest {
     const startTime = new Date();
     try {
       const res = await reqAggr.post(`codegen/sscc?aggregation_level=${lvl}`);
-      return state_scan_code.checkSSCC(res.data['data'].code);
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `post-запрос codegen/sscc?aggregation_level=${lvl}`,
+          startTime,
+          300,
+        );
+        return state_scan_code.checkSSCC(res.data['data'].code);
+      }
     } catch (e) {
       console.error(e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `post-запрос codegen/sscc?aggregation_level=${lvl}`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -763,6 +803,11 @@ class apiRequest {
         `codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
       );
       if (res) {
+        await state_debug.addRowDebugTime(
+          `post-запрос codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
+          startTime,
+          300,
+        );
         return res.data['data'].code;
       } else {
       }
@@ -775,12 +820,6 @@ class apiRequest {
         );
         state.visibleMessageServer(true, 'Нет подходящих КИГУ в БД');
       }
-    } finally {
-      await state_debug.addRowDebugTime(
-        `post-запрос codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -790,6 +829,11 @@ class apiRequest {
         `aggregate/initial_code?taskid=${state_aggregation.aggregationCollection.task}&level=${state_aggregation.aggregationCollection.level}`,
       );
       if (res) {
+        await state_debug.addRowDebugTime(
+          `get-запрос aggregate/initial_code?taskid=${state_aggregation.aggregationCollection.task}&level=${state_aggregation.aggregationCollection.level}`,
+          startTime,
+          300,
+        );
         return res.data.data.response.length + 1;
       }
     } catch (e) {
@@ -806,17 +850,16 @@ class apiRequest {
           `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
         );
         if (res) {
+          await state_debug.addRowDebugTime(
+            `post-запрос codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
+            startTime,
+            300,
+          );
           return res.data['data'].code;
         }
       }
     } catch (e) {
       console.error(e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `post-запрос codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}}`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -856,6 +899,11 @@ class apiRequest {
         },
       );
       if (res) {
+        await state_debug.addRowDebugTime(
+          `post-запрос http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
+          startTime,
+          300,
+        );
         state_debug.addRowDebugAction(
           `Печать`,
           `api печати: url - ${async_state.server}, порт - ${
@@ -892,11 +940,6 @@ class apiRequest {
         );
       }
     } finally {
-      await state_debug.addRowDebugTime(
-        `post-запрос http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
-        startTime,
-        300,
-      );
       state.setPrintingInProgress(false);
     }
   };
@@ -962,14 +1005,16 @@ class apiRequest {
                   ].verified,
           },
         );
+        if (res) {
+          await state_debug.addRowDebugTime(
+            `post-запрос http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
+            startTime,
+            300,
+          );
+        }
       } catch (e) {
         console.error('postAggregation 2', e);
       } finally {
-        await state_debug.addRowDebugTime(
-          `post-запрос http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
-          startTime,
-          300,
-        );
         return true;
       }
     }
@@ -1044,22 +1089,23 @@ class apiRequest {
     const startTime = new Date();
     try {
       console.log('patchAggregate debug', data);
-      await req.patch(
+      const res = await req.patch(
         `aggregate/unit_id?unit_id=${encodeURIComponent(
           aggr_dm.replace(/(93.*)|(91.*)|(92.*)/g, ''),
         )}`,
         data,
       );
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(
+            aggr_dm.replace(/(93.*)|(91.*)|(92.*)/g, ''),
+          )}`,
+          startTime,
+          300,
+        );
+      }
     } catch (e) {
       console.error('patchAggregate', e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(
-          aggr_dm.replace(/(93.*)|(91.*)|(92.*)/g, ''),
-        )}`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -1076,6 +1122,11 @@ class apiRequest {
         content: content_dm,
       });
       if (res) {
+        await state_debug.addRowDebugTime(
+          `post-запрос build_aggregate/`,
+          startTime,
+          300,
+        );
         await this.patchAggregate(aggregat, {status: 30});
         if (parent === 1) {
           state_aggregation.clearGroupAggregationParent();
@@ -1116,12 +1167,6 @@ class apiRequest {
         });
         return await reqFunc(content_dm);
       }
-    } finally {
-      await state_debug.addRowDebugTime(
-        `post-запрос build_aggregate/`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -1146,6 +1191,13 @@ class apiRequest {
           },
         },
       );
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `post-запрос http://${async_state.server}:${async_state.port_print_station}/api/v1/printing/str_template`,
+          startTime,
+          300,
+        );
+      }
       if (res.data.success) {
         return res.data.data;
       } else {
@@ -1169,28 +1221,23 @@ class apiRequest {
           );
         }
       }
-    } finally {
-      await state_debug.addRowDebugTime(
-        `post-запрос http://${async_state.server}:${async_state.port_print_station}/api/v1/printing/str_template`,
-        startTime,
-        300,
-      );
     }
   };
   crptStatus = async id => {
     const startTime = new Date();
     try {
       const res = await req(`crpt_code_status/?code=${encodeURIComponent(id)}`);
-      return res.data.data[`${id}`][0];
+      if (res) {
+        // await state_debug.addRowDebugTime(
+        //   `get-запрос crpt_code_status/?code=${encodeURIComponent(id)}`,
+        //   startTime,
+        //   300,
+        // );
+        return res.data.data[`${id}`][0];
+      }
     } catch (e) {
       console.error(e);
       return 'Не удалось получить статус';
-    } finally {
-      await state_debug.addRowDebugTime(
-        `get-запрос crpt_code_status/?code=${encodeURIComponent(id)}`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -1198,15 +1245,16 @@ class apiRequest {
     const startTime = new Date();
     try {
       const printers = await req('printers/?unused=true&size=100&number=0');
-      return printers.data.data.response;
+      if (printers) {
+        await state_debug.addRowDebugTime(
+          `get-запрос printers/?unused=true&size=100&number=0`,
+          startTime,
+          300,
+        );
+        return printers.data.data.response;
+      }
     } catch (e) {
       console.error(error);
-    } finally {
-      await state_debug.addRowDebugTime(
-        `get-запрос printers/?unused=true&size=100&number=0`,
-        startTime,
-        300,
-      );
     }
   };
 
@@ -1239,17 +1287,27 @@ class apiRequest {
           type_printer: lang_printer,
         },
       );
-      if (res.data.success) {
-        if (res.data.data !== 'Готов к работе') {
-          state.visibleMessageServer(true, `Ошибка принтера. ${res.data.data}`);
-        } else {
-          state.visibleMessageServer(
-            true,
-            `Ответ от принтера. ${res.data.data}`,
-          );
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `post-запрос http://${async_state.server}:${async_state.port_print_station}/api/v1/trial_printing/ping`,
+          startTime,
+          300,
+        );
+        if (res.data.success) {
+          if (res.data.data !== 'Готов к работе') {
+            state.visibleMessageServer(
+              true,
+              `Ошибка принтера. ${res.data.data}`,
+            );
+          } else {
+            state.visibleMessageServer(
+              true,
+              `Ответ от принтера. ${res.data.data}`,
+            );
+          }
         }
+        return res.data.data;
       }
-      return res.data.data;
     } catch (e) {
       console.error('pingRePrinter', e);
       return state.visibleMessageServer(
@@ -1257,11 +1315,6 @@ class apiRequest {
         'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети',
       );
     } finally {
-      await state_debug.addRowDebugTime(
-        `post-запрос http://${async_state.server}:${async_state.port_print_station}/api/v1/trial_printing/ping`,
-        startTime,
-        300,
-      );
       state.serverPing(false);
     }
   };
@@ -1296,6 +1349,13 @@ class apiRequest {
         pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
         id: state.device_id,
       });
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `post-запрос clients`,
+          startTime,
+          300,
+        );
+      }
     } catch (e) {
       console.error(e);
     }
@@ -1312,6 +1372,13 @@ class apiRequest {
         last_session: date.toJSON().replace(/.{5}$/, ''),
         pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
       });
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `patch-запрос clients/${state.device_id}`,
+          startTime,
+          300,
+        );
+      }
     } catch (e) {
       console.error(e);
     }
@@ -1320,11 +1387,18 @@ class apiRequest {
   checkLicensing = async () => {
     try {
       const res = await req(`client_licencing/licencing/${state.device_id}`);
-      if (res.data.data.licence_key) {
-        console.log('Лицензия найдена');
-      } else {
-        // state.setParameters('licensing', false);
-        console.log('Отсутствцет лицензия!');
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `get-запрос client_licencing/licencing/${state.device_id}`,
+          startTime,
+          300,
+        );
+        if (res.data.data.licence_key) {
+          console.log('Лицензия найдена');
+        } else {
+          // state.setParameters('licensing', false);
+          console.log('Отсутствцет лицензия!');
+        }
       }
     } catch (e) {
       console.error(e);
@@ -1337,8 +1411,15 @@ class apiRequest {
       const res = await req(
         `dm/?size=${auto_test_settings.settings.size_req}&taskid=${auto_test_settings.settings.task.taskid}`,
       );
-      if (res.status === 200) {
-        return res.data.data.response;
+      if (res) {
+        await state_debug.addRowDebugTime(
+          `get-запрос dm/?size=${auto_test_settings.settings.size_req}&taskid=${auto_test_settings.settings.task.taskid}`,
+          startTime,
+          300,
+        );
+        if (res.status === 200) {
+          return res.data.data.response;
+        }
       }
     } catch (e) {
       console.error(e);

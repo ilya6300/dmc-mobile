@@ -313,11 +313,6 @@ class stateAggregation {
     } catch (e) {
       console.error(e);
     } finally {
-      await state_debug.addRowDebugTime(
-        'Получение информации по агрегату',
-        startTime,
-        500,
-      );
       state.setLoadingPage(true);
     }
   };
@@ -424,12 +419,6 @@ class stateAggregation {
       return this.getInfoThisAggregate(this.aggregationCollection.task);
     } catch (e) {
       console.error('eeeee resLevel', e);
-    } finally {
-      await state_debug.addRowDebugTime(
-        'Сбор структуры агрегата',
-        startTime,
-        500,
-      );
     }
   };
 

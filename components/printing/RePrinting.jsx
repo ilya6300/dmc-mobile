@@ -12,6 +12,7 @@ import {error, mastBlue, whiteBack} from '../../style/var_style';
 import {ListPrinters} from '../agregation/ListPrinters';
 import state_debug from '../service/state/state_debug';
 import auto_test_state from '../service/state/auto_test_state';
+import state_scan_code from '../service/state/state_scan_code';
 
 const RePrinting = observer(() => {
   const [defineVisible, setDefineVisible] = useState(false);
@@ -71,6 +72,7 @@ const RePrinting = observer(() => {
   }, [auto_test_state.manual_start && defineVisible]);
 
   const scanDM = async dm_id => {
+    state_scan_code.setParametrs('this_lvl', false);
     try {
       state_aggregation.resetStructurListAggr();
       const resDm = await defineDM(dm_id.dm);
@@ -106,6 +108,7 @@ const RePrinting = observer(() => {
   const selectRePrinting = async item => {
     try {
       if (Number(dmState.level) === Number(item.level)) {
+        state_scan_code.setParametrs('this_lvl', true);
         await state_aggregation.rePrinting(dmState.unit_id);
       } else if (Number(dmState.level) === Number(item.level) + 1) {
         await state_aggregation.rePrinting(dmState.parent_id);

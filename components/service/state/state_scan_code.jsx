@@ -4,6 +4,13 @@ import state_aggregation from './state_aggregation';
 import state_debug from './state_debug';
 
 class stateScanCode {
+  scan_dm = '';
+  this_lvl = false;
+
+  setParametrs = (name, value) => {
+    this[name] = value;
+  };
+
   // Добавление лидирующих нулей для SSCC
   checkSSCC = value => {
     // if (/^\d{18}$/.test(value)) {
@@ -43,7 +50,12 @@ class stateScanCode {
       `${value.replace(//gm, '\u001d')}`,
       tasksGreen,
     );
-    console.log(`Отсканирован код ${value}`);
+    this.setParametrs(
+      'scan_dm',
+      `${dm_id}${
+        tail !== null || tail !== undefined || tail !== 'null' ? tail : ''
+      }`,
+    );
     return {dm: this.checkSSCC(dm_id), tail: tail, all_dm: value};
   };
 
