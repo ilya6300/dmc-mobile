@@ -1,7 +1,7 @@
 import apiRequest from '../api/api.request';
-import {Dimensions} from 'react-native';
-import {makeAutoObservable, runInAction} from 'mobx';
-import {error, tasksGreen} from '../../../style/var_style';
+import { Dimensions } from 'react-native';
+import { makeAutoObservable, runInAction } from 'mobx';
+import { error, tasksGreen } from '../../../style/var_style';
 import state_debug from './state_debug';
 
 class State {
@@ -41,13 +41,23 @@ class State {
   scan_allowed = true;
   audio_error = true;
   modal_60_80 = false;
+  status_bar = {
+    visible: true,
+    backgroundColor: '#61dafb',
+  };
+
+  setStatusBar = visible => {
+    if (visible !== undefined) {
+      this.status_bar.visible = visible;
+    }
+  };
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
   };
 
   setParametersStructureDM = (dm, flag) => {
-    this.structureDm = {...this.structureDm, dm: dm, flag: flag};
+    this.structureDm = { ...this.structureDm, dm: dm, flag: flag };
   };
 
   setScanAllowed = boolean => {

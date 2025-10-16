@@ -10,7 +10,7 @@ const ListVersion = () => {
   return (
     <ScrollView style={styles.modalContainer}>
       {state_version.version.map(v => (
-        <ItremVersion v={v} />
+        <ItremVersion v={v} key={v.id}/>
       ))}
     </ScrollView>
   );

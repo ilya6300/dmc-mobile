@@ -4,10 +4,10 @@ import {error, mastBlue, tasksGreen} from '../../style/var_style';
 import {MyText} from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import async_state from '../service/state/async_state';
-import {
-  hideNavigationBar,
-  showNavigationBar,
-} from 'react-native-navigation-bar-color';
+// import {
+//   hideNavigationBar,
+//   showNavigationBar,
+// } from 'react-native-navigation-bar-color';
 import apiRequest from '../service/api/api.request';
 import QRScan from '../scanning/QRScan';
 import {BackHandlerComponent} from '../UI/BackHandlerComponent';
@@ -25,7 +25,7 @@ import Modal6080on from '../UI/Modal6080on';
 import state_scan_code from '../service/state/state_scan_code';
 
 export const AggregationPatch = observer(
-  ({agrCode, setHeaderVisible, setAgregationPatch, setAgrCode}) => {
+  ({agrCode,  setAgregationPatch, setAgrCode}) => {
     const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
     const [collectionIsFinished, setCollectionIsFinished] = useState(false);
     const [clsMsg, setClsMsg] = useState('');
@@ -49,14 +49,16 @@ export const AggregationPatch = observer(
     const closedFinishedModal = () => {
       state_aggregation.resetCountAggr();
       setCollectionIsFinished(false);
-      setHeaderVisible(true);
+      // setHeaderVisible(true);
       setAgregationPatch(false);
-      showNavigationBar();
+      state.setStatusBar(true);
+      // showNavigationBar();
     };
 
     useLayoutEffect(() => {
-      hideNavigationBar();
-      setHeaderVisible(false);
+      // hideNavigationBar();
+      // setHeaderVisible(false);
+      state.setStatusBar(false);
     }, []);
 
     const finished = () => {

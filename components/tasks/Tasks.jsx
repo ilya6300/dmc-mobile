@@ -1,12 +1,14 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import ListTasks from './ListTasks';
 import apiRequest from '../service/api/api.request';
-import {Serialization} from './Serialization';
-import {TaskStart} from './TaskStart';
-import {Button, StyleSheet, View} from 'react-native';
-import {showNavigationBar} from 'react-native-navigation-bar-color';
+import { Serialization } from './Serialization';
+import { TaskStart } from './TaskStart';
+import { Button, StyleSheet, View } from 'react-native';
+import state from '../service/state/state';
+import { useNavigation } from '@react-navigation/native';
+// import {showNavigationBar} from 'react-native-navigation-bar-color';
 
-const Tasks = ({setHeaderVisible}) => {
+const Tasks = () => {
   const [task, setTask] = useState(null);
   const [serialization, setSerialization] = useState(false);
   const [tasks, setTasks] = useState([]);
@@ -16,6 +18,8 @@ const Tasks = ({setHeaderVisible}) => {
   const [autoScanBuffer, setAutoScanBuffer] = useState('');
   const [dmHistory, setDmHistory] = useState('');
   const [autoFlag, setAutoFlag] = useState(false);
+
+  // const navigation = useNavigation();
 
   const getTasks = async () => {
     try {
@@ -52,7 +56,8 @@ const Tasks = ({setHeaderVisible}) => {
     }
   };
   useEffect(() => {
-    showNavigationBar();
+    // showNavigationBar();
+    state.setStatusBar(true);
     setTaskDano(false);
   }, []);
 
@@ -112,7 +117,7 @@ const Tasks = ({setHeaderVisible}) => {
   } else {
     return (
       <Serialization
-        setHeaderVisible={setHeaderVisible}
+        // setHeaderVisible={setHeaderVisible}
         task={task}
         setSerialization={setSerialization}
         setTasks={setTasks}

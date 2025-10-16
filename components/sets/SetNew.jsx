@@ -1,30 +1,30 @@
-import {View, Button} from 'react-native';
-import React, {useLayoutEffect, useState} from 'react';
-import {MyText} from '../UI/MyText';
+import { View, Button } from 'react-native';
+import React, { useLayoutEffect, useState } from 'react';
+import { MyText } from '../UI/MyText';
 import PublicCss from '../../style/PublicCss';
 import state_sets from '../service/state/state_sets';
 import async_state from '../service/state/async_state';
-import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import QRScan from '../scanning/QRScan';
 import apiRequest from '../service/api/api.request';
 import state_debug from '../service/state/state_debug';
 import state from '../service/state/state';
-import {error, tasksGreen} from '../../style/var_style';
-import {observer} from 'mobx-react-lite';
+import { error, tasksGreen } from '../../style/var_style';
+import { observer } from 'mobx-react-lite';
 import audio_state from '../service/state/audio_state';
 import state_aggregation from '../service/state/state_aggregation';
-import {ModalPrinting} from '../agregation/ModalPrinting';
-import {SetsInfo} from './SetInfo';
-import {hideNavigationBar} from 'react-native-navigation-bar-color';
+import { ModalPrinting } from '../agregation/ModalPrinting';
+import { SetsInfo } from './SetInfo';
+// import {hideNavigationBar} from 'react-native-navigation-bar-color';
 import state_scan_code from '../service/state/state_scan_code';
 
-const SetNew = observer(({setNewSet}) => {
+const SetNew = observer(({ setNewSet }) => {
   const [message, setMessage] = useState('');
   const [clsMsg, setClsMsg] = useState('');
 
   useLayoutEffect(() => {
     state_aggregation.setParameters('reprint', false);
-    hideNavigationBar();
+    state.setStatusBar(true);
   }, []);
 
   const checkDmSet = async dm_id => {
@@ -192,7 +192,7 @@ const SetNew = observer(({setNewSet}) => {
   return (
     <View style={PublicCss.styles.containerAgregation}>
       <View style={PublicCss.styles.btnContainer_sb}>
-        <MyText style={{fontSize: 16}}>
+        <MyText style={{ fontSize: 16 }}>
           Задание: {state_sets.setCollection.task}
         </MyText>
         <Button title="Выход" onPress={exitSet} />

@@ -1,20 +1,20 @@
-import React, {useEffect, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import async_state from '../service/state/async_state';
 import state_sets from '../service/state/state_sets';
-import {observer} from 'mobx-react-lite';
+import { observer } from 'mobx-react-lite';
 import apiRequest from '../service/api/api.request';
 import ListSets from './ListSets';
 import SetNew from './SetNew';
-import {GrayInfo} from '../UI/GrayInfo';
+import { GrayInfo } from '../UI/GrayInfo';
 import QRScan from '../scanning/QRScan';
-import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import state from '../service/state/state';
 import state_aggregation from '../service/state/state_aggregation';
-import {CheckSet} from './CheckSet';
+import { CheckSet } from './CheckSet';
 import PublicCss from '../../style/PublicCss';
 
-export const SetsStart = observer(({setHeaderVisible, setLocation}) => {
+export const SetsStart = observer(() => {
   const [newSet, setNewSet] = useState(false);
   const [checkSet, setCheckSet] = useState(false);
 
@@ -23,10 +23,10 @@ export const SetsStart = observer(({setHeaderVisible, setLocation}) => {
     setCheckSet(false);
     state_sets.resetCollection();
     if (state_sets.type_sets === 'new') {
-      setLocation('Сбор набора');
+      // setLocation('Сбор набора');
     }
     if (state_sets.type_sets === 'check') {
-      setLocation('Проверка набора');
+      // setLocation('Проверка набора');
     }
   }, [state_sets.type_sets]);
 

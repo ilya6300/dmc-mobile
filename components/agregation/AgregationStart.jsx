@@ -205,7 +205,7 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
     return (
       <Agregation
         agrCode={agrCode}
-        setHeaderVisible={setHeaderVisible}
+        // setHeaderVisible={setHeaderVisible}
         setAgregationNew={setAgregationNew}
         setAgrCode={setAgrCode}
       />
@@ -215,7 +215,7 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
     return (
       <AggregationPatch
         agrCode={agrCode}
-        setHeaderVisible={setHeaderVisible}
+        // setHeaderVisible={setHeaderVisible}
         setAgregationPatch={setAgregationPatch}
         setAgrCode={setAgrCode}
       />
@@ -225,7 +225,7 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
     return (
       <AggregationCheck
         agrCode={agrCode}
-        setHeaderVisible={setHeaderVisible}
+        // setHeaderVisible={setHeaderVisible}
         setAgregationCheck={setAgregationCheck}
         setAgrCode={setAgrCode}
       />
@@ -235,7 +235,7 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
     return (
       <AgregationSpeed
         agrCode={agrCode}
-        setHeaderVisible={setHeaderVisible}
+        // setHeaderVisible={setHeaderVisible}
         setAgrCode={setAgrCode}
         setAgregationSpeed={setAgregationSpeed}
       />

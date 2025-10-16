@@ -6,28 +6,30 @@ import {
   StatusBar,
 } from 'react-native';
 import React from 'react';
-import {blackBack, mastBlue, whiteBack} from '../style/var_style';
-import {DeviceInfoComponent} from './device/DeviceInfo';
+import { blackBack, mastBlue, whiteBack } from '../style/var_style';
+import { DeviceInfoComponent } from './device/DeviceInfo';
 import state from './service/state/state';
-import {ModalMessage} from './UI/ModalMessage';
-import {observer} from 'mobx-react-lite';
-import {ModalserverPing} from './UI/ModalserverPing';
+import { ModalMessage } from './UI/ModalMessage';
+import { observer } from 'mobx-react-lite';
+import { ModalserverPing } from './UI/ModalserverPing';
 import async_state from './service/state/async_state';
-import {CheckStructureDM} from './scanning/CheckStructureDM';
+import { CheckStructureDM } from './scanning/CheckStructureDM';
 
 export const ConteinerApp = observer(props => {
   return (
     <View
       style={[
         styles.containerApp,
-        {backgroundColor: !async_state.black_theme ? whiteBack : blackBack},
-      ]}>
-      <StatusBar hidden={true} />
-      {props.headerVisible ? (
+        { backgroundColor: !async_state.black_theme ? whiteBack : blackBack },
+      ]}
+    >
+      <StatusBar hidden={!state.status_bar.visible} />
+      {state.status_bar.visible ? (
         <View style={styles.titleContainer}>
           <TouchableOpacity
             onPress={props.onPress}
-            style={styles.menuElContainer}>
+            style={styles.menuElContainer}
+          >
             {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(el => (
               <View
                 style={
@@ -42,7 +44,8 @@ export const ConteinerApp = observer(props => {
                         },
                       ]
                 }
-                key={el}></View>
+                key={el}
+              ></View>
             ))}
           </TouchableOpacity>
           <Text style={styles.title}>{props.name}</Text>
@@ -60,7 +63,8 @@ export const ConteinerApp = observer(props => {
             backgroundColor: !async_state.black_theme ? whiteBack : blackBack,
             color: async_state.black_theme ? whiteBack : blackBack,
           },
-        ]}>
+        ]}
+      >
         {state.structureDm.flag && state.structureDm.dm !== null ? (
           <CheckStructureDM />
         ) : (

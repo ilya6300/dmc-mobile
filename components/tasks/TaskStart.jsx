@@ -1,10 +1,10 @@
-import {View, StyleSheet, Button, Text} from 'react-native';
-import React, {useEffect} from 'react';
+import { View, StyleSheet, Button, Text } from 'react-native';
+import React, { useEffect } from 'react';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
 import QRScan from '../scanning/QRScan';
-import {GrayInfo} from '../UI/GrayInfo';
-import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import { GrayInfo } from '../UI/GrayInfo';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import state from '../service/state/state';
 import auto_test_state from '../service/state/auto_test_state';
 
@@ -29,7 +29,7 @@ export const TaskStart = ({
     let temp_history = dm_id.dm;
     try {
       if (!state.scan_allowed) {
-        return;
+        // return;
       }
       state.setScanAllowed(false);
       const dm = await apiRequest.dmInfo(dm_id.dm);

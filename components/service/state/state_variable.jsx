@@ -1,4 +1,4 @@
-import {error, tasksGreen} from '../../../style/var_style';
+import { error, tasksGreen } from '../../../style/var_style';
 import apiRequest from '../api/api.request';
 import state from './state';
 import state_aggregation from './state_aggregation';
@@ -583,6 +583,9 @@ class stateVariable {
       // cell
       if (this.checkLifeVariable('cell')) {
         this.checkVariable('cell', await getCell());
+      }
+      if (this.checkLifeVariable('gs')) {
+        this.checkVariable('gs', ``);
       }
       // barcode
       if (this.checkLifeVariable('barcode')) {

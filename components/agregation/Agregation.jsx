@@ -5,10 +5,10 @@ import state from '../service/state/state';
 import QRScan from '../scanning/QRScan';
 import {error, mastBlue, tasksGreen} from '../../style/var_style';
 import {GrayInfo} from '../UI/GrayInfo';
-import {
-  hideNavigationBar,
-  showNavigationBar,
-} from 'react-native-navigation-bar-color';
+// import {
+//   hideNavigationBar,
+//   showNavigationBar,
+// } from 'react-native-navigation-bar-color';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
 import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
@@ -28,7 +28,7 @@ import {NoCompectCheck} from './NoCompectCheck';
 import Modal6080on from '../UI/Modal6080on';
 import state_scan_code from '../service/state/state_scan_code';
 
-export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
+export const Agregation = observer(({ setAgregationNew}) => {
   const [collectionIsFinished, setCollectionIsFinished] = useState(false);
   const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
   const [finishedProgreeFlag, setFinishedProgreeFlag] = useState(false);
@@ -158,9 +158,10 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
     state_aggregation.setModalPrinterFlag(false);
     state_aggregation.resetCountAggr();
     setCollectionIsFinished(false);
-    setHeaderVisible(true);
+    // setHeaderVisible(true);
     setAgregationNew(false);
-    showNavigationBar();
+    state.setStatusBar(true);
+    // showNavigationBar();
   };
 
   const FinishedProcess = () => {
@@ -221,8 +222,9 @@ export const Agregation = observer(({setHeaderVisible, setAgregationNew}) => {
       });
     }
 
-    setHeaderVisible(false);
-    hideNavigationBar();
+    // setHeaderVisible(false);
+    // hideNavigationBar();
+    state.setStatusBar(false);
     if (state_aggregation.auto_flag_aggregation) {
       // state_aggregation.incrementCountAggr();
     }

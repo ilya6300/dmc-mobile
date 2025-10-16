@@ -1,31 +1,31 @@
-import React, {useEffect, useState, useRef} from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import DMInfo from './components/scanning/DMInfo';
-import {Setting} from './components/setting/Setting';
-import {ConteinerApp} from './components/ConteinerApp';
-import {Menu} from './components/menu/Menu';
+import { Setting } from './components/setting/Setting';
+import { ConteinerApp } from './components/ConteinerApp';
+import { Menu } from './components/menu/Menu';
 import Tasks from './components/tasks/Tasks';
 import async_state from './components/service/state/async_state';
-import {AgregationStart} from './components/agregation/AgregationStart';
+import { AgregationStart } from './components/agregation/AgregationStart';
 import state from './components/service/state/state';
-import {AppState, Image, StyleSheet, View} from 'react-native';
+import { AppState, Image, StyleSheet, View } from 'react-native';
 import logo_load from './android/app/src/icons/logo.jpg';
 import RePrinting from './components/printing/RePrinting';
 import state_aggregation from './components/service/state/state_aggregation';
 import state_funcional from './components/service/state/state_funcional';
-import {observer} from 'mobx-react-lite';
-import {SelectStartPage} from './components/setting/SelectStartPage';
-import {DefectComponent} from './components/defect/DefectComponent';
-import {DebugPage} from './components/debug/DebugPage';
-import {TestComponent} from './components/service/autoTest/TestComponent';
-import {NotFoundLicenging} from './components/error/NotFoundLicenging';
-import {SetsStart} from './components/sets/SetsStart';
+import { observer } from 'mobx-react-lite';
+import { SelectStartPage } from './components/setting/SelectStartPage';
+import { DefectComponent } from './components/defect/DefectComponent';
+import { DebugPage } from './components/debug/DebugPage';
+import { TestComponent } from './components/service/autoTest/TestComponent';
+import { NotFoundLicenging } from './components/error/NotFoundLicenging';
+import { SetsStart } from './components/sets/SetsStart';
 import state_sets from './components/service/state/state_sets';
-import KeepAwake from 'react-native-keep-awake';
-import {FileLogger, Logger, LogLevel} from 'react-native-file-logger';
+// import KeepAwake from 'react-native-keep-awake';
+import { FileLogger, Logger, LogLevel } from 'react-native-file-logger';
 import { DiagnosticNet } from './components/device/DiagnosticNet';
 
 const App = observer(() => {
-  const [headerVisible, setHeaderVisible] = useState(true);
+  // const [headerVisible, setHeaderVisible] = useState(true);
   const [menu, setMenu] = useState(false);
   const [aggregateMenu, setAggregateMenu] = useState(false);
   const [setsMenu, setSetsMenu] = useState(false);
@@ -39,6 +39,7 @@ const App = observer(() => {
   const [printing, setPrinting] = useState(false);
   const [debug, setDebug] = useState(false);
   const [diagNet, setDiagNet] = useState(false);
+  const [page, setPage] = useState('');
 
   // Логирование react-native-file-logger
   // Настройка кастомного формата с московским временем
@@ -73,7 +74,9 @@ const App = observer(() => {
           p => p.start_active === true,
         );
         if (page) {
+          console.log('page', page);
           selectMenu(page);
+          setPage(page.event);
         }
       }, 200);
     } catch (e) {
@@ -410,13 +413,14 @@ const App = observer(() => {
     return (
       <View style={styles.loadContainer}>
         {/* Блокировка ухода в сон */}
-        {!async_state.allow_sleep ? <KeepAwake /> : <></>}
+        {/* {!async_state.allow_sleep ? <KeepAwake /> : <></>} */}
         {/*  */}
         <ConteinerApp
           name={location}
           onPress={handlerMenu}
           active={menu}
-          headerVisible={headerVisible}>
+          // headerVisible={headerVisible}
+        >
           {menu ? (
             <Menu
               selectMenu={selectMenu}
@@ -429,11 +433,19 @@ const App = observer(() => {
           {/* <TestComponent selectMenu={selectMenu} /> */}
           {settings ? <Setting /> : <></>}
           {infoDM ? <DMInfo /> : <></>}
-          {tasksFlag ? <Tasks setHeaderVisible={setHeaderVisible} /> : <></>}
+          {/* {page === 'info' ? <DMInfo /> : <></>} */}
+
+          {tasksFlag ? (
+            <Tasks
+            // setHeaderVisible={setHeaderVisible}
+            />
+          ) : (
+            <></>
+          )}
           {printing ? <RePrinting /> : <></>}
           {agregationFlag ? (
             <AgregationStart
-              setHeaderVisible={setHeaderVisible}
+              // setHeaderVisible={setHeaderVisible}
               setLocation={setLocation}
             />
           ) : (
@@ -444,7 +456,7 @@ const App = observer(() => {
           {diagNet ? <DiagnosticNet /> : <></>}
           {setsFlag ? (
             <SetsStart
-              setHeaderVisible={setHeaderVisible}
+              // setHeaderVisible={setHeaderVisible}
               setLocation={setLocation}
             />
           ) : (

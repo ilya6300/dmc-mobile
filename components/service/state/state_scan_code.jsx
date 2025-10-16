@@ -1,4 +1,4 @@
-import {error, tasksGreen} from '../../../style/var_style';
+import { error, tasksGreen } from '../../../style/var_style';
 import state from './state';
 import state_aggregation from './state_aggregation';
 import state_debug from './state_debug';
@@ -56,7 +56,7 @@ class stateScanCode {
         tail !== null || tail !== undefined || tail !== 'null' ? tail : ''
       }`,
     );
-    return {dm: this.checkSSCC(dm_id), tail: tail, all_dm: value};
+    return { dm: this.checkSSCC(dm_id), tail: tail, all_dm: value };
   };
 
   // контрольное окно печати
@@ -96,14 +96,21 @@ class stateScanCode {
     }
     if (
       (chekLiderHiddenSimbol
-        ? `${aggr_id.dm.replace(/^./, '')}${aggr_id?.tail}`
-        : `${aggr_id.dm}${aggr_id?.tail}`) !==
+        ? `${aggr_id.dm.replace(/^./, '')}`
+        : `${aggr_id.dm}`) !==
         state_aggregation.aggregationCollection.aggr_dm &&
       checkGS
     ) {
+      console.log(
+        ' ${aggr_id.dm}${aggr_id.tail}',
+        ` ${aggr_id.dm}${aggr_id.tail}`,
+        aggr_id,
+        aggr_id.dm,
+        aggr_id.tail,
+      );
       console.error(
         `Контрольное окно печати c gs`,
-        `Отсканировано - ${aggr_id.dm}${aggr_id.tail}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
+        `Отсканировано - ${aggr_id.dm}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
       );
       state_debug.addRowDebugAction(
         `Контрольное окно печати c gs`,
@@ -116,7 +123,7 @@ class stateScanCode {
       );
     }
     console.log('Контрольное окно печати', 'Отсканирован верный код');
-    return {status: 200};
+    return { status: 200 };
   };
 }
 export default new stateScanCode();

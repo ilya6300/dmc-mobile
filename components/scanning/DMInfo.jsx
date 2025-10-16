@@ -1,15 +1,15 @@
-import {StyleSheet, Text, View} from 'react-native';
-import React, {useEffect, useState} from 'react';
-import {ResultComponent} from './ResultComponent';
+import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ResultComponent } from './ResultComponent';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
 import QRScan from './QRScan';
-import {GrayInfo} from '../UI/GrayInfo';
-import {BroadcastReceiverScaner} from './BroadcastReceiverScaner';
+import { GrayInfo } from '../UI/GrayInfo';
+import { BroadcastReceiverScaner } from './BroadcastReceiverScaner';
 import state_status from '../service/state/state_status';
 import state from '../service/state/state';
-import {error, mastBlue, tasksGreen} from '../../style/var_style';
-import {ResultAggregate} from './ResultAggregate';
+import { error, mastBlue, tasksGreen } from '../../style/var_style';
+import { ResultAggregate } from './ResultAggregate';
 import state_aggregation from '../service/state/state_aggregation';
 import auto_test_state from '../service/state/auto_test_state';
 
@@ -23,6 +23,7 @@ const DMInfo = () => {
   const [aggregateFlag, setAggregateFlag] = useState(false);
 
   useEffect(() => {
+    console.log('modalInfo');
     if (auto_test_state.auto_test) {
       auto_test_state.autoTesting(requestDm);
     }

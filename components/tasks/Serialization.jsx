@@ -1,25 +1,31 @@
-import {View, Text, Button, StyleSheet, ActivityIndicator} from 'react-native';
-import React, {useEffect, useLayoutEffect, useState} from 'react';
-import {hideNavigationBar} from 'react-native-navigation-bar-color';
-import {blackBack, error, tasksGreen, whiteBack} from '../../style/var_style';
+import {
+  View,
+  Text,
+  Button,
+  StyleSheet,
+  ActivityIndicator,
+} from 'react-native';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
+// import {hideNavigationBar} from 'react-native-navigation-bar-color';
+import { blackBack, error, tasksGreen, whiteBack } from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
 import QRScan from '../scanning/QRScan';
 import state from '../service/state/state';
-import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import audio_state from '../service/state/audio_state';
-import {observer} from 'mobx-react-lite';
-import {MyText} from '../UI/MyText';
-import {QueryTaskAgregation} from '../scanning/QueryTaskAgregation';
+import { observer } from 'mobx-react-lite';
+import { MyText } from '../UI/MyText';
+import { QueryTaskAgregation } from '../scanning/QueryTaskAgregation';
 import state_aggregation from '../service/state/state_aggregation';
-import {ModalPrinting} from '../agregation/ModalPrinting';
-import {BackHandlerComponent} from '../UI/BackHandlerComponent';
-import {ModalExitSerialization} from '../UI/ModalExitSerialization';
+import { ModalPrinting } from '../agregation/ModalPrinting';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
+import { ModalExitSerialization } from '../UI/ModalExitSerialization';
 import PublicCss from '../../style/PublicCss';
-import {GrayInfo} from '../UI/GrayInfo';
-import {ModeAggregatePrinter} from '../agregation/ModeAggregatePrinter';
+import { GrayInfo } from '../UI/GrayInfo';
+import { ModeAggregatePrinter } from '../agregation/ModeAggregatePrinter';
 import state_debug from '../service/state/state_debug';
-import {NoCompectCheck} from '../agregation/NoCompectCheck';
+import { NoCompectCheck } from '../agregation/NoCompectCheck';
 import state_scan_code from '../service/state/state_scan_code';
 import auto_test_state from '../service/state/auto_test_state';
 
@@ -27,7 +33,7 @@ export const Serialization = observer(
   ({
     task,
     setSerialization,
-    setHeaderVisible,
+    // setHeaderVisible,
     autoFlag,
     autoScanBuffer,
     setTaskDano,
@@ -52,7 +58,7 @@ export const Serialization = observer(
       state_aggregation.setParameters('reprint', false);
       state_aggregation.resetaggregationCollection();
       state.readCounterVerification(task.count.verified, task.count.defects);
-      setHeaderVisible(false);
+      state.setStatusBar(false);
       if (task.status === 6) {
         console.log(
           'Взято задание в сериализацию ',
@@ -60,7 +66,7 @@ export const Serialization = observer(
           'Статус задания "Готов к сериализации на линии" изменён на "Идёт сериализация на линии"',
         );
 
-        apiRequest.updateTask(task.taskid, {status: 7});
+        apiRequest.updateTask(task.taskid, { status: 7 });
       } else {
         console.log(
           'Взято задание в сериализацию ',
@@ -72,7 +78,8 @@ export const Serialization = observer(
       }
 
       state_aggregation.setTypeAggregation('serialization');
-      hideNavigationBar();
+      // hideNavigationBar();
+      state.setStatusBar(false);
       if (autoFlag) {
         serialization(autoScanBuffer);
       }
@@ -99,14 +106,15 @@ export const Serialization = observer(
       setAutoOpenTask(true);
       setSerialization(false);
       state_aggregation.setModalPrinterFlag(false);
-      setHeaderVisible(true);
+      state.setStatusBar(true);
+      // setHeaderVisible(true);
       if (!inWork) {
         console.log(
           'Задание',
           task.taskid,
           'Статус задания "Идёт сериализация на линии" изменён на "Готов к сериализации на линии"',
         );
-        apiRequest.updateTask(task.taskid, {status: statusNumber});
+        apiRequest.updateTask(task.taskid, { status: statusNumber });
       } else {
         console.log('Задание', task.taskid, 'закрыто без изменения статуса');
       }
@@ -309,7 +317,7 @@ export const Serialization = observer(
               scanError(`КМ "${dm_id.dm}" находится уже в другом агрегате`);
             } else {
               state_aggregation.addDMGroup(
-                {dm: dm_id.dm, check: true},
+                { dm: dm_id.dm, check: true },
                 dm_id.tail,
               );
               if (
@@ -469,7 +477,8 @@ export const Serialization = observer(
                   {
                     color: clsBarcodeColor,
                   },
-                ]}>
+                ]}
+              >
                 {state.scan_message}
               </Text>
             </View>
@@ -671,36 +680,40 @@ export const Serialization = observer(
           )}
 
           <View style={styles.containerSerializationTaskNumber}>
-            <View style={{width: '50%', flexDirection: 'row'}}>
+            <View style={{ width: '50%', flexDirection: 'row' }}>
               <Text
                 style={{
                   color: !async_state.black_theme ? blackBack : whiteBack,
                   fontSize: 15,
-                }}>
+                }}
+              >
                 Задание:
               </Text>
               <Text
                 style={{
                   color: !async_state.black_theme ? blackBack : whiteBack,
                   fontSize: 15,
-                }}>
+                }}
+              >
                 {task.taskid}
               </Text>
             </View>
 
-            <View style={{width: '50%', flexDirection: 'row'}}>
+            <View style={{ width: '50%', flexDirection: 'row' }}>
               <MyText
                 style={{
                   color: !async_state.black_theme ? blackBack : whiteBack,
                   fontSize: 15,
-                }}>
+                }}
+              >
                 GTIN:
               </MyText>
               <MyText
                 style={{
                   color: !async_state.black_theme ? blackBack : whiteBack,
                   fontSize: 15,
-                }}>
+                }}
+              >
                 {task.product.gtin}
               </MyText>
             </View>

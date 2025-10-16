@@ -5,62 +5,85 @@ import {
   ScrollView,
   StyleSheet,
   Pressable,
+  TouchableOpacity,
 } from 'react-native';
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import async_state from '../service/state/async_state';
 import PublicCss from '../../style/PublicCss';
-import {MyText} from '../UI/MyText';
+import { MyText } from '../UI/MyText';
 import apiRequest from '../service/api/api.request';
-import {error, mastBlue} from '../../style/var_style';
+import { error, mastBlue, tasksGreen } from '../../style/var_style';
 import state_debug from '../service/state/state_debug';
-import {observer} from 'mobx-react-lite';
-import axios from 'axios';
+import { observer } from 'mobx-react-lite';
+import { useICMP } from 'ping-react-native';
 
 export const DiagnosticNet = observer(() => {
   const [ip, setIp] = useState('');
   const [btnActive, setBtnActive] = useState(true);
   const refScrollList = useRef(null);
+  const [listPing, setListPing] = useState([]);
+  const [count, setCount] = useState(0);
+  const [packetSizeList, setPacketSizeList] = useState([
+    { size: 32, active: true, background: '#2196F3' },
+    { size: 64, active: false, background: 'rgb(33 150 243 / 0%)' },
+    { size: 128, active: false, background: 'rgb(33 150 243 / 0%)' },
+    { size: 256, active: false, background: 'rgb(33 150 243 / 0%)' },
+    { size: 512, active: false, background: 'rgb(33 150 243 / 0%)' },
+    { size: 1024, active: false, background: 'rgb(33 150 243 / 0%)' },
+  ]);
+  const [packetSize, setPacketSize] = useState(32);
 
-  const httpPing = async () => {
-    if (!btnActive) return;
-    let intervalPingID = null;
-    let countPing = 0;
-    intervalPingID = setInterval(async () => {
-      const start = Date.now();
-      try {
-        console.log(`http://${async_state.server}:${async_state.port}`);
-        const res = await apiRequest.testServerPing();
-        // const res = await axios(
-        //   `http://${async_state.server}:${async_state.port}`,
-        // );
+  const { isRunning, result, start, stop } = useICMP({
+    host: async_state.server,
+    packetSize: packetSize,
+    timeout: 1000,
+    interval: 1000,
+    count: 20,
+  });
 
-        if (res) {
-          console.log('res', res);
-          const end = Date.now();
-          state_debug.pushArray('list_ping', `${end - start} ms`);
-        }
-      } catch (e) {
-        state_debug.pushArray('list_ping', 'Сервер недоступен');
-        console.error(e);
-      } finally {
-        if (countPing < 20) {
-          countPing++;
-        } else {
-          setBtnActive(true);
-          clearInterval(intervalPingID);
-        }
-        refScrollList.current.scrollToEnd({animated: true});
-      }
-    }, 500);
+  useEffect(() => {
+    if (result) {
+      console.log(result);
+      setListPing([
+        ...listPing,
+        {
+          id: count,
+          ms: result.rtt,
+          ttl: result.ttl,
+          status: result.status,
+        },
+      ]);
+      setCount(count + 1);
+      console.log(listPing);
+      refScrollList.current.scrollToEnd({ animated: true });
+    }
+  }, [result]);
+
+  const httpPing = () => {
+    setBtnActive(!btnActive);
+    if (isRunning) {
+      stop();
+    } else {
+      start();
+    }
   };
 
   useEffect(() => {
-    const unsubscribe = NetInfo.addEventListener(state => {
+    NetInfo.addEventListener(state => {
       setIp(state.details?.ipAddress);
     });
-    // httpPing();
   }, []);
+
+  const changePacketSize = size => {
+    setPacketSize(size);
+    setPacketSizeList(prevList =>
+      prevList.map(item => ({
+        ...item,
+        active: item.size === size,
+      })),
+    );
+  };
 
   const styles = StyleSheet.create({
     textError: {
@@ -79,6 +102,29 @@ export const DiagnosticNet = observer(() => {
       color: 'white',
       fontSize: 18,
     },
+    sizeBtn: {
+      paddingLeft: 3,
+      paddingRight: 3,
+      paddingTop: 5,
+      paddingBottom: 5,
+      minWidth: 40,
+      display: 'flex',
+      alignItems: 'center',
+      borderRadius: 4,
+      borderWidth: 1,
+      borderStyle: 'solid',
+      borderColor: '#2196F3',
+    },
+    sizeBtnText: {
+      fontWeight: 500,
+    },
+    pingContainer: {
+      width: '100%',
+      display: 'flex',
+      flexDirection: 'row',
+      gap: 20,
+      paddingLeft: '5%',
+    },
   });
 
   return (
@@ -91,19 +137,71 @@ export const DiagnosticNet = observer(() => {
         <MyText>ip-адрес ТСД:</MyText>
         <MyText>{ip} </MyText>
       </View>
+      <View style={PublicCss.styles.btnContainer_sb}>
+        {packetSizeList.map(b => (
+          <TouchableOpacity
+            key={b.size}
+            onPress={() => changePacketSize(b.size)}
+            style={[
+              styles.sizeBtn,
+              {
+                backgroundColor: b.active ? '#2196F3' : 'transparent',
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.sizeBtnText,
+                { color: b.active ? 'white' : '#2196F3' },
+              ]}
+            >
+              {b.size}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
       <Pressable
-        onPressOut={btnActive ? () => setBtnActive(false) : null}
-        onPressIn={httpPing}>
+        // onPressOut={btnActive ? () => setBtnActive(false) : null}
+        onPress={httpPing}
+      >
         <Text style={styles.btnCheckPing}>
-          {btnActive ? 'Проверка сети' : 'Идёт проверка'}
+          {btnActive ? 'Проверка сети' : 'Остановить проверку'}
         </Text>
       </Pressable>
       <ScrollView ref={refScrollList} style={PublicCss.styles.listContainer}>
-        {state_debug.list_ping.map(p =>
-          p !== 'Сервер недоступен' ? (
-            <MyText style={styles.textSucceess}>{p}</MyText>
+        {listPing.map(p =>
+          p.status === 2 ? (
+            <View style={styles.pingContainer}>
+              <Text
+                style={{
+                  color:
+                    p.ms < 50
+                      ? tasksGreen
+                      : p.ms >= 50 && p.ms < 200
+                      ? 'orange'
+                      : error,
+                }}
+              >
+                ping = {p.ms >= 1 ? Math.round(p.ms) : `<${Math.round(p.ms)}`}
+                ms,
+              </Text>
+              <Text
+                style={{
+                  color:
+                    p.ms < 50
+                      ? tasksGreen
+                      : p.ms >= 50 && p.ms < 200
+                      ? 'orange'
+                      : error,
+                }}
+              >
+                ttl = {p.ttl}
+              </Text>
+            </View>
           ) : (
-            <Text style={styles.textError}>{p}</Text>
+            <View>
+              <Text style={{ color: error }}>Таймут соединения</Text>
+            </View>
           ),
         )}
       </ScrollView>
