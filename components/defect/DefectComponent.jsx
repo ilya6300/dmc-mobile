@@ -1,12 +1,12 @@
-import {View, Text, StyleSheet, Button} from 'react-native';
-import React, {useState} from 'react';
+import { View, Text, StyleSheet, Button } from 'react-native';
+import React, { useState } from 'react';
 import QRScan from '../scanning/QRScan';
-import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import async_state from '../service/state/async_state';
-import {GrayInfo} from '../UI/GrayInfo';
+import { GrayInfo } from '../UI/GrayInfo';
 import apiRequest from '../service/api/api.request';
-import {error, mastBlue, tasksGreen} from '../../style/var_style';
-import {MyText} from '../UI/MyText';
+import { error, mastBlue, tasksGreen } from '../../style/var_style';
+import { MyText } from '../UI/MyText';
 import state_debug from '../service/state/state_debug';
 import state from '../service/state/state';
 import state_aggregation from '../service/state/state_aggregation';
@@ -84,7 +84,10 @@ export const DefectComponent = () => {
       }
       if (aggregate.level > 0) {
         const listDM = await apiRequest.getAllAggregates(dmValue.dm);
+        console.log(listDM, dmValue.dm, dmValue);
         listDM.forEach(async dm => {
+          console.log(dm.unit_id, obj_aggr);
+
           await apiRequest.upDateAggregationID(dm.unit_id, obj_aggr);
         });
       }
@@ -135,12 +138,14 @@ export const DefectComponent = () => {
   const updateParentCode = async () => {
     const res = await apiRequest.getAggregationID(dmValue.parent);
     if (res) {
+      console.log('updateParentCode', res, dmValue);
       setAggregate(res);
-      if (dmValue.type === 'dm') {
-        setDmValue({...dmValue, dm: res.unit_id});
-      } else {
-        setDmValue({...dmValue, dm: res.parent_id});
-      }
+      // if (dmValue.type === 'dm') {
+      setDmValue({ ...dmValue, dm: res.unit_id });
+      // }
+      // else {
+      //   setDmValue({ ...dmValue, dm: res.parent_id });
+      // }
       setAggrDefected(true);
       setQuery(false);
     }
@@ -164,6 +169,7 @@ export const DefectComponent = () => {
   };
 
   const scanDefected = async dm_id => {
+    console.log(dm_id);
     try {
       let res = await apiRequest.dmInfo(dm_id.dm);
       if (JSON.stringify(res) !== '{}' && res !== undefined) {
@@ -188,9 +194,10 @@ export const DefectComponent = () => {
           if (resAggr.status === 50) {
             return state.visibleMessageServer(true, 'Уже отбракован');
           }
+          console.log('resAggr', resAggr);
           setDmValue({
             ...dmValue,
-            dm: dm_id.dm,
+            dm: resAggr.unit_id,
             type: 'aggr',
             parent: resAggr.parent_id,
           });
@@ -219,7 +226,7 @@ export const DefectComponent = () => {
         <Button
           title="Без отбраковки"
           color={error}
-          onPress={() => defectedAggr({aggregate: null}, {parent_id: null})}
+          onPress={() => defectedAggr({ aggregate: null }, { parent_id: null })}
         />
         <MyText style={styles.infoText}>
           Разагрегировать и отбракововать только код агрегата?
@@ -228,7 +235,7 @@ export const DefectComponent = () => {
           title="Отбраковать агрегат"
           color={error}
           onPress={() =>
-            defectedAggr({aggregate: null}, {parent_id: null}, true)
+            defectedAggr({ aggregate: null }, { parent_id: null }, true)
           }
         />
         <MyText style={styles.infoText}>
@@ -239,8 +246,8 @@ export const DefectComponent = () => {
           color={error}
           onPress={() =>
             defectedAggr(
-              {aggregate: null, status: 50},
-              {parent_id: null, status: 50},
+              { aggregate: null, status: 50 },
+              { parent_id: null, status: 50 },
               true,
             )
           }

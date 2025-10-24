@@ -1,23 +1,23 @@
 import axios from 'axios';
 import state from '../state/state';
 import state_aggregation from '../state/state_aggregation';
-import {req, reqAggr} from './api.config';
+import { req, reqAggr } from './api.config';
 import async_state from '../state/async_state';
-import {error, tasksGreen} from '../../../style/var_style';
+import { error, tasksGreen } from '../../../style/var_style';
 import state_debug from '../state/state_debug';
 import checkDm from '../../agregation/check.dm';
-import {createHash} from 'react-native-quick-crypto';
+import { createHash } from 'react-native-quick-crypto';
 import state_scan_code from '../state/state_scan_code';
 import auto_test_settings from '../state/auto_test_settings';
 import auto_test_state from '../state/auto_test_state';
 
 class apiRequest {
   testServer = async () => {
-    const res = await req('dmc_db_version', {timeout: 2000});
+    const res = await req('dmc_db_version', { timeout: 2000 });
     return res.data.success;
   };
   testServerPing = async () => {
-    const res = await req('dmc_db_version', {timeout: 1000});
+    const res = await req('dmc_db_version', { timeout: 1000 });
     return res.data.success;
   };
 
@@ -189,7 +189,19 @@ class apiRequest {
       ];
     }
   };
-  patchDM = async (dm_id, obj, event, task) => {
+  patchDM = async (_dm_id, obj, event, task) => {
+    let dm_id = _dm_id;
+    if (
+      (dm_id.length === 20 && obj.aggregate) ||
+      (dm_id.length === 18 && obj.aggregate)
+    ) {
+      const checkSSCCDM = this.getAggregationID(dm_id);
+      if (checkSSCCDM.status === 200) {
+        dm_id = checkSSCCDM.unit_id;
+      } else {
+        console.error('patchDM, проверка checkSSCCDM', checkSSCCDM);
+      }
+    }
     const startTime = new Date();
     try {
       const res = await req.patch(
@@ -459,32 +471,33 @@ class apiRequest {
         await state_debug.addRowDebugTime(
           `${method}-запрос ${url}=00${
             state.size_response
-          }&number=0&parent_id=${encodeURIComponent(agrid)}`,
+          }&number=0&parent_id=${encodeURIComponent(id)}`,
           startTime,
           300,
         );
         state_aggregation.setParameters('aggr_00', resAggr.data.data.unit_id);
-        return resAggr.data['data'];
+        return resAggr.data.data;
       }
-    }
-    if (/^\d{20}$/.test(id)) {
+    } else if (/^\d{20}$/.test(id)) {
+      console.log('mutationSSCCCode 20 1');
       const startTime = new Date();
       const resAggr = await req(
         `${url}=${encodeURIComponent(id.replace(/^00/, ''))}`,
       );
+
       if (resAggr) {
         await state_debug.addRowDebugTime(
           `${method}-запрос ${url}=${
             state.size_response
-          }&number=0&parent_id=${encodeURIComponent(agrid)}`,
+          }&number=0&parent_id=${encodeURIComponent(id)}`,
           startTime,
           300,
         );
         state_aggregation.setParameters('aggr_00', resAggr.data.data.unit_id);
-        return resAggr.data['data'];
+
+        return resAggr.data.data;
       }
-    }
-    return undefined;
+    } else return undefined;
   };
 
   // новая
@@ -649,14 +662,14 @@ class apiRequest {
     const startTime = new Date();
     try {
       const resID = await this.getAggregationID(id);
-      if (resID) {
+      if (resID.status === 200) {
         const res = await req.patch(
           `aggregate/unit_id?unit_id=${encodeURIComponent(resID.unit_id)}`,
           obj,
         );
         if (res) {
           await state_debug.addRowDebugTime(
-            `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
+            `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(resID.unit_id)}`,
             startTime,
             300,
           );
@@ -956,7 +969,7 @@ class apiRequest {
     if (auto_test_state.auto_test) {
       auto_test_state.autoTestTasksArrayUpdater(
         'dataAggrDM',
-        {dm: aggr},
+        { dm: aggr },
         auto_test_state.indx + 1,
       );
     }
@@ -964,7 +977,7 @@ class apiRequest {
     const startTime = new Date();
     if (checkAggrIDinBD) {
       try {
-        await this.patchAggregate(aggr, {
+        await this.upDateAggregationID(aggr, {
           status: 30,
           number_in_task:
             parent === 1 && state_aggregation.type_aggretion === 'serialization'
@@ -1085,29 +1098,29 @@ class apiRequest {
   //   }
   // };
 
-  patchAggregate = async (aggr_dm, data) => {
-    const startTime = new Date();
-    try {
-      console.log('patchAggregate debug', data);
-      const res = await req.patch(
-        `aggregate/unit_id?unit_id=${encodeURIComponent(
-          aggr_dm.replace(/(93.*)|(91.*)|(92.*)/g, ''),
-        )}`,
-        data,
-      );
-      if (res) {
-        await state_debug.addRowDebugTime(
-          `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(
-            aggr_dm.replace(/(93.*)|(91.*)|(92.*)/g, ''),
-          )}`,
-          startTime,
-          300,
-        );
-      }
-    } catch (e) {
-      console.error('patchAggregate', e);
-    }
-  };
+  // patchAggregate = async (aggr_dm, data) => {
+  //   const startTime = new Date();
+  //   try {
+  //     console.log('patchAggregate debug', data);
+  //     const res = await req.patch(
+  //       `aggregate/unit_id?unit_id=${encodeURIComponent(
+  //         aggr_dm.replace(/(93.*)|(91.*)|(92.*)/g, ''),
+  //       )}`,
+  //       data,
+  //     );
+  //     if (res) {
+  //       await state_debug.addRowDebugTime(
+  //         `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(
+  //           aggr_dm.replace(/(93.*)|(91.*)|(92.*)/g, ''),
+  //         )}`,
+  //         startTime,
+  //         300,
+  //       );
+  //     }
+  //   } catch (e) {
+  //     console.error('patchAggregate', e);
+  //   }
+  // };
 
   buildAggregate = async (aggregat, parent) => {
     const reqFunc = async content_dm => {
@@ -1127,7 +1140,7 @@ class apiRequest {
           startTime,
           300,
         );
-        await this.patchAggregate(aggregat, {status: 30});
+        await this.upDateAggregationID(aggregat, { status: 30 });
         if (parent === 1) {
           state_aggregation.clearGroupAggregationParent();
         }

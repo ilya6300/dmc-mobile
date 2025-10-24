@@ -1,34 +1,34 @@
-import {View, Text, StyleSheet, Button, TouchableOpacity} from 'react-native';
-import React, {useLayoutEffect, useState} from 'react';
-import {ListChecAgrDm} from './ListChecAgrDm';
+import { View, Text, StyleSheet, Button, TouchableOpacity } from 'react-native';
+import React, { useLayoutEffect, useState } from 'react';
+import { ListChecAgrDm } from './ListChecAgrDm';
 import state from '../service/state/state';
 import QRScan from '../scanning/QRScan';
-import {error, mastBlue, tasksGreen} from '../../style/var_style';
-import {GrayInfo} from '../UI/GrayInfo';
+import { error, mastBlue, tasksGreen } from '../../style/var_style';
+import { GrayInfo } from '../UI/GrayInfo';
 // import {
 //   hideNavigationBar,
 //   showNavigationBar,
 // } from 'react-native-navigation-bar-color';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
-import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import audio_state from '../service/state/audio_state';
-import {MyText} from '../UI/MyText';
-import {observer} from 'mobx-react-lite';
+import { MyText } from '../UI/MyText';
+import { observer } from 'mobx-react-lite';
 import state_aggregation from '../service/state/state_aggregation';
-import {ProgressBarSeccess} from '../UI/ProgressBarSeccess';
-import {ModalPrinting} from './ModalPrinting';
-import {BackHandlerComponent} from '../UI/BackHandlerComponent';
+import { ProgressBarSeccess } from '../UI/ProgressBarSeccess';
+import { ModalPrinting } from './ModalPrinting';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 import checkDm from './check.dm';
-import {ModeAggregatePrinter} from './ModeAggregatePrinter';
+import { ModeAggregatePrinter } from './ModeAggregatePrinter';
 import PublicCss from '../../style/PublicCss';
 import IgnoreTasks from './IgnoreTasks';
 import IgnorTasksModal from './IgnorTasksModal';
-import {NoCompectCheck} from './NoCompectCheck';
+import { NoCompectCheck } from './NoCompectCheck';
 import Modal6080on from '../UI/Modal6080on';
 import state_scan_code from '../service/state/state_scan_code';
 
-export const Agregation = observer(({ setAgregationNew}) => {
+export const Agregation = observer(({ setAgregationNew }) => {
   const [collectionIsFinished, setCollectionIsFinished] = useState(false);
   const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
   const [finishedProgreeFlag, setFinishedProgreeFlag] = useState(false);
@@ -67,7 +67,7 @@ export const Agregation = observer(({ setAgregationNew}) => {
   };
   const addOk = (dm_id, tail) => {
     scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-    state_aggregation.addDMGroup({dm: dm_id, check: true, new: true}, tail);
+    state_aggregation.addDMGroup({ dm: dm_id, check: true, new: true }, tail);
     state.setScanAllowed(true);
     if (
       state_aggregation.aggregation_counter ===
@@ -188,6 +188,11 @@ export const Agregation = observer(({ setAgregationNew}) => {
     state_aggregation.setParameters('modal_printer_flag', false);
   };
 
+  const compileAgregateBtn = () => {
+    console.log('Нажата кнопка сбора агрегата');
+    finished();
+  };
+
   const finished = () => {
     setDiscrepancyFinished(true);
   };
@@ -284,7 +289,8 @@ export const Agregation = observer(({ setAgregationNew}) => {
 
         <ProgressBarSeccess
           counter={state_aggregation.aggregation_counter}
-          size={state_aggregation.aggregationCollection.size}>
+          size={state_aggregation.aggregationCollection.size}
+        >
           <MyText style={styles.agregateText}>
             Собрано {state_aggregation.aggregation_counter} / из{' '}
             {state_aggregation.aggregationCollection.size}
@@ -301,7 +307,7 @@ export const Agregation = observer(({ setAgregationNew}) => {
           из {aggregateUnit / state_aggregation.aggregationCollection.size}
         </MyText>
 
-        <MyText style={{color: clsMsg}}>{message}</MyText>
+        <MyText style={{ color: clsMsg }}>{message}</MyText>
         <ListChecAgrDm height={state.hDisplay * 0.55} />
       </View>
     );
@@ -320,7 +326,11 @@ export const Agregation = observer(({ setAgregationNew}) => {
         )}
         {!state_aggregation.modal_printer_flag ? (
           <View style={styles.buttonContainerSerialization}>
-            <Button color={tasksGreen} title="Собрать" onPress={finished} />
+            <Button
+              color={tasksGreen}
+              title="Собрать"
+              onPress={compileAgregateBtn}
+            />
             {!state_aggregation.aggregationCollection.inWork ? (
               <Button
                 color={tasksGreen}
@@ -339,9 +349,10 @@ export const Agregation = observer(({ setAgregationNew}) => {
           <TouchableOpacity
             style={[
               styles.btnTimeoutExit,
-              {backgroundColor: couting === 0 ? mastBlue : '#00000085'},
+              { backgroundColor: couting === 0 ? mastBlue : '#00000085' },
             ]}
-            onPress={couting === 0 ? closedModalControl : null}>
+            onPress={couting === 0 ? closedModalControl : null}
+          >
             <Text style={styles.btnTimeoutExittext}>ОТМЕНА </Text>
             {couting !== 0 ? (
               <Text style={styles.btnTimeoutExittext}> {couting} </Text>
@@ -357,7 +368,7 @@ export const Agregation = observer(({ setAgregationNew}) => {
                 <AgregateInfo />
               </QRScan>
             ) : (
-              <View style={{height: '85%'}}>
+              <View style={{ height: '85%' }}>
                 <BroadcastReceiverScaner scanFunc={checkNewDM} />
 
                 <AgregateInfo />

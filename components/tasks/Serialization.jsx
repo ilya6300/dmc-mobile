@@ -346,6 +346,11 @@ export const Serialization = observer(
 
     const [queryNoComplete, setQueryNoComplete] = useState(false);
 
+    const compileAgregateBtn = () => {
+      console.log('Нажата кнопка сбора агрегата');
+      completeAggrigate();
+    };
+
     const completeAggrigate = async () => {
       if (state_aggregation.aggregationCollection.group.length === 0) {
         return state.visibleMessageServer(
@@ -598,7 +603,7 @@ export const Serialization = observer(
                   <Button
                     color={tasksGreen}
                     title="Собрать"
-                    onPress={completeAggrigate}
+                    onPress={compileAgregateBtn}
                   />
                 </View>
               ) : (

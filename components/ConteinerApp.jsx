@@ -109,6 +109,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     height: 60,
+    marginTop: 10
   },
   title: {
     fontSize: 25,
