@@ -1,20 +1,20 @@
-import {View, Text, Button, ScrollView, StyleSheet} from 'react-native';
-import React, {useLayoutEffect, useState} from 'react';
+import { View, Text, Button, ScrollView, StyleSheet } from 'react-native';
+import React, { useLayoutEffect, useState } from 'react';
 import PublicCss from '../../style/PublicCss';
-import {MyText} from '../UI/MyText';
+import { MyText } from '../UI/MyText';
 import state_1c from '../service/state/state_1c';
-import {error, tasksGreen} from '../../style/var_style';
-import {observer} from 'mobx-react-lite';
-import {ListCardDocument} from './ListCardDocument';
-import {BackHandlerComponent} from '../UI/BackHandlerComponent';
+import { error, tasksGreen } from '../../style/var_style';
+import { observer } from 'mobx-react-lite';
+import { ListCardDocument } from './ListCardDocument';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 import async_state from '../service/state/async_state';
 import QRScan from '../scanning/QRScan';
-import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import apiRequest1c from '../service/api/api.request.1c';
 import state from '../service/state/state';
 // import {hideNavigationBar} from 'react-native-navigation-bar-color';
 
-export const Document1C = observer(({setHeaderVisible}) => {
+export const Document1C = observer(() => {
   const updateStatusDocument = async status => {
     await apiRequest1c.postDocument1C({
       doc_uid_doc: state_1c.document_1c.doc_uid,
@@ -28,7 +28,7 @@ export const Document1C = observer(({setHeaderVisible}) => {
   const [deleteData, setDeleteData] = useState([]);
 
   useLayoutEffect(() => {
-    setHeaderVisible(false);
+    // setHeaderVisible(false);
     updateStatusDocument(30);
   }, []);
   const closedDocument1C = () => {
@@ -57,14 +57,15 @@ export const Document1C = observer(({setHeaderVisible}) => {
     return (
       <>
         <MyText>{state_1c.document_1c.doc_name}</MyText>
+        <MyText>Склад: {state_1c.document_1c.doc_storage}</MyText>
         <ScrollView style={styles.scrollContainerComment}>
-          <MyText>Комментарий: {state_1c.document_1c_comment} </MyText>
+          <MyText>Комментарий: {state_1c.document_1c_comment}</MyText>
           <View style={styles.MyPadding}></View>
         </ScrollView>
 
         {!visibleModalDelete ? (
           <>
-            <Text style={{color: clsMsg}}>{state.scan_message}</Text>
+            <Text style={{ color: clsMsg }}>{state.scan_message}</Text>
             <ListCardDocument />
           </>
         ) : (
@@ -136,10 +137,11 @@ const styles = StyleSheet.create({
     maxHeight: 80,
     borderWidth: state_1c.document_1c_comment.length > 130 ? 1 : 0,
     borderColor: tasksGreen,
+    borderStyle: 'solid',
     borderRadius: 8,
     paddingTop: 3,
-    paddingLeft: 5,
-    paddingRight: 5,
+    paddingLeft: state_1c.document_1c_comment.length > 130 ? 5 : 0,
+    paddingRight: state_1c.document_1c_comment.length > 130 ? 5 : 0,
   },
   MyPadding: {
     height: 12,

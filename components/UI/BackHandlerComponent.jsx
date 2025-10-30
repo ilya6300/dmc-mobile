@@ -1,6 +1,6 @@
 import {View, Text, BackHandler, StyleSheet} from 'react-native';
 import React, {useEffect, useState} from 'react';
-import { hideNavigationBar } from 'react-native-navigation-bar-color';
+// import { hideNavigationBar } from 'react-native-navigation-bar-color';
 
 export const BackHandlerComponent = () => {
   const [visibleMessage, setVisibleMessage] = useState(false);
@@ -9,7 +9,7 @@ export const BackHandlerComponent = () => {
       setVisibleMessage(true);
       return true;
     };
-    hideNavigationBar();
+    // hideNavigationBar();
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
       backAction,

@@ -1461,7 +1461,7 @@ class apiRequest {
         if (res.data.data.licence_key) {
           console.log('Лицензия найдена');
         } else {
-          // state.setParameters('licensing', false);
+          state.setParameters('licensing', false);
           console.log('Отсутствцет лицензия!');
         }
       }

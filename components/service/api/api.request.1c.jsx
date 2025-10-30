@@ -1,7 +1,7 @@
 import audio_state from '../state/audio_state';
 import state from '../state/state';
 import state_1c from '../state/state_1c';
-import {req1C} from './api.config1C';
+import { req1C } from './api.config1C';
 
 class apiRequest1c {
   getAllDocunets = async () => {
@@ -12,8 +12,8 @@ class apiRequest1c {
       )}&doc_enddate=${state_1c.transformDate(state_1c.dateEnd)}`,
     );
     if (res) {
-      state_1c.setParameters('documents_1c', res.data);
-      // console.log('documents_1c', res.data);
+      state_1c.setParameters('documents_1c', res.data.docs);
+      console.log('documents_1c', res.data.docs);
     }
   };
 
@@ -21,8 +21,8 @@ class apiRequest1c {
     try {
       state.setParameters('scan_message', '');
       const res = await req1C(`DMC_Document?doc_uid_doc=${uuid}`);
-      // console.log('getDocumentUUID', res.status);
       if (res.status === 200) {
+        console.log('document_1c', res);
         state_1c.setParameters('document_1c', res.data);
       }
     } catch (e) {
@@ -66,7 +66,7 @@ class apiRequest1c {
     }
   };
 
-  deleteDM1CID = async (dm) => {
+  deleteDM1CID = async dm => {
     const res = await req1C.delete(
       `DMC_Mark?doc_uid=${state_1c.documents_1c.doc_uid}&dm=${dm}`,
     );
