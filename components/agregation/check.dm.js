@@ -1,4 +1,4 @@
-import {error, tasksGreen} from '../../style/var_style';
+import { error, tasksGreen } from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
 import state from '../service/state/state';
@@ -147,7 +147,11 @@ class checkDM {
   };
 
   checkPreaggr = dm => {
-    if (/PREAGGR_/.test(dm.unit_id) || /PREAGGR_/.test(dm.parent_id) || /PREAGGR_/.test(dm.aggregate)) {
+    if (
+      /PREAGGR_/.test(dm.unit_id) ||
+      /PREAGGR_/.test(dm.parent_id) ||
+      /PREAGGR_/.test(dm.aggregate)
+    ) {
       console.log('PREAGGR_ true');
       return true;
     } else {

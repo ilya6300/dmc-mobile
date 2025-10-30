@@ -101,7 +101,15 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     state.setStatusBar(true);
   };
 
-  const updateParent = async (dm_id, value) => {
+  const updateParent = async (dm_id, _value) => {
+    let value = _value;
+    if (value?.length === 20 || value?.length === 18) {
+      const res = await apiRequest.getAggregationID(value);
+      if (res) {
+        value = res.unit_id;
+      }
+    }
+
     if (state_aggregation.aggregationCollection.level === 0) {
       apiRequest.patchDM(
         dm_id,

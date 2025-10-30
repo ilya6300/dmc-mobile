@@ -464,7 +464,7 @@ export const Serialization = observer(
       //     'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего агрегата. Если КМ не распечатан или потерян, распечатайте повторно',
       //   );
       // }
-      if (print) {
+      if (print.status === 200) {
         nextAggregationFunc(lvl);
         state_aggregation.setModalPrinterFlag(false);
       }

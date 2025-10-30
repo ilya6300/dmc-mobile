@@ -213,7 +213,7 @@ const QRScan = observer(props => {
 
 const styles = StyleSheet.create({
   cam: {
-    width: '100%',
+    width: '110%',
     position: 'absolute',
     height: '100%',
     alignItems: 'center',

@@ -1,21 +1,21 @@
-import {View, Text, StyleSheet} from 'react-native';
-import React, {useEffect, useState} from 'react';
-import {GrayInfo} from '../UI/GrayInfo';
+import { View, Text, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { GrayInfo } from '../UI/GrayInfo';
 import QRScan from '../scanning/QRScan';
-import {Agregation} from './Agregation';
+import { Agregation } from './Agregation';
 import state from '../service/state/state';
-import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import async_state from '../service/state/async_state';
-import {observer} from 'mobx-react-lite';
+import { observer } from 'mobx-react-lite';
 import state_aggregation from '../service/state/state_aggregation';
-import {AggregationPatch} from './AggregationPatch';
-import {AggregationCheck} from './AggregationCheck';
+import { AggregationPatch } from './AggregationPatch';
+import { AggregationCheck } from './AggregationCheck';
 import apiRequest from '../service/api/api.request';
-import {AgregationSpeed} from './AgregationSpeed';
+import { AgregationSpeed } from './AgregationSpeed';
 import Modal6080on from '../UI/Modal6080on';
 import checkDm from './check.dm';
 
-export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
+export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
   const [agregationNew, setAgregationNew] = useState(false);
   const [agregationPatch, setAgregationPatch] = useState(false);
   const [agregationCheck, setAgregationCheck] = useState(false);
@@ -43,7 +43,7 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
         dm_id.dm,
         dm_id.tail,
       );
-
+      console.log('resssss', res);
       if (state.server_status !== 200) {
         return;
       }
@@ -60,7 +60,15 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
         return state.setScanAllowed(false);
       } else if (state_aggregation.type_aggretion === 'new') {
         const res = await checkDm.checkAggregation(dm_id.dm, false);
-        if (state_aggregation.structure_list_aggregation.length === 0) {
+        // console.log(
+        //   'resresresres',
+        //   res,
+        //   state_aggregation.structure_list_aggregation.length,
+        // );
+        if (
+          state_aggregation.structure_list_aggregation.length - 1 ===
+          res._dm.level
+        ) {
           return state.visibleMessageServer(
             true,
             'Это последний уровень агрегации, последующая сборка невозможна.',
@@ -186,7 +194,7 @@ export const AgregationStart = observer(({setHeaderVisible, setLocation}) => {
                 состав (Отбраковать, изьять, добавить)."
               />
             ) : state_aggregation.type_aggretion === 'speed' ? (
-              <View style={{gap: 20}}>
+              <View style={{ gap: 20 }}>
                 <GrayInfo
                   text="Отсканируйте код агрегата, чтобы изменить уже существующий
                   состав (Отбраковать, изьять, добавить)."

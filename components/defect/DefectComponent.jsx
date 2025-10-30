@@ -10,6 +10,7 @@ import { MyText } from '../UI/MyText';
 import state_debug from '../service/state/state_debug';
 import state from '../service/state/state';
 import state_aggregation from '../service/state/state_aggregation';
+import PublicCss from '../../style/PublicCss';
 
 export const DefectComponent = () => {
   const [dmDefected, setDmDefected] = useState(false);
@@ -88,11 +89,26 @@ export const DefectComponent = () => {
         listDM.forEach(async dm => {
           console.log(dm.unit_id, obj_aggr);
 
-          await apiRequest.upDateAggregationID(dm.unit_id, obj_aggr);
+          const res = await apiRequest.upDateAggregationID(
+            dm.unit_id,
+            obj_aggr,
+          );
+          if (res) {
+            const resDM = await apiRequest.getAggregateList(dm.unit_id);
+
+            if (resDM) {
+              const listDM = resDM.map(d => d.dm);
+              console.log('resDMresDM', resDM, dm.unit_id, listDM);
+              await apiRequest.patchListDM({
+                aggregate: "",
+                list_code: listDM,
+              });
+            }
+          }
         });
       }
       if (boolean) {
-        await apiRequest.upDateAggregationID(
+        const res = await apiRequest.upDateAggregationID(
           dmValue.dm,
           {
             status: 50,
@@ -100,6 +116,7 @@ export const DefectComponent = () => {
           },
           'defect',
         );
+
         await state_debug.addRowDebugAction(
           `Отбраковка ${encodeURIComponent(dmValue.dm)}.`,
           ``,
@@ -153,7 +170,7 @@ export const DefectComponent = () => {
 
   const QueryThisOrParrent = () => {
     return (
-      <View style={styles.defectContainer}>
+      <View style={styles.infoContainer}>
         <MyText style={styles.infoText}>
           Вы хотите разогрегировать/отбраковать текущий код -{' '}
           <Text style={styles.textDMValue}>{dmValue.dm}</Text> или его агрегат{' '}
@@ -172,10 +189,16 @@ export const DefectComponent = () => {
     console.log(dm_id);
     try {
       let res = await apiRequest.dmInfo(dm_id.dm);
+      console.log('scanDefected 1');
+
       if (JSON.stringify(res) !== '{}' && res !== undefined) {
+        console.log('scanDefected 2');
+
         if (res.status === 50) {
           return state.visibleMessageServer(true, 'Уже отбракован');
         }
+        console.log('scanDefected 3');
+
         setDmFull(res);
         setDmValue({
           ...dmValue,
@@ -184,13 +207,19 @@ export const DefectComponent = () => {
           parent: res.aggregate,
         });
         if (res.aggregate === null) {
+          console.log('scanDefected 4');
           setDmDefected(true);
         } else {
+          console.log('scanDefected 5');
           setQuery(true);
         }
       } else {
+        console.log('scanDefected 6');
+
         resAggr = await apiRequest.getAggregationID(dm_id.dm);
         if (resAggr) {
+          console.log('scanDefected 7');
+
           if (resAggr.status === 50) {
             return state.visibleMessageServer(true, 'Уже отбракован');
           }
@@ -217,7 +246,7 @@ export const DefectComponent = () => {
 
   const DefectedAggrComponent = () => {
     return (
-      <View style={styles.defectContainer}>
+      <View style={styles.infoContainer}>
         <MyText style={styles.infoText}>
           Что вы хотите сделать с агрегатом?
         </MyText>
@@ -264,7 +293,7 @@ export const DefectComponent = () => {
 
   const DefectedDMCompoent = () => {
     return (
-      <View style={styles.defectContainer}>
+      <View style={styles.infoContainer}>
         <MyText style={styles.infoText}>Пометить как брак?</MyText>
         <Text style={styles.textDMValue}>{dmValue.dm}</Text>
         <View style={styles.buttonContainerSerialization}>
@@ -301,15 +330,17 @@ export const DefectComponent = () => {
   };
 
   return (
-    <View style={styles.containerDefected}>
+    <View style={styles.infoContainer}>
       {async_state.scan_camera ? (
         <QRScan scanFunc={scanDefected}>
           <InfoComponent />
         </QRScan>
       ) : (
-        <BroadcastReceiverScaner scanFunc={scanDefected} />
+        <View>
+          <BroadcastReceiverScaner scanFunc={scanDefected} />
+          <InfoComponent />
+        </View>
       )}
-      <InfoComponent />
     </View>
   );
 };
@@ -324,8 +355,10 @@ const styles = StyleSheet.create({
   },
   infoContainer: {
     color: 'white',
-    backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
-    flex: 1,
+    // backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
+    // flex: 1,
+    width: '100%',
+    height: '100%',
     gap: 10,
     justifyContent: 'center',
   },

@@ -304,7 +304,9 @@ class stateVariable {
       if (this.checkLifeVariable('sscc')) {
         this.checkVariable(
           'sscc',
-          state_aggregation.aggregationCollection.aggr_dm,
+          /\d{20}/.test(state_aggregation.aggregationCollection.aggr_dm)
+            ? state_aggregation.aggregationCollection.aggr_dm.replace(/^00/, '')
+            : state_aggregation.aggregationCollection.aggr_dm,
         );
       }
       // pack_name

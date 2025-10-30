@@ -1,10 +1,10 @@
-import {makeAutoObservable} from 'mobx';
+import { makeAutoObservable } from 'mobx';
 import apiRequest from '../api/api.request';
 import state from './state';
 import async_state from './async_state';
 import state_variable from './state_variable';
 import state_debug from './state_debug';
-import {error, tasksGreen} from '../../../style/var_style';
+import { error, tasksGreen } from '../../../style/var_style';
 import checkDm from '../../agregation/check.dm';
 import state_sets from './state_sets';
 import state_funcional from './state_funcional';
@@ -190,7 +190,7 @@ class stateAggregation {
       this.aggregation_counter_parent = this.aggregation_counter_parent + 1;
       this.aggregationCollection.groupParent = [
         ...this.aggregationCollection.groupParent,
-        {dm: dm.replace(/(93.*)|(91.*)|(92.*)/g, '')},
+        { dm: dm.replace(/(93.*)|(91.*)|(92.*)/g, '') },
       ];
       return true;
     } catch (e) {
@@ -247,6 +247,7 @@ class stateAggregation {
           `?size=1&number=0&tasks=${encodeURIComponent(taskID)}`,
         ),
       ]);
+      console.log('++++', resTask, resSize);
       if (resTask) {
         // Обновляем состояние задачи
         this.tasks = resTask;
@@ -257,7 +258,7 @@ class stateAggregation {
         }
         this.aggregationCollection.status = this.tasks.status;
         // Обновляем aggregationCollection
-        const {product, line, dimensions} = resTask;
+        const { product, line, dimensions } = resTask;
         this.aggregationCollection = {
           ...this.aggregationCollection,
           gtin: product.gtin,
@@ -277,7 +278,6 @@ class stateAggregation {
           additional_text: product.additional_text,
           ean13barcode: product.barcode || product.gtin.replace(/^0/, ''),
           dimensions,
-
           beer_volume_ml: product.beer_volume_ml,
           complete_size_aggregat:
             resTask.aggregates[this.aggregationCollection.level]?.verified || 0,
@@ -298,6 +298,7 @@ class stateAggregation {
           );
           return null;
         }
+
         // Обновляем pack_name и size
         this.aggregationCollection.pack_name = currentDimension.name;
         this.aggregationCollection.size = currentDimension.size;
@@ -411,7 +412,7 @@ class stateAggregation {
       } else {
         if (this.type_aggretion !== 'serialization') {
           const dm = resLevel.dm !== undefined ? resLevel.dm : resLevel.unit_id;
-          this.addDMGroup({dm, check: true}, info);
+          this.addDMGroup({ dm, check: true }, info);
           this.auto_flag_aggregation = true;
         }
       }
@@ -452,6 +453,7 @@ class stateAggregation {
       const templateDimensionsID = this.structure_list_aggregation.find(
         d => Number(d.level) === Number(lvl),
       );
+
       if (
         templateDimensionsID.template.template ||
         templateDimensionsID.template.template !== ''
@@ -481,10 +483,26 @@ class stateAggregation {
           printer.printers[0],
           lang_printer,
         );
+        console.log(
+          'stringCodeTemplate',
+          stringCodeTemplate,
+          Number(regID),
+          printer.printers[0],
+          lang_printer,
+        );
         template = stringCodeTemplate;
       } else {
         template = resTemplate;
       }
+      console.log(
+        'getTemplate',
+        lang_printer,
+        printer,
+        lvl,
+        line,
+        templateDimensionsID,
+        template,
+      );
       return template;
     } catch (e) {
       console.error('getTemplate', e);
@@ -517,7 +535,7 @@ class stateAggregation {
         if (!reprinting && !async_state.printer_free) {
           printer = lineID;
         } else {
-          printer = {printers: [JSON.parse(async_state.printer_reprinting)]};
+          printer = { printers: [JSON.parse(async_state.printer_reprinting)] };
         }
         if (printer === undefined) {
           state_debug.addRowDebugAction(

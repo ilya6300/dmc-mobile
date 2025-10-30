@@ -158,7 +158,9 @@ class apiRequest {
   getTask = async task => {
     const startTime = new Date(); // Записываем время начала выполнения функции
     try {
+      console.log('------ 1', task);
       const res = await req(`tasks/unified_query?tasks=${task}`);
+      console.log('------ 2', res);
       if (res) {
         await state_debug.addRowDebugTime(
           `get-запрос tasks/unified_query?tasks=${task}`,
@@ -461,7 +463,7 @@ class apiRequest {
     }
   };
 
-  cache = new Map();
+  // cache = new Map();
 
   mutationSSCCCode = async (id, url, method) => {
     if (/^\d{18}$/.test(id)) {
@@ -621,13 +623,15 @@ class apiRequest {
       const resAggr = await req(
         `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
       );
-      if (resAggr !== undefined) {
+
+      if (resAggr.status === 200) {
         await state_debug.addRowDebugTime(
           `get-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
           startTime,
           300,
         );
-        return resAggr.data['data'];
+        console.log('resAggr', resAggr);
+        return resAggr.data.data;
       } else {
         await state_debug.addRowDebugTime(
           `get-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
@@ -653,23 +657,40 @@ class apiRequest {
       }
 
       console.error('getAggregationID error 3', e);
-    } finally {
-      this.cache.delete(id);
     }
+    // finally {
+    // if (state_aggregation.type_aggretion === 'patch') {
+    // // return true;
+    // }
+
+    // this.cache.delete(id);
+    // }
   };
 
-  upDateAggregationID = async (id, obj, name) => {
+  upDateAggregationID = async (id, _obj, name) => {
+    console.log('upDateAggregationID 1');
     const startTime = new Date();
     try {
+      let obj = _obj;
       const resID = await this.getAggregationID(id);
-      if (resID.status === 200) {
+      if (/\d{20}/.test(obj.parent_id) || /\d{18}/.test(obj.parent_id)) {
+        const parentID = await this.getAggregationID(obj.parent_id);
+        if (parentID) {
+          obj.parent_id = parentID.unit_id;
+        }
+      }
+      console.log('resID 1', resID, obj);
+      if (resID) {
         const res = await req.patch(
           `aggregate/unit_id?unit_id=${encodeURIComponent(resID.unit_id)}`,
           obj,
         );
         if (res) {
+          console.log('resID 2', res);
           await state_debug.addRowDebugTime(
-            `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(resID.unit_id)}`,
+            `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(
+              resID.unit_id,
+            )}`,
             startTime,
             300,
           );
@@ -715,6 +736,8 @@ class apiRequest {
         `Ошибка приложения - ${e}`,
         JSON.stringify(error),
       );
+    } finally {
+      return true;
     }
   };
 
@@ -725,8 +748,10 @@ class apiRequest {
     state_aggregation.setParameters('request_is_resolved', false);
     try {
       const res = await this.getAggregationID(agrid);
+      console.log('res ++++', res);
       if (res === undefined) {
         const freeDM = await this.dmInfo(agrid);
+
         if (JSON.stringify(freeDM) === '{}') {
           return null;
         } else {
@@ -738,9 +763,11 @@ class apiRequest {
 
             return null;
           }
+
           if (
             state_aggregation.type_aggretion === 'new' &&
             freeDM.aggregate !== null &&
+            freeDM.aggregate !== '' &&
             !checkDm.checkPreaggr(freeDM)
           ) {
             state.visibleMessageServer(
@@ -1333,41 +1360,55 @@ class apiRequest {
   };
 
   getHandOverClientID = async () => {
-    // try {
-    //   const res = await req(`clients/${state.device_id}`);
-    //   if (!res) {
-    //     this.postHandOverClientID();
-    //   } else {
-    //     this.patchHandOverClientID();
-    //   }
-    // } catch (e) {
-    //   console.error('getHandOverClientID err', e);
-    // } finally {
-    //   this.checkLicensing();
-    // }
+    try {
+      const res = await req(`clients/${state.device_id}`);
+      console.log('getHandOverClientID', res);
+      if (res) {
+        console.log('есть данные');
+        this.patchHandOverClientID();
+      }
+    } catch (e) {
+      if (e.status === 404) {
+        console.log('нет данных', e.status);
+        this.postHandOverClientID();
+      }
+
+      console.error('getHandOverClientID err', e);
+    }
   };
 
   postHandOverClientID = async () => {
     try {
       const date = new Date();
+      date.setHours(date.getHours() + 3);
       const getSHA256 = str => {
         return createHash('sha256').update(str).digest('hex');
       };
+      // console.log({
+      //   name: 'DMC Mobile',
+      //   type: 'TSD',
+      //   version: 'DMC Mobile 1.0.4.5.021',
+      //   last_session: date.toJSON().replace(/.{5}$/, ''),
+      //   pc_data: state.device_id,
+      //   pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
+      //   id: state.device_id,
+      // });
       const res = await req.post('clients', {
         name: 'DMC Mobile',
         type: 'TSD',
-        version: 'DMC Mobile 1.0.4.5.001',
+        version: 'DMC Mobile 1.0.4.5.021',
         last_session: date.toJSON().replace(/.{5}$/, ''),
         pc_data: state.device_id,
         pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
         id: state.device_id,
       });
-      if (res) {
-        await state_debug.addRowDebugTime(
-          `post-запрос clients`,
-          startTime,
-          300,
-        );
+      if (res.status === 200) {
+        this.checkLicensing();
+        // await state_debug.addRowDebugTime(
+        //   `post-запрос clients`,
+        //   startTime,
+        //   300,
+        // );
       }
     } catch (e) {
       console.error(e);
@@ -1380,17 +1421,24 @@ class apiRequest {
       const getSHA256 = str => {
         return createHash('sha256').update(str).digest('hex');
       };
-      const res = await req.patch(`clients/${state.device_id}`, {
-        version: 'DMC Mobile 1.0.4.5.001',
-        last_session: date.toJSON().replace(/.{5}$/, ''),
-        pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
-      });
-      if (res) {
-        await state_debug.addRowDebugTime(
-          `patch-запрос clients/${state.device_id}`,
-          startTime,
-          300,
-        );
+      const res = await req.patch(
+        `clients/${encodeURIComponent(state.device_id)}`,
+        {
+          name: 'DMC Mobile',
+          type: 'TSD',
+          version: 'DMC Mobile 1.0.4.5.021',
+          last_session: date.toJSON().replace(/.{5}$/, ''),
+          pc_data: state.device_id,
+          pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
+        },
+      );
+      if (res.status === 200) {
+        this.checkLicensing();
+        // await state_debug.addRowDebugTime(
+        //   `patch-запрос clients/${state.device_id}`,
+        //   startTime,
+        //   300,
+        // );
       }
     } catch (e) {
       console.error(e);
@@ -1399,13 +1447,17 @@ class apiRequest {
 
   checkLicensing = async () => {
     try {
-      const res = await req(`client_licencing/licencing/${state.device_id}`);
-      if (res) {
-        await state_debug.addRowDebugTime(
-          `get-запрос client_licencing/licencing/${state.device_id}`,
-          startTime,
-          300,
-        );
+      const res = await req(
+        `client_licencing/licencing/${encodeURIComponent(state.device_id)}`,
+      );
+      console.log('checkLicensing 1', res);
+      if (res.status === 200) {
+        // await state_debug.addRowDebugTime(
+        //   `get-запрос client_licencing/licencing/${state.device_id}`,
+        //   startTime,
+        //   300,
+        // );
+        console.log('checkLicensing 2', res);
         if (res.data.data.licence_key) {
           console.log('Лицензия найдена');
         } else {

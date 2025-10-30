@@ -1,21 +1,23 @@
-import {Button, StyleSheet, ScrollView, Text} from 'react-native';
+import { Button, StyleSheet, ScrollView, Text } from 'react-native';
 import React from 'react';
-import {MyText} from '../UI/MyText';
+import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
-import {observer} from 'mobx-react-lite';
-import {LoaderBlueRow} from '../UI/LoaderBlueRow';
+import { observer } from 'mobx-react-lite';
+import { LoaderBlueRow } from '../UI/LoaderBlueRow';
+import { AggrResultStructura } from './AggrResultStructura';
 
 export const ResultAggregate = observer(
-  ({setModalInfo, setAggregateFlag, result}) => {
+  ({ setModalInfo, setAggregateFlag, result }) => {
     const closeResultContainer = () => {
       setAggregateFlag(false);
       setModalInfo(false);
     };
     return (
       <ScrollView style={styles.resultContainerScanning}>
-        <MyText style={styles.textMargin}>
+        {/* <MyText style={styles.textMargin}>
           Код агрегата - <Text style={styles.textResult}>{result.code}</Text>
-        </MyText>
+        </MyText> */}
+        <AggrResultStructura result={result} />
         <MyText style={styles.textMargin}>
           GTIN:{' '}
           <Text style={styles.textResult}>
@@ -23,10 +25,7 @@ export const ResultAggregate = observer(
           </Text>
         </MyText>
         <MyText style={styles.textMargin}>
-          Продукция:{' '}
-          <Text style={styles.textResult}>
-            {result.production}
-          </Text>
+          Продукция: <Text style={styles.textResult}>{result.production}</Text>
         </MyText>
         <MyText style={styles.textMargin}>
           Уровень агрегации:{' '}
@@ -34,12 +33,12 @@ export const ResultAggregate = observer(
             {state_aggregation.aggregationCollection.level}
           </Text>
         </MyText>
-        <MyText style={styles.textMargin}>
+        {/* <MyText style={styles.textMargin}>
           Агрегирован:{' '}
           <Text style={styles.textResult}>
             {result.aggregate !== null ? result.aggregate : 'Не в агрегате'}
           </Text>
-        </MyText>
+        </MyText> */}
         <MyText style={styles.textMargin}>
           Упаковка:{' '}
           <Text style={styles.textResult}>
@@ -48,7 +47,7 @@ export const ResultAggregate = observer(
         </MyText>
         <MyText style={styles.textMargin}>
           Статус агрегата:
-          <Text style={[{color: result.status_dm_color}, styles.textResult]}>
+          <Text style={[{ color: result.status_dm_color }, styles.textResult]}>
             {result.status_dm}
           </Text>
         </MyText>

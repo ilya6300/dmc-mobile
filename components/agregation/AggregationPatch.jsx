@@ -1,7 +1,7 @@
-import {View, Text, Button, StyleSheet} from 'react-native';
-import React, {useLayoutEffect, useState} from 'react';
-import {error, mastBlue, tasksGreen} from '../../style/var_style';
-import {MyText} from '../UI/MyText';
+import { View, Text, Button, StyleSheet } from 'react-native';
+import React, { useLayoutEffect, useState } from 'react';
+import { error, mastBlue, tasksGreen } from '../../style/var_style';
+import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import async_state from '../service/state/async_state';
 // import {
@@ -10,22 +10,22 @@ import async_state from '../service/state/async_state';
 // } from 'react-native-navigation-bar-color';
 import apiRequest from '../service/api/api.request';
 import QRScan from '../scanning/QRScan';
-import {BackHandlerComponent} from '../UI/BackHandlerComponent';
-import {ProgressBarSeccess} from '../UI/ProgressBarSeccess';
-import {observer} from 'mobx-react-lite';
-import {ListChecAgrDm} from './ListChecAgrDm';
-import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
+import { ProgressBarSeccess } from '../UI/ProgressBarSeccess';
+import { observer } from 'mobx-react-lite';
+import { ListChecAgrDm } from './ListChecAgrDm';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import audio_state from '../service/state/audio_state';
 // import {ModalLogicVerification} from '../UI/ModalLogicVerification';
 import state from '../service/state/state';
-import {ModeAgregationComponent} from './ModeAgregationComponent';
+import { ModeAgregationComponent } from './ModeAgregationComponent';
 import checkDm from './check.dm';
 import PublicCss from '../../style/PublicCss';
 import Modal6080on from '../UI/Modal6080on';
 import state_scan_code from '../service/state/state_scan_code';
 
 export const AggregationPatch = observer(
-  ({agrCode,  setAgregationPatch, setAgrCode}) => {
+  ({ agrCode, setAgregationPatch, setAgrCode }) => {
     const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
     const [collectionIsFinished, setCollectionIsFinished] = useState(false);
     const [clsMsg, setClsMsg] = useState('');
@@ -94,9 +94,14 @@ export const AggregationPatch = observer(
           JSON.stringify(state_aggregation.aggregationCollection.group),
         );
         state_aggregation.filterNewAggregate();
-        await apiRequest.buildAggregate(
-          state_aggregation.aggregationCollection.aggr_gtin,
-        );
+        let value = state_aggregation.aggregationCollection.aggr_gtin;
+        if (value?.length === 20 || value?.length === 18) {
+          const res = await apiRequest.getAggregationID(value);
+          if (res) {
+            value = res.unit_id;
+          }
+        }
+        await apiRequest.buildAggregate(value);
         state_aggregation.saveCollectionGroup(group);
         await ungroupDm();
         setDiscrepancyFinished(false);
@@ -117,12 +122,12 @@ export const AggregationPatch = observer(
               if (state_aggregation.aggregationCollection.level === 0) {
                 apiRequest.patchDM(
                   a.dm,
-                  {aggregate: null},
+                  { aggregate: null },
                   'drop',
                   state_aggregation.aggregationCollection.task,
                 );
               } else {
-                apiRequest.upDateAggregationID(a.dm, {parent_id: null});
+                apiRequest.upDateAggregationID(a.dm, { parent_id: null });
               }
             }
           } else {
@@ -130,12 +135,12 @@ export const AggregationPatch = observer(
               if (state_aggregation.aggregationCollection.level === 0) {
                 apiRequest.patchDM(
                   a.dm,
-                  {aggregate: null},
+                  { aggregate: null },
                   'drop',
                   state_aggregation.aggregationCollection.task,
                 );
               } else {
-                apiRequest.upDateAggregationID(a.dm, {parent_id: null});
+                apiRequest.upDateAggregationID(a.dm, { parent_id: null });
               }
             }
           }
@@ -159,7 +164,7 @@ export const AggregationPatch = observer(
               if (state_aggregation.aggregationCollection.level === 0) {
                 apiRequest.patchDM(
                   a.dm,
-                  {aggregate: null, status: 50},
+                  { aggregate: null, status: 50 },
                   'defects_v',
                   state_aggregation.aggregationCollection.task,
                 );
@@ -175,7 +180,7 @@ export const AggregationPatch = observer(
               if (state_aggregation.aggregationCollection.level === 0) {
                 apiRequest.patchDM(
                   a.dm,
-                  {aggregate: null, status: 50},
+                  { aggregate: null, status: 50 },
                   'defects_v',
                   state_aggregation.aggregationCollection.task,
                 );
@@ -205,7 +210,8 @@ export const AggregationPatch = observer(
           <BackHandlerComponent />
           <ProgressBarSeccess
             counter={state_aggregation.aggregation_counter}
-            size={state_aggregation.aggregationCollection.size}>
+            size={state_aggregation.aggregationCollection.size}
+          >
             <MyText style={styles.agregateText}>
               Проверено{' '}
               {!async_state.mode_scan_unit
@@ -215,7 +221,7 @@ export const AggregationPatch = observer(
               / из {state_aggregation.aggregationCollection.size}
             </MyText>
           </ProgressBarSeccess>
-          <MyText style={{color: clsMsg}}>{message}</MyText>
+          <MyText style={{ color: clsMsg }}>{message}</MyText>
           <ListChecAgrDm height={state.hDisplay * 0.5} />
         </View>
       );
@@ -276,18 +282,26 @@ export const AggregationPatch = observer(
             return scanError(`КМ ${dm_id.dm} уже отсканирован ранее`);
           }
         } else {
+          // if (
+          //   state_aggregation.aggregationCollection.group.length >=
+          //     state_aggregation.aggregationCollection.size &&
+          //   !async_state.mode_scan_unit
+          // ) {
+          //   return scanError('Текущий агрегат полон, добавить невозможно');
+          // } else
+
           if (
-            state_aggregation.aggregationCollection.group.length >=
-              state_aggregation.aggregationCollection.size &&
-            !async_state.mode_scan_unit
-          ) {
-            return scanError('Текущий агрегат полон, добавить невозможно');
-          } else if (
             state_aggregation.aggregationCollection.group.length -
               calcMinusUnit() >=
-              state_aggregation.aggregationCollection.size &&
-            async_state.mode_scan_unit
+            state_aggregation.aggregationCollection.size
+            // && async_state.mode_scan_unit
           ) {
+            console.log(
+              state_aggregation.aggregationCollection.group.length,
+              calcMinusUnit(),
+              state_aggregation.aggregationCollection.size,
+              state_aggregation.structure_list_aggregation,
+            );
             return scanError('Текущий агрегат полон, добавить невозможно');
           } else {
             await checkNewDM(dm_id);
@@ -302,7 +316,7 @@ export const AggregationPatch = observer(
         setMessage();
         scanSeccess(`КМ ${dm_id.dm} добавлен в агрегат`);
         state_aggregation.addDMGroup(
-          {dm: dm_id.dm, check: true, new: true},
+          { dm: dm_id.dm, check: true, new: true },
           dm_id.tail,
         );
         state.setScanAllowed(true);
@@ -320,7 +334,7 @@ export const AggregationPatch = observer(
     const moda6080Ok = async () => {
       scanSeccess(`КМ ${valueDM} добавлен в агрегат`);
       state_aggregation.addDMGroup(
-        {dm: valueDM, check: true, new: true},
+        { dm: valueDM, check: true, new: true },
         dm_id.tail,
       );
       state.setScanAllowed(true);
@@ -332,12 +346,12 @@ export const AggregationPatch = observer(
         <View style={styles.containerAgregationFinished}>
           <View style={styles.infoContainer}>
             <MyText style={styles.infoText}>
-              <Text style={{color: tasksGreen}}>Пересобрать</Text> - добавить
+              <Text style={{ color: tasksGreen }}>Пересобрать</Text> - добавить
               новые отсканированные марки и автоматически изъять не
               отсканированные
             </MyText>
             <MyText style={styles.infoText}>
-              <Text style={{color: tasksGreen}}>Изъять</Text> -
+              <Text style={{ color: tasksGreen }}>Изъять</Text> -
               неотсканированные марки будут изъяты из текущего агрегата
             </MyText>
             {/* <MyText style={styles.infoText}>
@@ -345,7 +359,7 @@ export const AggregationPatch = observer(
               неотсканированные марки будут помечены как брак и изъяты
             </MyText> */}
             <MyText style={styles.infoText}>
-              <Text style={{color: mastBlue}}>Продолжить</Text> - продолжить
+              <Text style={{ color: mastBlue }}>Продолжить</Text> - продолжить
               работу с агрегированием
             </MyText>
           </View>
@@ -382,7 +396,8 @@ export const AggregationPatch = observer(
               <View style={styles.infoContainer}>
                 <MyText style={styles.infoText}>
                   Вы уверены, что хотите?
-                  <Text style={{color: tasksGreen}}>пересобрать</Text> агрегат.
+                  <Text style={{ color: tasksGreen }}>пересобрать</Text>{' '}
+                  агрегат.
                   {async_state.mode_scan_unit
                     ? `изъять отсканированные марки из текущего агрегата и добавить новые
                   отсканированные`
@@ -409,7 +424,7 @@ export const AggregationPatch = observer(
               <View style={styles.infoContainer}>
                 <MyText style={styles.infoText}>
                   Вы уверены, что хотите?
-                  <Text style={{color: error}}>обраковать</Text>
+                  <Text style={{ color: error }}>обраковать</Text>
                   {async_state.mode_scan_unit
                     ? ` отсканированные коды из текущего агрегата`
                     : `не отсканированные коды`}
@@ -438,7 +453,7 @@ export const AggregationPatch = observer(
               <View style={styles.infoContainer}>
                 <MyText style={styles.infoText}>
                   Вы уверены, что хотите?
-                  <Text style={{color: tasksGreen}}>изъять</Text>
+                  <Text style={{ color: tasksGreen }}>изъять</Text>
                   {async_state.mode_scan_unit
                     ? ` отсканированные коды из текущего агрегата`
                     : ` не отсканированные коды`}
@@ -476,7 +491,7 @@ export const AggregationPatch = observer(
             <Button title="   Выйти   " onPress={closedFinishedModal} />
           </View>
           <ModeAgregationComponent swiftModeAggr={swiftModeAggr} />
-          <Text style={{color: !async_state.black_theme ? 'black' : 'white'}}>
+          <Text style={{ color: !async_state.black_theme ? 'black' : 'white' }}>
             Агрегация {state_aggregation.aggregationCollection.aggr_gtin}.
             Задание
             {state_aggregation.aggregationCollection.task}
