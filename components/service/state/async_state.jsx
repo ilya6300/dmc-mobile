@@ -11,6 +11,13 @@ class asyncState {
 
   getStoreDataStart = async (name, value) => {
     try {
+      console.log(
+        'getStoreDataStart 1',
+        name,
+        value,
+        typeof value,
+        await AsyncStorage.getItem(name),
+      );
       if ((await AsyncStorage.getItem(name)) === null) {
         await AsyncStorage.setItem(name, String(value));
         runInAction(() => {
@@ -113,9 +120,19 @@ class asyncState {
   check_structure_dm = true; // Показывать результат сканирования структуры марки в "Информации по коду"
   allow_sleep = false; // Разрешить уходить приложению в сон
   big_font_my_text = false; // Увеличить шрифт компонента MyText
+  // Логирование
+  dubug_mode = false; // Режим логирвоания
+  check_structure_dm = true; // проверять структуру штучного кода
+  _1с = false; // Работа с 1С
+  _1с_login = '';
+  _1с_password = '';
+  _1с_url = '';
+  _1с_port = '';
+  _1с_name_bd = '';
 
   checkSettings = async () => {
     try {
+      null;
       await this.getStoreDataStart('server', '10.76.10.102');
       await this.getStoreDataStart('port', '8025');
       await this.getStoreDataStart('port_print_station', '8033');
@@ -138,6 +155,12 @@ class asyncState {
       await this.getStoreDataStart('check_structure_dm', true);
       await this.getStoreDataStart('allow_sleep', false);
       await this.getStoreDataStart('big_font_my_text', false);
+      await this.getStoreDataStart('_1с', false);
+      await this.getStoreDataStart('_1с_login', '');
+      await this.getStoreDataStart('_1с_password', '');
+      await this.getStoreDataStart('_1с_url', '');
+      await this.getStoreDataStart('_1с_port', '80');
+      await this.getStoreDataStart('_1с_name_bd', 'ut11');
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.getStoreTheme();

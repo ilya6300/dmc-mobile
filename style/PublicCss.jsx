@@ -1,6 +1,7 @@
 import {StyleSheet} from 'react-native';
 import state from '../components/service/state/state';
 import async_state from '../components/service/state/async_state';
+import {tasksGreen, whiteBack} from './var_style';
 
 class PublicCss {
   styles = StyleSheet.create({
@@ -21,15 +22,24 @@ class PublicCss {
       flexDirection: 'row',
       justifyContent: 'space-between',
     },
+    heightContainerSb: {
+      // flex: 1,
+      height: '70%',
+
+      flexDirection: 'column',
+      justifyContent: 'space-between',
+    },
     containerAgregation: {
       flex: 1,
       width: state.wDisplay,
+      // height: state.hDisplay,
       padding: 10,
       // alignItems: 'center',
       justifyContent: 'center',
       gap: 10,
       // top: 30,
     },
+
     containerAgregationTop: {
       flex: 1,
       width: state.wDisplay,
@@ -37,6 +47,18 @@ class PublicCss {
       // alignItems: 'center',
       // justifyContent: 'center',
       gap: 10,
+    },
+    containerPosiTop: {
+      flex: 1,
+      width: state.wDisplay,
+      // height: state.hDisplay * 0.7,
+      // height: '100%',
+
+      padding: 10,
+      alignItems: 'center',
+      // justifyContent: 'space-between',
+      gap: 30,
+
       // top: 30,
     },
     modalContainerTop: {
@@ -61,6 +83,34 @@ class PublicCss {
     },
     hd7: {
       height: state.hDisplay * 0.7,
+    },
+    taskContainer: {
+      marginBottom: 8,
+      backgroundColor: tasksGreen,
+      paddingLeft: 8,
+      paddingRight: 8,
+      paddingBottom: 12,
+      paddingTop: 12,
+      gap: 3,
+      borderRadius: 15,
+    },
+    taskItemBody: {
+      backgroundColor: whiteBack,
+      borderTopLeftRadius: 5,
+      borderTopRightRadius: 5,
+      borderBottomLeftRadius: 15,
+      borderBottomRightRadius: 15,
+      padding: 10,
+      justifyContent: 'space-between',
+      // alignItems: 'flex-start',
+    },
+    w100: {
+      width: '100%',
+    },
+    taskSerializationTextAmount: {
+      color: tasksGreen,
+      fontSize: 22,
+      fontWeight: 'bold',
     },
   });
 }

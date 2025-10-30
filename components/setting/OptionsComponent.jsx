@@ -1,9 +1,14 @@
 import {StyleSheet, TouchableOpacity} from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {MyText} from '../UI/MyText';
 
 const OptionsComponent = props => {
   const [body, setBody] = useState(props.parameter.body);
+
+  useEffect(() => {
+    console.log(props.parameter.body)
+    setBody(props.parameter.body);
+  }, []);
 
   return (
     <TouchableOpacity style={styles.containerOption}>

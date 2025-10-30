@@ -20,9 +20,13 @@ import { TestComponent } from './components/service/autoTest/TestComponent';
 import { NotFoundLicenging } from './components/error/NotFoundLicenging';
 import { SetsStart } from './components/sets/SetsStart';
 import state_sets from './components/service/state/state_sets';
+
 // import KeepAwake from 'react-native-keep-awake';
 import { FileLogger, Logger, LogLevel } from 'react-native-file-logger';
 import { DiagnosticNet } from './components/device/DiagnosticNet';
+
+import {Component1C} from './components/1c/Component1C';
+
 
 const App = observer(() => {
   // const [headerVisible, setHeaderVisible] = useState(true);
@@ -38,6 +42,7 @@ const App = observer(() => {
   const [defectFlag, setDefectFlag] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [debug, setDebug] = useState(false);
+
   const [diagNet, setDiagNet] = useState(false);
   const [page, setPage] = useState('');
 
@@ -63,6 +68,9 @@ const App = observer(() => {
     dailyRolling: true,
     logsDirectory: '/sdcard/Download/dmc/logs',
   });
+
+  const [_1s, set1S] = useState(false);
+
 
   const appState = useRef(AppState.currentState);
 
@@ -147,7 +155,11 @@ const App = observer(() => {
     defect,
     debug,
     sets,
+
     diag_net,
+
+    __1s,
+
     name,
   ) => {
     setInfoDM(info);
@@ -159,8 +171,12 @@ const App = observer(() => {
     setLocation(name);
     setDebug(debug);
     setSetsFlag(sets);
+
     setDiagNet(diag_net);
     console.log(`Переход на ${name}`);
+
+    set1S(__1s);
+
   };
 
   const selectMenu = e => {
@@ -178,7 +194,7 @@ const App = observer(() => {
         false,
         false,
         false,
-        false,
+        false,false,
         'Информация по коду',
       );
     }
@@ -192,7 +208,7 @@ const App = observer(() => {
         false,
         false,
         false,
-        false,
+        false,false,
         'Настройки',
       );
     }
@@ -206,7 +222,7 @@ const App = observer(() => {
         false,
         false,
         false,
-        false,
+        false,false,
         'Сериализация',
       );
     }
@@ -223,7 +239,7 @@ const App = observer(() => {
         true,
         false,
         false,
-        false,
+        false,false,
         'Отбраковка',
       );
     }
@@ -237,7 +253,7 @@ const App = observer(() => {
         false,
         false,
         false,
-        false,
+        false,false,
         'Повтор печати',
       );
     }
@@ -254,7 +270,7 @@ const App = observer(() => {
         false,
         false,
         false,
-        false,
+        false,false,
         'Сбор агрегата',
       );
       state_aggregation.setTypeAggregation('new');
@@ -270,7 +286,7 @@ const App = observer(() => {
         false,
         false,
         false,
-        false,
+        false,false,
         'Изменить агрегат',
       );
       state_aggregation.setTypeAggregation('patch');
@@ -286,7 +302,7 @@ const App = observer(() => {
         false,
         false,
         false,
-        false,
+        false,false,
         'Проверить агрегат',
       );
       state_aggregation.setTypeAggregation('check');
@@ -302,7 +318,7 @@ const App = observer(() => {
         false,
         false,
         false,
-        false,
+        false,false,
         'Быстрое изменение',
       );
       state_aggregation.setTypeAggregation('speed');
@@ -318,7 +334,7 @@ const App = observer(() => {
         false,
         true,
         false,
-        false,
+        false,false,
         'Логирование',
       );
     }
@@ -336,7 +352,7 @@ const App = observer(() => {
         false,
         false,
         true,
-        false,
+        false,false,
         'Сбор набора',
       );
     }
@@ -351,7 +367,7 @@ const App = observer(() => {
         false,
         false,
         true,
-        false,
+        false,false,
         'Проверка набора',
       );
     }
@@ -368,11 +384,15 @@ const App = observer(() => {
         false,
         true,
         false,
-        false,
+        false,false,
         'Логирование',
       );
     }
+
     if (e.event === 'diag_net') {
+
+
+
       movePage(
         false,
         false,
@@ -383,9 +403,29 @@ const App = observer(() => {
         false,
         false,
         true,
+false,
         'Диагностика сети',
+
+        // 'Обмен с 1С',
+
       );
     }
+        if (e.event === '_1с') {      movePage(
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+true,
+        // 'Диагностика сети',
+
+        'Обмен с 1С',
+
+      ) }
     setMenu(false);
     state.setBtnCamVisible(true);
   };
@@ -462,6 +502,7 @@ const App = observer(() => {
           ) : (
             <></>
           )}
+          {_1s ? <Component1C setHeaderVisible={setHeaderVisible} /> : <></>}
         </ConteinerApp>
       </View>
     );

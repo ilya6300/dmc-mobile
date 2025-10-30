@@ -1,11 +1,16 @@
 import {View, Text, Pressable, StyleSheet} from 'react-native';
 import React from 'react';
-import {tasksGreen, whiteBack} from '../../style/var_style';
+import {whiteBack} from '../../style/var_style';
+import PublicCss from '../../style/PublicCss';
 
 export const ItemTasks = props => {
+  const ComponentFilter = () => {
+    return <View></View>;
+  };
+
   return (
     <Pressable
-      style={styles.taskItemContainer}
+      style={PublicCss.styles.taskContainer}
       onPress={() => props.goTask(props.task)}>
       <View style={styles.taskItemHeader}>
         <View style={styles.taskItemHeaderID}>
@@ -31,7 +36,7 @@ export const ItemTasks = props => {
           <></>
         )}
       </View>
-      <View style={styles.taskItemBody}>
+      <View style={PublicCss.styles.taskItemBody}>
         <View style={styles.taskItemBodyGtin}>
           <Text style={styles.taskItemText}>GTIN:</Text>
           <Text style={styles.taskItemText}>{props.task.product.gtin}</Text>
@@ -55,16 +60,6 @@ export const ItemTasks = props => {
 };
 
 const styles = StyleSheet.create({
-  taskItemContainer: {
-    marginBottom: 8,
-    backgroundColor: tasksGreen,
-    paddingLeft: 8,
-    paddingRight: 8,
-    paddingBottom: 12,
-    paddingTop: 12,
-    gap: 3,
-    borderRadius: 15,
-  },
   taskItemHeader: {
     backgroundColor: whiteBack,
     borderTopLeftRadius: 15,
@@ -75,14 +70,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  taskItemBody: {
-    backgroundColor: whiteBack,
-    borderTopLeftRadius: 5,
-    borderTopRightRadius: 5,
-    borderBottomLeftRadius: 15,
-    borderBottomRightRadius: 15,
-    padding: 10,
-  },
+
   taskItemHeaderID: {
     flexDirection: 'row',
   },

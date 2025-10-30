@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {makeAutoObservable} from 'mobx';
+import async_state from './async_state';
 
 class stateFuncional {
   constructor() {
@@ -74,6 +75,12 @@ class stateFuncional {
       event: 'printing',
       start_active: false,
     },
+    {
+      id: 8,
+      name: '1С обмен',
+      event: '_1с',
+      start_active: false,
+    },
   ];
 
   getStartPageList = async () => {
@@ -92,6 +99,9 @@ class stateFuncional {
   setStartActive = async e => {
     this.collectionMenu.forEach(item => {
       if (e.id === item.id) {
+        if (item.event === '_1с') {
+          async_state.getStoreData('_1с', true);
+        }
         item.start_active = true;
       } else {
         item.start_active = false;

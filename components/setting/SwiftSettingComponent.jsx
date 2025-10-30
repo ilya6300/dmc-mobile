@@ -45,9 +45,10 @@ export const SwiftSettingComponent = props => {
 const styles = StyleSheet.create({
   containerSwitch: {
     width: '100%',
-    height: 60,
+    minHeight: 30,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginBottom: 20,
   },
   textSwift: {
     fontSize: 17,

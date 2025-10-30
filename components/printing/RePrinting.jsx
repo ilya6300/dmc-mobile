@@ -13,6 +13,8 @@ import {ListPrinters} from '../agregation/ListPrinters';
 import state_debug from '../service/state/state_debug';
 import auto_test_state from '../service/state/auto_test_state';
 import state_scan_code from '../service/state/state_scan_code';
+import PublicCss from '../../style/PublicCss';
+
 
 const RePrinting = observer(() => {
   const [defineVisible, setDefineVisible] = useState(false);
@@ -182,7 +184,7 @@ const RePrinting = observer(() => {
   };
 
   return (
-    <View>
+    <View style={PublicCss.styles.containerAgregation}>
       <ListPrinters height={state.hDisplay * 0.75} />
       {!defineVisible ? (
         <View style={styles.containerRe}>
@@ -223,9 +225,10 @@ const RePrinting = observer(() => {
 
 const styles = StyleSheet.create({
   containerRe: {
-    flex: 1,
+    // flex: 1,
     gap: 30,
     width: '100%',
+    height: '80%',
     alignItems: 'center',
     justifyContent: 'center',
   },
