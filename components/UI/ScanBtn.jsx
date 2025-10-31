@@ -1,6 +1,6 @@
-import {View, Pressable, StyleSheet} from 'react-native';
-import React, {useEffect, useState} from 'react';
-import {mastBlue, whiteBack} from '../../style/var_style';
+import { View, Pressable, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { mastBlue, whiteBack } from '../../style/var_style';
 import state from '../service/state/state';
 
 export const ScanBtn = props => {
@@ -17,9 +17,11 @@ export const ScanBtn = props => {
       <Pressable
         onPressIn={props.onPressIn}
         onPressOut={props.onPressOut}
-        style={styles.btnCamContainer}>
+        style={styles.btnCamContainer}
+      >
         <View
-          style={[styles.btnCam, {width: valueBtn, height: valueBtn}]}></View>
+          style={[styles.btnCam, { width: valueBtn, height: valueBtn }]}
+        ></View>
       </Pressable>
     );
   }
@@ -35,9 +37,10 @@ const styles = StyleSheet.create({
     height: 80,
     overflow: 'hidden',
     backgroundColor: '#2196f333',
-    marginBottom: 10,
+    bottom: 10,
     alignItems: 'center',
     justifyContent: 'center',
+    position: 'absolute',
   },
 
   btnCam: {
