@@ -100,7 +100,7 @@ export const DefectComponent = () => {
               const listDM = resDM.map(d => d.dm);
               console.log('resDMresDM', resDM, dm.unit_id, listDM);
               await apiRequest.patchListDM({
-                aggregate: "",
+                aggregate: '',
                 list_code: listDM,
               });
             }
@@ -330,7 +330,7 @@ export const DefectComponent = () => {
   };
 
   return (
-    <View style={styles.infoContainer}>
+    <View style={PublicCss.styles.containerAgregation}>
       {async_state.scan_camera ? (
         <QRScan scanFunc={scanDefected}>
           <InfoComponent />

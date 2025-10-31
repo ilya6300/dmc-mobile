@@ -1452,11 +1452,6 @@ class apiRequest {
       );
       console.log('checkLicensing 1', res);
       if (res.status === 200) {
-        // await state_debug.addRowDebugTime(
-        //   `get-запрос client_licencing/licencing/${state.device_id}`,
-        //   startTime,
-        //   300,
-        // );
         console.log('checkLicensing 2', res);
         if (res.data.data.licence_key) {
           console.log('Лицензия найдена');
