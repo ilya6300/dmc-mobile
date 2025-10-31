@@ -26,11 +26,17 @@ export const Document1C = observer(() => {
   const [clsMsg, setClsMsg] = useState('');
   const [visibleModalDelete, setVisibleModalDelete] = useState(false);
   const [deleteData, setDeleteData] = useState([]);
+  const [dm, setDM] = useState('');
+  const [noProduct, setNoProduct] = useState(false);
+  const [noProductModal, setNoProductModal] = useState(false);
 
   useLayoutEffect(() => {
-    // setHeaderVisible(false);
+    if (state_1c.document_1c.doc_products.length === 0) {
+      setNoProduct(true);
+    }
     updateStatusDocument(30);
   }, []);
+
   const closedDocument1C = () => {
     updateStatusDocument(20);
     state_1c.setParameters('document_1c', null);
@@ -47,7 +53,7 @@ export const Document1C = observer(() => {
         </ScrollView>
         <View style={PublicCss.styles.btnContainer_sb}>
           <Button title="Очистить список" onPress={() => setDeleteData([])} />
-          <Button title="  Удалить марки  " color={error} />
+          <Button title="  Удалить марки  " color={error} onPress={deleteDM} />
         </View>
       </>
     );
@@ -59,21 +65,50 @@ export const Document1C = observer(() => {
         <MyText>{state_1c.document_1c.doc_name}</MyText>
         <MyText>Склад: {state_1c.document_1c.doc_storage}</MyText>
         <ScrollView style={styles.scrollContainerComment}>
-          <MyText>Комментарий: {state_1c.document_1c_comment}</MyText>
+          <MyText style={PublicCss.styles.backgroundText}>
+            Комментарий: {state_1c.document_1c_comment}
+          </MyText>
           <View style={styles.MyPadding}></View>
         </ScrollView>
 
-        {!visibleModalDelete ? (
+        {!visibleModalDelete && !noProductModal ? (
           <>
             <Text style={{ color: clsMsg }}>{state.scan_message}</Text>
             <ListCardDocument />
           </>
+        ) : !visibleModalDelete && noProductModal ? (
+          <QueryNewProduct />
         ) : (
           <ModalDelete />
         )}
       </>
     );
   });
+
+  const QueryNewProduct = () => {
+    if (state_1c.scan_product !== null) {
+      return (
+        <>
+          <MyText style={PublicCss.styles.backgroundText}>
+            Вы хотите начать собирать продукцию{' '}
+            {state_1c.scan_product.product_name} в текущий документ?
+          </MyText>
+          <View style={styles.MyPadding}></View>
+          <View style={styles.MyPadding}></View>
+          <View style={styles.MyPadding}></View>
+          <View style={styles.MyPadding}></View>
+          <View style={PublicCss.styles.btnContainer_sb}>
+            <Button title="Добавить" onPress={addProduct} />
+            <Button
+              title="  Отмена  "
+              color={error}
+              onPress={() => setNoProductModal(false)}
+            />
+          </View>
+        </>
+      );
+    }
+  };
 
   const scanFuncAdd = async dm_id => {
     const res = await apiRequest1c.getDM1CID(
@@ -82,6 +117,14 @@ export const Document1C = observer(() => {
     );
     if (res) {
       state_1c.updateCountDocument1C(res);
+      if (noProduct) {
+        const searchGtin = state_1c.document_1c.doc_products.find(
+          p => p.product_uid === res.product_uid,
+        );
+        if (!searchGtin) {
+          setNoProductModal(true);
+        }
+      }
       setClsMsg(tasksGreen);
     } else {
       setClsMsg(error);
@@ -89,7 +132,17 @@ export const Document1C = observer(() => {
   };
 
   const deleteDM = async () => {
-    // apiRequest1c.deleteDM1CID(dm_id)
+    let noDeleteDM = [];
+    deleteData.forEach(async dm => {
+      const res = await apiRequest1c.deleteDM1CID(dm);
+      if (res !== 200) {
+        noDeleteDM = [...noDeleteDM, dm];
+      }
+      setDeleteData(noDeleteDM);
+      if (noDeleteDM.length === 0) {
+        setVisibleModalDelete(false);
+      }
+    });
   };
 
   const scanFuncDelete = async dm_id => {
@@ -98,6 +151,7 @@ export const Document1C = observer(() => {
   };
 
   const scanFunc = async dm_id => {
+    setDM(dm_id.dm);
     if (!visibleModalDelete) {
       await scanFuncAdd(dm_id);
     } else {
@@ -105,15 +159,23 @@ export const Document1C = observer(() => {
     }
   };
 
+  const addProduct = () => {
+    state_1c.addProductToList(state_1c.scan_product);
+    setNoProductModal(false);
+  };
+
   return (
     <View style={PublicCss.styles.containerPosiTop}>
       <BackHandlerComponent />
       <View style={PublicCss.styles.btnContainer_sb}>
-        <Button title="         Выход         " onPress={closedDocument1C} />
+        <Button
+          title="           Выход           "
+          onPress={closedDocument1C}
+        />
         <Button
           color={error}
           title={
-            !visibleModalDelete ? '  Удалить марки  ' : '       Отмена        '
+            !visibleModalDelete ? '  Удалить марки  ' : 'Отменить удаление'
           }
           onPress={() => setVisibleModalDelete(!visibleModalDelete)}
         />
@@ -148,7 +210,7 @@ const styles = StyleSheet.create({
   },
   deleteListContainer: {
     marginTop: 10,
-    height: state.hDisplay * 0.4,
+    height: state.hDisplay * 0.3,
   },
   deleteRow: {
     color: 'white',
@@ -157,9 +219,10 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
     backgroundColor: '#df272766',
     paddingTop: 2,
-    paddingBottom: 2,
+    // paddingBottom: 2,
     paddingLeft: 8,
     borderRadius: 4,
     marginBottom: 2,
+    height: 28,
   },
 });

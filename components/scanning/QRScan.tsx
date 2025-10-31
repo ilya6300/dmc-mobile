@@ -1,5 +1,5 @@
-import {Image, Pressable, StyleSheet, View} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import {
   Camera,
   Code,
@@ -8,14 +8,13 @@ import {
   useCameraPermission,
   useCodeScanner,
 } from 'react-native-vision-camera';
-import {ScanBtn} from '../UI/ScanBtn';
+import { ScanBtn } from '../UI/ScanBtn';
 import async_state from '../service/state/async_state';
 import state from '../service/state/state';
 import rebootCamIcon from '../images/icon_reboot_cam.png';
-import {observer} from 'mobx-react-lite';
+import { observer } from 'mobx-react-lite';
 
 const QRScan = observer(props => {
-  const [history, setHistory] = useState('');
   const [snapActive, setSnapActive] = useState(false);
   const [scanFrame, setScanFrame] = useState<CodeScannerFrame>({
     height: 1,
@@ -23,31 +22,36 @@ const QRScan = observer(props => {
   });
   const device = useCameraDevice('back');
 
-  const {hasPermission, requestPermission} = useCameraPermission();
+  const { hasPermission, requestPermission } = useCameraPermission();
   const [reboot, setReboot] = useState(true);
   useEffect(() => {
     requestPermission();
   }, [hasPermission]);
 
   const [codeCollections, setCodeCollections] = useState([]);
+  const [timerAllowedScan, setTimerAllowedScan] = useState(true);
 
   useEffect(() => {
     setCodeCollections([]);
   }, []);
 
+  useEffect(() => {
+    setTimeout(() => {
+      setTimerAllowedScan(true);
+    }, 200);
+  }, [!timerAllowedScan]);
+
   const codeScanner = useCodeScanner({
     codeTypes: ['qr', 'ean-13', 'data-matrix', 'code-128'],
     onCodeScanned: (codes: Code[], frame: CodeScannerFrame) => {
+      if (!timerAllowedScan) return;
+      setTimerAllowedScan(false);
       if (!snapActive && !async_state.auto_camera) {
         return;
       }
       setScanFrame(frame);
       try {
-        if (String(codes[0].value) === history) {
-          return;
-        }
         state.setParameters('dm', String(String(codes[0].value)));
-        setHistory(String(codes[0].value));
         let dm_id = codes[0].value;
         const tail = String(codes[0].value.match(/.*/));
         if (String(codes[0].type) === 'data-matrix') {
@@ -81,10 +85,8 @@ const QRScan = observer(props => {
               dm_id = dm_id.replace(/^00/, '');
             }
             if (codeCollections.includes(String(codes[0].value))) {
-              props.scanFunc(dm_id, true);
-              return state.writeScanMessage(
-                `КМ "${dm_id}" - уже отсканирован!`,
-              );
+              // props.scanFunc(dm_id, true);
+              state.writeScanMessage(`КМ "${dm_id}" - уже отсканирован!`);
             } else {
               setCodeCollections([...codeCollections, String(codes[0].value)]);
             }
@@ -130,7 +132,7 @@ const QRScan = observer(props => {
   const [layoutCamDimesions, setLayoutCamDimesions] = useState({});
 
   const camDimesions = layout => {
-    const {x, y, width, height} = layout;
+    const { x, y, width, height } = layout;
     setLayoutCamDimesions({
       x: x,
       y: y,
@@ -160,7 +162,8 @@ const QRScan = observer(props => {
         <Pressable
           onPressIn={rebootRequestCamIn}
           onPressOut={rebootRequestCamOut}
-          style={styles.rebootCam}>
+          style={styles.rebootCam}
+        >
           <Image style={styles.rebootIcon} source={rebootCamIcon} />
         </Pressable>
         {/* {state.appActive ? ( */}
@@ -179,7 +182,8 @@ const QRScan = observer(props => {
                   top: scanBorder.y - 5,
                   width: scanBorder.w + 10,
                   height: scanBorder.h + 10,
-                }}></View>
+                }}
+              ></View>
             ) : (
               <></>
             )}
@@ -220,7 +224,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#b8b8b800',
   },
-  cam1: {width: '100%', flex: 1},
+  cam1: { width: '100%', flex: 1 },
   modalContainerScanning: {
     flex: 1,
     alignItems: 'center',

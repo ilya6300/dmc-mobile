@@ -1,4 +1,4 @@
-import {makeAutoObservable, toJS} from 'mobx';
+import { makeAutoObservable, toJS } from 'mobx';
 
 class state1C {
   constructor() {
@@ -10,6 +10,7 @@ class state1C {
   documents_1c = [];
   document_1c = null;
   document_1c_comment = '';
+  scan_product = null;
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
@@ -39,6 +40,12 @@ class state1C {
     if (productID) {
       productID.product_scan_count = productID.product_scan_count + prod.count;
     }
+  };
+
+  addProductToList = _product => {
+    const product = _product
+    product.product_scan_count = _product.count
+    this.document_1c.doc_products = [...this.document_1c.doc_products, product];
   };
 
   transformDate = date => {

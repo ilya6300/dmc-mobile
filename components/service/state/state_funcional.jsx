@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {makeAutoObservable} from 'mobx';
+import { makeAutoObservable } from 'mobx';
 import async_state from './async_state';
 
 class stateFuncional {
@@ -109,6 +109,20 @@ class stateFuncional {
     });
     this.setVisibleSelectFlag(false);
     await AsyncStorage.setItem('start_page', e.event);
+  };
+
+  sortAB = (data, name) => {
+    console.log('sortAB');
+    return data.sort((a, b) => {
+      try {
+        const dateA = new Date(a[name]).getTime();
+        const dateB = new Date(b[name]).getTime();
+        return dateB - dateA; // по возрастанию
+      } catch (error) {
+        console.error('Ошибка сортировки по дате:', error);
+        return 0;
+      }
+    });
   };
 }
 
