@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {req, reqAggr} from '../api/api.config';
-import {Appearance} from 'react-native';
-import {makeAutoObservable, runInAction} from 'mobx';
+import { req, reqAggr } from '../api/api.config';
+import { Appearance } from 'react-native';
+import { makeAutoObservable, runInAction } from 'mobx';
 import state_debug from './state_debug';
 
 class asyncState {
@@ -103,7 +103,7 @@ class asyncState {
   server = '10.76.10.102';
   port = '8025';
   port_print_station = '8033';
-  printer_reprinting = JSON.stringify({name: null});
+  printer_reprinting = JSON.stringify({ name: null });
   printer_free = false; // Если false то в момент сбора арегета принетр будет использован с линии, если true то выбор
   scan_camera = this.getStoreDataStart('scan_camera', false);
   auto_camera = false;
@@ -114,6 +114,7 @@ class asyncState {
   mode_theme = null;
   mode_scan_unit = true; // Изменение агрегата. true - отсканировать
   // один код, чтобы её изъять. false - отсканировать список код и изъять остальные
+  mode_scan_to_print_status = false; // Разрешает или запрещает верифицировать задание, если
   aggr_60_80 = false; // Разрешить агрегаты 60 и 80 статуса
   check_modal_speed_aggr = true; // Модальное окно подтверждения действий, при быстром изменении агрегации
   dubug_mode = false; // Логирование
@@ -138,7 +139,7 @@ class asyncState {
       await this.getStoreDataStart('port_print_station', '8033');
       await this.getStoreDataStart(
         'printer_reprinting',
-        JSON.stringify({name: null}),
+        JSON.stringify({ name: null }),
       );
       await this.getStoreDataStart('tsd', 'Имя ТСД');
       await this.getStoreDataStart('scan_camera', false);
@@ -147,6 +148,7 @@ class asyncState {
       await this.getStoreDataStart('control_print_aggregation', true);
       await this.getStoreDataStart('control_print_sets', true);
       await this.getStoreDataStart('mode_scan_unit', true);
+      await this.getStoreDataStart('mode_scan_to_print_status', false);
       await this.getStoreDataStart('black_theme', false);
       await this.getStoreDataStart('printer_free', false);
       await this.getStoreDataStart('check_modal_speed_aggr', true);

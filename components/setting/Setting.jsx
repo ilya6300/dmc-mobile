@@ -8,24 +8,24 @@ import {
   Text,
   Pressable,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import SubMenuSetting from './SubMenuSetting';
 import OptionsComponent from './OptionsComponent';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {SwiftSettingComponent} from './SwiftSettingComponent';
+import { SwiftSettingComponent } from './SwiftSettingComponent';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
 import state from '../service/state/state';
-import {MyText} from '../UI/MyText';
-import {observer} from 'mobx-react-lite';
+import { MyText } from '../UI/MyText';
+import { observer } from 'mobx-react-lite';
 import state_funcional from '../service/state/state_funcional';
-import {mastBlue} from '../../style/var_style';
+import { mastBlue } from '../../style/var_style';
 import Version from '../version/Version';
 import PublicCss from '../../style/PublicCss';
 import state_version from '../service/state/state_version';
-import {BroadCastInstruction} from './BroadCastInstruction';
+import { BroadCastInstruction } from './BroadCastInstruction';
 
-export const Setting = observer(({setAutoOpenSettings}) => {
+export const Setting = observer(({ setAutoOpenSettings }) => {
   const [modalInpt, setModalInpt] = useState(false);
   const [isLoadin, setIsLoading] = useState(false);
   const [modalTheme, setModalTheme] = useState(false);
@@ -240,13 +240,17 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                   async_name="auto_task_complite"
                   name="Автоматически завершать задание"
                 />
+                <SwiftSettingComponent
+                  async_name="mode_scan_to_print_status"
+                  name="Разрешить сериализацию, если статус задания готов к печати или идёт печать"
+                />
                 <SubMenuSetting body="Настройки агрегирования" />
                 <SwiftSettingComponent
                   async_name="control_print_aggregation"
                   name="Контролировать печать агрегата"
                 />
                 <SwiftSettingComponent
-                  style={{height: 'fit-content', marginBottom: 15}}
+                  style={{ height: 'fit-content', marginBottom: 15 }}
                   async_name="mode_scan_unit"
                   name={
                     async_state.mode_scan_unit
@@ -270,7 +274,8 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                 <SubMenuSetting body="Настройки приложения" />
                 <MyText
                   onPress={() => state_funcional.setVisibleSelectFlag(true)}
-                  style={styles.textSwift}>
+                  style={styles.textSwift}
+                >
                   Изменить стартовую страницу
                 </MyText>
                 <Modal
@@ -279,26 +284,31 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                   }}
                   transparent={true}
                   animationType="slide"
-                  visible={modalTheme}>
+                  visible={modalTheme}
+                >
                   <Pressable
                     onPress={() => {
                       setModalTheme(!modalTheme);
                     }}
-                    style={styles.modalThemeContainer}>
+                    style={styles.modalThemeContainer}
+                  >
                     <Pressable style={styles.modalVisibleThemeContainer}>
                       <Text
                         onPress={() => setTheme('light')}
-                        style={[styles.textSelectedTheme, {color: 'white'}]}>
+                        style={[styles.textSelectedTheme, { color: 'white' }]}
+                      >
                         Светлая
                       </Text>
                       <Text
                         onPress={() => setTheme('dark')}
-                        style={[styles.textSelectedTheme, {color: 'white'}]}>
+                        style={[styles.textSelectedTheme, { color: 'white' }]}
+                      >
                         Тёмная
                       </Text>
                       <Text
                         onPress={() => setTheme('system')}
-                        style={[styles.textSelectedTheme, {color: 'white'}]}>
+                        style={[styles.textSelectedTheme, { color: 'white' }]}
+                      >
                         Системная
                       </Text>
                     </Pressable>
@@ -331,7 +341,8 @@ export const Setting = observer(({setAutoOpenSettings}) => {
                 <BroadCastInstruction />
                 <MyText
                   style={styles.textSelectedTheme}
-                  onPress={() => setModalTheme(true)}>
+                  onPress={() => setModalTheme(true)}
+                >
                   Тема приложения
                 </MyText>
               </View>
@@ -435,5 +446,5 @@ const styles = StyleSheet.create({
     width: '100%',
     marginBottom: 5,
   },
-  mb: {marginBottom: 25},
+  mb: { marginBottom: 25 },
 });

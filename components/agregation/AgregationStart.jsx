@@ -43,12 +43,20 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
         dm_id.dm,
         dm_id.tail,
       );
-      console.log('resssss', res);
       if (state.server_status !== 200) {
         return;
       }
+      if (!res) {
+        return state.visibleMessageServer(
+          true,
+          'Не найден уровень агрегации. Проверьте задание',
+        );
+      }
       if (res === null && state_aggregation.type_aggretion !== 'new') {
-        return;
+        return state.visibleMessageServer(
+          true,
+          'Не удалось начать работать с агрегатом',
+        );
       }
       setAgrCode(dm_id.dm);
       setAgregationPatch(false);
@@ -60,11 +68,6 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
         return state.setScanAllowed(false);
       } else if (state_aggregation.type_aggretion === 'new') {
         const res = await checkDm.checkAggregation(dm_id.dm, false);
-        // console.log(
-        //   'resresresres',
-        //   res,
-        //   state_aggregation.structure_list_aggregation.length,
-        // );
         if (
           state_aggregation.structure_list_aggregation.length - 1 ===
           res._dm.level

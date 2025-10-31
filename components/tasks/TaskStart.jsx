@@ -53,7 +53,17 @@ export const TaskStart = ({
       } else {
         const task = await apiRequest.getTask(dm.taskid);
         if (task) {
-          if (task.status !== 6 && task.status !== 7) {
+          if (
+            (task.status !== 6 &&
+              task.status !== 7 &&
+              !async_state.mode_scan_to_print_status) ||
+            (task.status !== 6 &&
+              task.status !== 7 &&
+              task.status !== 3 &&
+              task.status !== 4 &&
+              task.status !== 5 &&
+              async_state.mode_scan_to_print_status)
+          ) {
             state.setScanAllowed(true);
             return state.visibleMessageServer(
               true,
