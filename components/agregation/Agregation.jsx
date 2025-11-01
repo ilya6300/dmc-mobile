@@ -277,7 +277,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
         ) : (
           <></>
         )}
-        <ModeAggregatePrinter height={state.hDisplay * 0.61} />
+        <ModeAggregatePrinter height={state.hDisplay * 0.56} />
         <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
         {state_aggregation.weight !== 0 ? (
           <View>

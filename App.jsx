@@ -478,19 +478,19 @@ const App = observer(() => {
             <></>
           )}
           {/* <TestComponent selectMenu={selectMenu} /> */}
-          {settings ? <Setting /> : <></>}
-          {infoDM ? <DMInfo /> : <></>}
+          {settings && !menu ? <Setting /> : <></>}
+          {infoDM && !menu ? <DMInfo /> : <></>}
           {/* {page === 'info' ? <DMInfo /> : <></>} */}
 
-          {tasksFlag ? (
+          {tasksFlag && !menu ? (
             <Tasks
             // setHeaderVisible={setHeaderVisible}
             />
           ) : (
             <></>
           )}
-          {printing ? <RePrinting /> : <></>}
-          {agregationFlag ? (
+          {printing && !menu ? <RePrinting /> : <></>}
+          {agregationFlag && !menu ? (
             <AgregationStart
               // setHeaderVisible={setHeaderVisible}
               setLocation={setLocation}
@@ -498,10 +498,10 @@ const App = observer(() => {
           ) : (
             <></>
           )}
-          {defectFlag ? <DefectComponent /> : <></>}
-          {debug ? <DebugPage /> : <></>}
-          {diagNet ? <DiagnosticNet /> : <></>}
-          {setsFlag ? (
+          {defectFlag && !menu ? <DefectComponent /> : <></>}
+          {debug && !menu ? <DebugPage /> : <></>}
+          {diagNet && !menu ? <DiagnosticNet /> : <></>}
+          {setsFlag && !menu ? (
             <SetsStart
               // setHeaderVisible={setHeaderVisible}
               setLocation={setLocation}

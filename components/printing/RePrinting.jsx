@@ -185,7 +185,7 @@ const RePrinting = observer(() => {
 
   return (
     <View style={PublicCss.styles.containerAgregation}>
-      <ListPrinters height={state.hDisplay * 0.75} />
+      <ListPrinters height={state.hDisplay * 0.70} />
       {!defineVisible ? (
         <View style={styles.containerRe}>
           {async_state.scan_camera ? (

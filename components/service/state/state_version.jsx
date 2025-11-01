@@ -1,5 +1,5 @@
 class stateVersion {
-  version_app = 21;
+  version_app = 20;
   version = [
     {
       id: 1,
@@ -168,7 +168,7 @@ class stateVersion {
     },
     {
       id: 16,
-      ver: '1.4.021',
+      ver: '1.4.020',
       date: '29.10.25',
       body: [
         '- Приложение обновилось на новую платформу, что уменьшает размер apk-файла',

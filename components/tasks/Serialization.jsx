@@ -679,7 +679,7 @@ export const Serialization = observer(
             <></>
           )}
           {state_aggregation.aggregationActive?.yes ? (
-            <ModeAggregatePrinter height={state.hDisplay * 0.6} />
+            <ModeAggregatePrinter height={state.hDisplay * 0.55} />
           ) : (
             <></>
           )}

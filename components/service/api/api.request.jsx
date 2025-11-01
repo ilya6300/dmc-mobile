@@ -1396,7 +1396,7 @@ class apiRequest {
       const res = await req.post('clients', {
         name: 'DMC Mobile',
         type: 'TSD',
-        version: 'DMC Mobile 1.0.4.5.021',
+        version: 'DMC Mobile 1.0.4.5.020',
         last_session: date.toJSON().replace(/.{5}$/, ''),
         pc_data: state.device_id,
         pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
@@ -1426,7 +1426,7 @@ class apiRequest {
         {
           name: 'DMC Mobile',
           type: 'TSD',
-          version: 'DMC Mobile 1.0.4.5.021',
+          version: 'DMC Mobile 1.0.4.5.020',
           last_session: date.toJSON().replace(/.{5}$/, ''),
           pc_data: state.device_id,
           pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),

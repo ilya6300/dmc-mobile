@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     position: 'relative',
-    height: '100%',
+    // height: '95%',
     padding: 2,
   },
   exportLogAbsl: {

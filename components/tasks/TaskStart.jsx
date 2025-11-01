@@ -113,7 +113,8 @@ export const TaskStart = ({
 
 const styles = StyleSheet.create({
   containerSerialization: {
-    flex: 1,
+    // flex: 1,
+    height: state.hDisplay * 0.75,
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,

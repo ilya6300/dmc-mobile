@@ -45,7 +45,7 @@ class PublicCss {
       width: state.wDisplay,
       padding: 10,
       // alignItems: 'center',
-      // justifyContent: 'center',
+      justifyContent: 'center',
       gap: 10,
     },
     containerPosiTop: {

@@ -1,21 +1,21 @@
-import {
-  View,
-  ScrollView,
-  Pressable,
-  StyleSheet
-} from 'react-native';
-import React, {useLayoutEffect, useState} from 'react';
+import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
+import React, { useLayoutEffect, useState } from 'react';
 import async_state from '../service/state/async_state';
-import {mastBlue, whiteBack} from '../../style/var_style';
+import { blackBack, mastBlue, whiteBack } from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
-import {MyText} from '../UI/MyText';
+import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 
 export const ListPrinters = props => {
   const styles = StyleSheet.create({
     listPrintersContainer: {
+      zIndex: 90,
       width: '100%',
-      marginBottom: 50,
+      position: 'absolute',
+      backgroundColor: async_state.black_theme ? blackBack : whiteBack,
+      top: 20,
+      // bottom: 50,
+      // marginTop: 50,
       height: props.height,
     },
     listPrinterComponent: {
@@ -58,7 +58,7 @@ export const ListPrinters = props => {
     if (!printerStateID) {
       await async_state.getStoreData(
         'printer_reprinting',
-        JSON.stringify({name: null}),
+        JSON.stringify({ name: null }),
       );
       setlistPrintersFlag(true);
     }
@@ -76,7 +76,6 @@ export const ListPrinters = props => {
     if (async_state.printer_reprinting === '{"name":null}') {
       setlistPrintersFlag(true);
     }
-
   }, []);
 
   return (
@@ -85,14 +84,16 @@ export const ListPrinters = props => {
         {async_state.printer_reprinting === '{"name":null}' ? (
           <MyText
             style={styles.namePrinter}
-            onPress={() => setlistPrintersFlag(!listPrintersFlag)}>
+            onPress={() => setlistPrintersFlag(!listPrintersFlag)}
+          >
             Выберите принтер
           </MyText>
         ) : (
           <View style={styles.namePrintingContainer}>
             <MyText
               style={styles.namePrinter}
-              onPress={() => setlistPrintersFlag(!listPrintersFlag)}>
+              onPress={() => setlistPrintersFlag(!listPrintersFlag)}
+            >
               Принтер:
               {JSON.parse(async_state.printer_reprinting).name}
             </MyText>
@@ -108,12 +109,14 @@ export const ListPrinters = props => {
             <Pressable
               onPress={() => selectedPrinter(p)}
               style={styles.listPrinterComponent}
-              key={p.id}>
+              key={p.id}
+            >
               <MyText
                 style={[
                   styles.listPrinterComponentMyText,
                   styles.listPrinterComponentMyTextName,
-                ]}>
+                ]}
+              >
                 Имя: {p.name}
               </MyText>
               <MyText style={styles.listPrinterComponentMyText}>
