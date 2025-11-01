@@ -264,22 +264,13 @@ export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
 const styles = StyleSheet.create({
   containerMenu: {
     zIndex: 99,
-    // paddingTop: 20,
-    paddingLeft: 10,
+    paddingLeft: 15,
     paddingRight: 20,
-    // paddingBottom: -80,
-    // gap: 14,
     width: state.wDisplay,
-    height: state.hDisplay,
-    // position: 'absolute',
-    top: 0,
-    left: 0,
-    // bottom: 20
-    // right: 15,
+    height: state.hDisplay * 1,
   },
   itemMenu: {
     marginBottom: 12,
-    // fontSize: state.hDisplay * 0.046,
     fontSize: 24,
   },
   aggr_container: {

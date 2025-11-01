@@ -1,7 +1,7 @@
-import {StyleSheet} from 'react-native';
+import { StyleSheet } from 'react-native';
 import state from '../components/service/state/state';
 import async_state from '../components/service/state/async_state';
-import {tasksGreen, whiteBack} from './var_style';
+import { tasksGreen, whiteBack } from './var_style';
 
 class PublicCss {
   styles = StyleSheet.create({
@@ -45,7 +45,7 @@ class PublicCss {
       width: state.wDisplay,
       padding: 10,
       // alignItems: 'center',
-      // justifyContent: 'center',
+      justifyContent: 'center',
       gap: 10,
     },
     containerPosiTop: {
@@ -111,6 +111,13 @@ class PublicCss {
       color: tasksGreen,
       fontSize: 22,
       fontWeight: 'bold',
+    },
+    backgroundText: {
+      fontSize: 17,
+      // textAlign: 'center',
+      backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
+      padding: 5,
+      borderRadius: 8,
     },
   });
 }
