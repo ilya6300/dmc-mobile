@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     // justifyContent: 'center',
-    gap: 50,
+    gap: state.hDisplay * 0.05,
     paddingTop: 50,
     paddingLeft: 20,
     paddingRight: 20,

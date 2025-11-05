@@ -97,7 +97,7 @@ class stateScanCode {
     if (
       (chekLiderHiddenSimbol
         ? `${aggr_id.dm.replace(/^./, '')}`
-        : `${aggr_id.dm}`) !==
+        : `${aggr_id.dm}${aggr_id.tail}`) !==
         state_aggregation.aggregationCollection.aggr_dm &&
       checkGS
     ) {
@@ -110,13 +110,13 @@ class stateScanCode {
       );
       console.error(
         `Контрольное окно печати c gs`,
-        `Отсканировано - ${aggr_id.dm}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
-      );
-      state_debug.addRowDebugAction(
-        `Контрольное окно печати c gs`,
         `Отсканировано - ${aggr_id.dm}${aggr_id.tail}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
-        error,
       );
+      // state_debug.addRowDebugAction(
+      //   `Контрольное окно печати c gs`,
+      //   `Отсканировано - ${aggr_id.dm}${aggr_id.tail}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
+      //   error,
+      // );
       return state.visibleMessageServer(
         true,
         'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего набора. Если КМ не распечатан или потерян, распечатайте повторно',

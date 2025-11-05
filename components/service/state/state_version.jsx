@@ -1,5 +1,5 @@
 class stateVersion {
-  version_app = '20.1';
+  version_app = '20.2';
   version = [
     {
       id: 1,
