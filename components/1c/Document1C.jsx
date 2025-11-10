@@ -46,11 +46,11 @@ export const Document1C = observer(() => {
     return (
       <>
         <MyText>Отсканируйте марки которые хотите удалить из документа</MyText>
-        <ScrollView style={styles.deleteListContainer}>
+        {/* <ScrollView style={styles.deleteListContainer}>
           {deleteData.map(dm => (
-            <Text style={styles.deleteRow}>{dm}</Text>
+            <Text key={dm.dm} style={styles.deleteRow}>{dm}</Text>
           ))}
-        </ScrollView>
+        </ScrollView> */}
         <View style={PublicCss.styles.btnContainer_sb}>
           <Button title="Очистить список" onPress={() => setDeleteData([])} />
           <Button title="  Удалить марки  " color={error} onPress={deleteDM} />
@@ -62,11 +62,12 @@ export const Document1C = observer(() => {
   const InfoComponentRender = observer(() => {
     return (
       <>
-        <MyText>{state_1c.document_1c.doc_name}</MyText>
-        <MyText>Склад: {state_1c.document_1c.doc_storage}</MyText>
+        <MyText>{state_1c.document_1c?.doc_name}</MyText>
+        <MyText>{state_1c.document_1c.doc_uid}</MyText>
+        <MyText>Склад: {state_1c.document_1c?.doc_storage}</MyText>
         <ScrollView style={styles.scrollContainerComment}>
           <MyText style={PublicCss.styles.backgroundText}>
-            Комментарий: {state_1c.document_1c_comment}
+            Комментарий: {state_1c.document_1c?.document_1c_comment}
           </MyText>
           <View style={styles.MyPadding}></View>
         </ScrollView>
@@ -125,6 +126,7 @@ export const Document1C = observer(() => {
           setNoProductModal(true);
         }
       }
+      state_1c.addDMtoListDoc(dm_id.dm);
       setClsMsg(tasksGreen);
     } else {
       setClsMsg(error);
@@ -147,7 +149,7 @@ export const Document1C = observer(() => {
 
   const scanFuncDelete = async dm_id => {
     console.log('scanFuncDelete', dm_id, deleteData);
-    setDeleteData(prev => [...prev, dm_id]);
+    setDeleteData(prev => [...prev, dm_id.trim()]);
   };
 
   const scanFunc = async dm_id => {
@@ -196,14 +198,16 @@ export const Document1C = observer(() => {
 
 const styles = StyleSheet.create({
   scrollContainerComment: {
+    marginTop: 5,
     maxHeight: 80,
-    borderWidth: state_1c.document_1c_comment.length > 130 ? 1 : 0,
+    borderWidth: state_1c.document_1c?.document_1c_comment.length > 100 ? 1 : 0,
     borderColor: tasksGreen,
     borderStyle: 'solid',
     borderRadius: 8,
     paddingTop: 3,
-    paddingLeft: state_1c.document_1c_comment.length > 130 ? 5 : 0,
-    paddingRight: state_1c.document_1c_comment.length > 130 ? 5 : 0,
+    paddingLeft: state_1c.document_1c?.document_1c_comment.length > 130 ? 5 : 0,
+    paddingRight:
+      state_1c.document_1c?.document_1c_comment.length > 130 ? 5 : 0,
   },
   MyPadding: {
     height: 12,

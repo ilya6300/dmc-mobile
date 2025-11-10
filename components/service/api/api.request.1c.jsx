@@ -17,16 +17,16 @@ class apiRequest1c {
         'documents_1c',
         state_funcional.sortAB(res.data.docs, 'doc_date'),
       );
-      console.log('documents_1c', res.data.docs);
     }
   };
 
-  getDocumentUUID = async uuid => {
+  getDocumentUUID = async doc => {
     try {
       state.setParameters('scan_message', '');
-      const res = await req1C(`DMC_Document?doc_uid_doc=${uuid}`);
+      const res = await req1C(`DMC_Document?doc_uid_doc=${doc.doc_uid}`);
       if (res.status === 200) {
-        console.log('document_1c', res);
+        res.data.document_1c_comment = doc.doc_comment;
+        res.data.listDM = [];
         state_1c.setParameters('document_1c', res.data);
       }
     } catch (e) {
@@ -50,32 +50,41 @@ class apiRequest1c {
 
   getDM1CID = async (doc_uid, dm) => {
     try {
-      console.log('getDM1CID 1', doc_uid, dm);
+      console.log(
+        'getDM1CID 1',
+        doc_uid,
+        dm,
+        `DMC_Mark?doc_uid=${doc_uid}&dm=${dm}`,
+      );
       const res = await req1C(`DMC_Mark?doc_uid=${doc_uid}&dm=${dm}`);
       console.log('getDM1CID 2', res);
       if (res.status === 200) {
-        console.log(res.data.mark_info);
+        console.log(res);
         state_1c.setParameters('scan_product', res.data.mark_info);
         audio_state.soundSeccess();
         state.setParameters('scan_message', `${dm} добавлен в документ`);
         return res.data.mark_info;
       }
     } catch (error) {
-      console.log('getDM1CID 3', error.response?.data.message);
+      console.log('getDM1CID');
+      if (state_1c.document_1c.listDM.find(dm => dm === dm)) return;
+      state.visibleMessageServer(false, `${error.response?.data.message}`);
+      console.log('Код не добавлен в документ', error.response?.data.message);
       audio_state.soundError();
-      if (e) {
-        console.log('Error response data:', e.response?.data.message);
-        state.setParameters('scan_message', e.response?.data.message);
-      }
       return false;
     }
   };
 
   deleteDM1CID = async dm => {
     try {
-      console.log('deleteDM1CID', dm);
+      console.log(
+        'deleteDM1CID',
+        dm,
+        `DMC_Mark?doc_uid=${state_1c.document_1c.doc_uid}&dm=${dm}`,
+        state_1c.document_1c,
+      );
       const res = await req1C.delete(
-        `DMC_Mark?doc_uid=${state_1c.documents_1c.doc_uid}&dm=${dm}`,
+        `DMC_Mark?doc_uid=${state_1c.document_1c.doc_uid}&dm=${dm}`,
       );
       if (res.status === 200) {
         console.log(res);

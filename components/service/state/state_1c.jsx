@@ -9,28 +9,11 @@ class state1C {
   dateEnd = null;
   documents_1c = [];
   document_1c = null;
-  document_1c_comment = '';
   scan_product = null;
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
   };
-
-  // buildStructureDocument = data => {
-  // this.document_1c = data;
-  // this.document_1c.doc_products.map(p => {
-  //   const product = p;
-  //   product.scan_code = 0;
-  //   return product;
-  // });
-
-  // console.log(
-  //   'this.document_1c buildStructureDocument',
-  //   this.document_1c.doc_products,
-  // );
-  // };
-
-  //product_scan_count
 
   updateCountDocument1C = prod => {
     console.log('updateCountDocument1C', this.document_1c.doc_products, prod);
@@ -43,9 +26,13 @@ class state1C {
   };
 
   addProductToList = _product => {
-    const product = _product
-    product.product_scan_count = _product.count
+    const product = _product;
+    product.product_scan_count = _product.count;
     this.document_1c.doc_products = [...this.document_1c.doc_products, product];
+  };
+
+  addDMtoListDoc = dm => {
+    this.document_1c.listDM = [...this.document_1c.listDM, dm];
   };
 
   transformDate = date => {

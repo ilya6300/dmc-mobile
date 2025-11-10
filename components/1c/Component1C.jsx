@@ -28,8 +28,8 @@ export const Component1C = observer(() => {
   };
 
   const viewDocument = async document => {
-    state_1c.setParameters('document_1c_comment', document.doc_comment);
-    await apiRequest1c.getDocumentUUID(document.doc_uid);
+    // state_1c.setParameters('document_1c_comment', document.doc_comment);
+    await apiRequest1c.getDocumentUUID(document);
   };
 
   const getDocumets = async () => {

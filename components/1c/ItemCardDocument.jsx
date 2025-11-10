@@ -1,8 +1,8 @@
-import {View, Text, StyleSheet} from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import React from 'react';
-import {MyText} from '../UI/MyText';
+import { MyText } from '../UI/MyText';
 import PublicCss from '../../style/PublicCss';
-import {observer} from 'mobx-react-lite';
+import { observer } from 'mobx-react-lite';
 
 export const ItemCardDocument = observer(props => {
   return (
@@ -14,7 +14,8 @@ export const ItemCardDocument = observer(props => {
           <MyText style={PublicCss.styles.taskSerializationTextAmount}>
             {props.d.product_scan_count}
           </MyText>
-          <MyText>из</MyText>
+          {props.d.product_count ? <MyText>из</MyText> : <></>}
+
           <MyText style={PublicCss.styles.taskSerializationTextAmount}>
             {props.d.product_count}
           </MyText>
