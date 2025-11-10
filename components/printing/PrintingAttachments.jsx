@@ -1,0 +1,155 @@
+import React, { useEffect, useLayoutEffect, useState } from 'react';
+import { Button, StyleSheet, Text, View } from 'react-native';
+import PublicCss from '../../style/PublicCss';
+import state from '../service/state/state';
+import { ListPrinters } from '../agregation/ListPrinters';
+import ListTemplates from './ListTemplates';
+import async_state from '../service/state/async_state';
+import { GrayInfo } from '../UI/GrayInfo';
+import QRScan from '../scanning/QRScan';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
+import apiRequest from '../service/api/api.request';
+import state_variable from '../service/state/state_variable';
+import state_aggregation from '../service/state/state_aggregation';
+
+export const PrintingAttachments = () => {
+  const scanDM = async dm_id => {
+    try {
+      const asyncTemplate = JSON.parse(async_state.template_reprinting);
+      console.log(asyncTemplate);
+      if (asyncTemplate.name === null) {
+        return state.visibleMessageServer(
+          true,
+          'Вы не выбрали шаблон, печать невозможна.',
+        );
+      }
+      if (async_state.printer_reprinting === '{"name":null}') {
+        return state.visibleMessageServer(
+          true,
+          'Вы не выбрали принтер, печать невозможна.',
+        );
+      }
+      console.log(JSON.parse(async_state.template_reprinting).template);
+      state_aggregation.aggregationCollection.printing_date = {
+        template_str: {
+          template: '',
+          variable: {},
+        },
+      };
+      state_aggregation.aggregationCollection.printing_date.template_str.template =
+        JSON.parse(async_state.template_reprinting).template;
+      console.log(
+        state_aggregation.aggregationCollection.printing_date.template_str,
+      );
+      //   state_aggregation.aggregationCollection.printing_date.template_str.template =
+      //     JSON.parse(async_state.template_reprinting).template;
+      const res = await apiRequest.printingAttachments(dm_id.dm);
+      if (res) {
+        const freePrinter = JSON.parse(async_state.printer_reprinting);
+        console.log('printingAttachments', res, {
+          template_str: {
+            template:
+              state_aggregation.aggregationCollection.printing_date.template_str
+                .template,
+            variable:
+              state_aggregation.aggregationCollection.printing_date.template_str
+                .template.variable,
+          },
+          setting_printer: {
+            host: freePrinter.host,
+            port: freePrinter.port,
+            type_printer: 'tspl',
+            number_labels: 1,
+            printer_resolution: 300,
+          },
+        });
+        let indxDM = 0;
+        state.visibleMessageServer(
+          true,
+          `Отправлено на печать ${res.length} кодов \n ${res.map(
+            dm => dm.dm + ', ',
+          )}`,
+        );
+        const intervalPrinting = setInterval(async () => {
+          let barcode = res[indxDM].dm;
+          if (res[indxDM].dm_93 && res[indxDM].dm_93 !== '') {
+            barcode += `${res[indxDM].dm_93}`;
+          }
+          if (res[indxDM].dm_91 && res[indxDM].dm_91 !== '') {
+            barcode += `${res[indxDM].dm_91}${res[indxDM].dm_92}`;
+          }
+          await state_aggregation.getInfoThisAggregate(res.taskid);
+          await state_variable.writeVariable(0, barcode);
+          state.setPrintingInProgress(true);
+          //   state_aggregation.aggregationCollection.aggr_dm = `${res[indxDM].dm}${res[indxDM].dm_93}`;
+          //   console.log(`${res[indxDM].dm}${res[indxDM].dm_93}`);
+          //   console.log(state_aggregation.aggregationCollection.aggr_dm);
+          await apiRequest.tsdPrinting({
+            template_str: {
+              template:
+                state_aggregation.aggregationCollection.printing_date
+                  .template_str.template,
+              variable:
+                state_aggregation.aggregationCollection.printing_date
+                  .template_str.variable,
+            },
+            setting_printer: {
+              host: freePrinter.host,
+              port: freePrinter.port,
+              type_printer: 'tspl',
+              number_labels: 1,
+              printer_resolution: 300,
+            },
+          });
+
+          if (indxDM + 1 === res.length) {
+            clearInterval(intervalPrinting);
+          }
+          indxDM++;
+        }, 1000);
+      }
+    } catch (e) {
+      console.error('scanDM', e);
+    }
+  };
+
+  return (
+    <View style={PublicCss.styles.containerAgregation}>
+      <ListPrinters height={state.hDisplay * 0.7} />
+      <ListTemplates height={state.hDisplay * 0.7} />
+      <View style={styles.containerRe}>
+        {async_state.scan_camera ? (
+          <QRScan scanFunc={scanDM}>
+            <Text style={styles.scanInfo}>
+              Отсканируйте, код агрегата-упаковки для печати вложений. Печать
+              произойдёт автоматически
+            </Text>
+          </QRScan>
+        ) : (
+          <View>
+            <BroadcastReceiverScaner scanFunc={scanDM} />
+            <GrayInfo text="Отсканируйте, код агрегата для повторной печати этикетки" />
+          </View>
+        )}
+      </View>
+    </View>
+  );
+};
+const styles = StyleSheet.create({
+  containerRe: {
+    // flex: 1,
+    gap: 30,
+    width: '100%',
+    height: '80%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scanInfo: {
+    color: 'white',
+    backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
+    padding: 5,
+    borderRadius: 8,
+    fontSize: 22,
+    marginTop: 25,
+  },
+});

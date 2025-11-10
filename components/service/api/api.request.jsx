@@ -46,6 +46,15 @@ class apiRequest {
     }
   };
 
+  getPrintTemplatesList = async () => {
+    try {
+      const res = await req(`print_templates/`);
+      return res.data.data.response;
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   getPrintTemplates = async id_template => {
     try {
       const res = await req(`print_templates/${id_template}`);
@@ -919,6 +928,7 @@ class apiRequest {
         }, концигурация принтера - ${JSON.stringify(print)}`,
         tasksGreen,
       );
+      console.log(1111111111111);
       if (
         state_aggregation.aggregationCollection.printing_date.template_str
           .template === 'false'
@@ -931,6 +941,7 @@ class apiRequest {
       if (!state.printing_in_progress) {
         return;
       }
+      console.log(22222222222222);
       const res = await axios.post(
         `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
         print,
@@ -938,6 +949,7 @@ class apiRequest {
           timeout: 1500,
         },
       );
+      console.log(res);
       if (res) {
         await state_debug.addRowDebugTime(
           `post-запрос http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
@@ -1359,6 +1371,37 @@ class apiRequest {
     }
   };
 
+  printingAttachments = async dm => {
+    try {
+      const resAggr = await this.getAggregationID(dm);
+      if (resAggr) {
+        if (resAggr.level !== 0)
+          return state.visibleMessageServer(
+            true,
+            'Неверный уровень агрегата, отканируйте, пожалуйста, упаковку (0 уровень в ПО DMC)',
+          );
+        console.log('resAggr', resAggr);
+        const res = await req(
+          `code_hierarchy/${encodeURIComponent(
+            resAggr.unit_id,
+          )}?tails_from_order=true`,
+        );
+        console.log(res);
+        if (res.status === 200) {
+          return res.data.data.content;
+        }
+      }
+    } catch (e) {
+      console.error(e.status);
+      if (e.status === 404) {
+        return state.visibleMessageServer(
+          true,
+          'Код агрегата не найден в базе данных',
+        );
+      }
+    }
+  };
+
   getHandOverClientID = async () => {
     try {
       const res = await req(`clients/${state.device_id}`);
@@ -1461,7 +1504,7 @@ class apiRequest {
         if (res.data.data.licence_key) {
           console.log('Лицензия найдена');
         } else {
-          state.setParameters('licensing', false);
+          // state.setParameters('licensing', false);
           console.log('Отсутствцет лицензия!');
         }
       }

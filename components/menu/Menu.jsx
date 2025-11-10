@@ -6,25 +6,21 @@ import {
   ScrollView,
 } from 'react-native';
 import React from 'react';
-import {blackBack, whiteBack} from '../../style/var_style';
+import { blackBack, whiteBack } from '../../style/var_style';
 import state from '../service/state/state';
 import async_state from '../service/state/async_state';
-import {observer} from 'mobx-react-lite';
-import {MyText} from '../UI/MyText';
+import { observer } from 'mobx-react-lite';
+import { MyText } from '../UI/MyText';
 import PublicCss from '../../style/PublicCss';
 
-export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
-  const collectionMenu =
-    async_state.dubug_mode
-    ?
-    [
-      {
-        id: 1,
-        name: 'Информация по коду',
-        event: 'info',
-      },
-
-// <<<<<<< HEAD
+export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
+  const collectionMenu = async_state.dubug_mode
+    ? [
+        {
+          id: 1,
+          name: 'Информация по коду',
+          event: 'info',
+        },
         {
           id: 2,
           name: 'Сериализация',
@@ -51,25 +47,30 @@ export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
           event: 'printing',
         },
         {
+          id: 10,
+          name: 'Печать вложений',
+          event: 'attachments',
+        },
+        {
           id: 7,
           name: 'Настройки',
           event: 'setting',
         },
         {
-          id: 8,
+          id: 18,
           name: 'Логирование',
           event: 'debug',
         },
         {
           id: 9,
-          name: "Диагностика сети",
-          event: "diag_net"
+          name: 'Диагностика сети',
+          event: 'diag_net',
         },
-              {
-        id: 10,
-        name: '1С обмен',
-        event: '_1с',
-      },
+        {
+          id: 19,
+          name: '1С обмен',
+          event: '_1с',
+        },
       ]
     : [
         {
@@ -104,65 +105,27 @@ export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
           event: 'printing',
         },
         {
+          id: 10,
+          name: 'Печать вложений',
+          event: 'attachments',
+        },
+        {
           id: 7,
           name: 'Настройки',
           event: 'setting',
         },
-        
+
         {
           id: 8,
-          name: "Диагностика сети",
-          event: "diag_net"
+          name: 'Диагностика сети',
+          event: 'diag_net',
         },
-              {
-        id: 9,
-        name: '1С обмен',
-        event: '_1с',
-      },
+        {
+          id: 19,
+          name: '1С обмен',
+          event: '_1с',
+        },
       ];
-// =======
-//       {
-//         id: 2,
-//         name: 'Сериализация',
-//         event: 'tasks',
-//       },
-//       {
-//         id: 3,
-//         name: 'Агрегация',
-//         event: 'agregation',
-//       },
-//       {
-//         id: 4,
-//         name: 'Наборы',
-//         event: 'sets',
-//       },
-//       {
-//         id: 5,
-//         name: 'Отбраковка',
-//         event: 'defect',
-//       },
-//       {
-//         id: 6,
-//         name: 'Повтор печати',
-//         event: 'printing',
-//       },
-//       {
-//         id: 7,
-//         name: 'Настройки',
-//         event: 'setting',
-//       },
-//       {
-//         id: 8,
-//         name: 'Логирование',
-//         event: 'debug',
-//       },
-//       {
-//         id: 9,
-//         name: '1С обмен',
-//         event: '_1с',
-//       },
-//     ];
-// >>>>>>> upgrade
 
   const collectionMenuAggregation = [
     {
@@ -214,16 +177,18 @@ export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
     <ScrollView
       style={[
         styles.containerMenu,
-        {backgroundColor: !async_state.black_theme ? whiteBack : blackBack},
-      ]}>
+        { backgroundColor: !async_state.black_theme ? whiteBack : blackBack },
+      ]}
+    >
       {aggregateMenu
         ? collectionMenuAggregation.map(c => (
             <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
               <Text
                 style={[
                   styles.itemMenu,
-                  {color: !async_state.black_theme ? blackBack : whiteBack},
-                ]}>
+                  { color: !async_state.black_theme ? blackBack : whiteBack },
+                ]}
+              >
                 {c.name}
               </Text>
             </TouchableOpacity>
@@ -234,8 +199,9 @@ export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
               <Text
                 style={[
                   styles.itemMenu,
-                  {color: !async_state.black_theme ? blackBack : whiteBack},
-                ]}>
+                  { color: !async_state.black_theme ? blackBack : whiteBack },
+                ]}
+              >
                 {c.name}
               </Text>
             </TouchableOpacity>
@@ -248,8 +214,9 @@ export const Menu = observer(({selectMenu, aggregateMenu, setsMenu}) => {
                 <Text
                   style={[
                     styles.itemMenu,
-                    {color: !async_state.black_theme ? blackBack : whiteBack},
-                  ]}>
+                    { color: !async_state.black_theme ? blackBack : whiteBack },
+                  ]}
+                >
                   {c.name}
                 </Text>
               </TouchableOpacity>

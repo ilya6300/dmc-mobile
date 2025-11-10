@@ -104,6 +104,7 @@ class asyncState {
   port = '8025';
   port_print_station = '8033';
   printer_reprinting = JSON.stringify({ name: null });
+  template_reprinting = JSON.stringify({ name: null });
   printer_free = false; // Если false то в момент сбора арегета принетр будет использован с линии, если true то выбор
   scan_camera = this.getStoreDataStart('scan_camera', false);
   auto_camera = false;
@@ -139,6 +140,10 @@ class asyncState {
       await this.getStoreDataStart('port_print_station', '8033');
       await this.getStoreDataStart(
         'printer_reprinting',
+        JSON.stringify({ name: null }),
+      );
+      await this.getStoreDataStart(
+        'template_reprinting',
         JSON.stringify({ name: null }),
       );
       await this.getStoreDataStart('tsd', 'Имя ТСД');

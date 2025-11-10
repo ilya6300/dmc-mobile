@@ -51,7 +51,7 @@ class stateVariable {
     }
   };
 
-  writeVariable = async lvl => {
+  writeVariable = async (lvl, code) => {
     this.getAllVariable();
     try {
       // Сокращает год до 2х знаков
@@ -256,9 +256,7 @@ class stateVariable {
           state_aggregation.type_aggretion !== 'serialization' &&
           state_sets.type_sets !== 'new'
         ) {
-          const count = await apiRequest.getAggregationID(
-            state_aggregation.aggregationCollection.aggr_dm,
-          );
+          const count = await apiRequest.getAggregationID(code);
           if (count) {
             if (
               count.number_in_task !== null ||
@@ -279,9 +277,7 @@ class stateVariable {
       //cell
       const getCell = async () => {
         try {
-          const aggr = await apiRequest.getAggregationID(
-            state_aggregation.aggregationCollection.aggr_dm,
-          );
+          const aggr = await apiRequest.getAggregationID(code);
 
           let place_in_warehouse;
           if (aggr) {
@@ -304,9 +300,7 @@ class stateVariable {
       if (this.checkLifeVariable('sscc')) {
         this.checkVariable(
           'sscc',
-          /\d{20}/.test(state_aggregation.aggregationCollection.aggr_dm)
-            ? state_aggregation.aggregationCollection.aggr_dm.replace(/^00/, '')
-            : state_aggregation.aggregationCollection.aggr_dm,
+          /\d{20}/.test(code) ? code.replace(/^00/, '') : code,
         );
       }
       // pack_name
@@ -520,7 +514,13 @@ class stateVariable {
           state_aggregation.aggregationCollection.ean13barcode,
         );
       }
-
+      // pack_ean13barcode
+      if (this.checkLifeVariable('pack_ean13barcode')) {
+        this.checkVariable(
+          'pack_ean13barcode',
+          state_aggregation.aggregationCollection.pack_ean13barcode,
+        );
+      }
       // batch_10
       if (this.checkLifeVariable('batch_10')) {
         this.checkVariable(
@@ -594,7 +594,7 @@ class stateVariable {
         const BuTsplGsReG = /BARCODE.*{barcode}/;
         // Беларусы godex
         const BuReG = /BU.*{barcode}/;
-        let barcode = state_aggregation.aggregationCollection.aggr_dm;
+        let barcode = code;
         let gs = ``;
         const BuStringBarcodeGodex = BuReG.test(
           state_aggregation.aggregationCollection.printing_date.template_str

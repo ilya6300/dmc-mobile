@@ -238,16 +238,14 @@ class stateAggregation {
   };
 
   getInfoThisAggregate = async taskID => {
-    const startTime = new Date(); // Записываем время начала выполнения функции
     try {
-      // Параллельно выполняем запросы, если они независимы
       const [resTask, resSize] = await Promise.all([
         apiRequest.getTask(taskID),
         apiRequest.getAllTasksCreateAggregate(
           `?size=1&number=0&tasks=${encodeURIComponent(taskID)}`,
         ),
       ]);
-      console.log('++++', resTask, resSize);
+
       if (resTask) {
         // Обновляем состояние задачи
         this.tasks = resTask;
@@ -289,6 +287,11 @@ class stateAggregation {
         }
         const currentLevel = this.aggregationCollection.level;
         const currentDimension = resSize[0].dimensions[currentLevel];
+        console.log('currentDimension', currentDimension);
+        this.aggregationCollection.pack_ean13barcode =
+          currentDimension?.gtin !== null && currentDimension?.gtin
+            ? currentDimension?.gtin.replace(/^0/, '')
+            : '';
         this.aggregationCollection.template =
           currentDimension.template.template;
         if (!currentDimension && this.type_aggretion === 'new') {
@@ -308,8 +311,6 @@ class stateAggregation {
         // Устанавливаем флаг загрузки
         this.agregationLoading = true;
         return this.aggregationCollection.group;
-      } else {
-        console.log('resTask 2');
       }
     } catch (e) {
       console.error(e);
@@ -332,7 +333,7 @@ class stateAggregation {
   };
 
   createListAgrehate = async (agrid, info) => {
-    const startTime = new Date(); // Записываем время начала выполнения функции
+    // const startTime = new Date(); // Записываем время начала выполнения функции
     this.weight = 0;
     this.request_is_resolved = true;
     this.resetCountAggr();
@@ -592,7 +593,10 @@ class stateAggregation {
       state_debug.addRowDebugAction(`Ошибка! getLine`, `${e}`, error);
       console.error('getLine e', e);
     } finally {
-      await state_variable.writeVariable(this.aggregationCollection.level);
+      await state_variable.writeVariable(
+        this.aggregationCollection.level,
+        this.aggregationCollection.aggr_dm,
+      );
     }
   };
 
@@ -657,7 +661,10 @@ class stateAggregation {
           'Сбор агрегата. Не удалось получить шаблон для печати. Проверьте уровни агрегации в продукции или на линии',
         );
       }
-      await state_variable.writeVariable(lvl);
+      await state_variable.writeVariable(
+        lvl,
+        this.aggregationCollection.aggr_dm,
+      );
 
       const res = await apiRequest.tsdPrinting(
         this.aggregationCollection.printing_date,
@@ -707,6 +714,7 @@ class stateAggregation {
           if (res || res === 0) {
             await state_variable.writeVariable(
               this.aggregationCollection.level,
+              this.aggregationCollection.aggr_dm,
             );
             await apiRequest.tsdPrinting(
               this.aggregationCollection.printing_date,

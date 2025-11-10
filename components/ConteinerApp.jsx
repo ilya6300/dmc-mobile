@@ -14,6 +14,7 @@ import { observer } from 'mobx-react-lite';
 import { ModalserverPing } from './UI/ModalserverPing';
 import async_state from './service/state/async_state';
 import { CheckStructureDM } from './scanning/CheckStructureDM';
+import routing from './service/routing/routing';
 
 export const ConteinerApp = observer(props => {
   return (
@@ -48,7 +49,11 @@ export const ConteinerApp = observer(props => {
               ></View>
             ))}
           </TouchableOpacity>
-          <Text style={styles.title}>{props.name}</Text>
+          {/* Старая версия роутинга */}
+          {/* <Text style={styles.title}>{props.name}</Text>*/}
+          {/* Новая версия роутинга */}
+          <Text style={styles.title}>{routing.pages.find((p) => p.active).name}</Text>
+
         </View>
       ) : (
         <></>

@@ -35,7 +35,7 @@ class PublicCss {
       // height: state.hDisplay,
       padding: 10,
       // alignItems: 'center',
-      justifyContent: 'center',
+      // justifyContent: 'center',
       gap: 10,
       // top: 30,
     },
