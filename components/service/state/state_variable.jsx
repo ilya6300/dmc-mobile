@@ -27,6 +27,7 @@ class stateVariable {
 
   checkVariable = (variable, value) => {
     try {
+      console.log(`${variable}`, value);
       state_aggregation.aggregationCollection.printing_date.template_str.variable[
         `${variable}`
       ] = value;
@@ -646,15 +647,14 @@ class stateVariable {
           //   }`,
           // );
           if (!state_aggregation.reprint) {
+            console.log("barcode 1")
             this.checkVariable('barcode', barcode);
-          }
-          if (state_aggregation.reprint && !state_scan_code.this_lvl) {
+          } else if (state_aggregation.reprint && !state_scan_code.this_lvl) {
             this.checkVariable(
               'barcode',
               `${barcode}${gs}${state_aggregation.tail}`,
             );
-          }
-          if (state_aggregation.reprint && state_scan_code.this_lvl) {
+          } else if (state_aggregation.reprint && state_scan_code.this_lvl) {
             this.checkVariable('barcode', state_scan_code.scan_dm);
           }
         }

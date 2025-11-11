@@ -622,11 +622,11 @@ class apiRequest {
 
   // гибрид
   getAggregationID = async id => {
-    if (
-      // state_aggregation.type_aggretion === 'new' ||
-      state_aggregation.type_aggretion === 'serialization'
-    )
-      return;
+    // if (
+    //   // state_aggregation.type_aggretion === 'new' ||
+    //   state_aggregation.type_aggretion === 'serialization'
+    // )
+    //   return;
     const startTime = new Date();
     try {
       const resAggr = await req(
@@ -928,7 +928,6 @@ class apiRequest {
         }, концигурация принтера - ${JSON.stringify(print)}`,
         tasksGreen,
       );
-      console.log(1111111111111);
       if (
         state_aggregation.aggregationCollection.printing_date.template_str
           .template === 'false'
@@ -941,7 +940,6 @@ class apiRequest {
       if (!state.printing_in_progress) {
         return;
       }
-      console.log(22222222222222);
       const res = await axios.post(
         `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
         print,
@@ -1005,18 +1003,20 @@ class apiRequest {
       /(93.*)|(91.*)|(92.*)/g,
       '',
     );
-    if (auto_test_state.auto_test) {
-      auto_test_state.autoTestTasksArrayUpdater(
-        'dataAggrDM',
-        { dm: aggr },
-        auto_test_state.indx + 1,
-      );
-    }
+    // if (auto_test_state.auto_test) {
+    //   auto_test_state.autoTestTasksArrayUpdater(
+    //     'dataAggrDM',
+    //     { dm: aggr },
+    //     auto_test_state.indx + 1,
+    //   );
+    // }
     const checkAggrIDinBD = await this.getAggregationID(aggr);
+    console.log("checkAggrIDinBD", checkAggrIDinBD)
     const startTime = new Date();
     if (checkAggrIDinBD) {
       try {
-        await this.upDateAggregationID(aggr, {
+        console.log('postAggregation 1');
+        await this.upDateAggregationID(upDateAggregationID.unit_id, {
           status: 30,
           number_in_task:
             parent === 1 && state_aggregation.type_aggretion === 'serialization'
@@ -1036,6 +1036,23 @@ class apiRequest {
         const dateZ = new Date();
         const dateString = JSON.stringify(dateZ);
         const date = dateString.replace(/.d*Z/g, '');
+        console.log('123123123', {
+          unit_id: aggr,
+          level: !parent ? state_aggregation.aggregationCollection.level : 1,
+          taskid: state_aggregation.aggregationCollection.task,
+          emission_date: JSON.parse(date),
+          status: 30,
+          datetime: JSON.parse(date),
+          number_in_task:
+            parent === 1 && state_aggregation.type_aggretion === 'serialization'
+              ? state_aggregation.structure_list_aggregation[1].verified
+              : parent !== 1 &&
+                state_aggregation.type_aggretion === 'serialization'
+              ? state_aggregation.structure_list_aggregation[0].verified
+              : state_aggregation.structure_list_aggregation[
+                  state_aggregation.aggregationCollection.level
+                ].verified,
+        });
         const res = await axios.post(
           `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
           {
@@ -1058,6 +1075,8 @@ class apiRequest {
           },
         );
         if (res) {
+          console.log('postAggregation 2', res);
+
           await state_debug.addRowDebugTime(
             `post-запрос http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
             startTime,
@@ -1065,101 +1084,17 @@ class apiRequest {
           );
         }
       } catch (e) {
-        console.error('postAggregation 2', e);
+        console.error('postAggregation 3', e);
+        if (e.response) {
+          console.error('Response data:', e.response.data);
+          console.error('Response status:', e.response.status);
+          console.error('Response headers:', e.response.headers);
+        }
       } finally {
         return true;
       }
     }
   };
-
-  // старая
-  // postAggregation = async parent => {
-  //   const aggr = state_aggregation.aggregationCollection.aggr_dm.replace(
-  //     /(93.*)|(91.*)|(92.*)/g,
-  //     '',
-  //   );
-  //   const checkAggrIDinBD = await this.getAggregationID(aggr);
-  //   const startTime = new Date();
-  //   if (checkAggrIDinBD) {
-  //     try {
-  //       await this.patchAggregate(aggr, {
-  //         status: 30,
-  //         number_in_task:
-  //           parent === 1 && state_aggregation.type_aggretion === 'serialization'
-  //             ? state_aggregation.structure_list_aggregation[1].verified
-  //             : parent !== 1 &&
-  //               state_aggregation.type_aggretion === 'serialization'
-  //             ? state_aggregation.structure_list_aggregation[0].verified
-  //             : state_aggregation.structure_list_aggregation[
-  //                 state_aggregation.aggregationCollection.level
-  //               ].verified,
-  //       });
-  //     } catch (e) {
-  //       console.error('postAggregation 1', e);
-  //     }
-  //   } else {
-  //     try {
-  //       const dateZ = new Date();
-  //       const dateString = JSON.stringify(dateZ);
-  //       const date = dateString.replace(/.d*Z/g, '');
-  //       const isoString = dateZ.toISOString(); // Get ISO string directly
-  //       const res = await axios.post(
-  //         `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
-  //         {
-  //           unit_id: aggr,
-  //           level: !parent ? state_aggregation.aggregationCollection.level : 1,
-  //           taskid: state_aggregation.aggregationCollection.task,
-  //           emission_date: JSON.parse(date),
-  //           status: 30,
-  //           datetime: JSON.parse(date),
-  //           number_in_task:
-  //             parent === 1 &&
-  //             state_aggregation.type_aggretion === 'serialization'
-  //               ? state_aggregation.structure_list_aggregation[1].verified
-  //               : parent !== 1 &&
-  //                 state_aggregation.type_aggretion === 'serialization'
-  //               ? state_aggregation.structure_list_aggregation[0].verified
-  //               : state_aggregation.structure_list_aggregation[
-  //                   state_aggregation.aggregationCollection.level
-  //                 ].verified,
-  //         },
-  //       );
-  //     } catch (e) {
-  //       console.error('postAggregation 2', e);
-  //     } finally {
-  //       await state_debug.addRowDebugTime(
-  //         `post-запрос http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
-  //         startTime,
-  //         300,
-  //       );
-  //       return true;
-  //     }
-  //   }
-  // };
-
-  // patchAggregate = async (aggr_dm, data) => {
-  //   const startTime = new Date();
-  //   try {
-  //     console.log('patchAggregate debug', data);
-  //     const res = await req.patch(
-  //       `aggregate/unit_id?unit_id=${encodeURIComponent(
-  //         aggr_dm.replace(/(93.*)|(91.*)|(92.*)/g, ''),
-  //       )}`,
-  //       data,
-  //     );
-  //     if (res) {
-  //       await state_debug.addRowDebugTime(
-  //         `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(
-  //           aggr_dm.replace(/(93.*)|(91.*)|(92.*)/g, ''),
-  //         )}`,
-  //         startTime,
-  //         300,
-  //       );
-  //     }
-  //   } catch (e) {
-  //     console.error('patchAggregate', e);
-  //   }
-  // };
 
   buildAggregate = async (aggregat, parent) => {
     const reqFunc = async content_dm => {

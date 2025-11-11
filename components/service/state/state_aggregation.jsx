@@ -316,20 +316,23 @@ class stateAggregation {
       console.error(e);
     } finally {
       state.setLoadingPage(true);
+      return true;
     }
   };
 
   searchTail = aggr_dm => {
+    console.log('searchTail 1', aggr_dm);
     if (!aggr_dm) return;
-    if (aggr_dm.dm_91 !== '') {
+    if (aggr_dm.dm_91 !== '' || aggr_dm.dm_91 !== null) {
       this.tail = aggr_dm.dm_91;
     }
-    if (aggr_dm.dm_92 !== '') {
+    if (aggr_dm.dm_92 !== '' || aggr_dm.dm_92 !== null) {
       this.tail = aggr_dm.dm_92;
     }
-    if (aggr_dm.dm_93 !== '') {
+    if (aggr_dm.dm_93 !== '' || aggr_dm.dm_93 !== null) {
       this.tail = aggr_dm.dm_93;
     }
+    console.log('searchTail 2', this.tail);
   };
 
   createListAgrehate = async (agrid, info) => {

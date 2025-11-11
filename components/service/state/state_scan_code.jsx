@@ -45,11 +45,12 @@ class stateScanCode {
       dm_id_fnc1 = String(value);
     }
     dm_id = dm_id_fnc1.replace(/(93.*)|(91.*)|(92.*)/g, '');
-    state_debug.addRowDebugAction(
-      `Отсканирован код - `,
-      `${value.replace(//gm, '\u001d')}`,
-      tasksGreen,
-    );
+    // state_debug.addRowDebugAction(
+    //   `Отсканирован код - `,
+    //   `${value.replace(//gm, '\u001d')}`,
+    //   tasksGreen,
+    // );
+    console.log(`Отсканирован код - ${value}`);
     this.setParametrs(
       'scan_dm',
       `${dm_id}${
