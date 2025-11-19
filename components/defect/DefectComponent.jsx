@@ -71,7 +71,6 @@ export const DefectComponent = () => {
             status: 50,
             parent_id: null,
           },
-          'defect',
         );
 
         await state_debug.addRowDebugAction(
@@ -148,7 +147,7 @@ export const DefectComponent = () => {
         );
         const listDM = await apiRequest.getAllAggregates(dmValue.dm);
         console.log(listDM, dmValue.dm, dmValue);
-        listDM.forEach(async dm => {
+        await listDM.map(async dm => {
           // return;
           const res = await apiRequest.upDateAggregationID(
             dm.unit_id,

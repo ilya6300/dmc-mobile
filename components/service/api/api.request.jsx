@@ -590,20 +590,14 @@ class apiRequest {
           obj.parent_id = parentID.unit_id;
         }
       }
-      console.log('resID 1', resID, obj);
+
       if (resID) {
         const res = await req.patch(
           `aggregate/unit_id?unit_id=${encodeURIComponent(resID.unit_id)}`,
           obj,
         );
-        if (res) {
-          console.log(
-            'resID 2',
-            res,
-            obj?.status,
-            state_aggregation.aggregationCollection.task,
-            state_aggregation.aggregationCollection.level,
-          );
+        console.log('resID 1', resID, obj, res, res.status);
+        if (res.status === 200) {
           await state_debug.addRowDebugTime(
             `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(
               resID.unit_id,
@@ -611,31 +605,44 @@ class apiRequest {
             startTime,
             300,
           );
-        }
-        if (obj?.status === 50) {
-          const resCount = await this.checkCountAggr(
-            state_aggregation.aggregationCollection.task,
-          );
-          if (resCount) {
-            await this.patchAggrCount({
-              verified: resCount.verified - (!count ? 1 : count),
-              defects: resCount.defects + (!count ? 1 : count),
-            });
+          if (obj.status === 50) {
+            const resCount = await this.checkCountAggr(
+              state_aggregation.aggregationCollection.task,
+            );
+            if (resCount) {
+              console.log('resCount 2');
+              await this.patchAggrCount({
+                verified: resCount.verified - (!count ? 1 : count),
+                defects: resCount.defects + (!count ? 1 : count),
+              });
+            }
+            // console.log(
+            //   'resID 2',
+            //   res,
+            //   obj?.status,
+            //   state_aggregation.aggregationCollection.task,
+            //   state_aggregation.aggregationCollection.level,
+            //   {
+            //     verified: resCount.verified - (!count ? 1 : count),
+            //     defects: resCount.defects + (!count ? 1 : count),
+            //   },
+            // );
+            // console.log(
+            //   `Отбракован агрегат ${encodeURIComponent(
+            //     resID.unit_id,
+            //   )} из агрегата ${
+            //     state_aggregation.aggregationCollection.aggr_gtin
+            //   }`,
+            // );
+          } else {
+            console.log(
+              `Изъят агрегат ${encodeURIComponent(resID.unit_id)} из агрегата ${
+                state_aggregation.aggregationCollection.aggr_gtin
+              }`,
+            );
           }
-          console.log(
-            `Отбракован агрегат ${encodeURIComponent(
-              resID.unit_id,
-            )} из агрегата ${
-              state_aggregation.aggregationCollection.aggr_gtin
-            }`,
-          );
-        } else {
-          console.log(
-            `Изъят агрегат ${encodeURIComponent(resID.unit_id)} из агрегата ${
-              state_aggregation.aggregationCollection.aggr_gtin
-            }`,
-          );
         }
+
         await state_debug.addRowDebugAction(
           `Изменение кода ${encodeURIComponent(
             state_aggregation.aggr_00 === null ? id : state_aggregation.aggr_00,
