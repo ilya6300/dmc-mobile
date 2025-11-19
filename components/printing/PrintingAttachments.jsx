@@ -82,33 +82,34 @@ export const PrintingAttachments = () => {
             res[0].taskid,
           );
           if (resTask) {
-            await state_variable.writeVariable(0, barcode);
+            const resVar = await state_variable.writeVariable(0, barcode);
             // return clearInterval(intervalPrinting);
+            if (resVar) {
+              state.setPrintingInProgress(true);
+              //   state_aggregation.aggregationCollection.aggr_dm = `${res[indxDM].dm}${res[indxDM].dm_93}`;
+              //   console.log(`${res[indxDM].dm}${res[indxDM].dm_93}`);
+              //   console.log(state_aggregation.aggregationCollection.aggr_dm);
+              await apiRequest.tsdPrinting({
+                template_str: {
+                  template:
+                    state_aggregation.aggregationCollection.printing_date
+                      .template_str.template,
+                  variable:
+                    state_aggregation.aggregationCollection.printing_date
+                      .template_str.variable,
+                },
+                setting_printer: {
+                  host: freePrinter.host,
+                  port: freePrinter.port,
+                  type_printer: 'tspl',
+                  number_labels: 1,
+                  printer_resolution: 300,
+                },
+              });
 
-            state.setPrintingInProgress(true);
-            //   state_aggregation.aggregationCollection.aggr_dm = `${res[indxDM].dm}${res[indxDM].dm_93}`;
-            //   console.log(`${res[indxDM].dm}${res[indxDM].dm_93}`);
-            //   console.log(state_aggregation.aggregationCollection.aggr_dm);
-            await apiRequest.tsdPrinting({
-              template_str: {
-                template:
-                  state_aggregation.aggregationCollection.printing_date
-                    .template_str.template,
-                variable:
-                  state_aggregation.aggregationCollection.printing_date
-                    .template_str.variable,
-              },
-              setting_printer: {
-                host: freePrinter.host,
-                port: freePrinter.port,
-                type_printer: 'tspl',
-                number_labels: 1,
-                printer_resolution: 300,
-              },
-            });
-
-            if (indxDM + 1 === res.length) {
-              clearInterval(intervalPrinting);
+              if (indxDM + 1 === res.length) {
+                clearInterval(intervalPrinting);
+              }
             }
           }
 

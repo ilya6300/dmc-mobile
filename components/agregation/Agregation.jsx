@@ -237,15 +237,19 @@ export const Agregation = observer(({ setAgregationNew }) => {
   }, []);
 
   const completeAggrigate = async () => {
-    try {
-      state_aggregation.printCodeAggregation(
-        state_aggregation.aggregationCollection.level,
-      );
-      timeCouting();
-      setDiscrepancyFinished(false);
-    } catch (e) {
-      console.error(e);
-    }
+    const func = async () => {
+      try {
+        state_aggregation.printCodeAggregation(
+          state_aggregation.aggregationCollection.level,
+        );
+        timeCouting();
+        setDiscrepancyFinished(false);
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    state.setParamrtersRetry('function', () => func());
+    func();
   };
 
   const completePrinting = aggr_id => {
@@ -255,6 +259,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
       nextAggregationFunc();
       state_aggregation.setModalPrinterFlag(false);
     }
+
     // if (aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm) {
     //   return state.visibleMessageServer(
     //     true,

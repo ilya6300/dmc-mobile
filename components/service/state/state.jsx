@@ -46,6 +46,17 @@ class State {
     backgroundColor: '#61dafb',
   };
 
+  retry = {
+    function: null,
+    modal: false,
+    messages: '',
+  };
+
+  setParamrtersRetry = (name, value) => {
+    console.log('setParamrtersRetry', name, value);
+    this.retry[name] = value;
+  };
+
   setStatusBar = visible => {
     if (visible !== undefined) {
       this.status_bar.visible = visible;

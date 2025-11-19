@@ -630,11 +630,14 @@ class stateVariable {
         // if (!state_aggregation.reprint) {
         //   this.checkVariable('barcode', barcode);
         // } else {
+        console.log('barcode 0', barcode, state_aggregation.reprint);
+
         if (!state_aggregation.kigu) {
           this.checkVariable(
             'barcode',
             barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
           );
+          console.log('barcode 1', barcode);
         } else {
           // this.checkVariable(
           //   'barcode',
@@ -647,15 +650,19 @@ class stateVariable {
           //   }`,
           // );
           if (!state_aggregation.reprint) {
-            console.log("barcode 1")
+            console.log('barcode 2', barcode);
+
             this.checkVariable('barcode', barcode);
           } else if (state_aggregation.reprint && !state_scan_code.this_lvl) {
+            console.log('barcode 3', barcode);
+
             this.checkVariable(
               'barcode',
-              `${barcode}${gs}${state_aggregation.tail}`,
+              `${barcode}${state_aggregation.tail}`,
             );
           } else if (state_aggregation.reprint && state_scan_code.this_lvl) {
             this.checkVariable('barcode', state_scan_code.scan_dm);
+            console.log('barcode 4', barcode);
           }
         }
         // }
@@ -665,13 +672,15 @@ class stateVariable {
           state_scan_code.this_lvl,
         );
 
-        if (state_aggregation.reprint && state_scan_code.this_lvl) {
-          console.log('state_scan_code.scan_dm 2', state_scan_code.scan_dm);
-        }
+        // if (state_aggregation.reprint && state_scan_code.this_lvl) {
+        //   console.log('state_scan_code.scan_dm 2', state_scan_code.scan_dm);
+        // }
       }
     } catch (e) {
       console.error('writeVariable', e);
       state_debug.addRowDebugAction(`writeVariable`, `${e}`, error);
+    } finally {
+      return true;
     }
   };
 }

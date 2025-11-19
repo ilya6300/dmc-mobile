@@ -65,8 +65,10 @@ req.interceptors.response.use(
     return config;
   },
   async e => {
+    console.log('api config error', error.response);
     state.serverPing(false);
     if (axios.isAxiosError(e)) {
+      console.log('api config error isAxiosError', e);
       if (e.code === 'ERR_NETWORK') {
         state.setPingIndicator(false);
         state.setErrorPing(true);
@@ -117,6 +119,7 @@ reqAggr.interceptors.response.use(
     return config;
   },
   e => {
+    console.log('api config error', e);
     state.serverPing(false);
     if (axios.isAxiosError(e)) {
       if (e.code === 'ERR_NETWORK') {
@@ -124,6 +127,7 @@ reqAggr.interceptors.response.use(
         state.setServerStatus(0);
       }
     }
+
     return Promise.reject(e);
   },
 );

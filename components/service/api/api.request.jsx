@@ -31,12 +31,13 @@ class apiRequest {
           startTime,
           300,
         );
-        return res.data['data'];
+        return res.data.data;
       }
     } catch (e) {
       console.error(e);
     }
   };
+
   getGtin = async gtin => {
     try {
       const res = await req(`products/${gtin}`);
@@ -186,12 +187,14 @@ class apiRequest {
       console.error('getTask', e);
     }
   };
+
   checkCountDM = async task => {
     const res = await req(`task_count_data/${task}`);
     if (res) {
       return res.data.data;
     }
   };
+
   checkCountAggr = async task => {
     const res = await req(`task_aggr_count_data/${task}`);
     if (res) {
@@ -200,7 +203,9 @@ class apiRequest {
       ];
     }
   };
+
   patchDM = async (_dm_id, obj, event, task) => {
+    console.log('apiRequest.patchDM defects_v 2', _dm_id, obj, event, task);
     let dm_id = _dm_id;
     if (
       (dm_id.length === 20 && obj.aggregate) ||
@@ -220,6 +225,7 @@ class apiRequest {
         obj,
       );
       if (res) {
+        state.setParamrtersRetry('modal', false);
         await state_debug.addRowDebugTime(
           `patch-запрос dm/dm?dm_id=${encodeURIComponent(dm_id)}`,
           startTime,
@@ -249,6 +255,7 @@ class apiRequest {
         }
       }
       if (res.status === 200 && event === 'defects_v') {
+        console.log('apiRequest.patchDM defects_v 3');
         console.log(`Отбракован ${dm_id}. Задания ${task}`);
         const resCount = await this.checkCountDM(task);
         if (resCount) {
@@ -272,7 +279,15 @@ class apiRequest {
       );
       return res.status;
     } catch (e) {
-      console.error('patchDM', e);
+      console.error('patchDM', e.config);
+      if (event === 'verified') {
+        state.setParamrtersRetry('messages', [
+          'Ошибка при попытки сериализовать КМ',
+          'проверьте наличие интернет соединения и доступность до сервера',
+        ]);
+        state.setParamrtersRetry('modal', true);
+      }
+
       state.setScanAllowed(true);
     }
   };
@@ -472,8 +487,6 @@ class apiRequest {
     }
   };
 
-  // cache = new Map();
-
   mutationSSCCCode = async (id, url, method) => {
     if (/^\d{18}$/.test(id)) {
       const startTime = new Date();
@@ -511,116 +524,6 @@ class apiRequest {
     } else return undefined;
   };
 
-  // новая
-  // getAggregationID = async id => {
-  //   // if (this.cache.has(id)) {
-  //   //   return this.cache.get(id);
-  //   // }
-  //   // state_aggregation.setParameters('aggr_00', null);
-
-  //   const startTime = new Date();
-  //   try {
-  //     //////////////////////////////////////////
-
-  //     ////////////////////////////////////////////////////////////
-  //     const resAggr = await req(
-  //       `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
-  //     );
-  //     if (resAggr !== undefined) {
-  //       this.cache.set(id, resAggr.data['data']); // Кэшируем результат
-  //       return resAggr.data['data'];
-  //     } else {
-  //       return undefined;
-  //     }
-  //     ///////////////////////////////////////////////////////
-  //   } catch (e) {
-  //     console.log('getAggregationID error');
-  //     state.setParameters('scan_allowed', true);
-  //     console.error('getAggregationID', e, e.status);
-  //     if (e.status === 404) {
-  //       return await this.mutationSSCCCode(
-  //         id,
-  //         'aggregate/unit_id?unit_id',
-  //         'get',
-  //       );
-  //       // if (/^\d{18}$/.test(id)) {
-  //       //   try {
-  //       //     const resAggr = await req(
-  //       //       `aggregate/unit_id?unit_id=00${encodeURIComponent(id)}`,
-  //       //     );
-  //       //     if (resAggr) {
-  //       //       state_aggregation.setParameters(
-  //       //         'aggr_00',
-  //       //         resAggr.data.data.unit_id,
-  //       //       );
-  //       //       return resAggr.data['data'];
-  //       //     }
-  //       //   } catch (e) {
-  //       //     console.error(e);
-  //       //     return undefined;
-  //       //   }
-  //       // }
-  //       // if (/^\d{20}$/.test(id)) {
-  //       //   try {
-  //       //     const resAggr = await req(
-  //       //       `aggregate/unit_id?unit_id=${encodeURIComponent(
-  //       //         id.replace(/^00/, ''),
-  //       //       )}`,
-  //       //     );
-  //       //     if (resAggr) {
-  //       //       state_aggregation.setParameters(
-  //       //         'aggr_00',
-  //       //         resAggr.data.data.unit_id,
-  //       //       );
-  //       //       return resAggr.data['data'];
-  //       //     }
-  //       //   } catch (e) {
-  //       //     console.log(' getAggregationID resAggr', e);
-
-  //       //     return undefined;
-  //       //   }
-  //       // }
-  //     }
-  //     // return undefined;
-  //   } finally {
-  //     await state_debug.addRowDebugTime(
-  //       `get-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
-  //       startTime,
-  //       300,
-  //     );
-  //   }
-  // };
-
-  //старая
-  // getAggregationID = async id => {
-  //   if (this.cache.has(id)) {
-  //     return this.cache.get(id);
-  //   }
-
-  //   const startTime = new Date();
-  //   try {
-  //     const resAggr = await req(
-  //       `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
-  //     );
-  //     if (resAggr !== undefined) {
-  //       this.cache.set(id, resAggr.data['data']); // Кэшируем результат
-  //       return resAggr.data['data'];
-  //     } else {
-  //       return undefined;
-  //     }
-  //   } catch (e) {
-  //     console.error('getAggregationID', e);
-  //   } finally {
-  //     this.cache.delete(id);
-  //     await state_debug.addRowDebugTime(
-  //       `get-запрос aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
-  //       startTime,
-  //       300,
-  //     );
-  //   }
-  // };
-
-  // гибрид
   getAggregationID = async id => {
     // if (
     //   // state_aggregation.type_aggretion === 'new' ||
@@ -676,8 +579,7 @@ class apiRequest {
     // }
   };
 
-  upDateAggregationID = async (id, _obj, name) => {
-    console.log('upDateAggregationID 1');
+  upDateAggregationID = async (id, _obj, count) => {
     const startTime = new Date();
     try {
       let obj = _obj;
@@ -695,7 +597,13 @@ class apiRequest {
           obj,
         );
         if (res) {
-          console.log('resID 2', res);
+          console.log(
+            'resID 2',
+            res,
+            obj?.status,
+            state_aggregation.aggregationCollection.task,
+            state_aggregation.aggregationCollection.level,
+          );
           await state_debug.addRowDebugTime(
             `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(
               resID.unit_id,
@@ -704,14 +612,14 @@ class apiRequest {
             300,
           );
         }
-        if (obj.status) {
+        if (obj?.status === 50) {
           const resCount = await this.checkCountAggr(
             state_aggregation.aggregationCollection.task,
           );
           if (resCount) {
             await this.patchAggrCount({
-              verified: resCount.verified - 1,
-              defects: resCount.defects + 1,
+              verified: resCount.verified - (!count ? 1 : count),
+              defects: resCount.defects + (!count ? 1 : count),
             });
           }
           console.log(
@@ -1011,11 +919,10 @@ class apiRequest {
     //   );
     // }
     const checkAggrIDinBD = await this.getAggregationID(aggr);
-    console.log("checkAggrIDinBD", checkAggrIDinBD)
+    console.log('checkAggrIDinBD', checkAggrIDinBD);
     const startTime = new Date();
     if (checkAggrIDinBD) {
       try {
-        console.log('postAggregation 1');
         await this.upDateAggregationID(upDateAggregationID.unit_id, {
           status: 30,
           number_in_task:
@@ -1036,23 +943,6 @@ class apiRequest {
         const dateZ = new Date();
         const dateString = JSON.stringify(dateZ);
         const date = dateString.replace(/.d*Z/g, '');
-        console.log('123123123', {
-          unit_id: aggr,
-          level: !parent ? state_aggregation.aggregationCollection.level : 1,
-          taskid: state_aggregation.aggregationCollection.task,
-          emission_date: JSON.parse(date),
-          status: 30,
-          datetime: JSON.parse(date),
-          number_in_task:
-            parent === 1 && state_aggregation.type_aggretion === 'serialization'
-              ? state_aggregation.structure_list_aggregation[1].verified
-              : parent !== 1 &&
-                state_aggregation.type_aggretion === 'serialization'
-              ? state_aggregation.structure_list_aggregation[0].verified
-              : state_aggregation.structure_list_aggregation[
-                  state_aggregation.aggregationCollection.level
-                ].verified,
-        });
         const res = await axios.post(
           `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
           {
@@ -1075,7 +965,10 @@ class apiRequest {
           },
         );
         if (res) {
-          console.log('postAggregation 2', res);
+          console.log(
+            'Запись агрегата в БД. api/v2/aggregate метод POST',
+            res.config,
+          );
 
           await state_debug.addRowDebugTime(
             `post-запрос http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
@@ -1084,7 +977,10 @@ class apiRequest {
           );
         }
       } catch (e) {
-        console.error('postAggregation 3', e);
+        console.log(
+          'Запись агрегата в БД. api/v2/aggregate метод POST',
+          res.config,
+        );
         if (e.response) {
           console.error('Response data:', e.response.data);
           console.error('Response status:', e.response.status);
@@ -1185,6 +1081,7 @@ class apiRequest {
           300,
         );
       }
+      console.log('getCodeTemplate', res);
       if (res.data.success) {
         return res.data.data;
       } else {
@@ -1210,6 +1107,7 @@ class apiRequest {
       }
     }
   };
+
   crptStatus = async id => {
     const startTime = new Date();
     try {

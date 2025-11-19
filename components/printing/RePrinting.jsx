@@ -1,20 +1,19 @@
-import {View, Text, StyleSheet, Button} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import { View, Text, StyleSheet, Button } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import state from '../service/state/state';
 import async_state from '../service/state/async_state';
 import QRScan from '../scanning/QRScan';
-import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
-import {GrayInfo} from '../UI/GrayInfo';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
+import { GrayInfo } from '../UI/GrayInfo';
 import state_aggregation from '../service/state/state_aggregation';
 import apiRequest from '../service/api/api.request';
-import {observer} from 'mobx-react-lite';
-import {error, mastBlue, whiteBack} from '../../style/var_style';
-import {ListPrinters} from '../agregation/ListPrinters';
+import { observer } from 'mobx-react-lite';
+import { error, mastBlue, whiteBack } from '../../style/var_style';
+import { ListPrinters } from '../agregation/ListPrinters';
 import state_debug from '../service/state/state_debug';
 import auto_test_state from '../service/state/auto_test_state';
 import state_scan_code from '../service/state/state_scan_code';
 import PublicCss from '../../style/PublicCss';
-
 
 const RePrinting = observer(() => {
   const [defineVisible, setDefineVisible] = useState(false);
@@ -108,13 +107,29 @@ const RePrinting = observer(() => {
   };
 
   const selectRePrinting = async item => {
+    console.log(
+      dmState,
+      item,
+      Number(dmState.level) === Number(item.level),
+      Number(dmState.level),
+      Number(item.level),
+    );
+    if (Number(dmState.level) === Number(item.level)) {
+      console.log('Да');
+    } else {
+      console.log('Нет');
+    }
+
     try {
       if (Number(dmState.level) === Number(item.level)) {
         state_scan_code.setParametrs('this_lvl', true);
+        // return console.log('Логика 1'); // <=====
         await state_aggregation.rePrinting(dmState.unit_id);
       } else if (Number(dmState.level) === Number(item.level) + 1) {
+        // return console.log('Логика 2'); // <=====
         await state_aggregation.rePrinting(dmState.parent_id);
       } else if (dmState.level === undefined) {
+        // return console.log('Логика 3', state_scan_code.this_lvl); // <=====
         if (Number(item.level) === 0) {
           await state_aggregation.rePrinting(dmState.aggregate);
         } else if (Number(item.level) === 1) {
@@ -149,6 +164,7 @@ const RePrinting = observer(() => {
           const level3 = await state_aggregation.rePrinting(level2.parent_id);
         }
       } else {
+        // return console.log('Логика 4'); // <=====
         if (Number(dmState.level) === Number(item.level)) {
           await state_aggregation.rePrinting(dmState.unit_id);
         } else if (Number(dmState.level) + 1 === Number(item.level)) {
@@ -185,7 +201,7 @@ const RePrinting = observer(() => {
 
   return (
     <View style={PublicCss.styles.containerAgregation}>
-      <ListPrinters height={state.hDisplay * 0.70} />
+      <ListPrinters height={state.hDisplay * 0.7} />
       {!defineVisible ? (
         <View style={styles.containerRe}>
           {async_state.scan_camera ? (

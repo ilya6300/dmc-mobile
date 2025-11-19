@@ -1,0 +1,375 @@
+import { View, Text, Button } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import PublicCss from '../../style/PublicCss';
+import QRScan from '../scanning/QRScan';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
+import { GrayInfo } from '../UI/GrayInfo';
+import async_state from '../service/state/async_state';
+import apiRequest from '../service/api/api.request';
+import state_aggregation from '../service/state/state_aggregation';
+import { observer } from 'mobx-react-lite';
+import { error, tasksGreen } from '../../style/var_style';
+import state from '../service/state/state';
+
+export const CheckAttach = observer(() => {
+  // let state_aggregation.parent_check_aggr_attach= '';
+  const [status, setStatus] = useState('check'); // check - Идёт проверка, error - не найден код, ok - код найден
+  const [dimensions, setDimensions] = useState(null);
+  const [dimensionLevel, setDimensionLevel] = useState(null);
+  class renderObject {
+    constructor(id, data, visible, name) {
+      this.id = id;
+      this.data = data;
+      this.cls = '';
+      this.visible = visible;
+      this.name = name;
+    }
+  }
+  const [listRender, setListRender] = useState(null);
+  const [checkDMFlag, setCheckDMFlag] = useState(0);
+  const [indx, setIndx] = useState(12);
+  // let indx = 12;
+
+  useEffect(() => {
+    console.log(indx);
+
+    if (checkDMFlag === 0) return;
+
+    const levelAggrID = dimensions.find(
+      d => d.level === state_aggregation.parent_level_check_aggr_attach,
+    );
+    const sscc =
+      /\d{18}/.test(listRender[0].data) || /\d{20}/.test(listRender[0].data);
+    console.log(
+      '==================>',
+      listRender,
+      levelAggrID?.level,
+      dimensionLevel,
+      levelAggrID?.level === dimensionLevel,
+      dimensions,
+      listRender[0].data,
+      state_aggregation.parent_check_aggr_attach,
+      sscc,
+    );
+
+    if (
+      !sscc
+        ? state_aggregation.parent_check_aggr_attach === listRender[0].data
+        : state_aggregation.parent_check_aggr_attach ===
+            `00${listRender[0].data}` ||
+          state_aggregation.parent_check_aggr_attach ===
+            listRender[0].data.replace(/^00/g, '')
+    ) {
+      setStatus('ok');
+      console.log('Найден');
+      setIndx(12);
+      return;
+    }
+    if (
+      state_aggregation.parent_check_aggr_attach === null ||
+      state_aggregation.parent_check_aggr_attach === '' ||
+      !state_aggregation.parent_check_aggr_attach ||
+      (levelAggrID?.level === dimensionLevel &&
+        state_aggregation.parent_check_aggr_attach !== listRender[0].data)
+    ) {
+      setStatus('error');
+      console.log('не найден в этом агрегате');
+      setIndx(12);
+      return;
+    } else {
+      console.log('Едем дальше');
+      joinRenderAggr(state_aggregation.parent_check_aggr_attach);
+    }
+    // if (
+    // state_aggregation.parent_check_aggr_attach !== null &&
+    // state_aggregation.parent_check_aggr_attach !== '' &&
+    // state_aggregation.parent_check_aggr_attach !== listRender[0].data &&
+    // levelAggrID?.level !== dimensionLevel - 1
+    // ) {
+    // console.log('Едем дальше', state_aggregation.parent_check_aggr_attach);
+
+    // }
+  }, [checkDMFlag]);
+
+  const createRender = (dm, name) => {
+    let dataList = [];
+    // let indx = 0;
+    for (let i = 0; i <= 12; i++) {
+      const newRenderObject = new renderObject(
+        i,
+        i !== 0 ? '' : dm,
+        i !== 0 ? false : true,
+        i !== 0 ? '' : name,
+      );
+      dataList = [...dataList, newRenderObject];
+      state_aggregation.setParameters('parent_check_aggr_attach', dm);
+    }
+
+    console.log(dataList);
+    setListRender(dataList);
+  };
+
+  const startRender = async dm => {
+    console.log('startRender');
+    try {
+      const resAggr = await apiRequest.getAggregationID(dm.dm);
+      if (resAggr) {
+        const resTask = await apiRequest.getTask(resAggr.taskid);
+        if (resTask) {
+          let dataDimensions = [];
+          for (let key in resTask.dimensions) {
+            dataDimensions = [
+              ...dataDimensions,
+              { level: Number(key), name: resTask.dimensions[key].name },
+            ];
+          }
+          setDimensions(dataDimensions);
+          if (dataDimensions) {
+            const aggrLevel = dataDimensions.find(
+              d => d.level === resAggr.level,
+            );
+            if (aggrLevel) {
+              // state_aggregation.setParameters(
+              //   'parent_level_check_aggr_attach',
+              //   aggrLevel.level,
+              // );
+              setDimensionLevel(aggrLevel.level);
+              state_aggregation.setParameters('aggr_check_attach_start', false);
+              createRender(dm.dm, aggrLevel.name);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const updateListRender = (dm, name) => {
+    setListRender(listRender =>
+      listRender.map(d => {
+        console.log('index nen', indx);
+        if (indx === d.id) {
+          d.data = dm.dm;
+          d.visible = true;
+          d.name = name;
+          return d;
+        } else if (indx - 1 === d.id) {
+          d.data = '|';
+          d.visible = true;
+          // d.name = '|';
+          return d;
+        }
+        return d;
+      }),
+    );
+    console.log('updateListRender 0 parent_check_aggr_attach', dm);
+
+    if (dm.aggregate) {
+      state_aggregation.setParameters('parent_check_aggr_attach', dm.aggregate);
+      console.log('updateListRender 1 parent_check_aggr_attach', dm.aggregate);
+    } else if (dm.parent_id) {
+      state_aggregation.setParameters('parent_check_aggr_attach', dm.parent_id);
+      console.log('updateListRender 2 parent_check_aggr_attach', dm.parent_id);
+    } else {
+      state_aggregation.setParameters('parent_check_aggr_attach', null);
+    }
+    // state_aggregation.setParameters(
+    //   'parent_check_aggr_attach',
+    //   dm.aggregate || dm.parent_id,
+    // );
+    state_aggregation.setParameters('parent_level_check_aggr_attach', dm.level);
+    setIndx(indx - 2);
+    return true;
+  };
+
+  const joinRenderDM = async dm => {
+    try {
+      const resDM = await apiRequest.dmInfo(dm.dm);
+      console.log(resDM);
+      if (resDM && JSON.stringify(resDM) !== '{}') {
+        updateListRender(resDM, 'КМ');
+        setCheckDMFlag(checkDMFlag + 1);
+      } else {
+        state.visibleMessageServer(
+          true,
+          'Вы отсканировали не штучную марку или КМ не найден в БД',
+        );
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const joinRenderAggr = async dm => {
+    try {
+      const resAggr = await apiRequest.getAggregationID(dm);
+      if (resAggr) {
+        console.log(resAggr);
+
+        const dimensionsID = dimensions.find(d => d.level === resAggr.level);
+        if (dimensionsID) {
+          updateListRender(resAggr, dimensionsID.name);
+          setCheckDMFlag(checkDMFlag + 1);
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const checkDM = dm => {
+    if (status === 'check') {
+      if (state_aggregation.aggr_check_attach_start) {
+        startRender(dm);
+      } else {
+        joinRenderDM(dm);
+      }
+    } else {
+      resetComponent();
+      startRender(dm);
+      setStatus('check');
+    }
+  };
+
+  const resetComponent = () => {
+    setStatus('check');
+    setDimensions(null);
+    setCheckDMFlag(0);
+    setListRender(null);
+    state_aggregation.setParameters('aggr_check_attach_start', true);
+    state_aggregation.setParameters('list_check_aggr_attach', null);
+    state_aggregation.setParameters('parent_check_aggr_attach', '');
+  };
+
+  const ResultComponent = () => {
+    if (status === 'ok') {
+      return (
+        <Text style={{ color: tasksGreen, fontSize: 24 }}>
+          Код найден в текущем агрегате
+        </Text>
+      );
+    }
+    if (status === 'error') {
+      return (
+        <Text style={{ color: error, fontSize: 24 }}>
+          Код НЕ найден в текущем агрегате
+        </Text>
+      );
+    }
+  };
+
+  const AgregateInfo = () => {
+    if (state_aggregation.aggr_check_attach_start) {
+      return (
+        <GrayInfo text="Отсканируйте код агрегата, а затем штучный. Чтобы проверить, находится ли код в текущем агрегате" />
+      );
+    }
+    if (!state_aggregation.aggr_check_attach_start && listRender !== null) {
+      return (
+        <View style={PublicCss.styles.heightContainerSb100}>
+          {listRender
+            .filter(lf => lf.visible)
+            .map(l => (
+              <View key={l.id}>
+                {l.name !== '' ? (
+                  <Text
+                    style={{
+                      fontSize: l.data === '|' ? 40 : 16,
+                      lineHeight: l.data === '|' ? 12 : 22,
+                    }}
+                    onPress={() =>
+                      console.log(
+                        listRender,
+                        state_aggregation.parent_check_aggr_attach,
+                        listRender[0].data,
+                      )
+                    }
+                  >
+                    {l.name}
+                  </Text>
+                ) : (
+                  <></>
+                )}
+
+                {l.data === '|' && status === 'check' ? (
+                  <Text
+                    style={{
+                      fontSize: 40,
+                      lineHeight: l.data === '|' ? 25 : 22,
+                    }}
+                  >
+                    {l.data}
+                  </Text>
+                ) : l.data === '|' && status === 'error' ? (
+                  <Text
+                    style={{
+                      color: error,
+                      fontSize: 40,
+                      lineHeight: l.data === '|' ? 25 : 22,
+                    }}
+                  >
+                    {l.data}
+                  </Text>
+                ) : l.data === '|' && status === 'ok' ? (
+                  <Text
+                    style={{
+                      color: tasksGreen,
+                      fontSize: 40,
+                      lineHeight: l.data === '|' ? 25 : 22,
+                    }}
+                  >
+                    {l.data}
+                  </Text>
+                ) : (
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      // lineHeight: l.data === '|' ? 12 : 22,
+                      color:
+                        status === 'error' && l.data !== listRender[0].data
+                          ? error
+                          : status === 'ok' && l.data !== listRender[0].data
+                          ? tasksGreen
+                          : 'none',
+                    }}
+                  >
+                    {l.data}
+                  </Text>
+                )}
+                {/* <Text
+                  style={{ fontSize: 16, lineHeight: l.data === '|' ? 12 : 22 }}
+                >
+                  {l.data}
+                </Text> */}
+              </View>
+            ))}
+          {!listRender[12].visible ? (
+            <GrayInfo
+              text={`Отсканируйте код штучной марки, чтобы проверить её наличие в палеет ${listRender[0].data}`}
+            />
+          ) : (
+            <></>
+          )}
+        </View>
+      );
+    }
+  };
+
+  return (
+    <View style={PublicCss.styles.containerAgregation}>
+      <Button title="Сброс" onPress={resetComponent} />
+      {async_state.scan_camera ? (
+        <QRScan scanFunc={checkDM}>
+          <AgregateInfo />
+        </QRScan>
+      ) : (
+        <>
+          <BroadcastReceiverScaner scanFunc={checkDM} />
+          <AgregateInfo />
+        </>
+      )}
+      <ResultComponent />
+    </View>
+  );
+});

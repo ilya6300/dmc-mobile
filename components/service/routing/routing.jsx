@@ -67,6 +67,11 @@ class routing {
       active: false,
     },
     {
+      path: 'agregationAttach',
+      name: 'Проверка вложений',
+      active: false,
+    },
+    {
       path: 'debug',
       name: 'Логирование',
       active: false,

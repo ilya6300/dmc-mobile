@@ -4,6 +4,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   StatusBar,
+  Button,
 } from 'react-native';
 import React from 'react';
 import { blackBack, mastBlue, whiteBack } from '../style/var_style';
@@ -15,6 +16,8 @@ import { ModalserverPing } from './UI/ModalserverPing';
 import async_state from './service/state/async_state';
 import { CheckStructureDM } from './scanning/CheckStructureDM';
 import routing from './service/routing/routing';
+import { MyText } from './UI/MyText';
+import { ModalRetryFunction } from './UI/ModalRetryFunction';
 
 export const ConteinerApp = observer(props => {
   return (
@@ -52,13 +55,15 @@ export const ConteinerApp = observer(props => {
           {/* Старая версия роутинга */}
           {/* <Text style={styles.title}>{props.name}</Text>*/}
           {/* Новая версия роутинга */}
-          <Text style={styles.title}>{routing.pages.find((p) => p.active).name}</Text>
-
+          <Text style={styles.title}>
+            {routing.pages.find(p => p.active).name}
+          </Text>
         </View>
       ) : (
         <></>
       )}
       {state.server_msg_modal ? <ModalMessage /> : <></>}
+      {state.retry.modal ? <ModalRetryFunction /> : <></>}
       <View style={styles.childrenContainer}>{props.children}</View>
       {state.server_ping ? <ModalserverPing /> : <></>}
       <View
@@ -114,7 +119,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     height: 60,
-    marginTop: 10
+    marginTop: 10,
   },
   title: {
     fontSize: 25,

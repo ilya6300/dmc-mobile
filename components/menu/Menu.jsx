@@ -134,6 +134,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
       event: 'agregationNew',
     },
     {
+      id: 4,
+      name: 'Быстрое изменение',
+      event: 'agregationCheckSpeed',
+    },
+    {
       id: 2,
       name: 'Изменение агрегата',
       event: 'agregationPatch',
@@ -144,9 +149,9 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
       event: 'agregationCheck',
     },
     {
-      id: 4,
-      name: 'Быстрое изменение',
-      event: 'agregationCheckSpeed',
+      id: 6,
+      name: 'Проверка вложений',
+      event: 'agregationAttach',
     },
     {
       id: 5,

@@ -6,6 +6,7 @@ import { Menu } from './components/menu/Menu';
 import Tasks from './components/tasks/Tasks';
 import async_state from './components/service/state/async_state';
 import { AgregationStart } from './components/agregation/AgregationStart';
+import { CheckAttach } from './components/agregation/CheckAttach';
 import state from './components/service/state/state';
 import { AppState, Image, StyleSheet, View } from 'react-native';
 import logo_load from './android/app/src/icons/logo.jpg';
@@ -66,7 +67,7 @@ const App = observer(() => {
     maximumFileSize: 1024 * 1024 * 10,
     maximumNumberOfFiles: 10,
     dailyRolling: true,
-    logsDirectory: '/sdcard/Download/dmc/logs',
+    logsDirectory: '/sdcard/Download/dmc/logs_ver_20.5', // если логи не пишутся, изменить путь
   });
 
   const [_1s, set1S] = useState(false);
@@ -145,557 +146,26 @@ const App = observer(() => {
     await async_state.checkSettings();
   };
 
-  // const movePage = async (
-  //   info,
-  //   setting,
-  //   task,
-  //   agregation,
-  //   print,
-  //   defect,
-  //   debug,
-  //   sets,
-
-  //   diag_net,
-
-  //   __1s,
-
-  //   name,
-  // ) => {
-  //   setInfoDM(info);
-  //   setSettings(setting);
-  //   setTasksFlag(task);
-  //   setAgregationFlag(agregation);
-  //   setPrinting(print);
-  //   setDefectFlag(defect);
-  //   setLocation(name);
-  //   setDebug(debug);
-  //   setSetsFlag(sets);
-
-  //   setDiagNet(diag_net);
-  //   console.log(`Переход на ${name}`);
-
-  //   set1S(__1s);
-  // };
-
-  // Старое переключение между страницами
-  // const selectMenu = e => {
-  //   if (!e) return;
-  //   state.setParametersStructureDM(null, false);
-  //   state_aggregation.setTypeAggregation('');
-  //   state_sets.setParameters('type_sets', '');
-  //   if (e.event === 'info') {
-  //     movePage(
-  //       true,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       'Информация по коду',
-  //     );
-  //   }
-  //   if (e.event === 'setting') {
-  //     movePage(
-  //       false,
-  //       true,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       'Настройки',
-  //     );
-  //   }
-  //   if (e.event === 'tasks') {
-  //     movePage(
-  //       false,
-  //       false,
-  //       true,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       'Сериализация',
-  //     );
-  //   }
-  //   if (e.event === 'agregation') {
-  //     return setAggregateMenu(true);
-  //   }
-  //   if (e.event === 'defect') {
-  //     movePage(
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       true,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       'Отбраковка',
-  //     );
-  //   }
-  //   if (e.event === 'printing') {
-  //     movePage(
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       true,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       'Повтор печати',
-  //     );
-  //   }
-  //   if (e.event === 'agregationExit') {
-  //     return setAggregateMenu(false);
-  //   }
-  //   if (e.event === 'agregationNew') {
-  //     movePage(
-  //       false,
-  //       false,
-  //       false,
-  //       true,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       'Сбор агрегата',
-  //     );
-  //     state_aggregation.setTypeAggregation('new');
-  //     setAggregateMenu(false);
-  //   }
-  //   if (e.event === 'agregationPatch') {
-  //     movePage(
-  //       false,
-  //       false,
-  //       false,
-  //       true,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       'Изменить агрегат',
-  //     );
-  //     state_aggregation.setTypeAggregation('patch');
-  //     setAggregateMenu(false);
-  //   }
-  //   if (e.event === 'agregationCheck') {
-  //     movePage(
-  //       false,
-  //       false,
-  //       false,
-  //       true,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       'Проверить агрегат',
-  //     );
-  //     state_aggregation.setTypeAggregation('check');
-  //     setAggregateMenu(false);
-  //   }
-  //   if (e.event === 'agregationCheckSpeed') {
-  //     movePage(
-  //       false,
-  //       false,
-  //       false,
-  //       true,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       'Быстрое изменение',
-  //     );
-  //     state_aggregation.setTypeAggregation('speed');
-  //     setAggregateMenu(false);
-  //   }
-  //   if (e.event === 'debug') {
-  //     movePage(
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       true,
-  //       false,
-  //       false,
-  //       false,
-  //       'Логирование',
-  //     );
-  //   }
-  //   if (e.event === 'sets') {
-  //     return setSetsMenu(true);
-  //   }
-  //   if (e.event === 'setsNew') {
-  //     state_sets.setParameters('type_sets', 'new');
-  //     movePage(
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       true,
-  //       false,
-  //       false,
-  //       'Сбор набора',
-  //     );
-  //   }
-  //   if (e.event === 'setsCheck') {
-  //     state_sets.setParameters('type_sets', 'check');
-  //     movePage(
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       true,
-  //       false,
-  //       false,
-  //       'Проверка набора',
-  //     );
-  //   }
-  //   if (e.event === 'setsExit') {
-  //     return setSetsMenu(false);
-  //   }
-  //   if (e.event === 'debug') {
-  //     movePage(
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       true,
-  //       false,
-  //       false,
-  //       false,
-  //       'Логирование',
-  //     );
-  //   }
-
-  //   if (e.event === 'diag_net') {
-  //     movePage(
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       true,
-  //       false,
-  //       'Диагностика сети',
-
-  //       // 'Обмен с 1С',
-  //     );
-  //   }
-  //   if (e.event === '_1с') {
-  //     movePage(
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       false,
-  //       true,
-  //       // 'Диагностика сети',
-
-  //       'Обмен с 1С',
-  //     );
-  //   }
-  //   setMenu(false);
-  //   state.setBtnCamVisible(true);
-  // };
   // Новое переключение между страницами
   const selectMenu = e => {
     if (!e) return;
     state.setParametersStructureDM(null, false);
     state_aggregation.setTypeAggregation('');
     state_sets.setParameters('type_sets', '');
-    // if (e.event === 'info') {
-    //   movePage(
-    //     true,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     'Информация по коду',
-    //   );
-    // }
-    // if (e.event === 'setting') {
-    //   movePage(
-    //     false,
-    //     true,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     'Настройки',
-    //   );
-    // }
-    // if (e.event === 'tasks') {
-    //   movePage(
-    //     false,
-    //     false,
-    //     true,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     'Сериализация',
-    //   );
-    // }
     if (e.event === 'agregation') {
       return setAggregateMenu(true);
     }
-    // if (e.event === 'defect') {
-    //   movePage(
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     true,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     'Отбраковка',
-    //   );
-    // }
-    // if (e.event === 'printing') {
-    //   movePage(
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     true,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     'Повтор печати',
-    //   );
-    // }
+    if (e.event === 'sets') {
+      return setSetsMenu(true);
+    }
+    if (e.event === 'setsExit') {
+      return setSetsMenu(false);
+    }
+
     if (e.event === 'agregationExit') {
       return setAggregateMenu(false);
     }
-    // if (e.event === 'agregationNew') {
-    //   movePage(
-    //     false,
-    //     false,
-    //     false,
-    //     true,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     'Сбор агрегата',
-    //   );
-    //   state_aggregation.setTypeAggregation('new');
-    //   setAggregateMenu(false);
-    // }
-    // if (e.event === 'agregationPatch') {
-    //   movePage(
-    //     false,
-    //     false,
-    //     false,
-    //     true,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     'Изменить агрегат',
-    //   );
-    //   state_aggregation.setTypeAggregation('patch');
-    //   setAggregateMenu(false);
-    // }
-    // if (e.event === 'agregationCheck') {
-    //   movePage(
-    //     false,
-    //     false,
-    //     false,
-    //     true,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     'Проверить агрегат',
-    //   );
-    //   state_aggregation.setTypeAggregation('check');
-    //   setAggregateMenu(false);
-    // }
-    // if (e.event === 'agregationCheckSpeed') {
-    //   movePage(
-    //     false,
-    //     false,
-    //     false,
-    //     true,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     'Быстрое изменение',
-    //   );
-    //   state_aggregation.setTypeAggregation('speed');
-    //   setAggregateMenu(false);
-    // }
-    // if (e.event === 'debug') {
-    //   movePage(
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     true,
-    //     false,
-    //     false,
-    //     false,
-    //     'Логирование',
-    //   );
-    // }
-    // if (e.event === 'sets') {
-    //   return setSetsMenu(true);
-    // }
-    // if (e.event === 'setsNew') {
-    //   state_sets.setParameters('type_sets', 'new');
-    //   movePage(
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     true,
-    //     false,
-    //     false,
-    //     'Сбор набора',
-    //   );
-    // }
-    // if (e.event === 'setsCheck') {
-    //   state_sets.setParameters('type_sets', 'check');
-    //   movePage(
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     true,
-    //     false,
-    //     false,
-    //     'Проверка набора',
-    //   );
-    // }
-    // if (e.event === 'setsExit') {
-    //   return setSetsMenu(false);
-    // }
-    // if (e.event === 'debug') {
-    //   movePage(
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     true,
-    //     false,
-    //     false,
-    //     false,
-    //     'Логирование',
-    //   );
-    // }
 
-    // if (e.event === 'diag_net') {
-    //   movePage(
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     true,
-    //     false,
-    //     'Диагностика сети',
-
-    //     // 'Обмен с 1С',
-    //   );
-    // }
-    // if (e.event === '_1с') {
-    //   movePage(
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     false,
-    //     true,
-    //     // 'Диагностика сети',
-
-    //     'Обмен с 1С',
-    //   );
-    // }
     if (e.event === 'agregationNew') {
       state_aggregation.setTypeAggregation('new');
     }
@@ -745,40 +215,7 @@ const App = observer(() => {
       <View style={styles.loadContainer}>
         {/* Блокировка ухода в сон */}
         {/* {!async_state.allow_sleep ? <KeepAwake /> : <></>} */}
-        {/* Старая версия */}
-        {/* <ConteinerApp
-          name={location}
-          onPress={handlerMenu}
-          active={menu}
-        >
-          {menu ? (
-            <Menu
-              selectMenu={selectMenu}
-              aggregateMenu={aggregateMenu}
-              setsMenu={setsMenu}
-            />
-          ) : (
-            <></>
-          )}
-          {settings && !menu ? <Setting /> : <></>}
-          {infoDM && !menu ? <DMInfo /> : <></>}
-          {tasksFlag && !menu ? <Tasks /> : <></>}
-          {printing && !menu ? <RePrinting /> : <></>}
-          {agregationFlag && !menu ? (
-            <AgregationStart setLocation={setLocation} />
-          ) : (
-            <></>
-          )}
-          {defectFlag && !menu ? <DefectComponent /> : <></>}
-          {debug && !menu ? <DebugPage /> : <></>}
-          {diagNet && !menu ? <DiagnosticNet /> : <></>}
-          {setsFlag && !menu ? <SetsStart setLocation={setLocation} /> : <></>}
-          {_1s && !menu ? (
-            <Component1C setHeaderVisible={setHeaderVisible} />
-          ) : (
-            <></>
-          )}
-        </ConteinerApp> */}
+
         {/* Новая версия */}
         <ConteinerApp name={location} onPress={handlerMenu} active={menu}>
           {menu ? (
@@ -829,6 +266,22 @@ const App = observer(() => {
           ) : (
             <></>
           )}
+          {routing.pages.find(p => p.path === 'agregationAttach' && p.active) &&
+          !menu ? (
+            <CheckAttach />
+          ) : (
+            <></>
+          )}
+          {routing.pages.find(
+            p =>
+              (p.path === 'setsNew' && p.active) ||
+              (p.path === 'setsCheck' && p.active) ||
+              (p.path === 'setsExit' && p.active),
+          ) && !menu ? (
+            <SetsStart setLocation={setLocation} />
+          ) : (
+            <></>
+          )}
           {routing.pages.find(p => p.path === 'defect' && p.active) && !menu ? (
             <DefectComponent />
           ) : (
@@ -845,12 +298,7 @@ const App = observer(() => {
           ) : (
             <></>
           )}
-          {routing.pages.find(p => p.path === 'setsNew' && p.active) &&
-          !menu ? (
-            <SetsStart setLocation={setLocation} />
-          ) : (
-            <></>
-          )}
+
           {_1s && !menu ? (
             <Component1C setHeaderVisible={setHeaderVisible} />
           ) : (

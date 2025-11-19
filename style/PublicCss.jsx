@@ -29,6 +29,21 @@ class PublicCss {
       flexDirection: 'column',
       justifyContent: 'space-between',
     },
+    heightContainerSb100: {
+      flex: 1,
+      flexDirection: 'column',
+      gap: 0,
+
+      // justifyContent: 'space-between',
+    },
+    h100Sb: {
+      flex: 1,
+      // flexDirection: 'column',
+      gap: 0,
+      justifyContent: 'space-between',
+      padding: 10,
+      backgroundColor: async_state.black_theme ? 'black' : 'white',
+    },
     containerAgregation: {
       flex: 1,
       width: state.wDisplay,

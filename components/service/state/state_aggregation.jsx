@@ -33,9 +33,34 @@ class stateAggregation {
   reprint = false;
   weight = 0;
   aggr_00 = null;
+  aggr_check_attach_start = true; // Флаг в компоненте проверка вложения отвечающий за: true - нужно отсканировать код агрегата, false - нужно отсканировать штучный код
+  list_check_aggr_attach = null; // Список структуры в агрегате вложений
+  parent_check_aggr_attach = ''; // Родитель при поиске
+  parent_level_check_aggr_attach = 0;
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
+  };
+
+  setListCheckAggrAttach = obj => {
+    this.list_check_aggr_attach = [...this.list_check_aggr_attach, obj];
+  };
+
+  upDateListCheckAggrAttach = (dm, name, indx) => {
+    this.list_check_aggr_attach.map(d => {
+      if (indx === d.id) {
+        d.data = dm.dm;
+        d.visible = true;
+        d.name = name;
+        return d;
+      } else if (indx - 1 === d.id) {
+        d.data = '|';
+        d.visible = true;
+        d.name = '|';
+        return d;
+      }
+      return d;
+    });
   };
 
   setTaskID = async (task, level) => {
@@ -321,18 +346,22 @@ class stateAggregation {
   };
 
   searchTail = aggr_dm => {
-    console.log('searchTail 1', aggr_dm);
+    console.log('Поиск крипто-хвоста ', aggr_dm);
     if (!aggr_dm) return;
     if (aggr_dm.dm_91 !== '' || aggr_dm.dm_91 !== null) {
-      this.tail = aggr_dm.dm_91;
+      this.tail += `${aggr_dm.dm_91}`;
     }
     if (aggr_dm.dm_92 !== '' || aggr_dm.dm_92 !== null) {
-      this.tail = aggr_dm.dm_92;
+      this.tail += `${aggr_dm.dm_92}`;
     }
     if (aggr_dm.dm_93 !== '' || aggr_dm.dm_93 !== null) {
-      this.tail = aggr_dm.dm_93;
+      this.tail = `${aggr_dm.dm_93}`;
     }
-    console.log('searchTail 2', this.tail);
+    if (this.tail !== '') {
+      console.log(`Получен крипто-хвост - ${this.tail}`);
+    } else {
+      console.log('Крипто-хвост не найден');
+    }
   };
 
   createListAgrehate = async (agrid, info) => {
@@ -487,13 +516,7 @@ class stateAggregation {
           printer.printers[0],
           lang_printer,
         );
-        console.log(
-          'stringCodeTemplate',
-          stringCodeTemplate,
-          Number(regID),
-          printer.printers[0],
-          lang_printer,
-        );
+        console.log('stringCodeTemplate');
         template = stringCodeTemplate;
       } else {
         template = resTemplate;
@@ -507,7 +530,11 @@ class stateAggregation {
         templateDimensionsID,
         template,
       );
-      return template;
+      if (template) {
+        return template;
+      } else {
+        return undefined;
+      }
     } catch (e) {
       console.error('getTemplate', e);
     }
@@ -563,6 +590,16 @@ class stateAggregation {
           line.aggregation_levels[lvl],
         );
 
+        if (!printTemplate) {
+          state.visibleMessageServer(
+            false,
+            'Печать невозможна! Возможные причины: не найден шаблон, не установлен редактор этикеток DMC или порт 8033 недоступен',
+          );
+          return console.error(
+            'Печать невозможна! Возможные причины: не найден шаблон, не установлен редактор этикеток DMC или порт 8033 недоступен',
+          );
+        }
+
         // Шаблон конец
         this.aggregationCollection.printing_date = {
           template_str: {
@@ -595,12 +632,13 @@ class stateAggregation {
     } catch (e) {
       state_debug.addRowDebugAction(`Ошибка! getLine`, `${e}`, error);
       console.error('getLine e', e);
-    } finally {
-      await state_variable.writeVariable(
-        this.aggregationCollection.level,
-        this.aggregationCollection.aggr_dm,
-      );
     }
+    // finally {
+    //   await state_variable.writeVariable(
+    //     this.aggregationCollection.level,
+    //     this.aggregationCollection.aggr_dm,
+    //   );
+    // }
   };
 
   // не используется?????
@@ -618,6 +656,7 @@ class stateAggregation {
 
   // рефактор lvl
   printCodeAggregation = async lvl => {
+    // const func = async lvl => {
     try {
       state.setPrintingInProgress(true);
       // рефактор lvl
@@ -637,17 +676,17 @@ class stateAggregation {
           await apiRequest.codegenAggrBelarus(lvl);
       }
       // Запись в массив кода агрегата в автотестирование
-      if (auto_test_state.auto_test) {
-        // auto_test_state.autoTestTasksArrayUpdater(
-        //   'dataAggrDM',
-        //   this.aggregationCollection.aggr_dm,
-        //   auto_test_state.indx + 1,
-        // );
-        // console.log(
-        //   'dataAggrDM',
-        //   auto_test_state.autoTestTasks[auto_test_state.indx + 1],
-        // );
-      }
+      // if (auto_test_state.auto_test) {
+      // auto_test_state.autoTestTasksArrayUpdater(
+      //   'dataAggrDM',
+      //   this.aggregationCollection.aggr_dm,
+      //   auto_test_state.indx + 1,
+      // );
+      // console.log(
+      //   'dataAggrDM',
+      //   auto_test_state.autoTestTasks[auto_test_state.indx + 1],
+      // );
+      // }
 
       if (
         !this.aggregationCollection.printing_date.template_str.template ||
@@ -672,7 +711,10 @@ class stateAggregation {
       const res = await apiRequest.tsdPrinting(
         this.aggregationCollection.printing_date,
       );
+      console.log('tsdPrinting', res.status, res.data, res.config);
       if (res) {
+        state.setParamrtersRetry('modal', false);
+        state.setParamrtersRetry('function', null);
         if (async_state.control_print_aggregation) {
           this.setModalPrinterFlag(true);
         } else {
@@ -681,18 +723,53 @@ class stateAggregation {
         }
         // this.setCompleteSizeAggregation();
         // this.resetCountAggr();
-        if (auto_test_state.auto_test) {
-          setTimeout(() => {
-            auto_test_state.setParametrs('wait', false);
-          }, 1000);
-        }
+        // if (auto_test_state.auto_test) {
+        // setTimeout(() => {
+        // auto_test_state.setParametrs('wait', false);
+        // }, 1000);
+        // }
         state.setScanAllowed(true);
         return res;
       }
     } catch (e) {
+      state.setParamrtersRetry('messages', [
+        'Печать не удалась, проверьте настрйоки подключения и доступность принтера',
+        `host принтера: ${
+          this.aggregationCollection.printing_date !== null
+            ? this.aggregationCollection.printing_date.setting_printer.host
+            : //  +
+              //   ' порт принтера ' +
+              //   async_state.port_print_station
+              ' не удалось получить принтер'
+        }`,
+        `Тип принтера: ${
+          this.aggregationCollection.printing_date !== null
+            ? this.aggregationCollection.printing_date?.setting_printer
+                .type_printer
+            : 'не удалось получить тип принтера'
+        }`,
+        ` Шаблон печати: ${
+          this.aggregationCollection.printing_date !== null
+            ? this.aggregationCollection.printing_date?.template_str.template.slice(
+                0,
+                100,
+              )
+            : 'не удалось получить шаблон'
+        }`,
+      ]);
+      state.setParamrtersRetry('modal', true);
+
       // const err = e.toJSON();
       console.error('printCodeAggregation', e);
     }
+    // };
+    // console.log(
+    // this.aggregationCollection.printing_date,
+    // async_state.port_print_station,
+    // );
+
+    // func(lvl);
+    // state.retry.function();
   };
 
   rePrinting = async dm_id => {
@@ -715,10 +792,15 @@ class stateAggregation {
             true,
           );
           if (res || res === 0) {
-            await state_variable.writeVariable(
+            const resVar = await state_variable.writeVariable(
               this.aggregationCollection.level,
               this.aggregationCollection.aggr_dm,
             );
+            if (resVar) {
+              await apiRequest.tsdPrinting(
+                this.aggregationCollection.printing_date,
+              );
+            }
             await apiRequest.tsdPrinting(
               this.aggregationCollection.printing_date,
             );

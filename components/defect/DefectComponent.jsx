@@ -49,66 +49,23 @@ export const DefectComponent = () => {
   const defectedAggr = async (obj_dm, obj_aggr, boolean) => {
     // const listDM = await apiRequest.getAggregateList(dmValue.dm);
     try {
-      await state_debug.addRowDebugAction(
-        `Начат процесс разогрегирования ${encodeURIComponent(
-          aggregate.unit_id,
-        )}.`,
-        `Уровень агрегата ${aggregate.level}, Процесс - ${
-          boolean ? 'отбраковка' : 'изъятие'
-        }`,
-        tasksGreen,
+      // console.log(
+      //   'obj_dm, obj_aggr, boolean',
+      //   obj_dm,
+      //   obj_aggr,
+      //   boolean,
+      //   dmValue.dm,
+      //   aggregate,
+      // );
+      state_aggregation.setTaskID(
+        state_aggregation.aggregationCollection.task,
+        aggregate.level,
       );
-      if (aggregate.level === 0) {
-        const listDM = await apiRequest.getAggregateList(dmValue.dm);
-        // проверяем, что есть статус для определения изъятия или брака
-        if (listDM) {
-          if (!obj_dm.status) {
-            for (i = 0; i <= listDM.length - 1; i++) {
-              await apiRequest.patchDM(
-                listDM[i].dm,
-                obj_dm,
-                'drop',
-                aggregate.taskid,
-              );
-            }
-          } else {
-            for (i = 0; i < listDM.length - 1; i++) {
-              await apiRequest.patchDM(
-                listDM[i].dm,
-                obj_dm,
-                'defects_v',
-                aggregate.taskid,
-              );
-            }
-          }
-        }
-      }
-      if (aggregate.level > 0) {
-        const listDM = await apiRequest.getAllAggregates(dmValue.dm);
-        console.log(listDM, dmValue.dm, dmValue);
-        listDM.forEach(async dm => {
-          console.log(dm.unit_id, obj_aggr);
-
-          const res = await apiRequest.upDateAggregationID(
-            dm.unit_id,
-            obj_aggr,
-          );
-          if (res) {
-            const resDM = await apiRequest.getAggregateList(dm.unit_id);
-
-            if (resDM) {
-              const listDM = resDM.map(d => d.dm);
-              console.log('resDMresDM', resDM, dm.unit_id, listDM);
-              await apiRequest.patchListDM({
-                aggregate: '',
-                list_code: listDM,
-              });
-            }
-          }
-        });
-      }
+      // Изменение основного кода начало
       if (boolean) {
-        const res = await apiRequest.upDateAggregationID(
+        // console.log('В брак');
+        // return;
+        await apiRequest.upDateAggregationID(
           dmValue.dm,
           {
             status: 50,
@@ -123,6 +80,7 @@ export const DefectComponent = () => {
           tasksGreen,
         );
       } else {
+        // return console.log('Изъять');
         await apiRequest.upDateAggregationID(
           dmValue.dm,
           {
@@ -136,6 +94,85 @@ export const DefectComponent = () => {
           tasksGreen,
         );
       }
+      // Изменение основного кода конец
+      await state_debug.addRowDebugAction(
+        `Начат процесс разогрегирования ${encodeURIComponent(
+          aggregate.unit_id,
+        )}.`,
+        `Уровень агрегата ${aggregate.level}, Процесс - ${
+          boolean ? 'отбраковка' : 'изъятие'
+        }`,
+        tasksGreen,
+      );
+      // Изменение вложений
+      if (aggregate.level === 0) {
+        console.log('apiRequest.patchDM defects_v', obj_dm.status);
+        const listDM = await apiRequest.getAggregateList(dmValue.dm);
+        // проверяем, что есть статус для определения изъятия или брака
+        if (listDM) {
+          console.log('apiRequest.patchDM defects_v listDM', listDM);
+          if (obj_dm.status !== 50) {
+            console.log('apiRequest.patchDM defects_v !== 50', obj_dm);
+            for (i = 0; i <= listDM.length - 1; i++) {
+              await apiRequest.patchDM(
+                listDM[i].dm,
+                obj_dm,
+                'drop',
+                aggregate.taskid,
+              );
+            }
+          } else if (obj_dm.status === 50) {
+            console.log('apiRequest.patchDM defects_v == 50', obj_dm);
+            for (i = 0; i < listDM.length; i++) {
+              console.log(
+                'apiRequest.patchDM defects_v',
+                listDM[i].dm,
+                obj_dm,
+                'defects_v',
+                aggregate.taskid,
+              );
+              await apiRequest.patchDM(
+                listDM[i].dm,
+                obj_dm,
+                'defects_v',
+                aggregate.taskid,
+              );
+            }
+          }
+        }
+      }
+      if (aggregate.level > 0) {
+        state_aggregation.setTaskID(
+          state_aggregation.aggregationCollection.task,
+          aggregate.level - 1,
+        );
+        const listDM = await apiRequest.getAllAggregates(dmValue.dm);
+        console.log(listDM, dmValue.dm, dmValue);
+        listDM.forEach(async dm => {
+          // return;
+          const res = await apiRequest.upDateAggregationID(
+            dm.unit_id,
+            obj_aggr,
+            listDM.length,
+          );
+
+          if (!obj_aggr.status) return;
+          console.log('Изъять вложения');
+          if (res) {
+            const resDM = await apiRequest.getAggregateList(dm.unit_id);
+
+            if (resDM) {
+              const listDM = resDM.map(d => d.dm);
+              console.log('resDMresDM', resDM, dm.unit_id, listDM);
+              await apiRequest.patchListDM({
+                aggregate: '',
+                list_code: listDM,
+              });
+            }
+          }
+        });
+      }
+
       setAggrDefected(false);
     } catch (e) {
       state_debug.addRowDebugAction(`Ошибка отбраковки!`, `${e}`, error);
@@ -189,15 +226,11 @@ export const DefectComponent = () => {
     console.log(dm_id);
     try {
       let res = await apiRequest.dmInfo(dm_id.dm);
-      console.log('scanDefected 1');
 
       if (JSON.stringify(res) !== '{}' && res !== undefined) {
-        console.log('scanDefected 2');
-
         if (res.status === 50) {
           return state.visibleMessageServer(true, 'Уже отбракован');
         }
-        console.log('scanDefected 3');
 
         setDmFull(res);
         setDmValue({
@@ -207,19 +240,13 @@ export const DefectComponent = () => {
           parent: res.aggregate,
         });
         if (res.aggregate === null) {
-          console.log('scanDefected 4');
           setDmDefected(true);
         } else {
-          console.log('scanDefected 5');
           setQuery(true);
         }
       } else {
-        console.log('scanDefected 6');
-
         resAggr = await apiRequest.getAggregationID(dm_id.dm);
         if (resAggr) {
-          console.log('scanDefected 7');
-
           if (resAggr.status === 50) {
             return state.visibleMessageServer(true, 'Уже отбракован');
           }

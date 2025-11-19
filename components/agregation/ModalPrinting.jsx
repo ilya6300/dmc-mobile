@@ -106,15 +106,15 @@ const styles = StyleSheet.create({
     width: '100%',
     height:
       state_aggregation.type_aggretion === 'serialization'
-        ? state.hDisplay * 0.75
-        : state.hDisplay * 0.8,
+        ? state.hDisplay * 0.65
+        : state.hDisplay * 0.7,
     justifyContent: 'space-between',
     zIndex: 199,
   },
   containerInfo: {
     position: 'absolute',
     top: 30,
-    gap: 5,
+    gap: 1,
     display: 'flex',
     justifyContent: 'space-around',
     height: '100%',
