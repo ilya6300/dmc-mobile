@@ -610,7 +610,6 @@ class apiRequest {
               state_aggregation.aggregationCollection.task,
             );
             if (resCount) {
-              console.log('resCount 2');
               await this.patchAggrCount({
                 verified: resCount.verified - (!count ? 1 : count),
                 defects: resCount.defects + (!count ? 1 : count),
@@ -672,7 +671,7 @@ class apiRequest {
     state_aggregation.setParameters('request_is_resolved', false);
     try {
       const res = await this.getAggregationID(agrid);
-      console.log('res ++++', res);
+      console.log('Получен агрегат', res);
       if (res === undefined) {
         const freeDM = await this.dmInfo(agrid);
 
@@ -1279,7 +1278,7 @@ class apiRequest {
       const res = await req.post('clients', {
         name: 'DMC Mobile',
         type: 'TSD',
-        version: 'DMC Mobile 1.0.4.5.020.2',
+        version: 'DMC Mobile 1.0.4.5.020.7',
         last_session: date.toJSON().replace(/.{5}$/, ''),
         pc_data: state.device_id,
         pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
@@ -1309,7 +1308,7 @@ class apiRequest {
         {
           name: 'DMC Mobile',
           type: 'TSD',
-          version: 'DMC Mobile 1.0.4.5.020.2',
+          version: 'DMC Mobile 1.0.4.5.020.7',
           last_session: date.toJSON().replace(/.{5}$/, ''),
           pc_data: state.device_id,
           pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),

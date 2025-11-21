@@ -1,11 +1,13 @@
-import {View, StyleSheet} from 'react-native';
-import React from 'react';
+import { View, StyleSheet } from 'react-native';
+import React, { useEffect } from 'react';
 import async_state from '../service/state/async_state';
-import {ListPrinters} from './ListPrinters';
-import {SwiftSettingComponent} from '../setting/SwiftSettingComponent';
-import {observer} from 'mobx-react-lite';
+import { ListPrinters } from './ListPrinters';
+import { SwiftSettingComponent } from '../setting/SwiftSettingComponent';
+import { observer } from 'mobx-react-lite';
 
 export const ModeAggregatePrinter = observer(props => {
+  useEffect(() => {}, [async_state.printer_free]);
+
   return (
     <View style={styles.freePrinterInfoContainer}>
       <SwiftSettingComponent

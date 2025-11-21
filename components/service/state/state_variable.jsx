@@ -147,17 +147,49 @@ class stateVariable {
         }
       };
       // Вес
+
+      const getWeight = () => {
+        try {
+          if (state_aggregation.aggregationCollection.level === 0) {
+            return state_aggregation.weight;
+          } else if (
+            state_aggregation.aggregationCollection.level !== 0 &&
+            this.type_aggretion !== 'serialization'
+          ) {
+            const result = state_aggregation.aggregationCollection.group
+              .map(w => {
+                console.log(
+                  'getWeight 0',
+                  w?.weight,
+                  state_aggregation.aggregationCollection.group,
+                );
+                return w?.weight;
+              })
+              .reduce((acc, value) => acc + value, 0);
+            return result / 1000;
+          } else {
+            const result = state_aggregation.aggregationCollection.groupParent
+              .map(w => {
+                console.log('getWeight 1', w?.weight);
+                return w?.weight;
+              })
+              .reduce((acc, value) => acc + value, 0);
+            console.log('getWeight 2', result, result / 1000);
+            return result / 1000;
+          }
+        } catch (e) {
+          console.error('getWeight', e);
+          return 0;
+        }
+      };
       // Вес 3103
       const getWeightLiderZero = async len => {
-        lengthWeight = String(Number(state_aggregation.weight) * 1000).padStart(
-          len,
-          '0',
-        );
+        lengthWeight = String(Number(getWeight()) * 1000).padStart(len, '0');
         return lengthWeight;
       };
       // Вес в граммах
       const getWeightGramm = async () => {
-        const gramm = Number(state_aggregation.weight) * 1000;
+        const gramm = Number(getWeight()) * 1000;
         return gramm;
       };
       // EAN 13
@@ -449,7 +481,7 @@ class stateVariable {
 
       // weight
       if (this.checkLifeVariable('weight')) {
-        this.checkVariable('weight', state_aggregation.weight);
+        this.checkVariable('weight', getWeight());
       }
 
       //gramm
@@ -626,54 +658,64 @@ class stateVariable {
             );
           }
         }
-
-        // if (!state_aggregation.reprint) {
-        //   this.checkVariable('barcode', barcode);
+        console.log(
+          'barcode 0',
+          barcode,
+          state_aggregation.reprint,
+          state_aggregation.tail,
+          typeof state_aggregation.tail.replace(//gm, ''),
+          state_aggregation.tail.replace(//gm, ''),
+          state_aggregation.tail !== null ? state_aggregation.tail : '',
+          state_aggregation.tail.replace(//gm, '') !== 'null'
+            ? state_aggregation.tail
+            : '',
+        );
+        console.log(
+          'barcode 01',
+          typeof state_aggregation.tail.replace(//gm, ''),
+          state_aggregation.tail.replace(//gm, ''),
+          state_aggregation.tail.replace(//gm, '') === 'null',
+          state_aggregation.tail === 'null',
+        );
+        // if (!state_aggregation.kigu) {
+        // this.checkVariable(
+        //   'barcode',
+        //   barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
+        // );
         // } else {
-        console.log('barcode 0', barcode, state_aggregation.reprint);
-
-        if (!state_aggregation.kigu) {
-          this.checkVariable(
-            'barcode',
-            barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
-          );
-          console.log('barcode 1', barcode);
-        } else {
-          // this.checkVariable(
-          //   'barcode',
-          //   `${
-          //     !state_aggregation.reprint
-          //       ? barcode
-          //       : state_aggregation.reprint && !state_scan_code.this_lvl
-          //       ? `${barcode}${gs}${state_aggregation.tail}`
-          //       : state_scan_code.scan_dm
-          //   }`,
-          // );
-          if (!state_aggregation.reprint) {
-            console.log('barcode 2', barcode);
-
-            this.checkVariable('barcode', barcode);
-          } else if (state_aggregation.reprint && !state_scan_code.this_lvl) {
-            console.log('barcode 3', barcode);
-
+        if (!state_aggregation.reprint) {
+          if (!state_aggregation.kigu) {
             this.checkVariable(
               'barcode',
-              `${barcode}${state_aggregation.tail}`,
+              barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
             );
-          } else if (state_aggregation.reprint && state_scan_code.this_lvl) {
-            this.checkVariable('barcode', state_scan_code.scan_dm);
-            console.log('barcode 4', barcode);
+          } else {
+            this.checkVariable('barcode', barcode);
           }
+        } else if (state_aggregation.reprint && !state_scan_code.this_lvl) {
+          console.log(
+            'barcode >>> state_aggregation.reprint && !state_scan_code.this_lvl !!!',
+          );
+          this.checkVariable(
+            'barcode',
+            `${barcode}${
+              state_aggregation.tail !== null &&
+              state_aggregation.tail.replace(//gm, '') !== 'null' &&
+              state_aggregation.tail !== 'null'
+                ? state_aggregation.tail
+                : ''
+            }`,
+          );
+        } else if (state_aggregation.reprint && state_scan_code.this_lvl) {
+          console.log(
+            'barcode >>> state_aggregation.reprint && state_scan_code.this_lvl',
+            state_scan_code.scan_dm,
+          );
+          this.checkVariable(
+            'barcode',
+            state_scan_code.scan_dm.replace(/null$/, ''),
+          );
         }
-        // }
-        console.log(
-          'state_scan_code.scan_dm 1',
-          state_scan_code.scan_dm,
-          state_scan_code.this_lvl,
-        );
-
-        // if (state_aggregation.reprint && state_scan_code.this_lvl) {
-        //   console.log('state_scan_code.scan_dm 2', state_scan_code.scan_dm);
         // }
       }
     } catch (e) {

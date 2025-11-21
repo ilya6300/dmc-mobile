@@ -200,6 +200,7 @@ class stateAggregation {
       if (tail) {
         await this.checkWeight(tail);
       }
+      console.log(this.aggregationCollection.group);
     } catch (e) {
       console.error('addDMGroup', e, el, tail);
     }
@@ -209,13 +210,14 @@ class stateAggregation {
     this.aggregationCollection.group = group;
   };
 
-  addDMGroupParent = (dm, lvl) => {
+  addDMGroupParent = (dm, lvl, weight) => {
+    console.log('addDMGroupParent 2', dm, lvl, weight);
     if (lvl === 1 && async_state.control_print_aggregation) return;
     try {
       this.aggregation_counter_parent = this.aggregation_counter_parent + 1;
       this.aggregationCollection.groupParent = [
         ...this.aggregationCollection.groupParent,
-        { dm: dm.replace(/(93.*)|(91.*)|(92.*)/g, '') },
+        { dm: dm.replace(/(93.*)|(91.*)|(92.*)/g, ''), weight: weight },
       ];
       return true;
     } catch (e) {
@@ -379,7 +381,7 @@ class stateAggregation {
           ? apiRequest.getAggregateList(agrid)
           : Promise.resolve([]),
       ]);
-
+      console.log('resLevel, resAggregateList', resLevel, resAggregateList);
       if (resLevel === null) {
         if (
           this.type_aggretion !== 'new' &&
@@ -434,18 +436,22 @@ class stateAggregation {
           this.aggregationCollection.gtin = resAggregateList[0].gtin;
         } else {
           const aggr_res = await apiRequest.getAllAggregates(agrid);
-
+          console.log('aggr_res', aggr_res);
           this.aggregationCollection.group = aggr_res.map(a => ({
             dm: a.unit_id,
             check: false,
             new: false,
+            weight: a.weight,
           }));
         }
         this.auto_flag_aggregation = false;
       } else {
         if (this.type_aggretion !== 'serialization') {
           const dm = resLevel.dm !== undefined ? resLevel.dm : resLevel.unit_id;
-          this.addDMGroup({ dm, check: true }, info);
+          this.addDMGroup(
+            { dm, check: true, weight: resLevel.weight | 0 },
+            info,
+          );
           this.auto_flag_aggregation = true;
         }
       }

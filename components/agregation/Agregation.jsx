@@ -36,7 +36,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const [valueDm, setValueDm] = useState('');
   const [message, setMessage] = useState('');
   const [clsMsg, setClsMsg] = useState('');
-
+  const [resultDM, setResultDm] = useState(null);
   const [aggregateUnit, setAggregateUnit] = useState(0);
 
   const [couting, setCouting] = useState(15);
@@ -65,9 +65,13 @@ export const Agregation = observer(({ setAgregationNew }) => {
     setMessage(messages);
     state.setScanAllowed(true);
   };
-  const addOk = (dm_id, tail) => {
+  const addOk = (dm_id, tail, res) => {
+    console.log('addOk', res);
     scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-    state_aggregation.addDMGroup({ dm: dm_id, check: true, new: true }, tail);
+    state_aggregation.addDMGroup(
+      { dm: dm_id, check: true, new: true, weight: res._dm.weight },
+      tail,
+    );
     state.setScanAllowed(true);
     if (
       state_aggregation.aggregation_counter ===
@@ -80,14 +84,14 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const responsHandler = async (res, dm_id) => {
     if (!res.isError) {
       if (state_aggregation.ignor_tasks && state_aggregation.save_ignor_tasks) {
-        addOk(dm_id.dm, dm_id.tail);
+        addOk(dm_id.dm, dm_id.tail, res);
       } else if (
         state_aggregation.ignor_tasks &&
         !state_aggregation.save_ignor_tasks
       ) {
         setModalTadkCkeckFlag(true);
       } else {
-        addOk(dm_id.dm, dm_id.tail);
+        addOk(dm_id.dm, dm_id.tail, res);
       }
     } else {
       state.setParameters('scan_allowed', true);
@@ -138,7 +142,10 @@ export const Agregation = observer(({ setAgregationNew }) => {
         }
       }
       const res = await checkDm.checkAggregation(dm_id.dm);
-      await responsHandler(res, dm_id);
+      if (res) {
+        setResultDm(res);
+        await responsHandler(res, dm_id);
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -230,9 +237,9 @@ export const Agregation = observer(({ setAgregationNew }) => {
     // setHeaderVisible(false);
     // hideNavigationBar();
     state.setStatusBar(false);
-    if (state_aggregation.auto_flag_aggregation) {
-      // state_aggregation.incrementCountAggr();
-    }
+    // if (state_aggregation.auto_flag_aggregation) {
+    // state_aggregation.incrementCountAggr();
+    // }
     checkAggregateUnit();
   }, []);
 
@@ -276,7 +283,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
         <BackHandlerComponent />
         {!state_aggregation.save_ignor_tasks && modalTadkCkeckFlag ? (
           <IgnorTasksModal
-            funcOk={() => addOk(valueDm.dm)}
+            funcOk={() => addOk(valueDm.dm, undefined, resultDM.weight)}
             setModalTadkCkeckFlag={setModalTadkCkeckFlag}
           />
         ) : (
@@ -323,7 +330,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
       <View style={PublicCss.styles.containerAgregation}>
         {state.modal_60_80 ? (
           <Modal6080on
-            ok={() => addOk(valueDm.dm)}
+            ok={() => addOk(valueDm.dm, undefined, resultDM.weight)}
             cancel={() => state.setParameters('modal_60_80', false)}
           />
         ) : (

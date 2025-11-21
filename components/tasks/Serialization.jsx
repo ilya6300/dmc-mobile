@@ -394,7 +394,9 @@ export const Serialization = observer(
           await state_aggregation.setCompleteSizeAggregation(lvl);
         }
         const res = await state_aggregation.nextAggregation(lvl);
-
+        const aggrID = await apiRequest.getAggregationID(
+          state_aggregation.aggregationCollection.aggr_dm.replace(/.*/gm, ''),
+        );
         if (res) {
           setTimeout(async () => {
             if (state_aggregation.aggregationActive.level === 1) {
@@ -402,22 +404,34 @@ export const Serialization = observer(
                 state_aggregation.aggregation_counter_parent <
                 state_aggregation.structure_list_aggregation[1].size
               ) {
-                const checkParent = state_aggregation.addDMGroupParent(
-                  state_aggregation.aggregationCollection.aggr_dm,
-                  lvl,
+                console.log(
+                  'addDMGroupParent 1 ',
+                  aggrID,
+                  state_aggregation.aggregationCollection.aggr_dm.replace(
+                    /.*/gm,
+                    '',
+                  ),
                 );
-                if (checkParent) {
-                  if (
-                    state_aggregation.aggregation_counter_parent ===
-                    state_aggregation.structure_list_aggregation[1].size
-                  ) {
-                    setLvl(1);
-                    // Сохраняем функцию, на случай отвала интернета
-                    state.setParamrtersRetry('function', () =>
-                      state_aggregation.printCodeAggregation(1),
-                    );
-                    return await state_aggregation.printCodeAggregation(1);
-                    // }
+                if (aggrID) {
+                  const checkParent = state_aggregation.addDMGroupParent(
+                    state_aggregation.aggregationCollection.aggr_dm,
+                    lvl,
+                    aggrID.weight,
+                  );
+
+                  if (checkParent) {
+                    if (
+                      state_aggregation.aggregation_counter_parent ===
+                      state_aggregation.structure_list_aggregation[1].size
+                    ) {
+                      setLvl(1);
+                      // Сохраняем функцию, на случай отвала интернета
+                      state.setParamrtersRetry('function', () =>
+                        state_aggregation.printCodeAggregation(1),
+                      );
+                      return await state_aggregation.printCodeAggregation(1);
+                      // }
+                    }
                   }
                 }
               }
