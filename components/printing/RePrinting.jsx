@@ -14,6 +14,8 @@ import state_debug from '../service/state/state_debug';
 import auto_test_state from '../service/state/auto_test_state';
 import state_scan_code from '../service/state/state_scan_code';
 import PublicCss from '../../style/PublicCss';
+import { SwiftSettingComponent } from '../setting/SwiftSettingComponent';
+import { ListTemplatesFree } from '../agregation/ListTemplatesFree';
 
 const RePrinting = observer(() => {
   const [defineVisible, setDefineVisible] = useState(false);
@@ -201,6 +203,17 @@ const RePrinting = observer(() => {
 
   return (
     <View style={PublicCss.styles.containerAgregation}>
+      <SwiftSettingComponent
+        style={styles.freePrinterContainer}
+        styleText={styles.freePrinterText}
+        name="Свободный шаблон"
+        async_name="template_free"
+      />
+      {async_state.template_free ? (
+        <ListTemplatesFree height={state.hDisplay * 0.7} />
+      ) : (
+        <></>
+      )}
       <ListPrinters height={state.hDisplay * 0.7} />
       {!defineVisible ? (
         <View style={styles.containerRe}>
@@ -285,6 +298,14 @@ const styles = StyleSheet.create({
     flexWrap: 'nowrap',
     justifyContent: 'space-between',
   },
+  freePrinterContainer: {
+    height: 'fit-content',
+    justifyContent: 'flex-start',
+    alignItems: 'flex-end',
+    marginTop: 3,
+    marginBottom: 3,
+  },
+  freePrinterText: { fontSize: 14 },
 });
 
 export default RePrinting;

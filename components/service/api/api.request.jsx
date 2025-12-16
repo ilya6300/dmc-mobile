@@ -49,7 +49,8 @@ class apiRequest {
 
   getPrintTemplatesList = async () => {
     try {
-      const res = await req(`print_templates/`);
+      const res = await req(`print_templates/?size=300`);
+      console.log(res.data.data.response);
       return res.data.data.response;
     } catch (e) {
       console.error(e);
@@ -308,6 +309,7 @@ class apiRequest {
         }`,
         obj,
       );
+      console.log('patchAggrCount', obj, parent);
       if (res) {
         await state_debug.addRowDebugTime(
           `patch-запрос /task_aggr_count_data/?taskid=${
@@ -422,6 +424,7 @@ class apiRequest {
       let res = await req(
         `dm?size=${state.size_response}&aggregate=${encodeURIComponent(agrid)}`,
       );
+      console.log('getAggregateList ==>', res);
       if (
         state_aggregation.type_aggretion !== 'serialization' &&
         state_aggregation.type_aggretion !== 'new'
@@ -448,7 +451,7 @@ class apiRequest {
           }
         }
       } else {
-        return res.data['data']['response'];
+        return res.data.data.response;
       }
     } catch (e) {
       console.error('getTask', e);
@@ -633,13 +636,14 @@ class apiRequest {
             //     state_aggregation.aggregationCollection.aggr_gtin
             //   }`,
             // );
-          } else {
-            console.log(
-              `Изъят агрегат ${encodeURIComponent(resID.unit_id)} из агрегата ${
-                state_aggregation.aggregationCollection.aggr_gtin
-              }`,
-            );
           }
+          // else {
+          // console.log(
+          //   `Изъят агрегат ${encodeURIComponent(resID.unit_id)} из агрегата ${
+          //     state_aggregation.aggregationCollection.aggr_gtin
+          //   }`,
+          // );
+          // }
         }
 
         await state_debug.addRowDebugAction(
@@ -686,13 +690,24 @@ class apiRequest {
 
             return null;
           }
-
+          console.log(
+            'freeDM 1',
+            state_aggregation.type_aggretion === 'new',
+            freeDM.aggregate !== null,
+            freeDM.aggregate !== '',
+            !checkDm.checkPreaggr(freeDM),
+            state_aggregation.type_aggretion === 'new' &&
+              freeDM.aggregate !== null &&
+              freeDM.aggregate !== '' &&
+              !checkDm.checkPreaggr(freeDM),
+          );
           if (
             state_aggregation.type_aggretion === 'new' &&
             freeDM.aggregate !== null &&
             freeDM.aggregate !== '' &&
             !checkDm.checkPreaggr(freeDM)
           ) {
+            console.log('freeDM 2');
             state.visibleMessageServer(
               true,
               `КМ ${freeDM.dm} уже находится в агрегате.`,
@@ -772,7 +787,6 @@ class apiRequest {
           300,
         );
         return res.data['data'].code;
-      } else {
       }
     } catch (e) {
       if (e.toJSON().status === 404) {
@@ -913,10 +927,14 @@ class apiRequest {
     console.log(
       `Получен агрегат из БД ${state_aggregation.aggregationCollection.aggr_dm}`,
     );
+    if (async_state.aggr_tipografiya) {
+      state_aggregation.aggregationCollection.aggr_dm = state_scan_code.scan_dm;
+    }
     const aggr = state_aggregation.aggregationCollection.aggr_dm.replace(
       /(93.*)|(91.*)|(92.*)/g,
       '',
     );
+
     // if (auto_test_state.auto_test) {
     //   auto_test_state.autoTestTasksArrayUpdater(
     //     'dataAggrDM',
@@ -1017,6 +1035,7 @@ class apiRequest {
           300,
         );
         await this.upDateAggregationID(aggregat, { status: 30 });
+        console.log('clearGroupAggregationParent parent', parent);
         if (parent === 1) {
           state_aggregation.clearGroupAggregationParent();
         }
@@ -1278,7 +1297,7 @@ class apiRequest {
       const res = await req.post('clients', {
         name: 'DMC Mobile',
         type: 'TSD',
-        version: 'DMC Mobile 1.0.4.5.020.7',
+        version: 'DMC Mobile 1.0.4.5.20.7.7',
         last_session: date.toJSON().replace(/.{5}$/, ''),
         pc_data: state.device_id,
         pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
@@ -1308,7 +1327,7 @@ class apiRequest {
         {
           name: 'DMC Mobile',
           type: 'TSD',
-          version: 'DMC Mobile 1.0.4.5.020.7',
+          version: 'DMC Mobile 1.0.4.5.20.7.7',
           last_session: date.toJSON().replace(/.{5}$/, ''),
           pc_data: state.device_id,
           pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),

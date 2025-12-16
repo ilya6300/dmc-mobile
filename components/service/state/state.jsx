@@ -9,38 +9,39 @@ class State {
     makeAutoObservable(this);
   }
 
-  device_id = '';
-  size_response = 500;
-  count_verification = 0;
+  device_id = ''; // id устройства
+  size_response = 500; // размер запросов
+  count_verification = 0; // счётчик верификации (?)
   count_defects = 0;
-  btn_cam_vivible = true;
+  btn_cam_vivible = true; // ?
   scan_message = '';
-  status_task = 0;
+  status_task = 0; // ?
   wDisplay = Dimensions.get('window').width;
   hDisplay = Dimensions.get('window').height;
   pingName = '';
   pingIndicator = '#929090e6';
   pingBorder = '#6c6c6ce6';
   dm = '';
-  licensing = true;
-  appActive = true;
+  licensing = true; // лицензия есть
+  appActive = true; // приложение активно и не свёрнуто
+  
 
   structureDm = {
     dm: null,
     flag: false,
   };
 
-  server_msg_modal = false;
-  server_message = '';
+  server_msg_modal = false; // отображать ошибку сервера
+  server_message = ''; // модальное сообщение об ошибке
   server_status = 0;
   server_ping = false;
   loading_border_server_ping = 0;
   printing_in_progress = false;
   loadingPage = false;
   error_ping = false;
-  scan_allowed = true;
+  scan_allowed = true; // сканирование разрешено
   audio_error = true;
-  modal_60_80 = false;
+  modal_60_80 = false; // показывать модальное окно предупреждения, чтовозможно агрегировать коды со статусом 60 и 80
   status_bar = {
     visible: true,
     backgroundColor: '#61dafb',

@@ -4,6 +4,8 @@ import async_state from '../components/service/state/async_state';
 import { tasksGreen, whiteBack } from './var_style';
 
 class PublicCss {
+  fs5 = state.wDisplay * 0.15;
+
   styles = StyleSheet.create({
     modalContainer: {
       flex: 1,
@@ -133,6 +135,9 @@ class PublicCss {
       backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
       padding: 5,
       borderRadius: 8,
+    },
+    p1: {
+      padding: 1,
     },
   });
 }

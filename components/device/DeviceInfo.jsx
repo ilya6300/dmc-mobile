@@ -10,14 +10,14 @@ import async_state from '../service/state/async_state';
 import { blackBack, whiteBack } from '../../style/var_style';
 
 export const DeviceInfoComponent = observer(() => {
-  const getDevice = async () => {
-    const deviceInfo = await DeviceInfo.getAndroidId();
-    state.setParameters('device_id', deviceInfo);
-    await apiRequest.getHandOverClientID();
-  };
-  useEffect(() => {
-    getDevice();
-  }, []);
+  // const getDevice = async () => {
+  //   const deviceInfo = await DeviceInfo.getAndroidId();
+  //   state.setParameters('device_id', deviceInfo);
+  //   await apiRequest.getHandOverClientID();
+  // };
+  // useEffect(() => {
+  //   getDevice();
+  // }, []);
   return (
     <View style={[styles.containerIDClient, {backgroundColor: !async_state.black_theme ? whiteBack : blackBack}]}>
       <MyText>ID клиента {state.device_id}</MyText>

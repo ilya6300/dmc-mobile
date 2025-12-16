@@ -27,6 +27,7 @@ import IgnorTasksModal from './IgnorTasksModal';
 import { NoCompectCheck } from './NoCompectCheck';
 import Modal6080on from '../UI/Modal6080on';
 import state_scan_code from '../service/state/state_scan_code';
+import { TipografiyaAggrInfo } from './TipografiyaAggrInfo';
 
 export const Agregation = observer(({ setAgregationNew }) => {
   const [collectionIsFinished, setCollectionIsFinished] = useState(false);
@@ -38,6 +39,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const [clsMsg, setClsMsg] = useState('');
   const [resultDM, setResultDm] = useState(null);
   const [aggregateUnit, setAggregateUnit] = useState(0);
+  const [queryAggrTypografiya, setQueryAggrTypografiya] = useState(false);
 
   const [couting, setCouting] = useState(15);
   const timeCouting = () => {
@@ -102,9 +104,9 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const nextAggregationFunc = async () => {
     try {
       setDiscrepancyFinished(false);
-      await state_aggregation.setCompleteSizeAggregation(
-        state_aggregation.aggregationCollection.level,
-      );
+      // await state_aggregation.setCompleteSizeAggregation(
+      //   state_aggregation.aggregationCollection.level,
+      // );
       await state_aggregation.nextAggregation(
         state_aggregation.aggregationCollection.level,
       );
@@ -227,6 +229,8 @@ export const Agregation = observer(({ setAgregationNew }) => {
   };
 
   useLayoutEffect(() => {
+    state_scan_code.type_tipografiya.type_code = '';
+    state_aggregation.setModalPrinterFlag(false);
     state_aggregation.setParameters('reprint', false);
     if (!state_aggregation.aggregationCollection.inWork) {
       apiRequest.updateTask(state_aggregation.aggregationCollection.task, {
@@ -259,8 +263,11 @@ export const Agregation = observer(({ setAgregationNew }) => {
     func();
   };
 
-  const completePrinting = aggr_id => {
-    const print = state_scan_code.completePrinting(aggr_id);
+  const completePrinting = async aggr_id => {
+    const print = await state_scan_code.completePrinting(
+      aggr_id,
+      state_aggregation.aggregationCollection.level,
+    );
 
     if (print.status === 200) {
       nextAggregationFunc();
@@ -324,6 +331,12 @@ export const Agregation = observer(({ setAgregationNew }) => {
       </View>
     );
   });
+
+  if (queryAggrTypografiya) {
+    return (
+      <TipografiyaAggrInfo setQueryAggrTypografiya={setQueryAggrTypografiya} />
+    );
+  }
 
   if (!collectionIsFinished && !discrepancyFinished && !finishedProgreeFlag) {
     return (
@@ -389,6 +402,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
           </>
         ) : (
           <ModalPrinting
+            lvl={state_aggregation.aggregationCollection.level}
             nextAggregationFunc={nextAggregationFunc}
             completePrinting={completePrinting}
           />

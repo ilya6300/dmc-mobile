@@ -1,17 +1,34 @@
-import {View, StyleSheet, Button, Image} from 'react-native';
-import React from 'react';
-import {observer} from 'mobx-react-lite';
+import { View, StyleSheet, Button, Image } from 'react-native';
+import React, { useState } from 'react';
+import { observer } from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
-import {blackBack, whiteBack} from '../../style/var_style';
-import {MyText} from '../UI/MyText';
+import { MyText } from '../UI/MyText';
 import state from '../service/state/state';
 import apiRequest from '../service/api/api.request';
 import state_aggregation from '../service/state/state_aggregation';
 import QRScan from '../scanning/QRScan';
-import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import printingProgress from '../images/printing_progress.gif';
+import state_scan_code from '../service/state/state_scan_code';
+import PublicCss from '../../style/PublicCss';
 
-export const ModalPrinting = observer(({completePrinting}) => {
+export const ModalPrinting = observer(({ completePrinting, lvl }) => {
+  const [queryTipografiya, setQueryTipografiya] = useState(false);
+  const [scanAggr, setScanAggr] = useState(false);
+
+  const completePrintingYes = async () => {
+    await completePrinting(scanAggr, lvl);
+  };
+
+  const scanFuncTipografiya = async aggr_id => {
+    setScanAggr(aggr_id);
+    if (state_scan_code.type_tipografiya.type_code === '') {
+      setQueryTipografiya(true);
+    } else {
+      await completePrinting(aggr_id, lvl);
+    }
+  };
+
   const repetPrinting = async () => {
     state.setPrintingInProgress(true);
     await apiRequest.tsdPrinting(
@@ -56,49 +73,137 @@ export const ModalPrinting = observer(({completePrinting}) => {
           и подтвердите, что этикетка успешно распечатана.
         </MyText>
         <Button
-          onPress={() =>
-            state_aggregation.printCodeAggregation(
-              state_aggregation.aggregationCollection.level,
-            )
-          }
+          onPress={() => state_aggregation.printCodeAggregation(lvl)}
           title="Распечатать повторно"
         />
       </View>
     );
   });
 
-  return (
-    <View style={styles.containerModalPrint}>
-      {state.printing_in_progress ? (
-        <>
-          <Image style={styles.imgPrinting} source={printingProgress} />
-          <MyText>
-            host принтера:
-            {state_aggregation.aggregationCollection.printing_date !== null
-              ? `${state_aggregation.aggregationCollection.printing_date.setting_printer.host} порт принтера ${async_state.port_print_station}`
-              : 'не удалось получить принтер'}
-          </MyText>
-          <Button onPress={repetPrinting} title="Напечатать повторно" />
-        </>
-      ) : (
-        <>
-          {async_state.scan_camera ? (
-            <QRScan aggregat_check_print={true} scanFunc={completePrinting}>
-              <CompleteInfo />
-            </QRScan>
-          ) : (
-            <View>
-              <BroadcastReceiverScaner
-                aggregat_check_print={true}
-                scanFunc={completePrinting}
+  const CompleteInfoTipografiya = observer(() => {
+    return (
+      <View style={styles.containerModalPrint}>
+        <MyText style={styles.infoTextHeader}>
+          Контрольное окно проверки типографского агрегата.
+        </MyText>
+
+        <MyText style={styles.infoText}>
+          Отсканируйте заранее подготовленный код агрегата. Он не должен быть
+          меньше 18 символов
+        </MyText>
+      </View>
+    );
+  });
+
+  if (!async_state.aggr_tipografiya) {
+    return (
+      <View style={styles.containerModalPrint}>
+        {state.printing_in_progress ? (
+          <>
+            <Image style={styles.imgPrinting} source={printingProgress} />
+            <MyText>
+              host принтера:
+              {state_aggregation.aggregationCollection.printing_date !== null
+                ? `${state_aggregation.aggregationCollection.printing_date.setting_printer.host} порт принтера ${async_state.port_print_station}`
+                : 'не удалось получить принтер'}
+            </MyText>
+            <Button onPress={repetPrinting} title="Напечатать повторно" />
+          </>
+        ) : (
+          <>
+            {async_state.scan_camera ? (
+              <QRScan aggregat_check_print={true} scanFunc={completePrinting}>
+                <CompleteInfo />
+              </QRScan>
+            ) : (
+              <View>
+                <BroadcastReceiverScaner
+                  aggregat_check_print={true}
+                  scanFunc={completePrinting}
+                />
+                <CompleteInfo />
+              </View>
+            )}
+          </>
+        )}
+      </View>
+    );
+  }
+
+  if (async_state.aggr_tipografiya && !queryTipografiya) {
+    return (
+      <View style={styles.containerModalPrint}>
+        {async_state.scan_camera ? (
+          <QRScan aggregat_check_print={true} scanFunc={scanFuncTipografiya}>
+            <CompleteInfoTipografiya />
+          </QRScan>
+        ) : (
+          <View>
+            <BroadcastReceiverScaner
+              aggregat_check_print={true}
+              scanFunc={scanFuncTipografiya}
+            />
+            <CompleteInfoTipografiya />
+          </View>
+        )}
+      </View>
+    );
+  }
+  if (async_state.aggr_tipografiya && queryTipografiya) {
+    return (
+      <View style={styles.containerModalPrint}>
+        {async_state.scan_camera ? (
+          <QRScan aggregat_check_print={true} scanFunc={scanFuncTipografiya}>
+            <MyText style={styles.infoTextHeader}>
+              Контрольное окно проверки типографского агрегата.
+            </MyText>
+            <MyText style={styles.infoText}>
+              Вы отсканировали {state_scan_code.scan_dm}. Подтвердите, чтобы
+              собрать агргеат и будет сохранен формат кода агрегата. Все
+              последующие коды должны соответствовать этому формату.
+            </MyText>
+            <MyText style={styles.infoText}>
+              Это сообщение будет показано единожды, до подтверждения формата
+              кода агрегата
+            </MyText>
+            <View style={PublicCss.styles.btnContainer_sb}>
+              <Button onPress={completePrintingYes} title="Подтвердить" />
+              <Button
+                onPress={() => setQueryTipografiya(false)}
+                title="Отменить"
               />
-              <CompleteInfo />
             </View>
-          )}
-        </>
-      )}
-    </View>
-  );
+          </QRScan>
+        ) : (
+          <View>
+            <BroadcastReceiverScaner
+              aggregat_check_print={true}
+              scanFunc={scanFuncTipografiya}
+            />
+            <MyText style={styles.infoTextHeader}>
+              Контрольное окно проверки типографского агрегата.
+            </MyText>
+            <MyText style={styles.infoText}>
+              Вы отсканировали {state_scan_code.scan_dm}. Подтвердите, чтобы
+              собрать агргеат и будет сохранен формат кода агрегата. Все
+              последующие коды должны соответствовать этому формату.
+            </MyText>
+            <MyText style={styles.infoText}>
+              Это сообщение будет показано единожды, до подтверждения формата
+              кода агрегата
+            </MyText>
+            <View style={PublicCss.styles.btnContainer_sb}>
+              <Button onPress={completePrintingYes} title="Подтвердить" />
+              <Button
+                onPress={() => setQueryTipografiya(false)}
+                title="Отменить"
+              />
+            </View>
+          </View>
+        )}
+      </View>
+    );
+  }
 });
 
 const styles = StyleSheet.create({

@@ -18,6 +18,7 @@ import { CheckStructureDM } from './scanning/CheckStructureDM';
 import routing from './service/routing/routing';
 import { MyText } from './UI/MyText';
 import { ModalRetryFunction } from './UI/ModalRetryFunction';
+import { HeaderInfoBar } from './UI/HeaderInfoBar';
 
 export const ConteinerApp = observer(props => {
   return (
@@ -27,6 +28,8 @@ export const ConteinerApp = observer(props => {
         { backgroundColor: !async_state.black_theme ? whiteBack : blackBack },
       ]}
     >
+      {!props.active ? <HeaderInfoBar /> : <></>}
+
       <StatusBar hidden={!state.status_bar.visible} />
       {state.status_bar.visible ? (
         <View style={styles.titleContainer}>

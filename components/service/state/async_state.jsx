@@ -81,7 +81,29 @@ class asyncState {
   getStoreData = async (name, value) => {
     this[`${name}`] = value;
     console.log(`Изменение настроек ${name} на ${value}`);
+    console.log(
+      111,
+      typeof name,
+      name,
+      typeof value,
+      value,
+      name === 'aggr_tipografiya',
+      value === true,
+      name === 'aggr_tipografiya' && value === true,
+    );
     await AsyncStorage.setItem(name, String(value));
+    if (name === 'aggr_tipografiya' && value === true) {
+      console.log(222, typeof name, name, typeof value, value);
+
+      await AsyncStorage.setItem('control_print_aggregation', 'true');
+      this.control_print_aggregation = true;
+    }
+    if (name === 'control_print_aggregation' && value === false) {
+      console.log(333, typeof name, name, typeof value, value);
+
+      await AsyncStorage.setItem('aggr_tipografiya', 'false');
+      this.aggr_tipografiya = false;
+    }
     await this.setUrlServer();
     await this.setUrlAggregation();
   };
@@ -106,17 +128,19 @@ class asyncState {
   printer_reprinting = JSON.stringify({ name: null });
   template_reprinting = JSON.stringify({ name: null });
   printer_free = false; // Если false то в момент сбора арегета принетр будет использован с линии, если true то выбор
-  scan_camera = this.getStoreDataStart('scan_camera', false);
-  auto_camera = false;
-  auto_task_complite = true;
-  control_print_aggregation = true;
-  control_print_sets = true;
-  black_theme = null;
+  template_free = false; // Если false то в момент сбора арегета шаблон будет использован с линии, если true то выбор из списка
+  scan_camera = this.getStoreDataStart('scan_camera', false); // Сканировать через камеру, а не через бродкаст
+  auto_camera = false; // Автоматическое считываниечерез камеру
+  auto_task_complite = true; // Автоматически завершать задание
+  control_print_aggregation = true; // Контролировать печать агрегатов
+  control_print_sets = true; // Контролировать печать наборов
+  black_theme = null; // Тёмная тема
   mode_theme = null;
   mode_scan_unit = true; // Изменение агрегата. true - отсканировать
   // один код, чтобы её изъять. false - отсканировать список код и изъять остальные
-  mode_scan_to_print_status = false; // Разрешает или запрещает верифицировать задание, если
+  mode_scan_to_print_status = false; // Разрешает или запрещает верифицировать задание, если статус задания готов к печати, идёт печать
   aggr_60_80 = false; // Разрешить агрегаты 60 и 80 статуса
+  aggr_tipografiya = false; // Разрешить агрегаты 60 и 80 статуса
   check_modal_speed_aggr = true; // Модальное окно подтверждения действий, при быстром изменении агрегации
   dubug_mode = false; // Логирование
   check_structure_dm = true; // Показывать результат сканирования структуры марки в "Информации по коду"
@@ -125,6 +149,7 @@ class asyncState {
   // Логирование
   dubug_mode = false; // Режим логирвоания
   check_structure_dm = true; // проверять структуру штучного кода
+  old_printer = ''; // Язык принтера, если выбран тип олд принтер ezpl или tspl
   _1с = false; // Работа с 1С
   _1с_login = '';
   _1с_password = '';
@@ -156,9 +181,12 @@ class asyncState {
       await this.getStoreDataStart('mode_scan_to_print_status', false);
       await this.getStoreDataStart('black_theme', false);
       await this.getStoreDataStart('printer_free', false);
+      await this.getStoreDataStart('old_printer', 'ezpl');
+      await this.getStoreDataStart('template_free', false);
       await this.getStoreDataStart('check_modal_speed_aggr', true);
       await this.getStoreDataStart('dubug_mode', false);
       await this.getStoreDataStart('aggr_60_80', false);
+      await this.getStoreDataStart('aggr_tipografiya', false);
       await this.getStoreDataStart('check_structure_dm', true);
       await this.getStoreDataStart('allow_sleep', false);
       await this.getStoreDataStart('big_font_my_text', false);

@@ -28,6 +28,7 @@ import state_debug from '../service/state/state_debug';
 import { NoCompectCheck } from '../agregation/NoCompectCheck';
 import state_scan_code from '../service/state/state_scan_code';
 import auto_test_state from '../service/state/auto_test_state';
+import { TipografiyaAggrInfo } from '../agregation/TipografiyaAggrInfo';
 
 export const Serialization = observer(
   ({
@@ -41,22 +42,21 @@ export const Serialization = observer(
     setAutoOpenTask,
   }) => {
     const [query, setQuery] = useState(true);
+    const [queryAggrTypografiya, setQueryAggrTypografiya] = useState(false);
     const [queryClosed, setQueryClosed] = useState(false);
     const [closedModalFlag, setClosedModalFlag] = useState(false);
-
-    // const [aggregationActive, setAggregationActive] = useState({
-    //   yes: false,
-    //   level: 0,
-    // });
     const [lvl, setLvl] = useState(0);
     const [loadingPage, setLoadingPage] = useState(false);
     const [inWork, setInWork] = useState(false);
-    // const [addPrint, setAddPrint] = useState(true);
 
     useLayoutEffect(() => {
+      state_aggregation.setModalPrinterFlag(false);
+      state_scan_code.type_tipografiya.type_code = '';
+      setQueryAggrTypografiya(async_state.aggr_tipografiya); // Устанавливаем значение работы с типографскими кодами маркировки
       state.setScanAllowed(true);
       state_aggregation.setParameters('reprint', false);
       state_aggregation.resetaggregationCollection();
+      state_aggregation.clearGroupAggregationParent();
       state.readCounterVerification(task.count.verified, task.count.defects);
       state.setStatusBar(false);
       if (task.status === 6) {
@@ -247,7 +247,7 @@ export const Serialization = observer(
       if (dmScan === null) {
         dmScan = await apiRequest.dmInfo(dm_id.dm);
       }
-
+      console.log('dmScan', dmScan);
       if (dmScan.status >= 30 && dmScan.status !== 50 && !task.use_printed_dm) {
         state.setScanAllowed(true);
         return scanError(`КМ "${dm_id.dm}" - уже сериализован`);
@@ -260,7 +260,16 @@ export const Serialization = observer(
         state.setScanAllowed(true);
         return scanError('gtin КМ не соответствует gtin задания ');
       }
-      if (dmScan.taskid !== task.taskid && !task.use_printed_dm) {
+      console.log(
+        'dmScan 2',
+        dmScan.taskid,
+        task.taskid,
+        task.use_printed_dm,
+        task,
+        dmScan.taskid ? dmScan.taskid : dmScan.task,
+      );
+      const taskCheck = dmScan.taskid ? dmScan.taskid : dmScan.task;
+      if (taskCheck !== task.taskid && !task.use_printed_dm) {
         state.setScanAllowed(true);
         return scanError('Отсканированная КМ не соответствует заданию');
       }
@@ -282,6 +291,7 @@ export const Serialization = observer(
       //Сохраняем функцию на случай отвала интернета
       async_state.url = `http://${async_state.server}:${async_state.port}/api/`;
       const func = async () => {
+        console.log('patchDM 2', dm_id.dm, updateDM, 'verified', task.taskid);
         try {
           const patch_res = await apiRequest.patchDM(
             dm_id.dm,
@@ -364,9 +374,9 @@ export const Serialization = observer(
     };
 
     const completeAggrigateNoComplect = async () => {
-      if (auto_test_state.auto_test) {
-        auto_test_state.setParametrs('wait', true);
-      }
+      // if (auto_test_state.auto_test) {
+      //   auto_test_state.setParametrs('wait', true);
+      // }
       // Сохраняем функцию, на случай отвала интернета
       const func = async () => {
         setQueryNoComplete(false);
@@ -375,7 +385,7 @@ export const Serialization = observer(
           state_aggregation.aggregationCollection.level,
         );
         if (!async_state.control_print_aggregation && res) {
-          nextAggregationFunc(lvl);
+          nextAggregationFunc();
         }
       };
       func();
@@ -388,11 +398,11 @@ export const Serialization = observer(
       setTaskDano(true);
     };
 
-    const nextAggregationFunc = async lvl => {
+    const nextAggregationFunc = async () => {
       try {
-        if (async_state.control_print_aggregation) {
-          await state_aggregation.setCompleteSizeAggregation(lvl);
-        }
+        // if (async_state.control_print_aggregation) {
+        // await state_aggregation.setCompleteSizeAggregation(lvl);
+        // }
         const res = await state_aggregation.nextAggregation(lvl);
         const aggrID = await apiRequest.getAggregationID(
           state_aggregation.aggregationCollection.aggr_dm.replace(/.*/gm, ''),
@@ -482,16 +492,11 @@ export const Serialization = observer(
       // }
     };
 
-    const completePrinting = aggr_id => {
-      const print = state_scan_code.completePrinting(aggr_id);
-      // if (aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm) {
-      //   return state.visibleMessageServer(
-      //     true,
-      //     'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего агрегата. Если КМ не распечатан или потерян, распечатайте повторно',
-      //   );
-      // }
+    const completePrinting = async aggr_id => {
+      const print = await state_scan_code.completePrinting(aggr_id, lvl);
+      console.log('controlScreenAggregateTipografiya', print);
       if (print.status === 200) {
-        nextAggregationFunc(lvl);
+        nextAggregationFunc();
         state_aggregation.setModalPrinterFlag(false);
       }
     };
@@ -534,7 +539,10 @@ export const Serialization = observer(
                     <View>
                       <View>
                         <MyText style={styles.taskSerializationText}>
-                          {state_aggregation.structure_list_aggregation[0].name}
+                          {
+                            state_aggregation.structure_list_aggregation[0]
+                              ?.name
+                          }
                           :
                         </MyText>
                       </View>
@@ -551,7 +559,7 @@ export const Serialization = observer(
                           <MyText style={styles.taskSerializationTextAmount}>
                             {
                               state_aggregation.structure_list_aggregation[0]
-                                .size
+                                ?.size
                             }
                           </MyText>
                         </MyText>
@@ -563,14 +571,14 @@ export const Serialization = observer(
                       <View>
                         <MyText style={styles.taskSerializationText}>
                           собрано{' '}
-                          {state_aggregation.structure_list_aggregation[0].name
-                            .length > 10
+                          {state_aggregation.structure_list_aggregation[0]?.name
+                            ?.length > 10
                             ? `${state_aggregation.structure_list_aggregation[0].name.slice(
                                 0,
                                 9,
                               )}..`
                             : state_aggregation.structure_list_aggregation[0]
-                                .name}{' '}
+                                ?.name}{' '}
                           :
                         </MyText>
                       </View>
@@ -578,17 +586,15 @@ export const Serialization = observer(
                         <MyText style>
                           <MyText style={styles.taskSerializationTextAmount}>
                             {
-                              // state_aggregation.aggregationCollection.group
-                              //   .length
                               state_aggregation.structure_list_aggregation[0]
-                                .verified
+                                ?.verified
                             }
                           </MyText>{' '}
                           из{' '}
                           <MyText style={styles.taskSerializationTextAmount}>
                             {state_aggregation.aggregationCollection.amount /
                               state_aggregation.structure_list_aggregation[0]
-                                .size}
+                                ?.size}
                           </MyText>
                         </MyText>
                       </View>
@@ -600,7 +606,7 @@ export const Serialization = observer(
                           <MyText style={styles.taskSerializationText}>
                             {
                               state_aggregation.structure_list_aggregation[1]
-                                .name
+                                ?.name
                             }
                             :
                           </MyText>
@@ -611,14 +617,14 @@ export const Serialization = observer(
                               {/* {state_aggregation.aggregation_counter_parent} */}
                               {
                                 state_aggregation.aggregationCollection
-                                  .groupParent.length
+                                  ?.groupParent.length
                               }
                             </MyText>
                             из
                             <MyText style={styles.taskSerializationTextAmount}>
                               {
                                 state_aggregation.structure_list_aggregation[1]
-                                  .size
+                                  ?.size
                               }
                             </MyText>
                           </MyText>
@@ -641,6 +647,13 @@ export const Serialization = observer(
       }
     });
 
+    if (queryAggrTypografiya) {
+      return (
+        <TipografiyaAggrInfo
+          setQueryAggrTypografiya={setQueryAggrTypografiya}
+        />
+      );
+    }
     if (query) {
       return (
         <QueryTaskAgregation
@@ -751,6 +764,7 @@ export const Serialization = observer(
           </View>
           {state_aggregation.modal_printer_flag ? (
             <ModalPrinting
+              lvl={lvl}
               // nextAggregationFunc={nextAggregationFunc}
               completePrinting={completePrinting}
             />
@@ -837,12 +851,12 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   taskSerializationVerificationText: {
-    fontSize: 55,
+    fontSize: PublicCss.fs5,
     color: tasksGreen,
   },
   taskSerializationDefectsText: {
     color: error,
-    fontSize: 55,
+    fontSize: PublicCss.fs5,
   },
   containerInfo: {
     height: '80%',

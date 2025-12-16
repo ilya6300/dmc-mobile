@@ -23,6 +23,9 @@ const SetNew = observer(({ setNewSet }) => {
   const [clsMsg, setClsMsg] = useState('');
 
   useLayoutEffect(() => {
+    apiRequest.updateTask(state_aggregation.aggregationCollection.task, {
+      status: 61,
+    });
     state_aggregation.setParameters('reprint', false);
     state.setStatusBar(true);
   }, []);
@@ -99,6 +102,9 @@ const SetNew = observer(({ setNewSet }) => {
   };
 
   const exitSet = () => {
+    apiRequest.updateTask(state_aggregation.aggregationCollection.task, {
+      status: 60,
+    });
     state_aggregation.setParameters('modal_printer_flag', false);
     setNewSet(false);
   };
@@ -143,46 +149,20 @@ const SetNew = observer(({ setNewSet }) => {
     }
   };
 
-  const completePrinting = aggr_id => {
-    const print = state_scan_code.completePrinting(aggr_id);
-    // const checkGS =
-    //   state_aggregation.aggregationCollection.aggr_dm.includes(``);
-    // state_debug.addRowDebugAction(
-    //   `Тест контрольное окно - `,
-    //   `дм - ${aggr_id.dm}, tail -  ${aggr_id?.tail}, gs  - ${
-    //     checkGS ? 'есть' : 'нет'
-    //   }`,
-    //   tasksGreen,
-    // );
-    // if (
-    //   aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm &&
-    //   !checkGS
-    // ) {
-    //   state_debug.addRowDebugAction(
-    //     `Контрольное окно печати`,
-    //     `Отсканировано - ${aggr_id.dm}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
-    //     error,
-    //   );
-    //   return state.visibleMessageServer(
-    //     true,
-    //     'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего набора. Если КМ не распечатан или потерян, распечатайте повторно',
-    //   );
-    // }
-    // if (
-    //   `${aggr_id.dm}${aggr_id?.tail}` !==
-    //     state_aggregation.aggregationCollection.aggr_dm &&
-    //   checkGS
-    // ) {
-    //   state_debug.addRowDebugAction(
-    //     `Контрольное окно печати c gs`,
-    //     `Отсканировано - ${aggr_id.dm}${aggr_id.tail}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
-    //     error,
-    //   );
-    //   return state.visibleMessageServer(
-    //     true,
-    //     'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего набора. Если КМ не распечатан или потерян, распечатайте повторно',
-    //   );
-    // }
+  const completeSet = async () => {
+    apiRequest.updateTask(state_aggregation.aggregationCollection.task, {
+      status: 62,
+    });
+    state_aggregation.setParameters('modal_printer_flag', false);
+    setNewSet(false);
+  };
+
+  const completePrinting = async aggr_id => {
+    const print = await state_scan_code.completePrinting(
+      aggr_id,
+      state_aggregation.aggregationCollection.level,
+    );
+
     if (print.status === 200) {
       nextAggregationFunc();
       state_aggregation.setModalPrinterFlag(false);
@@ -192,12 +172,12 @@ const SetNew = observer(({ setNewSet }) => {
   return (
     <View style={PublicCss.styles.containerAgregation}>
       <View style={PublicCss.styles.btnContainer_sb}>
-        <MyText style={{ fontSize: 16 }}>
-          Задание: {state_sets.setCollection.task}
-        </MyText>
-        <Button title="Выход" onPress={exitSet} />
+        <Button title="Завершить" onPress={completeSet} />
+        <Button title="        Выход        " onPress={exitSet} />
       </View>
-
+      <MyText style={{ fontSize: 16 }}>
+        Задание: {state_sets.setCollection.task}
+      </MyText>
       {!state_aggregation.modal_printer_flag ? (
         <>
           {async_state.scan_camera ? (
@@ -222,6 +202,7 @@ const SetNew = observer(({ setNewSet }) => {
         </>
       ) : (
         <ModalPrinting
+          lvl={state_aggregation.aggregationCollection.level}
           completePrinting={completePrinting}
           nextAggregationFunc={nextAggregationFunc}
         />

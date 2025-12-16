@@ -1,9 +1,10 @@
-import {TouchableOpacity, Switch, StyleSheet} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import { TouchableOpacity, Switch, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import async_state from '../service/state/async_state';
-import {MyText} from '../UI/MyText';
+import { MyText } from '../UI/MyText';
+import { observer } from 'mobx-react-lite';
 
-export const SwiftSettingComponent = props => {
+export const SwiftSettingComponent = observer(props => {
   const [isEnabled, setIsEnabled] = useState(false);
 
   const checkSwitch = async () => {
@@ -18,7 +19,7 @@ export const SwiftSettingComponent = props => {
   };
   useEffect(() => {
     checkSwitch();
-  }, []);
+  }, [async_state.aggr_tipografiya, async_state.control_print_aggregation]);
 
   const toggleSwitch = async () => {
     let bool;
@@ -30,7 +31,8 @@ export const SwiftSettingComponent = props => {
   return (
     <TouchableOpacity
       onPress={toggleSwitch}
-      style={[styles.containerSwitch, props.style]}>
+      style={[styles.containerSwitch, props.style]}
+    >
       <MyText style={[styles.textSwift, props.styleText]}>{props.name}</MyText>
       <Switch
         thumbColor={isEnabled ? '#2196f3' : '#f4f3f4'}
@@ -40,7 +42,7 @@ export const SwiftSettingComponent = props => {
       />
     </TouchableOpacity>
   );
-};
+});
 
 const styles = StyleSheet.create({
   containerSwitch: {

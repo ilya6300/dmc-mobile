@@ -13,6 +13,7 @@ import SubMenuSetting from './SubMenuSetting';
 import OptionsComponent from './OptionsComponent';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SwiftSettingComponent } from './SwiftSettingComponent';
+import { OldPrinter } from './OldPrinter';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
 import state from '../service/state/state';
@@ -266,12 +267,17 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   async_name="aggr_60_80"
                   name="Разрешить агрегацию введённых в оборот и нанесённых"
                 />
+                <SwiftSettingComponent
+                  async_name="aggr_tipografiya"
+                  name="Разрешить типографские коды агрегата"
+                />
                 <SubMenuSetting body="Настройки наборов" />
                 <SwiftSettingComponent
                   async_name="control_print_sets"
                   name="Контролировать печать наборов"
                 />
                 <SubMenuSetting body="Настройки приложения" />
+                <OldPrinter />
                 <MyText
                   onPress={() => state_funcional.setVisibleSelectFlag(true)}
                   style={styles.textSwift}
@@ -314,7 +320,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     </Pressable>
                   </Pressable>
                 </Modal>
-                <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" />
+                {/* <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" /> */}
                 {async_state._1с ? (
                   connection1C.map(parameter => (
                     <OptionsComponent

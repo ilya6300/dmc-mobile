@@ -13,6 +13,7 @@ import logo_load from './android/app/src/icons/logo.jpg';
 import RePrinting from './components/printing/RePrinting';
 import { PrintingAttachments } from './components/printing/PrintingAttachments';
 import state_aggregation from './components/service/state/state_aggregation';
+import state_template from './components/service/state/state_template';
 import state_funcional from './components/service/state/state_funcional';
 import { observer } from 'mobx-react-lite';
 import { SelectStartPage } from './components/setting/SelectStartPage';
@@ -28,6 +29,8 @@ import { FileLogger, Logger, LogLevel } from 'react-native-file-logger';
 import { DiagnosticNet } from './components/device/DiagnosticNet';
 import routing from './components/service/routing/routing';
 import { Component1C } from './components/1c/Component1C';
+import apiRequest from './components/service/api/api.request';
+import DeviceInfo from 'react-native-device-info';
 
 const App = observer(() => {
   // const [headerVisible, setHeaderVisible] = useState(true);
@@ -35,17 +38,17 @@ const App = observer(() => {
   const [aggregateMenu, setAggregateMenu] = useState(false);
   const [setsMenu, setSetsMenu] = useState(false);
   const [location, setLocation] = useState('');
-  const [settings, setSettings] = useState(false);
-  const [infoDM, setInfoDM] = useState(false);
-  const [tasksFlag, setTasksFlag] = useState(false);
-  const [agregationFlag, setAgregationFlag] = useState(false);
-  const [setsFlag, setSetsFlag] = useState(false);
-  const [defectFlag, setDefectFlag] = useState(false);
-  const [printing, setPrinting] = useState(false);
-  const [debug, setDebug] = useState(false);
+  // const [settings, setSettings] = useState(false);
+  // const [infoDM, setInfoDM] = useState(false);
+  // const [tasksFlag, setTasksFlag] = useState(false);
+  // const [agregationFlag, setAgregationFlag] = useState(false);
+  // const [setsFlag, setSetsFlag] = useState(false);
+  // const [defectFlag, setDefectFlag] = useState(false);
+  // const [printing, setPrinting] = useState(false);
+  // const [debug, setDebug] = useState(false);
 
-  const [diagNet, setDiagNet] = useState(false);
-  const [page, setPage] = useState('');
+  // const [diagNet, setDiagNet] = useState(false);
+  // const [page, setPage] = useState('');
 
   // Логирование react-native-file-logger
   // Настройка кастомного формата с московским временем
@@ -82,9 +85,10 @@ const App = observer(() => {
           p => p.start_active === true,
         );
         if (page) {
+          state_template.getListTemplates();
           console.log('page', page);
           selectMenu(page);
-          setPage(page.event);
+          // setPage(page.event);
         }
       }, 200);
     } catch (e) {
@@ -120,7 +124,14 @@ const App = observer(() => {
 
   useEffect(() => {
     getStore();
+    getDevice();
   }, []);
+
+  const getDevice = async () => {
+    const deviceInfo = await DeviceInfo.getAndroidId();
+    state.setParameters('device_id', deviceInfo);
+    await apiRequest.getHandOverClientID();
+  };
 
   const [loaded, setLoaded] = useState(false);
 

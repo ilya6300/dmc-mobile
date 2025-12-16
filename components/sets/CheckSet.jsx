@@ -1,19 +1,19 @@
-import {View, Button} from 'react-native';
-import React, {useState} from 'react';
-import {SetsInfo} from './SetInfo';
-import {ModalPrinting} from '../agregation/ModalPrinting';
-import {MyText} from '../UI/MyText';
+import { View, Button } from 'react-native';
+import React, { useState } from 'react';
+import { SetsInfo } from './SetInfo';
+import { ModalPrinting } from '../agregation/ModalPrinting';
+import { MyText } from '../UI/MyText';
 import QRScan from '../scanning/QRScan';
-import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import state_aggregation from '../service/state/state_aggregation';
 import state_sets from '../service/state/state_sets';
 import PublicCss from '../../style/PublicCss';
-import {observer} from 'mobx-react-lite';
+import { observer } from 'mobx-react-lite';
 import audio_state from '../service/state/audio_state';
-import {error, tasksGreen} from '../../style/var_style';
+import { error, tasksGreen } from '../../style/var_style';
 import async_state from '../service/state/async_state';
 
-export const CheckSet = observer(({setCheckSet}) => {
+export const CheckSet = observer(({ setCheckSet }) => {
   const [message, setMessage] = useState('');
   const [clsMsg, setClsMsg] = useState('');
 
@@ -53,7 +53,7 @@ export const CheckSet = observer(({setCheckSet}) => {
     return (
       <View style={PublicCss.styles.containerAgregation}>
         <View style={PublicCss.styles.btnContainer_sb}>
-          <MyText style={{fontSize: 16}}>
+          <MyText style={{ fontSize: 16 }}>
             Задание: {state_sets.setCollection.task}
           </MyText>
           <Button title="Выход" onPress={() => setCheckSet(false)} />
@@ -76,6 +76,7 @@ export const CheckSet = observer(({setCheckSet}) => {
           </>
         ) : (
           <ModalPrinting
+            lvl={state_aggregation.aggregationCollection.level}
             completePrinting={completePrinting}
             nextAggregationFunc={nextAggregationFunc}
           />

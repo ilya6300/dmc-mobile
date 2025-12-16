@@ -12,8 +12,17 @@ class stateVariable {
       const template =
         state_aggregation.aggregationCollection.printing_date.template_str
           .template;
-      const regString = new RegExp(`{${variable}}`);
+
+      const regString = new RegExp(`{${variable}(:.*)?}`);
+      console.log('varReal regString', regString, variable);
+
+      if (!regString) return;
+      console.log('varReal 2');
+
+      // const varReal = template.match(regString.replace(/:.*/g, ''));
       const varReal = template.match(regString);
+
+      console.log('varReal 3', varReal);
       return varReal;
     } catch (e) {
       console.error('checkLifeVariable', `{${variable}}`, e);
@@ -517,11 +526,13 @@ class stateVariable {
         this.checkVariable('ean13', await generatorEAN13());
       }
 
-      // mandate_11a
-      if (this.checkLifeVariable('mandate_11a')) {
+      // mandate_11
+      if (this.checkLifeVariable('mandate_11')) {
         this.checkVariable(
-          'mandate_11a',
-          convertorGGMMDD(state_aggregation.aggregationCollection.mandate),
+          'mandate_11',
+          convertorGGMMDD(
+            state_aggregation.aggregationCollection.mandate.replace(/\./g, ''),
+          ),
         );
       }
 

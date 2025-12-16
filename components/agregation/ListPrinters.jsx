@@ -1,5 +1,5 @@
 import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import async_state from '../service/state/async_state';
 import { blackBack, mastBlue, whiteBack } from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
@@ -70,7 +70,7 @@ export const ListPrinters = props => {
     setlistPrintersFlag(false);
   };
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     getListPrinter();
     if (async_state.printer_reprinting === '{"name":null}') {
       setlistPrintersFlag(true);

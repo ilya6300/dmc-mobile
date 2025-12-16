@@ -6,6 +6,7 @@ import { DeviceInfoComponent } from '../device/DeviceInfo';
 import PublicCss from '../../style/PublicCss';
 import { GrayInfo } from './GrayInfo';
 import { observer } from 'mobx-react-lite';
+import async_state from '../service/state/async_state';
 
 export const ModalRetryFunction = observer(() => {
   const [closed, setClosed] = useState(false);
@@ -33,7 +34,12 @@ export const ModalRetryFunction = observer(() => {
   }
   if (!closed) {
     return (
-      <View style={PublicCss.styles.modalContainerTop}>
+      <View
+        style={[
+          PublicCss.styles.modalContainerTop,
+          { backgroundColor: async_state.black_theme ? 'black' : 'white' },
+        ]}
+      >
         {state.retry.messages.map(m => (
           <MyText key={m}>{m}</MyText>
         ))}

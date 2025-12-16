@@ -2,9 +2,10 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GrayInfo } from '../UI/GrayInfo';
 import state from '../service/state/state';
+import { observer } from 'mobx-react-lite';
 // import logoDMC from '../../android/app/src/icons/logo.jpg';
 
-export const NotFoundLicenging = () => {
+export const NotFoundLicenging = observer(() => {
   return (
     <View style={styles.container}>
       {/* <Image style={styles.logo} source={logoDMC} /> */}
@@ -18,14 +19,14 @@ export const NotFoundLicenging = () => {
       <GrayInfo text={`ID устройства - ${state.device_id}`} />
     </View>
   );
-};
+});
 const styles = StyleSheet.create({
   container: {
     width: '100%',
     height: '100%',
     // justifyContent: 'center',
     gap: state.hDisplay * 0.05,
-    paddingTop: 50,
+    paddingTop: 40,
     paddingLeft: 20,
     paddingRight: 20,
   },

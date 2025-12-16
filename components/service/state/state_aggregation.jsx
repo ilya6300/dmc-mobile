@@ -37,6 +37,10 @@ class stateAggregation {
   list_check_aggr_attach = null; // Список структуры в агрегате вложений
   parent_check_aggr_attach = ''; // Родитель при поиске
   parent_level_check_aggr_attach = 0;
+  aggregationActive = {
+    yes: false,
+    level: 0,
+  };
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
@@ -126,6 +130,7 @@ class stateAggregation {
   };
 
   updateStructureListAggr = obj => {
+    console.log('updateStructureListAggr', this.structure_list_aggregation);
     this.structure_list_aggregation = [...this.structure_list_aggregation, obj];
   };
 
@@ -134,6 +139,10 @@ class stateAggregation {
   };
 
   setCompleteSizeAggregation = async level => {
+    console.log(
+      'setCompleteSizeAggregation',
+      this.structure_list_aggregation[level],
+    );
     this.structure_list_aggregation[level].verified =
       this.structure_list_aggregation[level].verified + 1;
   };
@@ -261,6 +270,11 @@ class stateAggregation {
         gtin: task.dimensions[key]?.gtin,
       });
     }
+    console.log(
+      'getDimensionsgetDimensions2',
+      task,
+      this.structure_list_aggregation,
+    );
     return true;
   };
 
@@ -332,8 +346,13 @@ class stateAggregation {
         // Обновляем pack_name и size
         this.aggregationCollection.pack_name = currentDimension.name;
         this.aggregationCollection.size = currentDimension.size;
+
         this.aggregationCollection.dimensions = await this.getDimensions(
           resSize[0],
+        );
+        console.log(
+          'getDimensionsgetDimensions',
+          this.aggregationCollection.dimensions,
         );
         // Устанавливаем флаг загрузки
         this.agregationLoading = true;
@@ -478,8 +497,10 @@ class stateAggregation {
       );
     } else if (print.type === 4 || print.type === 8) {
       lang_printer = 'tspl';
-    } else if (print.type === 0 || print.type === 9 || print.type === 6) {
+    } else if (print.type === 0 || print.type === 9) {
       lang_printer = 'ezpl';
+    } else if (print.type === 6) {
+      lang_printer = async_state.old_printer;
     }
     return lang_printer;
   };
@@ -487,55 +508,59 @@ class stateAggregation {
   // Получить шаблон
   getTemplate = async (lang_printer, printer, lvl, line) => {
     try {
+      console.log('getLineID 4', lang_printer, printer, lvl, line);
       let resTemplate;
       let template;
-      const templateDimensionsID = this.structure_list_aggregation.find(
-        d => Number(d.level) === Number(lvl),
-      );
 
-      if (
-        templateDimensionsID.template.template ||
-        templateDimensionsID.template.template !== ''
-      ) {
-        resTemplate = templateDimensionsID.template.template;
-        state_debug.addRowDebugAction(
-          `Получен шаблон из уровня агрегации продукции`,
-          `${resTemplate}`,
-          tasksGreen,
+      if (!async_state.template_free) {
+        const templateDimensionsID = this.structure_list_aggregation.find(
+          d => Number(d.level) === Number(lvl),
         );
+        console.log(
+          'structure_list_aggregation templateDimensionsID',
+          templateDimensionsID,
+        );
+        if (
+          templateDimensionsID.template.template ||
+          templateDimensionsID.template.template !== ''
+        ) {
+          resTemplate = templateDimensionsID.template.template;
+          state_debug.addRowDebugAction(
+            `Получен шаблон из уровня агрегации продукции`,
+            `${resTemplate}`,
+            tasksGreen,
+          );
+        } else {
+          state_debug.addRowDebugAction(
+            `Получен шаблон из уровня агрегации линии`,
+            line.template.template,
+            tasksGreen,
+          );
+
+          resTemplate = line.template.template;
+        }
       } else {
-        state_debug.addRowDebugAction(
-          `Получен шаблон из уровня агрегации линии`,
-          line.template.template,
-          tasksGreen,
+        console.log(
+          `Внимание! Выбран свободный шаблон! ${
+            JSON.parse(async_state.template_reprinting).name
+          }`,
         );
-
-        resTemplate = line.template.template;
+        resTemplate = JSON.parse(async_state.template_reprinting).template;
       }
-      // }
+
       const regIdLbEditor = /labeleditor_/;
       if (regIdLbEditor.test(resTemplate)) {
         const regID = resTemplate.match(/\d*$/);
-
         const stringCodeTemplate = await apiRequest.getCodeTemplate(
           Number(regID),
           printer.printers[0],
           lang_printer,
         );
-        console.log('stringCodeTemplate');
         template = stringCodeTemplate;
       } else {
         template = resTemplate;
       }
-      console.log(
-        'getTemplate',
-        lang_printer,
-        printer,
-        lvl,
-        line,
-        templateDimensionsID,
-        template,
-      );
+
       if (template) {
         return template;
       } else {
@@ -546,31 +571,49 @@ class stateAggregation {
     }
   };
 
-  getLine = async (lvl, reprinting) => {
+  getTypeCodeAggregate = async (lineID, lvl) => {
+    const gtin0Line = this.tasks.dimensions['0'].gtin;
+    const regGtin = /^0\d{13}/;
+    const kigu = regGtin.test(gtin0Line);
+    if (lineID.generator_type === 0 && kigu && lvl === 0) {
+      this.kigu = true;
+      return 99;
+    } else {
+      this.kigu = false;
+      return lineID.generator_type;
+    }
+  };
+
+  getLineID = async lvl => {
+    const line = await apiRequest.getLine(this.aggregationCollection.line);
+    if (!line) {
+      return state_debug.addRowDebugAction(
+        `Не удалось найти линию`,
+        `${this.aggregationCollection.line}`,
+        error,
+      );
+    }
+    const lineID = line.aggregation_levels.find(l => l.level === lvl);
+    return { line: line, lineID: lineID };
+  };
+
+  getLine = async lvl => {
     try {
-      const line = await apiRequest.getLine(this.aggregationCollection.line);
-      let lineID;
-      if (!line)
-        return state_debug.addRowDebugAction(
-          `Не удалось найти линию`,
-          `${this.aggregationCollection.line}`,
-          error,
-        );
-      lineID = line.aggregation_levels.find(l => l.level === lvl);
-      if (lineID === undefined) {
+      const l = await this.getLineID(lvl);
+      if (l.lineID === undefined) {
         // рефактор левел
         let count_lvl = lvl;
-        while (lineID === undefined && count_lvl >= 0) {
-          lineID = line.aggregation_levels.find(l => l.level === count_lvl);
+        while (l.lineID === undefined && count_lvl >= 0) {
+          l.lineID = line.aggregation_levels.find(l => l.level === count_lvl);
           count_lvl = count_lvl - 1;
         }
       }
-      if (lineID) {
+      if (l.lineID) {
         let lang_printer = '';
-        this.aggregationCollection.aggregation_components = lineID;
+        this.aggregationCollection.aggregation_components = l.lineID;
         let printer = null;
-        if (!reprinting && !async_state.printer_free) {
-          printer = lineID;
+        if (!async_state.printer_free) {
+          printer = l.lineID;
         } else {
           printer = { printers: [JSON.parse(async_state.printer_reprinting)] };
         }
@@ -593,7 +636,7 @@ class stateAggregation {
           lang_printer,
           printer,
           lvl,
-          line.aggregation_levels[lvl],
+          l.line.aggregation_levels[lvl],
         );
 
         if (!printTemplate) {
@@ -623,17 +666,11 @@ class stateAggregation {
             printer_resolution: 300,
           },
         };
-
-        const gtin0Line = this.tasks.dimensions['0'].gtin;
-        const regGtin = /^0\d{13}/;
-        const kigu = regGtin.test(gtin0Line);
-        if (lineID.generator_type === 0 && kigu && lvl === 0) {
-          this.kigu = true;
-          return 99;
-        } else {
-          this.kigu = false;
-          return lineID.generator_type;
-        }
+        const typeCodeAggregate = await this.getTypeCodeAggregate(
+          l.lineID,
+          lvl,
+        );
+        return typeCodeAggregate;
       }
     } catch (e) {
       state_debug.addRowDebugAction(`Ошибка! getLine`, `${e}`, error);
@@ -663,10 +700,14 @@ class stateAggregation {
   // рефактор lvl
   printCodeAggregation = async lvl => {
     // const func = async lvl => {
+    if (async_state.aggr_tipografiya) {
+      return this.setModalPrinterFlag(true);
+    }
     try {
       state.setPrintingInProgress(true);
       // рефактор lvl
       const line = await this.getLine(lvl);
+      console.log('printCodeAggregation', line);
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,
@@ -725,8 +766,8 @@ class stateAggregation {
           this.setModalPrinterFlag(true);
         } else {
           this.nextAggregation(lvl);
-          this.setCompleteSizeAggregation(lvl);
         }
+        this.setCompleteSizeAggregation(lvl);
         // this.setCompleteSizeAggregation();
         // this.resetCountAggr();
         // if (auto_test_state.auto_test) {
