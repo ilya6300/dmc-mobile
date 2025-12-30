@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {makeAutoObservable} from 'mobx';
+import { makeAutoObservable } from 'mobx';
 import async_state from './async_state';
 
 class stateFuncional {
@@ -75,12 +75,12 @@ class stateFuncional {
       event: 'printing',
       start_active: false,
     },
-    {
-      id: 8,
-      name: '1С обмен',
-      event: '_1с',
-      start_active: false,
-    },
+    // {
+    //   id: 8,
+    //   name: '1С обмен',
+    //   event: '_1с',
+    //   start_active: false,
+    // },
   ];
 
   getStartPageList = async () => {

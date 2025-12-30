@@ -1,15 +1,18 @@
-import {StyleSheet, Text} from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import React from 'react';
 import async_state from '../service/state/async_state';
-import {whiteBack} from '../../style/var_style';
+import { whiteBack } from '../../style/var_style';
+import PublicCss from '../../style/PublicCss';
 
 export const GrayInfo = props => {
   return (
     <Text
       style={[
+        PublicCss.styles.backgroundText,
         styles.infoText,
-        {color: !async_state.black_theme ? '#575555e8' : whiteBack},
-      ]}>
+        { color: !async_state.black_theme ? '#575555e8' : whiteBack },
+      ]}
+    >
       {props.text}
     </Text>
   );

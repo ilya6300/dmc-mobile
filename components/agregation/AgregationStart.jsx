@@ -14,6 +14,7 @@ import apiRequest from '../service/api/api.request';
 import { AgregationSpeed } from './AgregationSpeed';
 import Modal6080on from '../UI/Modal6080on';
 import checkDm from './check.dm';
+import state_task from '../service/state/state_task';
 
 export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
   const [agregationNew, setAgregationNew] = useState(false);
@@ -43,33 +44,46 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
         dm_id.dm,
         dm_id.tail,
       );
-
       if (state.server_status !== 200) {
         return;
       }
-      if (!res) {
-        return;
-        //  state.visibleMessageServer(
-        //   true,
-        //   'Не найден уровень агрегации. Проверьте задание',
-        // );
-      }
-      if (res === null && state_aggregation.type_aggretion !== 'new') {
-        return state.visibleMessageServer(
-          true,
-          'Не удалось начать работать с агрегатом',
-        );
-      }
+      // if (res === null && state_aggregation.type_aggretion !== 'new') {
+      //   return state.visibleMessageServer(
+      //     true,
+      //     'Не удалось начать работать с агрегатом',
+      //   );
+      // }
+
+      // if (!res) {
+      //   state.visibleMessageServer(
+      //     true,
+      //     'Это последний уровень агрегации, последующая сборка невозможна.',
+      //   );
+      //   return;
+      // }
       setAgrCode(dm_id.dm);
       setAgregationPatch(false);
       setAgregationNew(false);
       setAgregationCheck(false);
       setAgregationSpeed(false);
       state.setScanAllowed(true);
+      if (state_task.task_status > 90) {
+        return state.visibleMessageServer(
+          true,
+          'Задание завершено, сбор агрегата запрещён',
+        );
+      }
       if (state_aggregation.aggr_dm_status === false) {
         return state.setScanAllowed(false);
       } else if (state_aggregation.type_aggretion === 'new') {
         const res = await checkDm.checkAggregation(dm_id.dm, false);
+
+        const parent =
+          res._dm.parent_id !== undefined
+            ? res._dm?.parent_id
+            : res._dm?.aggregate;
+        if (parent !== null && parent !== '')
+          return state.visibleMessageServer(true, 'Код уже агрегирован');
         if (
           state_aggregation.structure_list_aggregation.length - 1 ===
           res._dm.level
@@ -86,6 +100,12 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
         }
       } else if (state_aggregation.type_aggretion === 'patch') {
         const res = await checkDm.checkAggregation(dm_id.dm, true);
+        if (res._dm.aggregate === null || res._dm.aggregate === '') {
+          return state.visibleMessageServer(
+            true,
+            'Отсканированный код является штучным кодом, а не агрегатом.',
+          );
+        }
         if (!res.isError) {
           setAgregationPatch(true);
         } else {
@@ -93,6 +113,12 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
         }
       } else if (state_aggregation.type_aggretion === 'speed') {
         const res = await checkDm.checkAggregation(dm_id.dm, true);
+        if (res._dm.aggregate === null || res._dm.aggregate === '') {
+          return state.visibleMessageServer(
+            true,
+            'Отсканированный код является штучным кодом, а не агрегатом.',
+          );
+        }
         if (!res.isError) {
           return setAgregationSpeed(true);
         } else {
@@ -102,6 +128,8 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
         const check = await apiRequest.getAggregationID(dm_id.dm);
         if (JSON.stringify(check) !== '{}' && check !== undefined) {
           setAgregationCheck(true);
+        } else {
+          return state.visibleMessageServer(true, 'Код не является агрегатом.');
         }
       }
     } catch (e) {

@@ -71,7 +71,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
     console.log('addOk', res);
     scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
     state_aggregation.addDMGroup(
-      { dm: dm_id, check: true, new: true, weight: res._dm.weight },
+      { dm: dm_id, check: true, new: true, weight: res?._dm?.weight },
       tail,
     );
     state.setScanAllowed(true);
@@ -290,7 +290,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
         <BackHandlerComponent />
         {!state_aggregation.save_ignor_tasks && modalTadkCkeckFlag ? (
           <IgnorTasksModal
-            funcOk={() => addOk(valueDm.dm, undefined, resultDM.weight)}
+            funcOk={() => addOk(valueDm.dm, undefined, resultDM?.weight)}
             setModalTadkCkeckFlag={setModalTadkCkeckFlag}
           />
         ) : (
@@ -298,9 +298,9 @@ export const Agregation = observer(({ setAgregationNew }) => {
         )}
         <ModeAggregatePrinter height={state.hDisplay * 0.61} />
         <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
-        {state_aggregation.weight !== 0 ? (
+        {state_aggregation?.weight !== 0 ? (
           <View>
-            <MyText>Вес: {state_aggregation.weight} кг.</MyText>
+            <MyText>Вес: {state_aggregation?.weight} кг.</MyText>
           </View>
         ) : (
           <></>
@@ -343,7 +343,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
       <View style={PublicCss.styles.containerAgregation}>
         {state.modal_60_80 ? (
           <Modal6080on
-            ok={() => addOk(valueDm.dm, undefined, resultDM.weight)}
+            ok={() => addOk(valueDm.dm, undefined, resultDM?.weight)}
             cancel={() => state.setParameters('modal_60_80', false)}
           />
         ) : (
@@ -352,6 +352,9 @@ export const Agregation = observer(({ setAgregationNew }) => {
         {!state_aggregation.modal_printer_flag ? (
           <View style={styles.buttonContainerSerialization}>
             <Button
+              disabled={
+                state_aggregation.aggregationCollection.group.length === 0
+              }
               color={tasksGreen}
               title="Собрать"
               onPress={compileAgregateBtn}

@@ -1,5 +1,5 @@
 import { View, Text, Button } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import PublicCss from '../../style/PublicCss';
 import QRScan from '../scanning/QRScan';
 import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
@@ -28,30 +28,22 @@ export const CheckAttach = observer(() => {
   const [listRender, setListRender] = useState(null);
   const [checkDMFlag, setCheckDMFlag] = useState(0);
   const [indx, setIndx] = useState(12);
+
+  const [render, setRender] = useState(false);
+  const [_dm, setDM] = useState(null);
   // let indx = 12;
 
+  useLayoutEffect(() => {
+    resetComponent();
+  }, []);
+
   useEffect(() => {
-    console.log(indx);
-
     if (checkDMFlag === 0) return;
-
     const levelAggrID = dimensions.find(
       d => d.level === state_aggregation.parent_level_check_aggr_attach,
     );
     const sscc =
       /\d{18}/.test(listRender[0].data) || /\d{20}/.test(listRender[0].data);
-    console.log(
-      '==================>',
-      listRender,
-      levelAggrID?.level,
-      dimensionLevel,
-      levelAggrID?.level === dimensionLevel,
-      dimensions,
-      listRender[0].data,
-      state_aggregation.parent_check_aggr_attach,
-      sscc,
-    );
-
     if (
       !sscc
         ? state_aggregation.parent_check_aggr_attach === listRender[0].data
@@ -61,7 +53,6 @@ export const CheckAttach = observer(() => {
             listRender[0].data.replace(/^00/g, '')
     ) {
       setStatus('ok');
-      console.log('Найден');
       setIndx(12);
       return;
     }
@@ -73,11 +64,9 @@ export const CheckAttach = observer(() => {
         state_aggregation.parent_check_aggr_attach !== listRender[0].data)
     ) {
       setStatus('error');
-      console.log('не найден в этом агрегате');
       setIndx(12);
       return;
     } else {
-      console.log('Едем дальше');
       joinRenderAggr(state_aggregation.parent_check_aggr_attach);
     }
     // if (
@@ -104,13 +93,10 @@ export const CheckAttach = observer(() => {
       dataList = [...dataList, newRenderObject];
       state_aggregation.setParameters('parent_check_aggr_attach', dm);
     }
-
-    console.log(dataList);
     setListRender(dataList);
   };
 
   const startRender = async dm => {
-    console.log('startRender');
     try {
       const resAggr = await apiRequest.getAggregationID(dm.dm);
       if (resAggr) {
@@ -139,6 +125,11 @@ export const CheckAttach = observer(() => {
             }
           }
         }
+      } else {
+        state.visibleMessageServer(
+          true,
+          'Вы отсканировали не код агрегата, не найден в БД',
+        );
       }
     } catch (e) {
       console.error(e);
@@ -148,9 +139,8 @@ export const CheckAttach = observer(() => {
   const updateListRender = (dm, name) => {
     setListRender(listRender =>
       listRender.map(d => {
-        console.log('index nen', indx);
         if (indx === d.id) {
-          d.data = dm.dm;
+          d.data = dm?.dm ? dm?.dm : dm?.unit_id;
           d.visible = true;
           d.name = name;
           return d;
@@ -163,14 +153,11 @@ export const CheckAttach = observer(() => {
         return d;
       }),
     );
-    console.log('updateListRender 0 parent_check_aggr_attach', dm);
 
     if (dm.aggregate) {
       state_aggregation.setParameters('parent_check_aggr_attach', dm.aggregate);
-      console.log('updateListRender 1 parent_check_aggr_attach', dm.aggregate);
     } else if (dm.parent_id) {
       state_aggregation.setParameters('parent_check_aggr_attach', dm.parent_id);
-      console.log('updateListRender 2 parent_check_aggr_attach', dm.parent_id);
     } else {
       state_aggregation.setParameters('parent_check_aggr_attach', null);
     }
@@ -186,7 +173,6 @@ export const CheckAttach = observer(() => {
   const joinRenderDM = async dm => {
     try {
       const resDM = await apiRequest.dmInfo(dm.dm);
-      console.log(resDM);
       if (resDM && JSON.stringify(resDM) !== '{}') {
         updateListRender(resDM, 'КМ');
         setCheckDMFlag(checkDMFlag + 1);
@@ -219,18 +205,47 @@ export const CheckAttach = observer(() => {
   };
 
   const checkDM = dm => {
-    if (status === 'check') {
-      if (state_aggregation.aggr_check_attach_start) {
-        startRender(dm);
-      } else {
-        joinRenderDM(dm);
-      }
-    } else {
-      resetComponent();
-      startRender(dm);
-      setStatus('check');
+    setDM(dm);
+    if (state_aggregation.parent_check_aggr_attach !== '') {
+      setListRender(itemRennder =>
+        itemRennder.map(item => {
+          if (item.id !== 0) {
+            item.data = '';
+            item.visible = false;
+            item.name = '';
+          }
+          return item;
+        }),
+      );
     }
+    // setListRender(null);
+    setRender(true);
+    // if (!replayRender) {
+    //   if (status === 'check') {
+    //     if (state_aggregation.aggr_check_attach_start) {
+    //       startRender(dm);
+    //     } else {
+    //       joinRenderDM(dm);
+    //     }
+    //   } else {
+    //     // resetComponent();
+    //     startRender(dm);
+    //     setStatus('check');
+    //   }
+    //   setReplayRender(true);
+    // } else {
+    //   setReplayRender(false);
+    // }
   };
+
+  useEffect(() => {
+    if (dimensions === null) {
+      startRender(_dm);
+    } else {
+      joinRenderDM(_dm);
+    }
+    setRender(false);
+  }, [render === true]);
 
   const resetComponent = () => {
     setStatus('check');
@@ -238,9 +253,13 @@ export const CheckAttach = observer(() => {
     setCheckDMFlag(0);
     setListRender(null);
     state_aggregation.setParameters('aggr_check_attach_start', true);
-    state_aggregation.setParameters('list_check_aggr_attach', null);
+    state_aggregation.setParameters('list_check_aggr_attach', null); // ?
     state_aggregation.setParameters('parent_check_aggr_attach', '');
   };
+
+  // const resetDM = () => {
+  //   setStatus('check');
+  // };
 
   const ResultComponent = () => {
     if (status === 'ok') {
@@ -267,17 +286,20 @@ export const CheckAttach = observer(() => {
     }
     if (!state_aggregation.aggr_check_attach_start && listRender !== null) {
       return (
-        <View style={PublicCss.styles.heightContainerSb100}>
+        <View style={PublicCss.styles.heightContainerSb}>
           {listRender
             .filter(lf => lf.visible)
             .map(l => (
               <View key={l.id}>
                 {l.name !== '' ? (
                   <Text
-                    style={{
-                      fontSize: l.data === '|' ? 40 : 16,
-                      lineHeight: l.data === '|' ? 12 : 22,
-                    }}
+                    style={[
+                      PublicCss.styles.backgroundText,
+                      {
+                        fontSize: l.data === '|' ? 40 : 16,
+                        lineHeight: l.data === '|' ? 12 : 22,
+                      },
+                    ]}
                     onPress={() =>
                       console.log(
                         listRender,
@@ -294,45 +316,57 @@ export const CheckAttach = observer(() => {
 
                 {l.data === '|' && status === 'check' ? (
                   <Text
-                    style={{
-                      fontSize: 40,
-                      lineHeight: l.data === '|' ? 25 : 22,
-                    }}
+                    style={[
+                      PublicCss.styles.backgroundText,
+                      {
+                        fontSize: 40,
+                        lineHeight: l.data === '|' ? 25 : 22,
+                      },
+                    ]}
                   >
                     {l.data}
                   </Text>
                 ) : l.data === '|' && status === 'error' ? (
                   <Text
-                    style={{
-                      color: error,
-                      fontSize: 40,
-                      lineHeight: l.data === '|' ? 25 : 22,
-                    }}
+                    style={[
+                      PublicCss.styles.backgroundText,
+                      {
+                        color: error,
+                        fontSize: 40,
+                        lineHeight: l.data === '|' ? 25 : 22,
+                      },
+                    ]}
                   >
                     {l.data}
                   </Text>
                 ) : l.data === '|' && status === 'ok' ? (
                   <Text
-                    style={{
-                      color: tasksGreen,
-                      fontSize: 40,
-                      lineHeight: l.data === '|' ? 25 : 22,
-                    }}
+                    style={[
+                      ,
+                      {
+                        color: tasksGreen,
+                        fontSize: 40,
+                        lineHeight: l.data === '|' ? 25 : 22,
+                      },
+                    ]}
                   >
                     {l.data}
                   </Text>
                 ) : (
                   <Text
-                    style={{
-                      fontSize: 16,
-                      // lineHeight: l.data === '|' ? 12 : 22,
-                      color:
-                        status === 'error' && l.data !== listRender[0].data
-                          ? error
-                          : status === 'ok' && l.data !== listRender[0].data
-                          ? tasksGreen
-                          : 'none',
-                    }}
+                    style={[
+                      PublicCss.styles.backgroundText,
+                      {
+                        fontSize: 16,
+                        // lineHeight: l.data === '|' ? 12 : 22,
+                        color:
+                          status === 'error' && l.data !== listRender[0].data
+                            ? error
+                            : status === 'ok' && l.data !== listRender[0].data
+                            ? tasksGreen
+                            : 'none',
+                      },
+                    ]}
                   >
                     {l.data}
                   </Text>
@@ -351,6 +385,10 @@ export const CheckAttach = observer(() => {
           ) : (
             <></>
           )}
+
+          {/* <GrayInfo
+            text={`Отсканируйте код штучной марки, чтобы проверить её наличие в палеет ${listRender[0].data}`}
+          /> */}
         </View>
       );
     }

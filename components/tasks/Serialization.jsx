@@ -403,6 +403,7 @@ export const Serialization = observer(
         // if (async_state.control_print_aggregation) {
         // await state_aggregation.setCompleteSizeAggregation(lvl);
         // }
+        console.log('nextAggregationFunc 1');
         const res = await state_aggregation.nextAggregation(lvl);
         const aggrID = await apiRequest.getAggregationID(
           state_aggregation.aggregationCollection.aggr_dm.replace(/.*/gm, ''),
@@ -533,7 +534,8 @@ export const Serialization = observer(
                   {state.count_verification}
                 </MyText>
               </View>
-              {state_aggregation.aggregationActive?.yes ? (
+              {state_aggregation.aggregationActive?.yes &&
+              JSON.stringify(task.dimensions) !== '{}' ? (
                 <View style={styles.containerSerializationDefects}>
                   <MyText style={styles.taskSerializationText}>
                     <View>
@@ -772,7 +774,7 @@ export const Serialization = observer(
             <>
               {async_state.scan_camera ? (
                 <>
-                  {state.loadingPage ? (
+                  {loadingPage ? (
                     <QRScan scanFunc={serialization} color={clsBarcodeColor}>
                       <SerialisationInfo />
                     </QRScan>

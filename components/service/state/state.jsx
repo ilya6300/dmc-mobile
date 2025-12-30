@@ -24,7 +24,6 @@ class State {
   dm = '';
   licensing = true; // лицензия есть
   appActive = true; // приложение активно и не свёрнуто
-  
 
   structureDm = {
     dm: null,
@@ -37,7 +36,7 @@ class State {
   server_ping = false;
   loading_border_server_ping = 0;
   printing_in_progress = false;
-  loadingPage = false;
+  loadingPage = true;
   error_ping = false;
   scan_allowed = true; // сканирование разрешено
   audio_error = true;

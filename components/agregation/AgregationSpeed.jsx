@@ -40,20 +40,17 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   }, []);
 
   const addOk = dm => {
-    setMessage();
-    scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-    state_aggregation.addDMGroup(
-      { dm: dm.dm_id, check: true, new: true },
-      dm.tail,
-    );
-    state.setScanAllowed(true);
-    if (
-      state_aggregation.aggregation_counter ===
-      state_aggregation.aggregationCollection.size
-    ) {
-      completeAggrigate();
+    try {
+      scanSeccess(`КМ ${dm.dm} добавлен в агрегат`);
+      state_aggregation.addDMGroup(
+        { dm: dm.dm_id ? dm.dm_id : dm.dm, check: true, new: true },
+        dm.tail,
+      );
+      state.setScanAllowed(true);
+      updateParent(dm.dm_id ? dm.dm_id : dm.dm, agrCode);
+    } catch (e) {
+      console.error('addOk', e);
     }
-    // state.setParameters('modal_60_80', false);
   };
 
   const AgregateInfo = observer(() => {
@@ -102,6 +99,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   };
 
   const updateParent = async (dm_id, _value) => {
+    // console.log('updateParentupdateParent 1', _value);
     let value = _value;
     if (value?.length === 20 || value?.length === 18) {
       const res = await apiRequest.getAggregationID(value);
@@ -111,10 +109,12 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     }
 
     if (state_aggregation.aggregationCollection.level === 0) {
+      // console.log('updateParentupdateParent 2', value);
+
       apiRequest.patchDM(
         dm_id,
         { aggregate: value },
-        'drop',
+        'test',
         state_aggregation.aggregationCollection.task,
       );
     } else {
@@ -150,18 +150,20 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
       dm =>
         dm.dm === dm_id.dm || dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
     );
+
     if (dmID) {
-      setRemoveFlagModal(true);
       if (async_state.check_modal_speed_aggr) {
+        setRemoveFlagModal(true);
         setMessageModal(
           `Вы уверены, что хотите изъять код ${dm_id.dm} из агрегата`,
         );
         state.setScanAllowed(false);
         setFlagMessageModal(true);
       } else {
-        await updateParent(dm_id.dm, null);
-        state_aggregation.removeDMGroup(dm.dm);
-        state.setScanAllowed(true);
+        removeParentControl(dm_id, null);
+        // await updateParent(dm_id.dm, null);
+        // state_aggregation.removeDMGroup(dm.dm);
+        // state.setScanAllowed(true);
       }
     } else {
       setRemoveFlagModal(false);
@@ -185,26 +187,28 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
           }, 150);
           setFlagMessageModal(true);
         } else {
-          scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-          await updateParent(dm_id, agrCode);
-          state_aggregation.addDMGroup(
-            { dm: dm_id, check: true, new: true },
-            dm_id.tail,
-          );
-          state.setScanAllowed(true);
+          console.log('dm_id.dm', dm_id);
+          // scanSeccess(`КМ ${dm_id.dm} добавлен в агрегат`);
+          // await updateParent(dm_id, agrCode);
+          // state_aggregation.addDMGroup(
+          //   { dm: dm_id.dm, check: true, new: true },
+          //   dm_id.tail,
+          // );
+          // state.setScanAllowed(true);
+          addOk(dm_id);
         }
       }
     }
   };
 
-  const removeParentControl = async value => {
-    await updateParent(valueDM.dm, value);
-    state_aggregation.removeDMGroup(valueDM.dm);
+  const removeParentControl = async (dm, value) => {
+    await updateParent(dm.dm, value);
+    state_aggregation.removeDMGroup(dm.dm);
     state.setScanAllowed(true);
     setFlagMessageModal(false);
   };
 
-  const addParentControl = async value => {
+  const addParentControl = async () => {
     scanSeccess(`КМ ${valueDM.dm} добавлен в агрегат`);
     state_aggregation.addDMGroup(
       { dm: valueDM.dm, check: true, new: true },
@@ -233,10 +237,16 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   };
 
   const moda6080Ok = async () => {
-    scanSeccess(`КМ ${valueDM.dm} добавлен в агрегат`);
-    state_aggregation.addDMGroup({ dm: valueDM.dm, check: true, new: true });
-    state.setScanAllowed(true);
-    state.setParameters('modal_60_80', false);
+    try {
+      console.log('moda6080Ok', valueDM);
+      addOk(valueDM);
+      // scanSeccess(`КМ ${valueDM.dm} добавлен в агрегат`);
+      // state_aggregation.addDMGroup({ dm: valueDM.dm, check: true, new: true });
+      // state.setScanAllowed(true);
+      state.setParameters('modal_60_80', false);
+    } catch (e) {
+      console.error('moda6080Ok');
+    }
   };
 
   const ModalCheck = () => {
@@ -249,7 +259,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
             title={removeFlagModal ? '      Изъять      ' : '   Добавить   '}
             onPress={
               removeFlagModal
-                ? () => removeParentControl(null)
+                ? () => removeParentControl(valueDM, null)
                 : addParentControl
             }
           />

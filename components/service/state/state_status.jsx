@@ -1,4 +1,6 @@
 class stateStatus {
+
+  
   status_dm = [
     {
       name: 'EMITTED',

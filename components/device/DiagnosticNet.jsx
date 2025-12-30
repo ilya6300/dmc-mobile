@@ -55,6 +55,9 @@ export const DiagnosticNet = observer(() => {
         },
       ]);
       setCount(count + 1);
+      if (count + 1 === 20) {
+        setBtnActive(true);
+      }
       console.log(listPing);
       refScrollList.current.scrollToEnd({ animated: true });
     }

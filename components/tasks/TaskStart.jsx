@@ -28,9 +28,9 @@ export const TaskStart = ({
   const beginAutoSerialization = async dm_id => {
     let temp_history = dm_id.dm;
     try {
-      if (!state.scan_allowed) {
-        // return;
-      }
+      // if (!state.scan_allowed) {
+      // return;
+      // }
       state.setScanAllowed(false);
       const dm = await apiRequest.dmInfo(dm_id.dm);
       setAutoScanBuffer(dm_id);
@@ -53,6 +53,14 @@ export const TaskStart = ({
       } else {
         const task = await apiRequest.getTask(dm.taskid);
         if (task) {
+          // Проверка на количество
+          if (task.amount === task.count.verified && !task.use_printed_dm) {
+            return state.visibleMessageServer(
+              true,
+              `В задание сериализовано нужное количество КМ`,
+            );
+          }
+          // Проверка на статус
           if (
             (task.status !== 6 &&
               task.status !== 7 &&

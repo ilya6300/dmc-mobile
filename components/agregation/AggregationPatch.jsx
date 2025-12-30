@@ -27,13 +27,13 @@ import state_scan_code from '../service/state/state_scan_code';
 export const AggregationPatch = observer(
   ({ agrCode, setAgregationPatch, setAgrCode }) => {
     const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
-    const [collectionIsFinished, setCollectionIsFinished] = useState(false);
+    // const [collectionIsFinished, setCollectionIsFinished] = useState(false);
     const [clsMsg, setClsMsg] = useState('');
     const [message, setMessage] = useState('');
     const [valueDM, setValueDM] = useState('');
     const [duble, setDuble] = useState('');
     const [dubleAgregate, setDubleAgregate] = useState(agrCode);
-    const [verificationDefect, setVerificationDefect] = useState(false);
+    // const [verificationDefect, setVerificationDefect] = useState(false);
 
     const swiftModeAggr = () => {
       if (async_state.mode_scan_unit) {
@@ -48,7 +48,7 @@ export const AggregationPatch = observer(
 
     const closedFinishedModal = () => {
       state_aggregation.resetCountAggr();
-      setCollectionIsFinished(false);
+      // setCollectionIsFinished(false);
       // setHeaderVisible(true);
       setAgregationPatch(false);
       state.setStatusBar(true);
@@ -78,7 +78,7 @@ export const AggregationPatch = observer(
 
     const continueAgregation = async () => {
       setDiscrepancyFinished(false);
-      setCollectionIsFinished(false);
+      // setCollectionIsFinished(false);
       setConfirm(false);
     };
 
@@ -150,7 +150,7 @@ export const AggregationPatch = observer(
       } catch (e) {
         console.error(e);
       } finally {
-        setCollectionIsFinished(false);
+        // setCollectionIsFinished(false);
         setDiscrepancyFinished(false);
         return true;
       }
@@ -197,8 +197,8 @@ export const AggregationPatch = observer(
       } catch (e) {
         console.error(e);
       } finally {
-        setVerificationDefect(false);
-        setCollectionIsFinished(false);
+        // setVerificationDefect(false);
+        // setCollectionIsFinished(false);
         setDiscrepancyFinished(false);
         state_aggregation.filterActiveGroupAggregation();
       }
@@ -256,7 +256,7 @@ export const AggregationPatch = observer(
         if (state_aggregation.aggregationCollection.aggr_gtin === dm_id.dm) {
           return;
         }
-        setValueDM(dm_id.dm);
+        setValueDM(dm_id);
         if (
           state_aggregation.aggregationCollection.group.find(
             dm =>
@@ -313,7 +313,7 @@ export const AggregationPatch = observer(
     };
     const responsHandler = async (res, dm_id) => {
       if (!res.isError) {
-        setMessage();
+        // setMessage();
         scanSeccess(`КМ ${dm_id.dm} добавлен в агрегат`);
         state_aggregation.addDMGroup(
           { dm: dm_id.dm, check: true, new: true },
@@ -332,10 +332,11 @@ export const AggregationPatch = observer(
     };
 
     const moda6080Ok = async () => {
-      scanSeccess(`КМ ${valueDM} добавлен в агрегат`);
+      console.log('moda6080Ok', valueDM);
+      // scanSeccess(`КМ ${valueDM} добавлен в агрегат`);
       state_aggregation.addDMGroup(
-        { dm: valueDM, check: true, new: true },
-        dm_id.tail,
+        { dm: valueDM.dm, check: true, new: true },
+        valueDM.tail,
       );
       state.setScanAllowed(true);
       state.setParameters('modal_60_80', false);

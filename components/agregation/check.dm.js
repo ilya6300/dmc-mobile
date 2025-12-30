@@ -62,12 +62,27 @@ class checkDM {
         }
       } else {
         this.result._dm = await apiRequest.getAggregationID(dm_id);
+        console.log(
+          'this.result._dm',
+          this.result._dm.level,
+          state_aggregation.aggregationCollection.level,
+        );
         if (JSON.stringify(this.result._dm) === '{}') {
           if (!state.error_ping) {
             await this.updateResult(`КМ ${dm_id} не найдена в БД`);
           } else {
             await this.updateResult(`Нет подключения к БД`);
           }
+          return this.result;
+        }
+        if (
+          this.result._dm.level >=
+            state_aggregation.aggregationCollection.level &&
+          state_aggregation.agregationLoading
+        ) {
+          await this.updateResult(
+            `Вы пытаетесь добавить в агрегат, другой агрегат этого же уровня или выше`,
+          );
           return this.result;
         }
         if (

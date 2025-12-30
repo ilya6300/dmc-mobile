@@ -154,7 +154,6 @@ class stateScanCode {
       `01${state_aggregation.aggregationCollection.gtin}.*.*`,
     );
     const res = await apiRequest.getAggregationID(aggr_id.dm);
-    console.log('controlScreenAggregateTipografiya 22', res);
     // есть в БД
     if (res) {
       if (res.status > 20) {
@@ -165,7 +164,6 @@ class stateScanCode {
         return;
       }
       const l = await state_aggregation.getLineID(lvl);
-      console.log('controlScreenAggregateTipografiya l', l);
       if (l) {
         const typeCodeAggregate = await state_aggregation.getTypeCodeAggregate(
           l.lineID,
@@ -177,13 +175,6 @@ class stateScanCode {
           // кигу
           const regKigu = new RegExp(
             `${state_aggregation.structure_list_aggregation['0'].gtin}`,
-          );
-
-          console.log(
-            'controlScreenAggregateTipografiya 000',
-            state_aggregation.structure_list_aggregation['0'],
-            regKigu,
-            regKigu.test(aggr_id.dm),
           );
           if (!regKigu.test(aggr_id.dm)) {
             console.error(
@@ -228,7 +219,15 @@ class stateScanCode {
     console.log(
       `Контрольное окно печати с типографскими кодами агрегата. Отсканированый код - ${this.type_tipografiya.type_code}.`,
     );
-    this.setParametrsTypeTipografiya('type_code', this.scan_dm);
+    this.setParametrsTypeTipografiya(
+      'type_code',
+      this.scan_dm.replace(`.*`, ''),
+    );
+    state_aggregation.setCompleteSizeAggregation(lvl);
+    console.log(
+      'nextAggregationFunc 4',
+      state_aggregation.structure_list_aggregation[lvl].verified,
+    );
     return { status: 200 };
   };
 }

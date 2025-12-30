@@ -27,7 +27,8 @@
     "react-native-date-picker": "^5.0.13",
     "react-native-device-info": "^14.1.1",
     "react-native-file-logger": "^0.7.1",
-    "react-native-quick-crypto": "^0.7.17",
+    "react-native-nitro-modules": "^0.32.0",
+    "react-native-quick-crypto": "^1.0.6",
     "react-native-sound-player": "^0.14.5",
     "react-native-vision-camera": "^4.7.2"
   },

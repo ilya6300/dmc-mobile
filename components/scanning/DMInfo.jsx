@@ -12,8 +12,9 @@ import { error, mastBlue, tasksGreen } from '../../style/var_style';
 import { ResultAggregate } from './ResultAggregate';
 import state_aggregation from '../service/state/state_aggregation';
 import auto_test_state from '../service/state/auto_test_state';
+import { observer } from 'mobx-react-lite';
 
-const DMInfo = () => {
+const DMInfo = observer(() => {
   const [modalInfo, setModalInfo] = useState(false);
   const [message, setMessgae] = useState('');
   const [clsBarcodeColor, setClsBarcodeColor] = useState(tasksGreen);
@@ -23,17 +24,21 @@ const DMInfo = () => {
   const [aggregateFlag, setAggregateFlag] = useState(false);
 
   useEffect(() => {
-    console.log('modalInfo');
     if (auto_test_state.auto_test) {
       auto_test_state.autoTesting(requestDm);
     }
   }, []);
 
+  // useEffect(() => {
+  //   dmFlag(dmFlag);
+  // }, [dmFlag]);
+
   const requestDm = async dm_id => {
+    setDMFlag(false);
     if (!state.scan_allowed) return;
     state.setParameters('scan_allowed', false);
-
-    const dm = await apiRequest.dmInfo(dm_id.dm);
+    let dm = null;
+    dm = await apiRequest.dmInfo(dm_id.dm);
     const barcode = {
       type: '',
       code: '',
@@ -126,7 +131,8 @@ const DMInfo = () => {
           dm_id.dm,
           true,
         );
-        if (aggregatInfo === undefined) {
+        console.log('aggregateaggregateaggregate', aggregate);
+        if (!aggregatInfo) {
           state.setParameters('scan_allowed', true);
           console.warn(`КМ "${dm_id.dm}" - отсутствует в базе!`);
           return state.visibleMessageServer(
@@ -134,7 +140,7 @@ const DMInfo = () => {
             `КМ "${dm_id.dm}" - отсутствует в базе!`,
           );
         }
-        if (aggregate !== null) {
+        if (aggregate !== null && aggregate) {
           barcode.code = dm_id.dm;
           const _dm_status_task = state_status.status_dm.find(
             s => aggregatInfo.status === s.status,
@@ -150,15 +156,15 @@ const DMInfo = () => {
           } else {
             barcode.status_dm_color = '';
           }
-          const task = await apiRequest.getTask(aggregatInfo.taskid);
-          if (task) {
-            barcode.dateProduction = task.mandate;
-            barcode.date_task = task.taskdate;
-            const product = await apiRequest.getGtin(task.product.gtin);
-            if (product) {
-              barcode.production = product.name;
-            }
-          }
+          // const task = await apiRequest.getTask(aggregatInfo.taskid);
+          // if (task) {
+          //   barcode.dateProduction = task.mandate;
+          //   barcode.date_task = task.taskdate;
+          //   const product = await apiRequest.getGtin(task.product.gtin);
+          //   if (product) {
+          //     barcode.production = product.name;
+          //   }
+          // }
           barcode.status_dm = _dm_status_task.info;
           barcode.aggregate = aggregatInfo.parent_id;
           setResult(barcode);
@@ -228,7 +234,7 @@ const DMInfo = () => {
       </>
     );
   }
-};
+});
 
 const styles = StyleSheet.create({
   ContainerInfo: {

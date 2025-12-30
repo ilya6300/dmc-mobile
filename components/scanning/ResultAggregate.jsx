@@ -61,13 +61,15 @@ export const ResultAggregate = observer(
         <MyText style={styles.textMargin}>
           Дата производства:
           <Text style={styles.textResult}>
-            {new Date(result.dateProduction).toLocaleDateString()}
+            {new Date(
+              state_aggregation.aggregationCollection.mandate,
+            ).toLocaleDateString()}
           </Text>
         </MyText>
         <MyText style={styles.textMargin}>
           Дата задания:
           <Text style={styles.textResult}>
-            {new Date(result.date_task).toLocaleDateString()}
+            {new Date(state_aggregation.aggregationCollection.taskdate).toLocaleDateString()}
           </Text>
         </MyText>
         <MyText style={styles.textMargin}>
