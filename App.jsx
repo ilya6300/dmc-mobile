@@ -9,7 +9,7 @@ import { AgregationStart } from './components/agregation/AgregationStart';
 import { CheckAttach } from './components/agregation/CheckAttach';
 import state from './components/service/state/state';
 import { AppState, Image, StyleSheet, View } from 'react-native';
-import logo_load from './android/app/src/icons/logo.jpg';
+
 import RePrinting from './components/printing/RePrinting';
 import { PrintingAttachments } from './components/printing/PrintingAttachments';
 import state_aggregation from './components/service/state/state_aggregation';
@@ -23,7 +23,7 @@ import { TestComponent } from './components/service/autoTest/TestComponent';
 import { NotFoundLicenging } from './components/error/NotFoundLicenging';
 import { SetsStart } from './components/sets/SetsStart';
 import state_sets from './components/service/state/state_sets';
-
+import { LoadingPage } from './components/device/LoadingPage';
 // import KeepAwake from 'react-native-keep-awake';
 import { FileLogger, Logger, LogLevel } from 'react-native-file-logger';
 import { DiagnosticNet } from './components/device/DiagnosticNet';
@@ -31,6 +31,7 @@ import routing from './components/service/routing/routing';
 import { Component1C } from './components/1c/Component1C';
 import apiRequest from './components/service/api/api.request';
 import DeviceInfo from 'react-native-device-info';
+import state_version from './components/service/state/state_version';
 
 const App = observer(() => {
   // const [headerVisible, setHeaderVisible] = useState(true);
@@ -70,7 +71,7 @@ const App = observer(() => {
     maximumFileSize: 1024 * 1024 * 10,
     maximumNumberOfFiles: 10,
     dailyRolling: true,
-    logsDirectory: '/sdcard/Download/dmc/logs_ver_20.5', // если логи не пишутся, изменить путь
+    logsDirectory: `/sdcard/Download/dmc/logs_versuion_${state_version.version_app}`, // если логи не пишутся, изменить путь
   });
 
   const [_1s, set1S] = useState(false);
@@ -85,7 +86,6 @@ const App = observer(() => {
           p => p.start_active === true,
         );
         if (page) {
-          state_template.getListTemplates();
           console.log('page', page);
           selectMenu(page);
           // setPage(page.event);
@@ -131,16 +131,17 @@ const App = observer(() => {
     const deviceInfo = await DeviceInfo.getAndroidId();
     state.setParameters('device_id', deviceInfo);
     await apiRequest.getHandOverClientID();
+    state_template.getListTemplates();
   };
 
-  const [loaded, setLoaded] = useState(false);
+  // const [loaded, setLoaded] = useState(false);
 
   const checkLoad = () => {
     try {
       const loadId = setInterval(() => {
         getStartPage();
         if (async_state._loaded === true) {
-          setLoaded(true);
+          // setLoaded(true);
           clearInterval(loadId);
         }
       }, 250);
@@ -215,13 +216,9 @@ const App = observer(() => {
   if (!state.licensing) {
     return <NotFoundLicenging />;
   }
-  if (!loaded) {
-    return (
-      <View style={styles.loadContainer}>
-        <Image style={styles.logo} source={logo_load} />
-      </View>
-    );
-  } else if (loaded && !state_funcional.visible_start_select) {
+  if (!async_state._loaded || state_template.list_templates === null) {
+    return <LoadingPage />;
+  } else if (async_state._loaded && !state_funcional.visible_start_select) {
     return (
       <View style={styles.loadContainer}>
         {/* Блокировка ухода в сон */}
@@ -330,8 +327,5 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  logo: {
-    resizeMode: 'center',
   },
 });

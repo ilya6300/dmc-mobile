@@ -17,6 +17,7 @@ import { ModalPrinting } from '../agregation/ModalPrinting';
 import { SetsInfo } from './SetInfo';
 // import {hideNavigationBar} from 'react-native-navigation-bar-color';
 import state_scan_code from '../service/state/state_scan_code';
+import { ModeAggregatePrinter } from '../agregation/ModeAggregatePrinter';
 
 const SetNew = observer(({ setNewSet }) => {
   const [message, setMessage] = useState('');
@@ -175,6 +176,7 @@ const SetNew = observer(({ setNewSet }) => {
         <Button title="Завершить" onPress={completeSet} />
         <Button title="        Выход        " onPress={exitSet} />
       </View>
+      <ModeAggregatePrinter height={state.hDisplay * 0.6} />
       <MyText style={{ fontSize: 16 }}>
         Задание: {state_sets.setCollection.task}
       </MyText>

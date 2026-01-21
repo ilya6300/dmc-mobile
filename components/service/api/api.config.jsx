@@ -6,12 +6,13 @@ import DeviceInfo from 'react-native-device-info';
 import axiosRetry from 'axios-retry';
 import { FileLogger, LogLevel } from 'react-native-file-logger';
 
+// Основной класс для большенства запросов по api
 export const req = axios.create({
   baseURL: async_state.url,
   timeout: 5000,
 });
 axiosRetry(req, {
-  retries: 3,
+  retries: 5,
   // Повторять при любых сетевых ошибках (включая ERR_NETWORK)
   retryCondition: error => {
     return (
@@ -83,8 +84,9 @@ req.interceptors.response.use(
   },
 );
 
+// Запрос на получение кода агрегата api 8026
 export const reqAggr = axios.create({
-  baseURL: async_state.url,
+  baseURL: async_state.url_aggr,
 });
 axiosRetry(reqAggr, {
   retries: 3,
@@ -109,6 +111,7 @@ axiosRetry(reqAggr, {
 
 reqAggr.interceptors.request.use(config => {
   state.serverPing(true);
+
   return config;
 });
 
@@ -116,6 +119,7 @@ reqAggr.interceptors.response.use(
   config => {
     state.setServerStatus(config.status);
     state.serverPing(false);
+
     return config;
   },
   e => {
@@ -128,6 +132,71 @@ reqAggr.interceptors.response.use(
       }
     }
 
+    return Promise.reject(e);
+  },
+);
+
+// Класс для обмена с принетром
+export const reqPrinter = axios.create({
+  baseURL: async_state.url_printer,
+  timeout: 3000,
+});
+axiosRetry(reqPrinter, {
+  retries: 5,
+  // Повторять при любых сетевых ошибках (включая ERR_NETWORK)
+  retryCondition: error => {
+    return (
+      axiosRetry.isNetworkError(error) ||
+      axiosRetry.isRetryableError(error) ||
+      error.code === 'ERR_NETWORK' ||
+      error.code === 'ECONNABORTED'
+    );
+  },
+  retryDelay: (retryCount, error) => {
+    if (retryCount === 1) {
+      state.serverPing(true);
+    }
+    return 500;
+  },
+  // Важно: обрабатываем мгновенные сетевые ошибки
+  shouldResetTimeout: true,
+});
+
+reqPrinter.interceptors.request.use(async config => {
+  console.log('!async_state.url_printer', async_state.url_printer, config);
+  return config;
+});
+
+reqPrinter.interceptors.response.use(
+  response => {
+    console.log('Успешный ответ от сервера:', response);
+    state.setServerStatus(response.status);
+    state.serverPing(false);
+    state.setPingIndicator(true);
+    state.setErrorPing(false);
+    state.setParameters('audio_error', true);
+
+    if (async_state.dubug_mode) {
+      console.debug(response.data.data);
+    }
+    console.log('!! ответ async_state.url_printer', response);
+    return response;
+  },
+  async e => {
+    console.log('api config error', e.response);
+    state.serverPing(false);
+    if (axios.isAxiosError(e)) {
+      console.log('api config error isAxiosError', e);
+      if (e.code === 'ERR_NETWORK') {
+        state.setPingIndicator(false);
+        state.setErrorPing(true);
+        if (state.audio_error) {
+          audio_state.soundNoConnection();
+          state.setParameters('audio_error', false);
+        }
+        state.setServerStatus(0);
+      }
+    }
     return Promise.reject(e);
   },
 );

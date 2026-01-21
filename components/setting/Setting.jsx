@@ -271,6 +271,14 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   async_name="aggr_tipografiya"
                   name="Разрешить типографские коды агрегата"
                 />
+                <SwiftSettingComponent
+                  async_name="template_free"
+                  name="Использовать свободный шаблон при агрегирование"
+                />
+                <SwiftSettingComponent
+                  async_name="printer_free"
+                  name="Использовать свободный принтер при агрегирование"
+                />
                 <SubMenuSetting body="Настройки наборов" />
                 <SwiftSettingComponent
                   async_name="control_print_sets"
@@ -278,12 +286,12 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                 />
                 <SubMenuSetting body="Настройки приложения" />
                 <OldPrinter />
-                <MyText
-                  onPress={() => state_funcional.setVisibleSelectFlag(true)}
-                  style={styles.textSwift}
-                >
-                  Изменить стартовую страницу
-                </MyText>
+                <View style={styles.btnConnect}>
+                  <Button
+                    title="Изменить стартовую страницу"
+                    onPress={() => state_funcional.setVisibleSelectFlag(true)}
+                  />
+                </View>
                 <Modal
                   onRequestClose={() => {
                     setModalTheme(!modalTheme);

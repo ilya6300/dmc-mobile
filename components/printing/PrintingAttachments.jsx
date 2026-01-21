@@ -115,6 +115,11 @@ export const PrintingAttachments = () => {
 
           indxDM++;
         }, 1000);
+      } else {
+        state.visibleMessageServer(
+          true,
+          'Код агрегата не найден в базе данных или отсканирована штучная КМ',
+        );
       }
     } catch (e) {
       console.error('scanDM', e);

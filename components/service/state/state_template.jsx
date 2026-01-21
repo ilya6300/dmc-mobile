@@ -7,7 +7,7 @@ class stateTemplates {
     makeAutoObservable(this);
   }
 
-  list_templates = [];
+  list_templates = null;
   list_templates_original = [];
   target_template = null;
   flag_visible_list_templates = false;
@@ -19,10 +19,14 @@ class stateTemplates {
 
   getListTemplates = async () => {
     const res = await apiRequest.getPrintTemplatesList();
+    if (res === undefined || res.length === 0) {
+      this.setParameters('list_templates', []);
+      this.setParameters('list_templates_original', []);
+      return;
+    }
     const printerStateID = res.find(
       p => p.id === JSON.parse(async_state.template_reprinting).id,
     );
-    console.log('getListTemplatesfree', res);
     if (!printerStateID) {
       await async_state.getStoreData(
         'template_reprinting',

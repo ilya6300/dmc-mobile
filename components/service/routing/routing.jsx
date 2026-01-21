@@ -1,4 +1,5 @@
 import { makeAutoObservable, runInAction } from 'mobx';
+import state_version from '../state/state_version';
 // import DMInfo from '../../scanning/DMInfo';
 // import { Setting } from '../../setting/Setting';
 // import { TaskStart } from '../../tasks/TaskStart';
@@ -98,6 +99,7 @@ class routing {
       page.active = page.path === path;
       if (page.path === path) {
         console.log(`Переход на ${page.name}`);
+        console.log('Версия DMC mobile', state_version.version_app);
       }
       return page;
     });

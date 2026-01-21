@@ -50,11 +50,11 @@ class PublicCss {
       flex: 1,
       width: state.wDisplay,
       // height: state.hDisplay,
-      padding: 10,
+      padding: 5,
       // alignItems: 'center',
       // justifyContent: 'center',
-      gap: 10,
-      // top: 30,
+      gap: state.hDisplay * 0.005,
+      top: 22,
     },
 
     containerAgregationTop: {
@@ -138,6 +138,9 @@ class PublicCss {
     },
     p1: {
       padding: 1,
+    },
+    p3: {
+      padding: 3,
     },
   });
 }

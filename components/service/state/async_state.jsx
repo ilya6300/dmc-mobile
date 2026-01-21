@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { req, reqAggr } from '../api/api.config';
+import { req, reqAggr, reqPrinter } from '../api/api.config';
 import { Appearance } from 'react-native';
 import { makeAutoObservable, runInAction } from 'mobx';
 import state_debug from './state_debug';
@@ -99,13 +99,12 @@ class asyncState {
       this.control_print_aggregation = true;
     }
     if (name === 'control_print_aggregation' && value === false) {
-      console.log(333, typeof name, name, typeof value, value);
-
       await AsyncStorage.setItem('aggr_tipografiya', 'false');
       this.aggr_tipografiya = false;
     }
     await this.setUrlServer();
     await this.setUrlAggregation();
+    await this.setUrlPrinter();
   };
 
   setUrlServer = async () => {
@@ -115,12 +114,18 @@ class asyncState {
 
   setUrlAggregation = async () => {
     this.url_aggr = `http://${this.server}:${Number(this.port) + 1}/api/v2/`;
-    // this.url_aggr = `http://${this.server}:${this.port_print_station}/api/v2/`;
     reqAggr.defaults.baseURL = this.url_aggr;
+  };
+
+  setUrlPrinter = async () => {
+    this.url_printer = `http://${this.server}:${this.port_print_station}/api/v1/`;
+    // this.url_aggr = `http://${this.server}:${this.port_print_station}/api/v2/`;
+    reqPrinter.defaults.baseURL = this.url_printer;
   };
 
   url = '';
   url_aggr = '';
+  url_printer = '';
   _loaded = false;
   server = '10.76.10.102';
   port = '8025';
@@ -198,6 +203,8 @@ class asyncState {
       await this.getStoreDataStart('_1с_name_bd', 'ut11');
       await this.setUrlServer();
       await this.setUrlAggregation();
+      await this.setUrlPrinter();
+
       await this.getStoreTheme();
       // await state_debug.getStoreLogs('list_debug');
     } catch (e) {

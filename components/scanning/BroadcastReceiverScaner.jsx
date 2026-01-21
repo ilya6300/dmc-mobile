@@ -9,7 +9,7 @@ export const BroadcastReceiverScaner = props => {
 
   const onScan = value => {
     try {
-          props.scanFunc(state_scan_code.scaningCode(value));
+        props.scanFunc(state_scan_code.scaningCode(value));
     } catch (e) {
       console.error(e);
     }

@@ -1,5 +1,5 @@
-import {Image, Pressable, StyleSheet, View} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import {
   Camera,
   Code,
@@ -8,11 +8,12 @@ import {
   useCameraPermission,
   useCodeScanner,
 } from 'react-native-vision-camera';
-import {ScanBtn} from '../UI/ScanBtn';
+import { ScanBtn } from '../UI/ScanBtn';
 import async_state from '../service/state/async_state';
 import state from '../service/state/state';
 import rebootCamIcon from '../images/icon_reboot_cam.png';
-import {observer} from 'mobx-react-lite';
+import { observer } from 'mobx-react-lite';
+import state_scan_code from '../service/state/state_scan_code';
 
 const QRScan = observer(props => {
   const [history, setHistory] = useState('');
@@ -23,7 +24,7 @@ const QRScan = observer(props => {
   });
   const device = useCameraDevice('back');
 
-  const {hasPermission, requestPermission} = useCameraPermission();
+  const { hasPermission, requestPermission } = useCameraPermission();
   const [reboot, setReboot] = useState(true);
   useEffect(() => {
     requestPermission();
@@ -52,16 +53,16 @@ const QRScan = observer(props => {
         const tail = String(codes[0].value.match(/.*/));
         if (String(codes[0].type) === 'data-matrix') {
           try {
-            let dm_id_fnc1;
-            const fnc1 = String(codes[0].value).match(/^./);
-            if (
-              String(fnc1).charCodeAt(0) === 29 ||
-              String(fnc1).charCodeAt(0) === 232
-            ) {
-              dm_id_fnc1 = String(codes[0].value).replace(/^./, '');
-            } else {
-              dm_id_fnc1 = String(codes[0].value);
-            }
+            // let dm_id_fnc1;
+            // const fnc1 = String(codes[0].value).match(/^./);
+            // if (
+            //   String(fnc1).charCodeAt(0) === 29 ||
+            //   String(fnc1).charCodeAt(0) === 232
+            // ) {
+            //   dm_id_fnc1 = String(codes[0].value).replace(/^./, '');
+            // } else {
+            //   dm_id_fnc1 = String(codes[0].value);
+            // }
             setScanBorder({
               x: codes[0].frame.x * (layoutCamDimesions.w / scanFrame.height),
               y: codes[0].frame.y * (layoutCamDimesions.h / scanFrame.width),
@@ -73,27 +74,28 @@ const QRScan = observer(props => {
                 (layoutCamDimesions.w / scanFrame.height),
               visible: true,
             });
-            if (!props.aggregat_check_print) {
-              dm_id = dm_id_fnc1.replace(/(93.*)|(91.*)|(92.*)/g, '');
-            }
-            const liderZeros = String(dm_id.match(/^00/));
-            if (dm_id.length === 20 && liderZeros === null) {
-              dm_id = dm_id.replace(/^00/, '');
-            }
-            if (codeCollections.includes(String(codes[0].value))) {
-              props.scanFunc(dm_id, true);
+            // if (!props.aggregat_check_print) {
+            //   dm_id = dm_id_fnc1.replace(/(93.*)|(91.*)|(92.*)/g, '');
+            // }
+            // const liderZeros = String(dm_id.match(/^00/));
+            // if (dm_id.length === 20 && liderZeros === null) {
+            //   dm_id = dm_id.replace(/^00/, '');
+            // }
+            if (codeCollections.includes(String(dm_id))) {
+              // props.scanFunc(dm_id, true);
+
               return state.writeScanMessage(
                 `КМ "${dm_id}" - уже отсканирован!`,
               );
             } else {
-              setCodeCollections([...codeCollections, String(codes[0].value)]);
+              setCodeCollections([...codeCollections, String(dm_id)]);
             }
-
-            props.scanFunc({
-              dm: dm_id,
-              tail: tail,
-              all_dm: codes[0].value,
-            });
+            props.scanFunc(state_scan_code.scaningCode(String(dm_id)));
+            // props.scanFunc({
+            //   dm: dm_id,
+            //   tail: tail,
+            //   all_dm: codes[0].value,
+            // });
           } catch (e) {
             console.error(e);
           }
@@ -130,7 +132,7 @@ const QRScan = observer(props => {
   const [layoutCamDimesions, setLayoutCamDimesions] = useState({});
 
   const camDimesions = layout => {
-    const {x, y, width, height} = layout;
+    const { x, y, width, height } = layout;
     setLayoutCamDimesions({
       x: x,
       y: y,
@@ -160,7 +162,8 @@ const QRScan = observer(props => {
         <Pressable
           onPressIn={rebootRequestCamIn}
           onPressOut={rebootRequestCamOut}
-          style={styles.rebootCam}>
+          style={styles.rebootCam}
+        >
           <Image style={styles.rebootIcon} source={rebootCamIcon} />
         </Pressable>
         {/* {state.appActive ? ( */}
@@ -179,7 +182,8 @@ const QRScan = observer(props => {
                   top: scanBorder.y - 5,
                   width: scanBorder.w + 10,
                   height: scanBorder.h + 10,
-                }}></View>
+                }}
+              ></View>
             ) : (
               <></>
             )}
@@ -220,7 +224,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#b8b8b800',
   },
-  cam1: {width: '100%', flex: 1},
+  cam1: { width: '100%', flex: 1 },
   modalContainerScanning: {
     flex: 1,
     alignItems: 'center',

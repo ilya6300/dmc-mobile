@@ -1,8 +1,8 @@
-import {View, StyleSheet, Button} from 'react-native';
-import React, {useEffect, useState} from 'react';
-import {MyText} from '../UI/MyText';
+import { View, StyleSheet, Button } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
-import {observer} from 'mobx-react-lite';
+import { observer } from 'mobx-react-lite';
 import auto_test_state from '../service/state/auto_test_state';
 
 export const QueryTaskAgregation = observer(
@@ -50,10 +50,12 @@ export const QueryTaskAgregation = observer(
       setAutoFlag(false);
       setTimeout(() => {
         console.log(`Выбран режим сериализации с агрегацией ${e.level} уровня`);
-        state_aggregation.setParameters('aggregationActive', {
-          yes: true,
-          level: e.level,
-        });
+        // state_aggregation.setParameters('aggregationActive', {
+        //   yes: true,
+        //   level: e.level,
+        // });
+        state_aggregation.updateActiveLvlAggrSer('yes', true);
+        state_aggregation.updateActiveLvlAggrSer('level', e.level);
         setLoadingPage(true);
         setQuery(false);
       }, 400);
@@ -63,7 +65,9 @@ export const QueryTaskAgregation = observer(
       console.log('Выбран режим сериализации без агрегации');
       setLoadingPage(true);
       setQuery(false);
-      state_aggregation.setParameters('aggregationActive', false);
+      // state_aggregation.setParameters('aggregationActive', false);
+      state_aggregation.updateActiveLvlAggrSer('yes', false);
+
       // setAggregationActive(false);
       setAutoFlag(false);
       await state_aggregation.createListAgrehate(autoScanBuffer);
@@ -82,13 +86,13 @@ export const QueryTaskAgregation = observer(
           noAggr();
         }
         if (auto_test_state.autoTestTasks[indxLevel]?.level === 1) {
-          yesAggr({level: 0});
+          yesAggr({ level: 0 });
         }
         if (
           !auto_test_state.autoTestTasks[indxLevel] ||
           auto_test_state.autoTestTasks[indxLevel].level === 2
         ) {
-          yesAggr({level: 1});
+          yesAggr({ level: 1 });
         }
       }
     }, []);
@@ -98,7 +102,7 @@ export const QueryTaskAgregation = observer(
     } else {
       return (
         <View style={styles.containerSerialization}>
-          <View style={{gap: 15}}>
+          <View style={{ gap: 15 }}>
             {state_aggregation.structure_list_aggregation.length > 1 ? (
               <MyText>
                 Вы хотите произвести агрегацию во время сериализации? Выберите

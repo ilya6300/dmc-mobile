@@ -1,5 +1,5 @@
-import {View, Text, StyleSheet, Button} from 'react-native';
-import {MyText} from '../UI/MyText';
+import { View, Text, StyleSheet, Button } from 'react-native';
+import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import { tasksGreen } from '../../style/var_style';
 export const NoCompectCheck = props => {
@@ -9,14 +9,15 @@ export const NoCompectCheck = props => {
         {state_aggregation.aggregation_counter !==
         state_aggregation.aggregationCollection.size ? (
           <MyText style={styles.infoText}>
-            <Text style={{color: tasksGreen}}>Собрать</Text> - агрегат собран не
-            полностью {state_aggregation.aggregation_counter} из{' '}
-            {state_aggregation.aggregationCollection.size}. Если вы уверены, что
-            хотите закрыть неполный агрегат, нажмите - "Собрать"
+            <Text style={{ color: tasksGreen }}>Собрать</Text> - агрегат собран
+            не полностью {props.info}. Если вы уверены, что хотите закрыть
+            неполный агрегат, нажмите - "Собрать"
+            {/* {state_aggregation.aggregation_counter} из{' '}
+            {state_aggregation.aggregationCollection.size} */}
           </MyText>
         ) : (
           <MyText style={styles.infoText}>
-            <Text style={{color: tasksGreen}}>Собрать</Text> - собрать агрегат
+            <Text style={{ color: tasksGreen }}>Собрать</Text> - собрать агрегат
           </MyText>
         )}
       </View>

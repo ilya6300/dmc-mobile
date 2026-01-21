@@ -83,12 +83,12 @@ export const AggregationCheck = ({
         return scanError(`КМ ${dm_id.dm} уже отсканирован ранее`);
       }
     } else {
-      if (
-        state_aggregation.aggregationCollection.group.length >=
-        state_aggregation.aggregationCollection.size
-      ) {
+      // if (
+      //   state_aggregation.aggregationCollection.group.length >=
+      //   state_aggregation.aggregationCollection.size
+      // ) {
         return scanError('КМ не из списка.');
-      }
+      // }
     }
   };
 

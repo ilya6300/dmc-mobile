@@ -67,12 +67,16 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
       setAgregationCheck(false);
       setAgregationSpeed(false);
       state.setScanAllowed(true);
-      if (state_task.task_status > 90) {
+      if (
+        state_task.task_status > 90 &&
+        state_aggregation.type_aggretion !== 'check'
+      ) {
         return state.visibleMessageServer(
           true,
           'Задание завершено, сбор агрегата запрещён',
         );
       }
+
       if (state_aggregation.aggr_dm_status === false) {
         return state.setScanAllowed(false);
       } else if (state_aggregation.type_aggretion === 'new') {
@@ -86,13 +90,15 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
           return state.visibleMessageServer(true, 'Код уже агрегирован');
         if (
           state_aggregation.structure_list_aggregation.length - 1 ===
-          res._dm.level
+            res._dm.level ||
+          state_aggregation.structure_list_aggregation.length === 0
         ) {
           return state.visibleMessageServer(
             true,
             'Это последний уровень агрегации, последующая сборка невозможна.',
           );
         }
+
         if (!res.isError) {
           setAgregationNew(true);
         } else {
@@ -120,7 +126,7 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
           );
         }
         if (!res.isError) {
-          return setAgregationSpeed(true);
+          setAgregationSpeed(true);
         } else {
           return state.visibleMessageServer(true, res.error);
         }
@@ -132,6 +138,7 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
           return state.visibleMessageServer(true, 'Код не является агрегатом.');
         }
       }
+      state_aggregation.setParameters('agregationLoading', true);
     } catch (e) {
       console.error('openAgregation error', e);
     }

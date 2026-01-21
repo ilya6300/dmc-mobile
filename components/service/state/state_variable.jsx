@@ -694,12 +694,17 @@ class stateVariable {
         //   barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
         // );
         // } else {
+        const checkSSCCBarcode = barcode => {
+          console.log(
+            'checkSSCCBarcode',
+            barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
+          );
+          return barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode;
+        };
+
         if (!state_aggregation.reprint) {
           if (!state_aggregation.kigu) {
-            this.checkVariable(
-              'barcode',
-              barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
-            );
+            this.checkVariable('barcode', checkSSCCBarcode(barcode));
           } else {
             this.checkVariable('barcode', barcode);
           }
@@ -709,7 +714,7 @@ class stateVariable {
           );
           this.checkVariable(
             'barcode',
-            `${barcode}${
+            `${checkSSCCBarcode(barcode)}${
               state_aggregation.tail !== null &&
               state_aggregation.tail.replace(//gm, '') !== 'null' &&
               state_aggregation.tail !== 'null'
@@ -721,10 +726,20 @@ class stateVariable {
           console.log(
             'barcode >>> state_aggregation.reprint && state_scan_code.this_lvl',
             state_scan_code.scan_dm,
+            /^\d{18}$/.test(barcode),
+            barcode,
           );
+
+          //  const checkSSCCBarcode = barcode => {
+          // console.log(
+          //   'checkSSCCBarcode',
+          //   barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
+
           this.checkVariable(
             'barcode',
-            state_scan_code.scan_dm.replace(/null$/, ''),
+            /^\d{18}$/.test(barcode)
+              ? checkSSCCBarcode(barcode)
+              : state_scan_code.scan_dm.replace(/null$/, ''),
           );
         }
         // }

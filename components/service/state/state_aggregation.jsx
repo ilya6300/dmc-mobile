@@ -39,11 +39,23 @@ class stateAggregation {
   parent_check_aggr_attach = ''; // Родитель при поиске
   parent_level_check_aggr_attach = 0;
   aggregationActive = {
-    yes: false,
-    level: 0,
+    // Объект для сериалтзация, для распознования сценария
+    yes: false, // Cериализация с агрегацией?
+    level: 0, // Всего уровней агрегации в сериализации
+    activeLvl: 0, // Активный уровень агргеции. Необходимо чтобы понимать какой уровень отправлять на печать
   };
 
+  // Обновление уровня агрегации для сериализации
+  updateActiveLvlAggrSer = (name, lvl) => {
+    this.aggregationActive[name] = lvl;
+  };
+
+  // state_aggregation.updateActiveLvlAggrSer(1, 0)
+
+  // state_aggregation.aggregationActive.activeLvl
+
   aggr_status = ''; //запись статуса задания
+  data_kigu = null; //
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
@@ -142,10 +154,10 @@ class stateAggregation {
   };
 
   setCompleteSizeAggregation = async level => {
-    console.log(
-      'setCompleteSizeAggregation',
-      this.structure_list_aggregation[level],
-    );
+    // console.log(
+    //   'setCompleteSizeAggregation',
+    //   this.structure_list_aggregation[level],
+    // );
     this.structure_list_aggregation[level].verified =
       this.structure_list_aggregation[level].verified + 1;
   };
@@ -373,13 +385,15 @@ class stateAggregation {
   searchTail = aggr_dm => {
     console.log('Поиск крипто-хвоста ', aggr_dm);
     if (!aggr_dm) return;
-    if (aggr_dm.dm_91 !== '' || aggr_dm.dm_91 !== null) {
+    if (aggr_dm.dm_91 !== '' && aggr_dm.dm_91 !== null) {
       this.tail += `${aggr_dm.dm_91}`;
+      console.log('Поиск крипто-хвоста 91', aggr_dm.dm_91, this.tail);
     }
-    if (aggr_dm.dm_92 !== '' || aggr_dm.dm_92 !== null) {
+    if (aggr_dm.dm_92 !== '' && aggr_dm.dm_92 !== null) {
       this.tail += `${aggr_dm.dm_92}`;
+      console.log('Поиск крипто-хвоста 92', aggr_dm.dm_92, this.tail);
     }
-    if (aggr_dm.dm_93 !== '' || aggr_dm.dm_93 !== null) {
+    if (aggr_dm.dm_93 !== '' && aggr_dm.dm_93 !== null) {
       this.tail = `${aggr_dm.dm_93}`;
     }
     if (this.tail !== '') {
@@ -396,6 +410,7 @@ class stateAggregation {
     this.resetCountAggr();
     this.agregationLoading = false;
     this.resetaggregationCollection();
+    this.data_kigu = null;
 
     try {
       const [resLevel, resAggregateList] = await Promise.all([
@@ -731,7 +746,7 @@ class stateAggregation {
       state.setPrintingInProgress(true);
       // рефактор lvl
       const line = await this.getLine(lvl);
-      console.log('printCodeAggregation', line);
+
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,
@@ -741,7 +756,9 @@ class stateAggregation {
           lvl,
         );
       } else if (line === 99) {
-        this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu();
+        this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu(
+          lvl,
+        );
       } else if (line === 3) {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrBelarus(lvl);
@@ -782,19 +799,39 @@ class stateAggregation {
         lvl,
         this.aggregationCollection.aggr_dm,
       );
-
+      console.log(
+        '!printCodeAggregation',
+        line,
+        this.aggregationCollection.printing_date,
+      );
       const res = await apiRequest.tsdPrinting(
         this.aggregationCollection.printing_date,
       );
-      console.log('tsdPrinting', res.status, res.data, res.config);
+      console.log(
+        'Ответ от станции печати - ',
+        res?.status,
+        res?.data,
+        res?.config,
+      );
       if (res) {
         state.setParamrtersRetry('modal', false);
         state.setParamrtersRetry('function', null);
         if (async_state.control_print_aggregation) {
           this.setModalPrinterFlag(true);
         } else {
-          this.nextAggregation(lvl);
+          if (
+            (this.type_aggretion === 'serialization' && lvl !== 0) ||
+            this.type_aggretion === 'new'
+          ) {
+            this.nextAggregation(lvl);
+          }
         }
+        console.log(
+          '!aggrParent 3',
+          lvl,
+          this.aggregationActive.activeLvl,
+          res,
+        );
         // this.setCompleteSizeAggregation(lvl);
         // this.resetCountAggr();
         // if (auto_test_state.auto_test) {
@@ -802,6 +839,7 @@ class stateAggregation {
         // auto_test_state.setParametrs('wait', false);
         // }, 1000);
         // }
+
         state.setScanAllowed(true);
         return res;
       }
@@ -865,9 +903,9 @@ class stateAggregation {
                 this.aggregationCollection.printing_date,
               );
             }
-            await apiRequest.tsdPrinting(
-              this.aggregationCollection.printing_date,
-            );
+            // await apiRequest.tsdPrinting(
+            //   this.aggregationCollection.printing_date,
+            // );
           }
         }, 200);
       }
@@ -881,11 +919,13 @@ class stateAggregation {
 
   nextAggregation = async parent => {
     try {
+      console.log('!nextAggregation 1', parent);
       await apiRequest.postAggregation(parent);
       await apiRequest.buildAggregate(
         this.aggregationCollection.aggr_dm.replace(/(92.*)|(91.*)|(93.*)/g, ''),
         parent,
       );
+      console.log('!nextAggregation 2', parent);
       // this.setCompleteSizeAggregation(lvl);
       const verified =
         parent === 1 && this.type_aggretion === 'serialization'
@@ -898,24 +938,39 @@ class stateAggregation {
         this.aggregationCollection.task,
         parent,
       );
-      this.setCompleteSizeAggregation(parent);
-      const patchRes = await apiRequest.patchAggrCount(
-        {
-          // verified: verified + 1,
-          verified: getCountAgg.verified + 1,
-        },
-        parent,
-      );
-      console.log('nextAggregationFunc 3', verified);
-
-      if (patchRes) {
-        this.resetCountAggr();
-        this.clearGroupAggregation();
-        if (state_sets.type_sets === 'new') {
-          state_sets.clearSet();
+      console.log('!nextAggregation 3', parent);
+      if (getCountAgg) {
+        this.setCompleteSizeAggregation(parent);
+        const patchRes = await apiRequest.patchAggrCount(
+          {
+            // verified: verified + 1,
+            verified: getCountAgg.verified + 1,
+          },
+          parent,
+        );
+        apiRequest.patchAggrCount({ printed: getCountAgg.printed + 1 }, parent);
+        console.log('!nextAggregation 4', parent);
+        console.log('nextAggregationFunc 3', verified);
+        if (patchRes) {
+          console.log('!nextAggregation 5', parent);
+          this.resetCountAggr();
+          this.clearGroupAggregation();
+          if (state_sets.type_sets === 'new') {
+            state_sets.clearSet();
+          }
         }
+        // Сбрасываем уровень для сериализации если напечатан 1 уровень
+        if (
+          this.type_aggretion === 'serialization' &&
+          this.aggregationActive.activeLvl === 1 &&
+          !async_state.control_print_aggregation
+        ) {
+          setTimeout(() => {
+            this.updateActiveLvlAggrSer('activeLvl', 0);
+          }, 20);
+        }
+        return true;
       }
-      return true;
     } catch (e) {
       console.error('nextAggregation', e);
     }

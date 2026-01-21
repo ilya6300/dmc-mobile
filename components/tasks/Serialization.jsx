@@ -29,6 +29,7 @@ import { NoCompectCheck } from '../agregation/NoCompectCheck';
 import state_scan_code from '../service/state/state_scan_code';
 import auto_test_state from '../service/state/auto_test_state';
 import { TipografiyaAggrInfo } from '../agregation/TipografiyaAggrInfo';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
 
 export const Serialization = observer(
   ({
@@ -45,7 +46,7 @@ export const Serialization = observer(
     const [queryAggrTypografiya, setQueryAggrTypografiya] = useState(false);
     const [queryClosed, setQueryClosed] = useState(false);
     const [closedModalFlag, setClosedModalFlag] = useState(false);
-    const [lvl, setLvl] = useState(0);
+    // const [lvl, setLvl] = useState(0);
     const [loadingPage, setLoadingPage] = useState(false);
     const [inWork, setInWork] = useState(false);
 
@@ -59,6 +60,7 @@ export const Serialization = observer(
       state_aggregation.clearGroupAggregationParent();
       state.readCounterVerification(task.count.verified, task.count.defects);
       state.setStatusBar(false);
+      state_aggregation.updateActiveLvlAggrSer('activeLvl', 0);
       if (task.status === 6) {
         console.log(
           'Взято задание в сериализацию ',
@@ -100,7 +102,6 @@ export const Serialization = observer(
       }
     }, []);
 
-    const [loadingTasks, setLoadingTasks] = useState(false);
     const updateClosedTask = async statusNumber => {
       state.writeScanMessage('');
       setAutoOpenTask(true);
@@ -180,6 +181,7 @@ export const Serialization = observer(
         state.setScanAllowed(true);
         return;
       }
+      // setLvl(0);
       let dmScan = null;
       // Сценарий с типографскими КМ
       if (task.use_printed_dm) {
@@ -334,7 +336,7 @@ export const Serialization = observer(
                   state_aggregation.aggregationCollection.group.length ===
                   state_aggregation.structure_list_aggregation[0].size
                 ) {
-                  completeAggrigateNoComplect();
+                  completeAggrigateNoComplect(undefined);
                 }
               }
             } else {
@@ -357,10 +359,24 @@ export const Serialization = observer(
     };
 
     const [queryNoComplete, setQueryNoComplete] = useState(false);
+    const [queryNoCompleteParent, setQueryNoCompleteParent] = useState(false);
 
-    const compileAgregateBtn = () => {
-      console.log('Нажата кнопка сбора агрегата');
+    const completeAgregateBtn = () => {
+      console.log('Нажата кнопка сбора агрегата 0 уровня');
       completeAggrigate();
+    };
+
+    const completeAgregateBtnOne = () => {
+      console.log('Нажата кнопка сбора агрегата 1 уровня');
+      if (state_aggregation.aggregationCollection.groupParent.length === 0) {
+        return state.visibleMessageServer(
+          true,
+          `Агргеация не может быть с нулевым вложением!`,
+        );
+      }
+      state_aggregation.updateActiveLvlAggrSer('activeLvl', 1);
+      // setLvl(1);
+      return setQueryNoCompleteParent(true);
     };
 
     const completeAggrigate = async () => {
@@ -373,23 +389,62 @@ export const Serialization = observer(
       return setQueryNoComplete(true);
     };
 
-    const completeAggrigateNoComplect = async () => {
+    const completeAggrigateNoComplect = async aggrParent => {
+      // aggrParent - используется только тогда, когда мы заевершаем неполный агрегат 1 уровня
       // if (auto_test_state.auto_test) {
       //   auto_test_state.setParametrs('wait', true);
       // }
       // Сохраняем функцию, на случай отвала интернета
       const func = async () => {
         setQueryNoComplete(false);
-        setLvl(0);
-        const res = await state_aggregation.printCodeAggregation(
+        setQueryNoCompleteParent(false);
+
+        console.log(
+          aggrParent,
           state_aggregation.aggregationCollection.level,
+          'parent === undefined',
+          aggrParent === undefined,
         );
-        if (!async_state.control_print_aggregation && res) {
-          nextAggregationFunc();
+
+        // const res = await state_aggregation.printCodeAggregation(
+        //   state_aggregation.aggregationCollection.level,
+        // );
+
+        if (!aggrParent) {
+          console.log(
+            '!aggrParent 1',
+            state_aggregation.aggregationActive,
+            state_aggregation.aggregationActive.activeLvl,
+          );
+          const res = await state_aggregation.printCodeAggregation(
+            state_aggregation.aggregationActive.activeLvl,
+          );
+          if (!async_state.control_print_aggregation && res) {
+            nextAggregationFunc();
+          }
+          console.log(
+            '!aggrParent 2',
+            state_aggregation.aggregationActive.activeLvl,
+            res,
+          );
+        }
+        // если принудительно нажата кнопка сбора агрегата 1 уровня
+        if (aggrParent) {
+          // setLvl(1);
+          const res = await state_aggregation.printCodeAggregation(
+            state_aggregation.aggregationActive.activeLvl,
+          );
+          if (!async_state.control_print_aggregation && res) {
+            await state_aggregation.nextAggregation(
+              state_aggregation.aggregationActive.activeLvl,
+            );
+          }
         }
       };
       func();
-      state.setParamrtersRetry('function', () => func(lvl));
+      state.setParamrtersRetry('function', () =>
+        func(state_aggregation.aggregationActive.activeLvl),
+      );
       //
     };
 
@@ -400,33 +455,35 @@ export const Serialization = observer(
 
     const nextAggregationFunc = async () => {
       try {
+        // setLvl(0);
         // if (async_state.control_print_aggregation) {
         // await state_aggregation.setCompleteSizeAggregation(lvl);
         // }
-        console.log('nextAggregationFunc 1');
-        const res = await state_aggregation.nextAggregation(lvl);
+        const res = await state_aggregation.nextAggregation(
+          state_aggregation.aggregationActive.activeLvl,
+        );
+        // получаем aggrID для получения веса
         const aggrID = await apiRequest.getAggregationID(
           state_aggregation.aggregationCollection.aggr_dm.replace(/.*/gm, ''),
         );
         if (res) {
           setTimeout(async () => {
+            if (
+              async_state.control_print_aggregation &&
+              state_aggregation.aggregationActive.activeLvl === 1
+            ) {
+              return state_aggregation.updateActiveLvlAggrSer('activeLvl', 0);
+            }
             if (state_aggregation.aggregationActive.level === 1) {
               if (
                 state_aggregation.aggregation_counter_parent <
-                state_aggregation.structure_list_aggregation[1].size
+                  state_aggregation.structure_list_aggregation[1].size &&
+                state_aggregation.aggregationActive.activeLvl === 0
               ) {
-                console.log(
-                  'addDMGroupParent 1 ',
-                  aggrID,
-                  state_aggregation.aggregationCollection.aggr_dm.replace(
-                    /.*/gm,
-                    '',
-                  ),
-                );
                 if (aggrID) {
                   const checkParent = state_aggregation.addDMGroupParent(
                     state_aggregation.aggregationCollection.aggr_dm,
-                    lvl,
+                    state_aggregation.aggregationActive.activeLvl,
                     aggrID.weight,
                   );
 
@@ -435,12 +492,16 @@ export const Serialization = observer(
                       state_aggregation.aggregation_counter_parent ===
                       state_aggregation.structure_list_aggregation[1].size
                     ) {
-                      setLvl(1);
+                      state_aggregation.updateActiveLvlAggrSer('activeLvl', 1);
                       // Сохраняем функцию, на случай отвала интернета
                       state.setParamrtersRetry('function', () =>
-                        state_aggregation.printCodeAggregation(1),
+                        state_aggregation.printCodeAggregation(
+                          state_aggregation.aggregationActive.activeLvl,
+                        ),
                       );
-                      return await state_aggregation.printCodeAggregation(1);
+                      return await state_aggregation.printCodeAggregation(
+                        state_aggregation.aggregationActive.activeLvl,
+                      );
                       // }
                     }
                   }
@@ -464,12 +525,18 @@ export const Serialization = observer(
           <View style={styles.btnContainer}>
             <Button
               onPress={() => setQueryClosed(false)}
-              title="   Продолжить   "
+              title="   Вернуться   "
             />
             <Button onPress={interruptTask} title="        Прервать        " />
           </View>
         </View>
       );
+    };
+
+    const closedParentNoComplete = () => {
+      // setLvl(0);
+      setQueryNoCompleteParent(false);
+      state_aggregation.updateActiveLvlAggrSer('activeLvl', 0);
     };
 
     const ClosedModal = () => {
@@ -494,8 +561,11 @@ export const Serialization = observer(
     };
 
     const completePrinting = async aggr_id => {
-      const print = await state_scan_code.completePrinting(aggr_id, lvl);
-      console.log('controlScreenAggregateTipografiya', print);
+      const print = await state_scan_code.completePrinting(
+        aggr_id,
+        state_aggregation.aggregationActive.activeLvl,
+      );
+      console.log('!completePrinting status', print);
       if (print.status === 200) {
         nextAggregationFunc();
         state_aggregation.setModalPrinterFlag(false);
@@ -538,8 +608,8 @@ export const Serialization = observer(
               JSON.stringify(task.dimensions) !== '{}' ? (
                 <View style={styles.containerSerializationDefects}>
                   <MyText style={styles.taskSerializationText}>
-                    <View>
-                      <View>
+                    <View style={PublicCss.styles.w100}>
+                      <View style={PublicCss.styles.w100}>
                         <MyText style={styles.taskSerializationText}>
                           {
                             state_aggregation.structure_list_aggregation[0]
@@ -548,7 +618,7 @@ export const Serialization = observer(
                           :
                         </MyText>
                       </View>
-                      <View>
+                      <View style={PublicCss.styles.w100}>
                         <MyText>
                           <MyText style={styles.taskSerializationTextAmount}>
                             {/* {state_aggregation.aggregation_counter} */}
@@ -600,10 +670,23 @@ export const Serialization = observer(
                           </MyText>
                         </MyText>
                       </View>
+
+                      <BtnStyle
+                        title="Собрать"
+                        color={tasksGreen}
+                        style={{ width: state.wDisplay * 0.40 }}
+                        onPress={completeAgregateBtn}
+                      />
                     </MyText>
                   ) : (
                     <MyText style={styles.taskSerializationText}>
                       <View>
+                        <BtnStyle
+                          title="Собрать"
+                          color={tasksGreen}
+                          style={{ width: state.wDisplay * 0.40 }}
+                          onPress={completeAgregateBtn}
+                        />
                         <View>
                           <MyText style={styles.taskSerializationText}>
                             {
@@ -631,14 +714,15 @@ export const Serialization = observer(
                             </MyText>
                           </MyText>
                         </View>
+                        <BtnStyle
+                          title="Собрать"
+                          color={tasksGreen}
+                          style={{ width: state.wDisplay * 0.40 }}
+                          onPress={completeAgregateBtnOne}
+                        />
                       </View>
                     </MyText>
                   )}
-                  <Button
-                    color={tasksGreen}
-                    title="Собрать"
-                    onPress={compileAgregateBtn}
-                  />
                 </View>
               ) : (
                 <></>
@@ -674,8 +758,24 @@ export const Serialization = observer(
     if (queryNoComplete) {
       return (
         <NoCompectCheck
-          completeAggrigate={completeAggrigateNoComplect}
+          completeAggrigate={() => completeAggrigateNoComplect(undefined)}
           continueAgregation={() => setQueryNoComplete(false)}
+          info={`${state_aggregation.aggregation_counter} из 
+            ${state_aggregation.aggregationCollection.size}`}
+        />
+      );
+    }
+    if (queryNoCompleteParent) {
+      return (
+        <NoCompectCheck
+          completeAggrigate={() =>
+            completeAggrigateNoComplect(
+              state_aggregation.aggregationActive.activeLvl,
+            )
+          }
+          continueAgregation={closedParentNoComplete}
+          info={`${state_aggregation.aggregationCollection?.groupParent.length} из 
+            ${state_aggregation.structure_list_aggregation[1]?.size}`}
         />
       );
     }
@@ -692,7 +792,7 @@ export const Serialization = observer(
     }
     if (loadingPage && !queryNoComplete) {
       return (
-        <View style={styles.containerSerialization}>
+        <View style={PublicCss.styles.containerAgregation}>
           <View style={styles.buttonContainerSerialization}>
             {!inWork ? (
               <Button
@@ -712,14 +812,9 @@ export const Serialization = observer(
               title="   Прервать   "
             />
           </View>
-          {loadingTasks ? (
-            <View>
-              <ActivityIndicator size="large" color="#00ff00" />
-            </View>
-          ) : (
-            <></>
-          )}
-          {state_aggregation.aggregationActive?.yes ? (
+
+          {state_aggregation.aggregationActive?.yes &&
+          JSON.stringify(task.dimensions) !== '{}' ? (
             <ModeAggregatePrinter height={state.hDisplay * 0.6} />
           ) : (
             <></>
@@ -749,7 +844,7 @@ export const Serialization = observer(
               <MyText
                 style={{
                   color: !async_state.black_theme ? blackBack : whiteBack,
-                  fontSize: 15,
+                  fontSize: 14,
                 }}
               >
                 GTIN:
@@ -757,7 +852,7 @@ export const Serialization = observer(
               <MyText
                 style={{
                   color: !async_state.black_theme ? blackBack : whiteBack,
-                  fontSize: 15,
+                  fontSize: 14,
                 }}
               >
                 {task.product.gtin}
@@ -766,7 +861,7 @@ export const Serialization = observer(
           </View>
           {state_aggregation.modal_printer_flag ? (
             <ModalPrinting
-              lvl={lvl}
+              lvl={state_aggregation.aggregationActive.activeLvl}
               // nextAggregationFunc={nextAggregationFunc}
               completePrinting={completePrinting}
             />
@@ -817,13 +912,13 @@ const styles = StyleSheet.create({
   containerSerializationNameContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 20,
+    marginBottom: 5,
   },
   containerSerializationName: {
     fontSize: 17,
     textAlign: 'center',
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
-    padding: 5,
+    padding: 2,
     borderRadius: 8,
   },
   containerSerializationVerificationAndDefects: {
@@ -831,10 +926,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   containerSerializationVerification: {
-    width: state.wDisplay / 2.2,
+    width: state.wDisplay * 0.45,
   },
   containerSerializationDefects: {
-    width: state.wDisplay / 2.2,
+    width: state.wDisplay * 0.45,
     marginTop: 1,
   },
   scanMessage: {

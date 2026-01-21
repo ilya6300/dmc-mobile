@@ -1,3 +1,4 @@
+import { makeAutoObservable } from 'mobx';
 import { error, tasksGreen } from '../../../style/var_style';
 import apiRequest from '../api/api.request';
 import async_state from './async_state';
@@ -6,6 +7,10 @@ import state_aggregation from './state_aggregation';
 import state_debug from './state_debug';
 
 class stateScanCode {
+  constructor() {
+    makeAutoObservable(this);
+  }
+
   scan_dm = '';
   this_lvl = false;
   type_tipografiya = {
@@ -40,9 +45,10 @@ class stateScanCode {
 
   // Основная функция сканирования
   scaningCode = value => {
+    console.log(`Отсканирован код - ${value}`);
     let dm_id;
     let dm_id_fnc1;
-    const tail = String(value.match(/.*/));
+    const tail = String(value.replace(/^/g, '').match(/.*/));
     state.setParameters('dm', value);
     const fnc1 = String(value).match(/^./);
     if (
@@ -59,7 +65,7 @@ class stateScanCode {
     //   `${value.replace(//gm, '\u001d')}`,
     //   tasksGreen,
     // );
-    console.log(`Отсканирован код - ${value}`);
+    console.log('scan_dm', dm_id, tail);
     this.setParametrs(
       'scan_dm',
       `${dm_id}${
@@ -78,6 +84,7 @@ class stateScanCode {
     } else {
       result = await this.controlScreenAggregateTipografiya(aggr_id, lvl);
     }
+    console.log('!controlScreenAggregateTipografiya 3 result', result);
     return result;
   };
 
@@ -148,13 +155,14 @@ class stateScanCode {
   };
 
   controlScreenAggregateTipografiya = async (aggr_id, lvl) => {
-    this.setParametrsTypeTipografiya('exists_aggr', false);
+    // this.setParametrsTypeTipografiya('exists_aggr', false); // ????
 
     const regDM = new RegExp(
       `01${state_aggregation.aggregationCollection.gtin}.*.*`,
     );
     const res = await apiRequest.getAggregationID(aggr_id.dm);
     // есть в БД
+    console.log('controlScreenAggregateTipografiya lvl', lvl);
     if (res) {
       if (res.status > 20) {
         state.visibleMessageServer(
@@ -164,6 +172,7 @@ class stateScanCode {
         return;
       }
       const l = await state_aggregation.getLineID(lvl);
+      console.log('controlScreenAggregateTipografiya l', l);
       if (l) {
         const typeCodeAggregate = await state_aggregation.getTypeCodeAggregate(
           l.lineID,
@@ -171,6 +180,7 @@ class stateScanCode {
         );
         state_aggregation.getDimensions(state_aggregation.tasks);
         // return typeCodeAggregate;
+        console.log('controlScreenAggregateTipografiya 2', typeCodeAggregate);
         if (typeCodeAggregate === 99) {
           // кигу
           const regKigu = new RegExp(
@@ -190,7 +200,8 @@ class stateScanCode {
         }
       }
     }
-    if (regDM.test(aggr_id.dm) && aggr_id.dm.length < 18) {
+    // if (regDM.test(aggr_id.dm) && aggr_id.dm.length < 18) {
+    if (aggr_id.dm.length < 18) {
       console.error(
         `Контрольное окно печати с типографскими кодами агрегата. Ошибка!`,
         `Отсканированый код - ${aggr_id.dm}. Не соответствует формату кода агрегации.`,
@@ -217,17 +228,21 @@ class stateScanCode {
       return false;
     }
     console.log(
-      `Контрольное окно печати с типографскими кодами агрегата. Отсканированый код - ${this.type_tipografiya.type_code}.`,
+      `Контрольное окно печати с типографскими кодами агрегата. Отсканированый код - ${aggr_id.dm}.`,
     );
-    this.setParametrsTypeTipografiya(
-      'type_code',
-      this.scan_dm.replace(`.*`, ''),
-    );
-    state_aggregation.setCompleteSizeAggregation(lvl);
-    console.log(
-      'nextAggregationFunc 4',
-      state_aggregation.structure_list_aggregation[lvl].verified,
-    );
+    if (this.type_tipografiya.type_code === '') {
+      this.setParametrsTypeTipografiya(
+        'type_code',
+        // this.scan_dm.replace(`.*`, ''),
+        aggr_id.dm,
+      );
+    }
+
+    // state_aggregation.setCompleteSizeAggregation(lvl);
+    // console.log(
+    //   'nextAggregationFunc 4',
+    //   state_aggregation.structure_list_aggregation[lvl].verified,
+    // );
     return { status: 200 };
   };
 }

@@ -1,7 +1,7 @@
 import axios from 'axios';
 import state from '../state/state';
 import state_aggregation from '../state/state_aggregation';
-import { req, reqAggr } from './api.config';
+import { req, reqAggr, reqPrinter } from './api.config';
 import async_state from '../state/async_state';
 import { error, tasksGreen } from '../../../style/var_style';
 import state_debug from '../state/state_debug';
@@ -198,6 +198,7 @@ class apiRequest {
   };
 
   checkCountAggr = async (task, lvl) => {
+    console.log('checkCountAggr', lvl);
     const res = await req(`task_aggr_count_data/${task}`);
     if (res) {
       return res.data.data.response[
@@ -206,8 +207,16 @@ class apiRequest {
     }
   };
 
+  updateCountAggrPrinting = async lvl => {
+    const count = await this.checkCountAggr(
+      state_aggregation.aggregationCollection.task,
+    );
+    if (count) {
+      this.patchAggrCount({ printed: count.printed + 1 }, lvl);
+    }
+  };
+
   patchDM = async (_dm_id, obj, event, task) => {
-    console.log('apiRequest.patchDM defects_v 2', _dm_id, obj, event, task);
     let dm_id = _dm_id;
     if (
       (dm_id.length === 20 && obj.aggregate) ||
@@ -299,8 +308,6 @@ class apiRequest {
   patchAggrCount = async (obj, parent) => {
     const startTime = new Date();
     try {
-      console.log('patchAggrCount decrementWeigth 11');
-
       const res = await req.patch(
         `/task_aggr_count_data/?taskid=${
           state_aggregation.aggregationCollection.task
@@ -586,15 +593,14 @@ class apiRequest {
         return undefined;
       }
     } catch (e) {
-      console.error(
-        'getAggregationID ошибка получения информации по агрегату',
-        e,
-      );
       if (
         state_aggregation.type_aggretion !== 'new' &&
         state_aggregation.type_aggretion !== 'serialization'
       ) {
-        console.error('getAggregationID error 2', e);
+        console.error(
+          'getAggregationID ошибка получения информации по агрегату',
+          e,
+        );
         if (e?.status === 404) {
           return await this.mutationSSCCCode(
             id,
@@ -796,6 +802,7 @@ class apiRequest {
           startTime,
           300,
         );
+        // await this.updateCountAggrPrinting(lvl);
         return res.data['data'].code;
       }
     } catch (e) {
@@ -808,6 +815,7 @@ class apiRequest {
     try {
       const res = await reqAggr.post(`codegen/sscc?aggregation_level=${lvl}`);
       if (res) {
+        // await this.updateCountAggrPrinting(lvl);
         await state_debug.addRowDebugTime(
           `post-запрос codegen/sscc?aggregation_level=${lvl}`,
           startTime,
@@ -820,18 +828,24 @@ class apiRequest {
     }
   };
 
-  codegenAggrKigu = async () => {
+  codegenAggrKigu = async lvl => {
     const startTime = new Date();
+    console.log('codegenAggrKigu');
+    if (state_aggregation.data_kigu !== null) {
+      return state_aggregation.data_kigu;
+    }
     try {
       const res = await reqAggr.post(
         `codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
       );
       if (res) {
+        // await this.updateCountAggrPrinting(lvl);
         await state_debug.addRowDebugTime(
           `post-запрос codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
           startTime,
           300,
         );
+        state_aggregation.setParameters('data_kigu', res.data.data.code);
         return res.data['data'].code;
       }
     } catch (e) {
@@ -877,6 +891,7 @@ class apiRequest {
           `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
         );
         if (res) {
+          // await this.updateCountAggrPrinting(lvl);
           await state_debug.addRowDebugTime(
             `post-запрос codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
             startTime,
@@ -918,13 +933,14 @@ class apiRequest {
       if (!state.printing_in_progress) {
         return;
       }
-      const res = await axios.post(
-        `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
-        print,
-        {
-          timeout: 1500,
-        },
-      );
+      // const res = await axios.post(
+      //   `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
+      //   print,
+      //   {
+      //     timeout: 1500,
+      //   },
+      // );
+      const res = await reqPrinter.post('printing', print);
       if (res) {
         await state_debug.addRowDebugTime(
           `post-запрос http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
@@ -938,6 +954,7 @@ class apiRequest {
           }, концигурация принтера - ${JSON.stringify(print)}`,
           tasksGreen,
         );
+
         return res;
       }
     } catch (e) {
@@ -973,17 +990,30 @@ class apiRequest {
 
   //новая не в ней
   postAggregation = async parent => {
-    console.log(
-      `Получен агрегат из БД ${state_aggregation.aggregationCollection.aggr_dm}`,
-    );
+    console.log('!level', state_aggregation.aggregationCollection.level);
     if (async_state.aggr_tipografiya) {
       state_aggregation.aggregationCollection.aggr_dm = state_scan_code.scan_dm;
+      console.log(
+        `Отсканирован типографский агрегат ${state_aggregation.aggregationCollection.aggr_dm}`,
+      );
+    } else {
+      console.log(
+        `Получен агрегат из БД ${state_aggregation.aggregationCollection.aggr_dm}`,
+      );
     }
     const aggr = state_aggregation.aggregationCollection.aggr_dm.replace(
       /(93.*)|(91.*)|(92.*)/g,
       '',
     );
-
+    const numberTail91 = String(
+      state_aggregation.aggregationCollection.aggr_dm.match(/91.*/),
+    );
+    const numberTail92 = String(
+      state_aggregation.aggregationCollection.aggr_dm.match(/92.*/),
+    );
+    const numberTail93 = String(
+      state_aggregation.aggregationCollection.aggr_dm.match(/93.*/),
+    );
     // if (auto_test_state.auto_test) {
     //   auto_test_state.autoTestTasksArrayUpdater(
     //     'dataAggrDM',
@@ -996,7 +1026,7 @@ class apiRequest {
     const startTime = new Date();
     if (checkAggrIDinBD) {
       try {
-        await this.upDateAggregationID(upDateAggregationID.unit_id, {
+        await this.upDateAggregationID(checkAggrIDinBD.unit_id, {
           status: 30,
           number_in_task:
             parent === 1 && state_aggregation.type_aggretion === 'serialization'
@@ -1009,18 +1039,29 @@ class apiRequest {
                 ].verified,
         });
       } catch (e) {
-        console.error('postAggregation 4', e);
+        console.error('postAggregation 4', e, e.response.data);
       }
     } else {
       try {
         const dateZ = new Date();
         const dateString = JSON.stringify(dateZ);
         const date = dateString.replace(/.d*Z/g, '');
+        console.log(
+          '!level',
+          !parent,
+          state_aggregation.aggregationCollection.level,
+          parent !== undefined || parent !== false
+            ? state_aggregation.aggregationCollection.level
+            : 1,
+        );
         const res = await axios.post(
           `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
           {
             unit_id: aggr,
-            level: !parent ? state_aggregation.aggregationCollection.level : 1,
+            level:
+              parent !== undefined || parent !== false
+                ? state_aggregation.aggregationCollection.level
+                : 1,
             taskid: state_aggregation.aggregationCollection.task,
             emission_date: JSON.parse(date),
             status: 30,
@@ -1035,6 +1076,20 @@ class apiRequest {
                 : state_aggregation.structure_list_aggregation[
                     state_aggregation.aggregationCollection.level
                   ].verified,
+            serial:
+              numberTail93 !== 'null' ? numberTail93.replace(/^93/, '') : '',
+            dm_91:
+              numberTail91 && numberTail91 !== 'null'
+                ? `${numberTail91.replace(/^/, '').replace(/92.*/, '')}`
+                : null,
+            dm_92:
+              numberTail92 && numberTail92 !== 'null'
+                ? `${numberTail92.replace(/^/, '').replace(/93.*/, '')}`
+                : null,
+            dm_93:
+              numberTail93 && numberTail93 !== 'null'
+                ? `${numberTail93.replace(/^/, '').replace(/$/gm, '')}`
+                : null,
           },
         );
         if (res) {
@@ -1068,33 +1123,67 @@ class apiRequest {
   buildAggregate = async (aggregat, parent) => {
     const reqFunc = async content_dm => {
       console.log(
+        'проверка',
+        state_aggregation.data_kigu,
+        aggregat,
+        state_aggregation.data_kigu !== null
+          ? state_aggregation.data_kigu
+          : aggregat,
+      );
+      if (state_aggregation.data_kigu !== null) {
+        console.log(
+          'Агрегат взят из памяти. Ранее сгенерированный КИГУ',
+          state_aggregation.data_kigu !== null
+            ? state_aggregation.data_kigu.replace(/.*/, '')
+            : aggregat.replace(/.*/, ''),
+        );
+      } else {
+        console.log('Использован только что сгенерированный агрегат');
+      }
+      console.log(
         `Отправлен запрос на сборку агрегата по api build_aggregate с данными: уровень агргета - ${
           parent !== 1 ? state_aggregation.aggregationCollection.level : 1
         }, код агрегата - ${aggregat}, список вложенных кодов - ${content_dm}`,
       );
       const res = await req.post('build_aggregate/', {
         level: parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
-        parent: aggregat,
+        parent:
+          state_aggregation.data_kigu !== null
+            ? state_aggregation.data_kigu.replace(/.*/, '')
+            : aggregat.replace(/.*/, ''),
         content: content_dm,
       });
-      if (res) {
-        await state_debug.addRowDebugTime(
-          `post-запрос build_aggregate/`,
-          startTime,
-          300,
-        );
-        await this.upDateAggregationID(aggregat, { status: 30 });
-        console.log('clearGroupAggregationParent parent', parent);
+      if (content_dm.length !== 0) {
+        if (res) {
+          state_aggregation.setParameters('data_kigu', null);
+          await state_debug.addRowDebugTime(
+            `post-запрос build_aggregate/`,
+            startTime,
+            300,
+          );
+          await this.upDateAggregationID(aggregat, { status: 30 });
+          console.log('!clearGroupAggregationParent parent', parent);
+          if (parent === 1) {
+            state_aggregation.clearGroupAggregationParent();
+          }
+          state_aggregation.clearGroupAggregation();
+          state_debug.addRowDebugAction(
+            `Агрегация ${aggregat}, уровень агрегата - ${
+              !parent ? state_aggregation.aggregationCollection.level : 1
+            }`,
+            `Список - ${content_dm}`,
+            tasksGreen,
+          );
+          return true;
+        }
+      } else {
         if (parent === 1) {
           state_aggregation.clearGroupAggregationParent();
         }
         state_aggregation.clearGroupAggregation();
-        state_debug.addRowDebugAction(
-          `Агрегация ${aggregat}, уровень агрегата - ${
-            !parent ? state_aggregation.aggregationCollection.level : 1
-          }`,
-          `Список - ${content_dm}`,
-          tasksGreen,
+        state.visibleMessageServer(
+          false,
+          'Внимание! Сборка не удалась! Не найдены коды для сбора агрегата! Попробуйте повторить или перезапустите операцию',
         );
         return true;
       }
@@ -1132,22 +1221,35 @@ class apiRequest {
     const startTime = new Date();
     try {
       state.serverPing(true);
-      const res = await axios.post(
-        `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing/str_template`,
-        {
-          template: {
-            id_template: id,
-            is_update: true,
-          },
-          setting_printer: {
-            host: printer.ip !== undefined ? printer.ip : printer.host,
-            port: printer.port,
-            type_printer: type,
-            number_labels: 1,
-            printer_resolution: printer.dpi,
-          },
+      // const res = await axios.post(
+      //   `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing/str_template`,
+      //   {
+      //     template: {
+      //       id_template: id,
+      //       is_update: true,
+      //     },
+      //     setting_printer: {
+      //       host: printer.ip !== undefined ? printer.ip : printer.host,
+      //       port: printer.port,
+      //       type_printer: type,
+      //       number_labels: 1,
+      //       printer_resolution: printer.dpi,
+      //     },
+      //   },
+      // );
+      const res = await reqPrinter.post('printing/str_template', {
+        template: {
+          id_template: id,
+          is_update: true,
         },
-      );
+        setting_printer: {
+          host: printer.ip !== undefined ? printer.ip : printer.host,
+          port: printer.port,
+          type_printer: type,
+          number_labels: 1,
+          printer_resolution: printer.dpi,
+        },
+      });
       if (res) {
         await state_debug.addRowDebugTime(
           `post-запрос http://${async_state.server}:${async_state.port_print_station}/api/v1/printing/str_template`,
@@ -1238,14 +1340,19 @@ class apiRequest {
       } else if (printer.type === 0 || printer.type === 9) {
         lang_printer = 'ezpl';
       }
-      const res = await axios.post(
-        `http://${async_state.server}:${async_state.port_print_station}/api/v1/trial_printing/ping`,
-        {
-          host: printer.host,
-          port: printer.port,
-          type_printer: lang_printer,
-        },
-      );
+      // const res = await axios.post(
+      //   `http://${async_state.server}:${async_state.port_print_station}/api/v1/trial_printing/ping`,
+      //   {
+      //     host: printer.host,
+      //     port: printer.port,
+      //     type_printer: lang_printer,
+      //   },
+      // );
+      const res = await reqPrinter.post('trial_printing/ping', {
+        host: printer.host,
+        port: printer.port,
+        type_printer: lang_printer,
+      });
       if (res) {
         await state_debug.addRowDebugTime(
           `post-запрос http://${async_state.server}:${async_state.port_print_station}/api/v1/trial_printing/ping`,
@@ -1289,9 +1396,9 @@ class apiRequest {
           );
         console.log('resAggr', resAggr);
         const res = await req(
-          `code_hierarchy/${encodeURIComponent(
+          `code_hierarchy?code=${encodeURIComponent(
             resAggr.unit_id,
-          )}?tails_from_order=true`,
+          )}&tails_from_order=true`,
         );
         console.log(res);
         if (res.status === 200) {

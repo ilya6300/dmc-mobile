@@ -1,5 +1,5 @@
 import { View, StyleSheet, Button, Image } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
 import { MyText } from '../UI/MyText';
@@ -14,9 +14,17 @@ import PublicCss from '../../style/PublicCss';
 
 export const ModalPrinting = observer(({ completePrinting, lvl }) => {
   const [queryTipografiya, setQueryTipografiya] = useState(false);
-  const [scanAggr, setScanAggr] = useState(false);
+  const [scanAggr, setScanAggr] = useState('');
+
+  useEffect(() => {
+    console.log(
+      'controlScreenAggregateTipografiya state_scan_code.type_tipografiya.type_code',
+      state_scan_code.type_tipografiya,
+    );
+  }, []);
 
   const completePrintingYes = async () => {
+    // setQueryTipografiya(true);
     await completePrinting(scanAggr, lvl);
   };
 

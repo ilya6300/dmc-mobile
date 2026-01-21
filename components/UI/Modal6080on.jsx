@@ -2,6 +2,7 @@ import React from 'react';
 import {Button, StyleSheet, View} from 'react-native';
 import {GrayInfo} from './GrayInfo';
 import {error, tasksGreen} from '../../style/var_style';
+import state from '../service/state/state';
 
 const Modal6080on = props => {
   return (
@@ -19,8 +20,8 @@ export default Modal6080on;
 
 const styles = StyleSheet.create({
   modalContainer: {
-    height: '100%',
-    width: '100%',
+    height: state.hDisplay,
+    width: "100%",
     alignItems: 'center',
     justifyContent: 'center',
     gap: 50,

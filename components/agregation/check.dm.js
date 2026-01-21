@@ -75,16 +75,16 @@ class checkDM {
           }
           return this.result;
         }
-        if (
-          this.result._dm.level >=
-            state_aggregation.aggregationCollection.level &&
-          state_aggregation.agregationLoading
-        ) {
-          await this.updateResult(
-            `Вы пытаетесь добавить в агрегат, другой агрегат этого же уровня или выше`,
-          );
-          return this.result;
-        }
+        // if (
+        //   this.result._dm.level >=
+        //     state_aggregation.aggregationCollection.level &&
+        //   state_aggregation.agregationLoading
+        // ) {
+        //   await this.updateResult(
+        //     `Вы пытаетесь добавить в агрегат, другой агрегат этого же уровня или выше`,
+        //   );
+        //   return this.result;
+        // }
         if (
           state_aggregation.aggregationCollection.level - 1 !==
             this.result._dm.level &&
@@ -93,6 +93,23 @@ class checkDM {
           await this.updateResult(`Неподходящий уровень агрегата`);
           return this.result;
         }
+        console.log(
+          'this.result._dm',
+          this.result._dm,
+          state_aggregation.aggregationCollection.level,
+          patch,
+        );
+
+        if (
+          this.result._dm.level >=
+            state_aggregation.aggregationCollection.level &&
+          patch &&
+          state_aggregation.agregationLoading
+        ) {
+          await this.updateResult(`Неподходящий уровень агрегата`);
+          return this.result;
+        }
+
         if (
           (this.result._dm.parent_id !== null &&
             this.checkPreaggr(this.result._dm) &&
