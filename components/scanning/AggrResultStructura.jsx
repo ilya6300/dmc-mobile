@@ -22,7 +22,6 @@ export const AggrResultStructura = observer(({ result }) => {
 
         if (resTwo) {
           if (resTwo.parent_id !== null) {
-            console.log('!resTwo', resTwo);
             setParentAggregateTwo(resTwo.parent_id);
           }
         }

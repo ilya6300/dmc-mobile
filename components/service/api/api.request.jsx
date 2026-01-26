@@ -377,8 +377,6 @@ class apiRequest {
 
       let indexInterval = 0;
       const intervalID = setInterval(async () => {
-        console.log('!Обновляем список КМ', obj, obj.list_code[indexInterval]);
-
         await this.patchDM(
           obj.list_code[indexInterval],
           { aggregate: null },
@@ -527,7 +525,6 @@ class apiRequest {
           300,
         );
       }
-      console.log('!getAllAggregates', res);
       if (res.data.data.response.length !== 0) {
         return res.data.data?.response;
       } else {
@@ -738,20 +735,8 @@ class apiRequest {
 
   upDateAggregationList = async obj => {
     try {
-      console.log('! Обновляем список агрегатов', obj);
-      // const res = await req.patch('aggregate/list_unit_id', obj);
-      // console.log('! отбраковка res', res);
-      // if (res.status === 200) {
-      //   return true;
-      // } else {
-      //   return false;
-      // }
       let indexInterval = 0;
       const intervalID = setInterval(async () => {
-        console.log(
-          '!obj.list_code[indexInterval]',
-          obj.list_code[indexInterval],
-        );
         await this.upDateAggregationID(
           obj.list_code[indexInterval],
           { parent_id: null },
@@ -981,14 +966,6 @@ class apiRequest {
       if (!state.printing_in_progress) {
         return;
       }
-      // const res = await axios.post(
-      //   `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing`,
-      //   print,
-      //   {
-      //     timeout: 1500,
-      //   },
-      // );
-      console.log('! post printing');
       const res = await reqPrinter.post('printing', print);
       if (res) {
         await state_debug.addRowDebugTime(
@@ -1039,7 +1016,6 @@ class apiRequest {
 
   //новая не в ней
   postAggregation = async parent => {
-    console.log('!level', state_aggregation.aggregationCollection.level);
     if (async_state.aggr_tipografiya) {
       state_aggregation.aggregationCollection.aggr_dm = state_scan_code.scan_dm;
       console.log(
@@ -1071,7 +1047,6 @@ class apiRequest {
     //   );
     // }
     const checkAggrIDinBD = await this.getAggregationID(aggr);
-    console.log('!checkAggrIDinBD', checkAggrIDinBD);
     const startTime = new Date();
     if (checkAggrIDinBD) {
       try {
@@ -1095,12 +1070,6 @@ class apiRequest {
         const dateZ = new Date();
         const dateString = JSON.stringify(dateZ);
         const date = dateString.replace(/.d*Z/g, '');
-        console.log(
-          '!level',
-          parent,
-          state_aggregation.aggregationCollection.level,
-          parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
-        );
         const res = await axios.post(
           `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
           {
@@ -1207,7 +1176,6 @@ class apiRequest {
             300,
           );
           await this.upDateAggregationID(aggregat, { status: 30 });
-          console.log('!clearGroupAggregationParent parent', parent);
           if (parent === 1) {
             state_aggregation.clearGroupAggregationParent();
           } else {

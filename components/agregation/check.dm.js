@@ -40,13 +40,6 @@ class checkDM {
         JSON.stringify(this.result._dm) !== '{}' &&
         this.result._dm !== undefined
       ) {
-        // if (state_aggregation.aggregationCollection.level !== 0) {
-        //   await this.updateResult(
-        //     `Операция запрещена! Вы пытаетесь добавить штучный КМ в агрегат выше 0 уровня.`,
-        //   );
-        //   return this.result;
-        // }
-        console.log('!this.result._dm');
         if (
           this.result._dm.gtin !== state_aggregation.aggregationCollection.gtin
         ) {
@@ -84,26 +77,6 @@ class checkDM {
           }
           return this.result;
         }
-        // if (
-        //   this.result._dm.level >=
-        //     state_aggregation.aggregationCollection.level &&
-        //   state_aggregation.agregationLoading
-        // ) {
-        //   await this.updateResult(
-        //     `Вы пытаетесь добавить в агрегат, другой агрегат этого же уровня или выше`,
-        //   );
-        //   return this.result;
-        // }
-        console.log(
-          '!!!',
-          state_aggregation.aggregationCollection.level - 1,
-          this.result._dm.level,
-          this.result._dm,
-          state_aggregation.aggregationCollection.level - 1 !==
-            this.result._dm.level,
-          patch,
-          state_aggregation.agregationLoading,
-        );
         if (
           state_aggregation.aggregationCollection.level - 1 !==
             this.result._dm.level &&
@@ -113,12 +86,6 @@ class checkDM {
           await this.updateResult(`Неподходящий уровень агрегата`);
           return this.result;
         }
-        console.log(
-          'this.result._dm',
-          this.result._dm,
-          state_aggregation.aggregationCollection.level,
-          patch,
-        );
 
         if (
           this.result._dm.level >=

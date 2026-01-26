@@ -147,17 +147,13 @@ export const DefectComponent = () => {
             obj_aggr,
             listDM.length,
           );
-          console.log('! отбраковка 0');
           if (!obj_aggr.status) return;
           if (res) {
-            console.log('! отбраковка 0ю2 lvl', aggregate.level);
-
             // Метод изымающий вложения
             // if (resDM) {
 
             // Если основной код с которым работаем 1 уровня, то изымаем штучный ДМ
             if (aggregate.level === 1) {
-              console.log('! обраковка  === 1', resDM, dm);
               const resDM = await apiRequest.getAggregateList(dm.unit_id);
               if (resDM) {
                 const listDMAttach = resDM.map(d => d.dm);
@@ -176,8 +172,7 @@ export const DefectComponent = () => {
               const resDM = await apiRequest.getAllAggregates(dm.unit_id);
               if (resDM) {
                 const listDMAttach = resDM.map(d => d.unit_id);
-                console.log('! обраковка > 2', listDMAttach);
-                // console.log('resDMresDM', resDM, dm.unit_id, listDM);
+
                 await apiRequest.upDateAggregationList({
                   parent_id: null,
                   list_code: listDMAttach,

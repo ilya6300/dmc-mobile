@@ -146,7 +146,6 @@ class State {
       if (this.server_ping === 0) return;
       this.server_ping = this.server_ping - 1;
     }
-    console.log('!server ping', this.server_ping);
   };
 
   setBtnCamVisible = boolean => {

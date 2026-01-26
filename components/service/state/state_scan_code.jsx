@@ -103,8 +103,8 @@ class stateScanCode {
       result = await this.controlScreenAggregate(aggr_id);
     } else {
       result = await this.controlScreenAggregateTipografiya(aggr_id, lvl);
+      state.setScanAllowed(true);
     }
-    console.log('!controlScreenAggregateTipografiya 3 result', result);
     return result;
   };
 

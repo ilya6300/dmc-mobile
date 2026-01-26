@@ -25,15 +25,10 @@ const DMInfo = observer(() => {
   const [aggregateFlag, setAggregateFlag] = useState(false);
 
   useEffect(() => {
-    // console.log('!!!', PublicCss.styles);
     if (auto_test_state.auto_test) {
       auto_test_state.autoTesting(requestDm);
     }
   }, []);
-
-  // useEffect(() => {
-  //   dmFlag(dmFlag);
-  // }, [dmFlag]);
 
   const requestDm = async dm_id => {
     setDMFlag(false);

@@ -801,11 +801,7 @@ class stateAggregation {
         lvl,
         this.aggregationCollection.aggr_dm,
       );
-      console.log(
-        '!printCodeAggregation',
-        line,
-        this.aggregationCollection.printing_date,
-      );
+
       const res = await apiRequest.tsdPrinting(
         this.aggregationCollection.printing_date,
       );
@@ -828,20 +824,6 @@ class stateAggregation {
             this.nextAggregation(lvl);
           }
         }
-        console.log(
-          '!aggrParent 3',
-          lvl,
-          this.aggregationActive.activeLvl,
-          res,
-        );
-        // this.setCompleteSizeAggregation(lvl);
-        // this.resetCountAggr();
-        // if (auto_test_state.auto_test) {
-        // setTimeout(() => {
-        // auto_test_state.setParametrs('wait', false);
-        // }, 1000);
-        // }
-
         state.setScanAllowed(true);
         return res;
       }
@@ -921,47 +903,36 @@ class stateAggregation {
 
   nextAggregation = async parent => {
     try {
-      // console.log('!nextAggregation 1', parent);
       await apiRequest.postAggregation(parent);
       await apiRequest.buildAggregate(
         this.aggregationCollection.aggr_dm.replace(/(92.*)|(91.*)|(93.*)/g, ''),
         parent,
       );
-      // console.log('!nextAggregation 2', parent);
-      // this.setCompleteSizeAggregation(lvl);
-      const verified =
-        parent === 1 && this.type_aggretion === 'serialization'
-          ? this.structure_list_aggregation[1].verified
-          : parent !== 1 && this.type_aggretion === 'serialization'
-          ? this.structure_list_aggregation[0].verified
-          : this.structure_list_aggregation[this.aggregationCollection.level]
-              .verified;
+      // const verified =
+      //   parent === 1 && this.type_aggretion === 'serialization'
+      //     ? this.structure_list_aggregation[1].verified
+      //     : parent !== 1 && this.type_aggretion === 'serialization'
+      //     ? this.structure_list_aggregation[0].verified
+      //     : this.structure_list_aggregation[this.aggregationCollection.level]
+      //         .verified;
       const getCountAgg = await apiRequest.checkCountAggr(
         this.aggregationCollection.task,
         parent,
       );
-      // console.log('!nextAggregation 3', parent);
       if (getCountAgg) {
         this.setCompleteSizeAggregation(parent);
         const patchRes = await apiRequest.patchAggrCount(
           {
-            // verified: verified + 1,
             verified: getCountAgg.verified + 1,
           },
           parent,
         );
         apiRequest.patchAggrCount({ printed: getCountAgg.printed + 1 }, parent);
-        // console.log('!nextAggregation 4', parent);
-        // console.log('nextAggregationFunc 3', verified);
         if (patchRes) {
-          // console.log('!nextAggregation 5', parent);
-          // this.resetCountAggr();
-          // this.clearGroupAggregation();
           if (state_sets.type_sets === 'new') {
             state_sets.clearSet();
           }
         }
-        console.log('!! group', this.aggregationCollection.group);
         // Сбрасываем уровень для сериализации если напечатан 1 уровень
         if (
           this.type_aggretion === 'serialization' &&

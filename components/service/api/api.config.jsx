@@ -53,7 +53,6 @@ req.interceptors.request.use(async config => {
 
 req.interceptors.response.use(
   config => {
-    console.log('!!!', config);
     state.setServerStatus(config.status);
     state.serverPing(false);
     state.setPingIndicator(true);
@@ -180,7 +179,6 @@ reqPrinter.interceptors.response.use(
     if (async_state.dubug_mode) {
       console.debug(response.data.data);
     }
-    console.log('!! ответ async_state.url_printer', response);
     return response;
   },
   async e => {

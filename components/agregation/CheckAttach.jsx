@@ -41,15 +41,7 @@ export const CheckAttach = observer(() => {
     const levelAggrID = dimensions.find(
       d => d.level === state_aggregation.parent_level_check_aggr_attach,
     );
-    console.log(
-      '! проверка вложений',
-      listRender,
-      state_aggregation.parent_check_aggr_attach,
-      levelAggrID?.level,
-      dimensionLevel,
-      levelAggrID?.level === dimensionLevel &&
-        state_aggregation.parent_check_aggr_attach !== listRender[0].data,
-    );
+
     const sscc =
       /^\d{18}$/.test(listRender[0].data) ||
       /^\d{20}$/.test(listRender[0].data);

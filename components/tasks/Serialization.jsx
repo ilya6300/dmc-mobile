@@ -159,7 +159,6 @@ export const Serialization = observer(
 
     const serialization = async (dm_id, dubleCam) => {
       // Уведомление, что сканирование заперещено. Причина собирается агрегат
-      console.log('!state.scan_allowed', state.scan_allowed);
       if (!state.scan_allowed) {
         return state.visibleMessageServer(
           true,
@@ -420,22 +419,12 @@ export const Serialization = observer(
         // );
 
         if (!aggrParent) {
-          console.log(
-            '!aggrParent 1',
-            state_aggregation.aggregationActive,
-            state_aggregation.aggregationActive.activeLvl,
-          );
           const res = await state_aggregation.printCodeAggregation(
             state_aggregation.aggregationActive.activeLvl,
           );
           if (!async_state.control_print_aggregation && res) {
             nextAggregationFunc();
           }
-          console.log(
-            '!aggrParent 2',
-            state_aggregation.aggregationActive.activeLvl,
-            res,
-          );
         }
         // если принудительно нажата кнопка сбора агрегата 1 уровня
         if (aggrParent) {
@@ -574,7 +563,6 @@ export const Serialization = observer(
         aggr_id,
         state_aggregation.aggregationActive.activeLvl,
       );
-      console.log('!completePrinting status', print);
       if (print.status === 200) {
         nextAggregationFunc();
         state_aggregation.setModalPrinterFlag(false);

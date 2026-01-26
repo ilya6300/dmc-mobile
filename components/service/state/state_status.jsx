@@ -1,6 +1,10 @@
-class stateStatus {
+import { makeAutoObservable } from 'mobx';
 
-  
+class stateStatus {
+  constructor() {
+    makeAutoObservable(this);
+  }
+
   status_dm = [
     {
       name: 'EMITTED',
@@ -264,6 +268,9 @@ class stateStatus {
       info: 'Содержит ошибки',
     },
   ];
+
+  
+
 }
 
 export default new stateStatus();
