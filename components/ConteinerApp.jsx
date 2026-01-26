@@ -68,7 +68,7 @@ export const ConteinerApp = observer(props => {
       {state.server_msg_modal ? <ModalMessage /> : <></>}
       {state.retry.modal ? <ModalRetryFunction /> : <></>}
       <View style={styles.childrenContainer}>{props.children}</View>
-      {state.server_ping ? <ModalserverPing /> : <></>}
+      {state.server_ping !== 0 ? <ModalserverPing /> : <></>}
       <View
         style={[
           styles.footerApp,
@@ -94,8 +94,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingLeft: 15,
-    paddingRight: 15,
+    paddingLeft: 10,
+    paddingRight: 10,
     position: 'relative',
   },
   menuElContainer: {

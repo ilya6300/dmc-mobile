@@ -1,8 +1,8 @@
-import {View} from 'react-native';
+import { View } from 'react-native';
 import React from 'react';
-import {tasksGreen} from '../../style/var_style';
+import { tasksGreen } from '../../style/var_style';
 import state_aggregation from '../service/state/state_aggregation';
-import {observer} from 'mobx-react-lite';
+import { observer } from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
 
 export const ProgressBarSeccess = observer(props => {
@@ -15,9 +15,7 @@ export const ProgressBarSeccess = observer(props => {
       return unitCollection.length;
     } else {
       const unitCollection =
-        state_aggregation.aggregationCollection.group.filter(
-          dm => dm.check,
-        );
+        state_aggregation.aggregationCollection.group.filter(dm => dm.check);
       return unitCollection.length;
     }
   };
@@ -36,7 +34,8 @@ export const ProgressBarSeccess = observer(props => {
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: 4,
-      }}>
+      }}
+    >
       <View
         style={{
           width:
@@ -46,6 +45,8 @@ export const ProgressBarSeccess = observer(props => {
               state_aggregation.type_aggretion !== 'speed' &&
               state_aggregation.type_aggretion !== 'check')
               ? (100 / props.size) * props.counter + '%'
+              : state_aggregation.type_aggretion === 'check'
+              ? (100 / props.counter) * calcUnits() + '%'
               : (100 / props.size) * calcUnits() + '%',
           height: '100%',
           backgroundColor: tasksGreen,
@@ -54,7 +55,8 @@ export const ProgressBarSeccess = observer(props => {
           top: 0,
           left: 0,
           zIndex: 0,
-        }}></View>
+        }}
+      ></View>
       {props.children}
     </View>
   );

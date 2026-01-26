@@ -1,5 +1,5 @@
-import {makeAutoObservable} from 'mobx';
-import {error, tasksGreen} from '../../../style/var_style';
+import { makeAutoObservable } from 'mobx';
+import { error, tasksGreen } from '../../../style/var_style';
 import async_state from './async_state';
 
 class Log {

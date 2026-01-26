@@ -14,9 +14,6 @@ export const ResultAggregate = observer(
     };
     return (
       <ScrollView style={styles.resultContainerScanning}>
-        {/* <MyText style={styles.textMargin}>
-          Код агрегата - <Text style={styles.textResult}>{result.code}</Text>
-        </MyText> */}
         <AggrResultStructura result={result} />
         <MyText style={styles.textMargin}>
           GTIN:{' '}

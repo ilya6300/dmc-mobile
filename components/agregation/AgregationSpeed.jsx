@@ -93,6 +93,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   };
 
   const closedFinishedModal = () => {
+    state_aggregation.setParameters('agregationLoading', false);
     state_aggregation.resetCountAggr();
     setAgregationSpeed(false);
     state.setStatusBar(true);

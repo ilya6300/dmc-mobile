@@ -3,6 +3,7 @@ import { req, reqAggr, reqPrinter } from '../api/api.config';
 import { Appearance } from 'react-native';
 import { makeAutoObservable, runInAction } from 'mobx';
 import state_debug from './state_debug';
+import state_template from './state_template';
 
 class asyncState {
   constructor() {
@@ -81,16 +82,7 @@ class asyncState {
   getStoreData = async (name, value) => {
     this[`${name}`] = value;
     console.log(`Изменение настроек ${name} на ${value}`);
-    console.log(
-      111,
-      typeof name,
-      name,
-      typeof value,
-      value,
-      name === 'aggr_tipografiya',
-      value === true,
-      name === 'aggr_tipografiya' && value === true,
-    );
+
     await AsyncStorage.setItem(name, String(value));
     if (name === 'aggr_tipografiya' && value === true) {
       console.log(222, typeof name, name, typeof value, value);
@@ -207,6 +199,7 @@ class asyncState {
 
       await this.getStoreTheme();
       // await state_debug.getStoreLogs('list_debug');
+      await state_template.getListTemplates();
     } catch (e) {
       console.error(e);
     } finally {

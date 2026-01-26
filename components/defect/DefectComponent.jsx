@@ -53,7 +53,7 @@ export const DefectComponent = () => {
         state_aggregation.aggregationCollection.task,
         aggregate.level,
       );
-      // Изменение основного кода начало
+      // Изменение кода с которым работаем
       if (boolean) {
         await apiRequest.upDateAggregationID(dmValue.dm, {
           status: 50,
@@ -88,7 +88,6 @@ export const DefectComponent = () => {
           tasksGreen,
         );
       }
-      // Изменение основного кода конец
       await state_debug.addRowDebugAction(
         `Начат процесс разогрегирования ${encodeURIComponent(
           aggregate.unit_id,
@@ -148,19 +147,44 @@ export const DefectComponent = () => {
             obj_aggr,
             listDM.length,
           );
-
+          console.log('! отбраковка 0');
           if (!obj_aggr.status) return;
           if (res) {
-            const resDM = await apiRequest.getAggregateList(dm.unit_id);
+            console.log('! отбраковка 0ю2 lvl', aggregate.level);
 
-            if (resDM) {
-              const listDM = resDM.map(d => d.dm);
-              console.log('resDMresDM', resDM, dm.unit_id, listDM);
-              await apiRequest.patchListDM({
-                aggregate: null,
-                list_code: listDM,
-              });
+            // Метод изымающий вложения
+            // if (resDM) {
+
+            // Если основной код с которым работаем 1 уровня, то изымаем штучный ДМ
+            if (aggregate.level === 1) {
+              console.log('! обраковка  === 1', resDM, dm);
+              const resDM = await apiRequest.getAggregateList(dm.unit_id);
+              if (resDM) {
+                const listDMAttach = resDM.map(d => d.dm);
+                // console.log('resDMresDM', resDM, dm.unit_id, listDM);
+                await apiRequest.patchListDM(
+                  {
+                    aggregate: null,
+                    list_code: listDMAttach,
+                  },
+                  'drop',
+                );
+              }
             }
+            // Если основной код с которым работаем 2 уровня, то изымаем коды агрегата
+            if (aggregate.level > 1) {
+              const resDM = await apiRequest.getAllAggregates(dm.unit_id);
+              if (resDM) {
+                const listDMAttach = resDM.map(d => d.unit_id);
+                console.log('! обраковка > 2', listDMAttach);
+                // console.log('resDMresDM', resDM, dm.unit_id, listDM);
+                await apiRequest.upDateAggregationList({
+                  parent_id: null,
+                  list_code: listDMAttach,
+                });
+              }
+            }
+            // }
           }
         });
       }

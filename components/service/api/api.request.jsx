@@ -362,8 +362,8 @@ class apiRequest {
     }
   };
 
-  patchListDM = async obj => {
-    const startTime = new Date();
+  patchListDM = async (obj, event) => {
+    // const startTime = new Date();
     try {
       // const res = await req.patch('dm/list_dm', obj);
       // if (res) {
@@ -374,15 +374,30 @@ class apiRequest {
       //   );
       //   console.log('patchListDM', res);
       // }
-      console.log('patchListDM obj', obj);
-      obj.list_code.map(dm => {
-        this.patchDM(
-          dm,
+
+      let indexInterval = 0;
+      const intervalID = setInterval(async () => {
+        console.log('!Обновляем список КМ', obj, obj.list_code[indexInterval]);
+
+        await this.patchDM(
+          obj.list_code[indexInterval],
           { aggregate: null },
-          'defects_v',
+          event,
           state_aggregation.aggregationCollection.task,
         );
-      });
+        indexInterval++;
+        if (indexInterval >= obj.list_code.length) {
+          clearInterval(intervalID);
+        }
+      }, 300);
+      // obj.list_code.map(dm => {
+      //   this.patchDM(
+      //     dm,
+      //     { aggregate: null },
+      //     'defects_v',
+      //     state_aggregation.aggregationCollection.task,
+      //   );
+      // });
     } catch (e) {
       console.error(e);
     }
@@ -447,15 +462,15 @@ class apiRequest {
       let res = await req(
         `dm?size=${state.size_response}&aggregate=${encodeURIComponent(agrid)}`,
       );
-      console.log('getAggregateList ==>', res);
+      // console.log('getAggregateList ==>', res);
       if (
         state_aggregation.type_aggretion !== 'serialization' &&
         state_aggregation.type_aggretion !== 'new'
       ) {
-        console.log('getAggregateList 0');
+        // console.log('getAggregateList 0');
 
         if (res) {
-          console.log('getAggregateList 0.1');
+          // console.log('getAggregateList 0.1');
 
           await state_debug.addRowDebugTime(
             `get-запрос dm?size=${
@@ -464,24 +479,24 @@ class apiRequest {
             startTime,
             300,
           );
-          console.log('getAggregateList 0.2');
+          // console.log('getAggregateList 0.2');
           if (res.data['data']['response'].length !== 0) {
-            console.log('getAggregateList 2', res.data['data']['response']);
+            // console.log('getAggregateList 2', res.data['data']['response']);
 
             return res.data['data']['response'];
           } else {
-            console.log('getAggregateList 0.3');
+            // console.log('getAggregateList 0.3');
             const resAggr = await this.mutationSSCCCode(
               agrid,
               `dm?size=${state.size_response}&aggregate`,
               'get',
             );
             if (resAggr) {
-              console.log('getAggregateList 3', resAggr);
+              // console.log('getAggregateList 3', resAggr);
 
               return resAggr.response;
             } else {
-              console.log('getAggregateList 0.4');
+              // console.log('getAggregateList 0.4');
 
               return [];
             }
@@ -512,6 +527,7 @@ class apiRequest {
           300,
         );
       }
+      console.log('!getAllAggregates', res);
       if (res.data.data.response.length !== 0) {
         return res.data.data?.response;
       } else {
@@ -720,6 +736,38 @@ class apiRequest {
     }
   };
 
+  upDateAggregationList = async obj => {
+    try {
+      console.log('! Обновляем список агрегатов', obj);
+      // const res = await req.patch('aggregate/list_unit_id', obj);
+      // console.log('! отбраковка res', res);
+      // if (res.status === 200) {
+      //   return true;
+      // } else {
+      //   return false;
+      // }
+      let indexInterval = 0;
+      const intervalID = setInterval(async () => {
+        console.log(
+          '!obj.list_code[indexInterval]',
+          obj.list_code[indexInterval],
+        );
+        await this.upDateAggregationID(
+          obj.list_code[indexInterval],
+          { parent_id: null },
+          0,
+        );
+
+        if (indexInterval >= obj.list_code.length) {
+          clearInterval(intervalID);
+        }
+        indexInterval++;
+      }, 300);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   getAggregateLevel = async agrid => {
     if (!state_aggregation.request_is_resolved) {
       return;
@@ -737,7 +785,7 @@ class apiRequest {
           if (freeDM.status === 50) {
             state.visibleMessageServer(
               true,
-              `КМ ${freeDM.dm} помечена как брак.`,
+              `КМ ${freeDM.dm} помечен как брак.`,
             );
 
             return null;
@@ -940,6 +988,7 @@ class apiRequest {
       //     timeout: 1500,
       //   },
       // );
+      console.log('! post printing');
       const res = await reqPrinter.post('printing', print);
       if (res) {
         await state_debug.addRowDebugTime(
@@ -1022,7 +1071,7 @@ class apiRequest {
     //   );
     // }
     const checkAggrIDinBD = await this.getAggregationID(aggr);
-    console.log('checkAggrIDinBD', checkAggrIDinBD);
+    console.log('!checkAggrIDinBD', checkAggrIDinBD);
     const startTime = new Date();
     if (checkAggrIDinBD) {
       try {
@@ -1048,20 +1097,16 @@ class apiRequest {
         const date = dateString.replace(/.d*Z/g, '');
         console.log(
           '!level',
-          !parent,
+          parent,
           state_aggregation.aggregationCollection.level,
-          parent !== undefined || parent !== false
-            ? state_aggregation.aggregationCollection.level
-            : 1,
+          parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
         );
         const res = await axios.post(
           `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
           {
             unit_id: aggr,
             level:
-              parent !== undefined || parent !== false
-                ? state_aggregation.aggregationCollection.level
-                : 1,
+              parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
             taskid: state_aggregation.aggregationCollection.task,
             emission_date: JSON.parse(date),
             status: 30,
@@ -1165,8 +1210,10 @@ class apiRequest {
           console.log('!clearGroupAggregationParent parent', parent);
           if (parent === 1) {
             state_aggregation.clearGroupAggregationParent();
+          } else {
+            state_aggregation.clearGroupAggregation();
           }
-          state_aggregation.clearGroupAggregation();
+
           state_debug.addRowDebugAction(
             `Агрегация ${aggregat}, уровень агрегата - ${
               !parent ? state_aggregation.aggregationCollection.level : 1
@@ -1177,10 +1224,11 @@ class apiRequest {
           return true;
         }
       } else {
-        if (parent === 1) {
-          state_aggregation.clearGroupAggregationParent();
-        }
-        state_aggregation.clearGroupAggregation();
+        // if (parent === 1) {
+        //   state_aggregation.clearGroupAggregationParent();
+        // } else {
+        //   state_aggregation.clearGroupAggregation();
+        // }
         state.visibleMessageServer(
           false,
           'Внимание! Сборка не удалась! Не найдены коды для сбора агрегата! Попробуйте повторить или перезапустите операцию',
@@ -1220,7 +1268,7 @@ class apiRequest {
   getCodeTemplate = async (id, printer, type) => {
     const startTime = new Date();
     try {
-      state.serverPing(true);
+      // state.serverPing(true);
       // const res = await axios.post(
       //   `http://${async_state.server}:${async_state.port_print_station}/api/v1/printing/str_template`,
       //   {
@@ -1265,7 +1313,7 @@ class apiRequest {
       }
     } catch (e) {
       console.error('getCodeTemplate errr', JSON.stringify(e));
-      state.serverPing(false);
+      // state.serverPing(false);
       if (axios.isAxiosError(e)) {
         const err = e.toJSON();
         console.error(JSON.stringify(err));
@@ -1323,7 +1371,7 @@ class apiRequest {
     const startTime = new Date();
     try {
       const printer = JSON.parse(async_state.printer_reprinting);
-      state.serverPing(true);
+      // state.serverPing(true);
       let lang_printer = '';
       if (
         printer.type !== 0 &&
@@ -1381,7 +1429,7 @@ class apiRequest {
         'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети',
       );
     } finally {
-      state.serverPing(false);
+      // state.serverPing(false);
     }
   };
 
@@ -1418,6 +1466,7 @@ class apiRequest {
 
   getHandOverClientID = async () => {
     try {
+      return;
       const res = await req(`clients/${state.device_id}`);
       console.log('getHandOverClientID', res);
       if (res) {

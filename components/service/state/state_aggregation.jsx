@@ -174,6 +174,7 @@ class stateAggregation {
   // };
 
   clearGroupAggregation = () => {
+    this.resetCountAggr();
     this.aggregationCollection.group = [];
   };
   clearGroupAggregationParent = () => {
@@ -285,11 +286,11 @@ class stateAggregation {
         gtin: task.dimensions[key]?.gtin,
       });
     }
-    console.log(
-      'getDimensionsgetDimensions2',
-      task,
-      this.structure_list_aggregation,
-    );
+    // console.log(
+    //   'getDimensionsgetDimensions2',
+    //   task,
+    //   this.structure_list_aggregation,
+    // );
     return true;
   };
 
@@ -383,6 +384,7 @@ class stateAggregation {
   };
 
   searchTail = aggr_dm => {
+    this.tail = '';
     console.log('Поиск крипто-хвоста ', aggr_dm);
     if (!aggr_dm) return;
     if (aggr_dm.dm_91 !== '' && aggr_dm.dm_91 !== null) {
@@ -408,7 +410,7 @@ class stateAggregation {
     this.weight = 0;
     this.request_is_resolved = true;
     this.resetCountAggr();
-    this.agregationLoading = false;
+    // this.agregationLoading = false;
     this.resetaggregationCollection();
     this.data_kigu = null;
 
@@ -919,13 +921,13 @@ class stateAggregation {
 
   nextAggregation = async parent => {
     try {
-      console.log('!nextAggregation 1', parent);
+      // console.log('!nextAggregation 1', parent);
       await apiRequest.postAggregation(parent);
       await apiRequest.buildAggregate(
         this.aggregationCollection.aggr_dm.replace(/(92.*)|(91.*)|(93.*)/g, ''),
         parent,
       );
-      console.log('!nextAggregation 2', parent);
+      // console.log('!nextAggregation 2', parent);
       // this.setCompleteSizeAggregation(lvl);
       const verified =
         parent === 1 && this.type_aggretion === 'serialization'
@@ -938,7 +940,7 @@ class stateAggregation {
         this.aggregationCollection.task,
         parent,
       );
-      console.log('!nextAggregation 3', parent);
+      // console.log('!nextAggregation 3', parent);
       if (getCountAgg) {
         this.setCompleteSizeAggregation(parent);
         const patchRes = await apiRequest.patchAggrCount(
@@ -949,16 +951,17 @@ class stateAggregation {
           parent,
         );
         apiRequest.patchAggrCount({ printed: getCountAgg.printed + 1 }, parent);
-        console.log('!nextAggregation 4', parent);
-        console.log('nextAggregationFunc 3', verified);
+        // console.log('!nextAggregation 4', parent);
+        // console.log('nextAggregationFunc 3', verified);
         if (patchRes) {
-          console.log('!nextAggregation 5', parent);
-          this.resetCountAggr();
-          this.clearGroupAggregation();
+          // console.log('!nextAggregation 5', parent);
+          // this.resetCountAggr();
+          // this.clearGroupAggregation();
           if (state_sets.type_sets === 'new') {
             state_sets.clearSet();
           }
         }
+        console.log('!! group', this.aggregationCollection.group);
         // Сбрасываем уровень для сериализации если напечатан 1 уровень
         if (
           this.type_aggretion === 'serialization' &&

@@ -31,7 +31,6 @@ export const CheckAttach = observer(() => {
 
   const [render, setRender] = useState(false);
   const [_dm, setDM] = useState(null);
-  // let indx = 12;
 
   useLayoutEffect(() => {
     resetComponent();
@@ -42,8 +41,18 @@ export const CheckAttach = observer(() => {
     const levelAggrID = dimensions.find(
       d => d.level === state_aggregation.parent_level_check_aggr_attach,
     );
+    console.log(
+      '! проверка вложений',
+      listRender,
+      state_aggregation.parent_check_aggr_attach,
+      levelAggrID?.level,
+      dimensionLevel,
+      levelAggrID?.level === dimensionLevel &&
+        state_aggregation.parent_check_aggr_attach !== listRender[0].data,
+    );
     const sscc =
-      /\d{18}/.test(listRender[0].data) || /\d{20}/.test(listRender[0].data);
+      /^\d{18}$/.test(listRender[0].data) ||
+      /^\d{20}$/.test(listRender[0].data);
     if (
       !sscc
         ? state_aggregation.parent_check_aggr_attach === listRender[0].data
@@ -56,6 +65,7 @@ export const CheckAttach = observer(() => {
       setIndx(12);
       return;
     }
+
     if (
       state_aggregation.parent_check_aggr_attach === null ||
       state_aggregation.parent_check_aggr_attach === '' ||
@@ -69,15 +79,6 @@ export const CheckAttach = observer(() => {
     } else {
       joinRenderAggr(state_aggregation.parent_check_aggr_attach);
     }
-    // if (
-    // state_aggregation.parent_check_aggr_attach !== null &&
-    // state_aggregation.parent_check_aggr_attach !== '' &&
-    // state_aggregation.parent_check_aggr_attach !== listRender[0].data &&
-    // levelAggrID?.level !== dimensionLevel - 1
-    // ) {
-    // console.log('Едем дальше', state_aggregation.parent_check_aggr_attach);
-
-    // }
   }, [checkDMFlag]);
 
   const createRender = (dm, name) => {
@@ -115,10 +116,6 @@ export const CheckAttach = observer(() => {
               d => d.level === resAggr.level,
             );
             if (aggrLevel) {
-              // state_aggregation.setParameters(
-              //   'parent_level_check_aggr_attach',
-              //   aggrLevel.level,
-              // );
               setDimensionLevel(aggrLevel.level);
               state_aggregation.setParameters('aggr_check_attach_start', false);
               createRender(dm.dm, aggrLevel.name);
@@ -147,7 +144,6 @@ export const CheckAttach = observer(() => {
         } else if (indx - 1 === d.id) {
           d.data = '|';
           d.visible = true;
-          // d.name = '|';
           return d;
         }
         return d;
@@ -161,10 +157,6 @@ export const CheckAttach = observer(() => {
     } else {
       state_aggregation.setParameters('parent_check_aggr_attach', null);
     }
-    // state_aggregation.setParameters(
-    //   'parent_check_aggr_attach',
-    //   dm.aggregate || dm.parent_id,
-    // );
     state_aggregation.setParameters('parent_level_check_aggr_attach', dm.level);
     setIndx(indx - 2);
     return true;
@@ -207,6 +199,7 @@ export const CheckAttach = observer(() => {
   const checkDM = dm => {
     setDM(dm);
     if (state_aggregation.parent_check_aggr_attach !== '') {
+      setIndx(12);
       setListRender(itemRennder =>
         itemRennder.map(item => {
           if (item.id !== 0) {
@@ -218,24 +211,7 @@ export const CheckAttach = observer(() => {
         }),
       );
     }
-    // setListRender(null);
     setRender(true);
-    // if (!replayRender) {
-    //   if (status === 'check') {
-    //     if (state_aggregation.aggr_check_attach_start) {
-    //       startRender(dm);
-    //     } else {
-    //       joinRenderDM(dm);
-    //     }
-    //   } else {
-    //     // resetComponent();
-    //     startRender(dm);
-    //     setStatus('check');
-    //   }
-    //   setReplayRender(true);
-    // } else {
-    //   setReplayRender(false);
-    // }
   };
 
   useEffect(() => {
@@ -260,6 +236,14 @@ export const CheckAttach = observer(() => {
   // const resetDM = () => {
   //   setStatus('check');
   // };
+
+  const calculationHeigth = h => {
+    console.log(listRender);
+    const length = listRender.filter(l => l.data === '|');
+    if (length.length === 0) return;
+
+    return length, h / length.length;
+  };
 
   const ResultComponent = () => {
     if (status === 'ok') {
@@ -294,10 +278,13 @@ export const CheckAttach = observer(() => {
                 {l.name !== '' ? (
                   <Text
                     style={[
-                      PublicCss.styles.backgroundText,
+                      PublicCss.styles.backgroundTextMin,
                       {
                         fontSize: l.data === '|' ? 40 : 16,
-                        lineHeight: l.data === '|' ? 12 : 22,
+                        lineHeight:
+                          l.data === '|'
+                            ? calculationHeigth(100)
+                            : calculationHeigth(22),
                       },
                     ]}
                     onPress={() =>
@@ -317,10 +304,13 @@ export const CheckAttach = observer(() => {
                 {l.data === '|' && status === 'check' ? (
                   <Text
                     style={[
-                      PublicCss.styles.backgroundText,
+                      PublicCss.styles.backgroundTextMin,
                       {
                         fontSize: 40,
-                        lineHeight: l.data === '|' ? 25 : 22,
+                        lineHeight:
+                          l.data === '|'
+                            ? calculationHeigth(100)
+                            : calculationHeigth(22),
                       },
                     ]}
                   >
@@ -329,11 +319,14 @@ export const CheckAttach = observer(() => {
                 ) : l.data === '|' && status === 'error' ? (
                   <Text
                     style={[
-                      PublicCss.styles.backgroundText,
+                      PublicCss.styles.backgroundTextMin,
                       {
                         color: error,
                         fontSize: 40,
-                        lineHeight: l.data === '|' ? 25 : 22,
+                        lineHeight:
+                          l.data === '|'
+                            ? calculationHeigth(100)
+                            : calculationHeigth(22),
                       },
                     ]}
                   >
@@ -346,7 +339,10 @@ export const CheckAttach = observer(() => {
                       {
                         color: tasksGreen,
                         fontSize: 40,
-                        lineHeight: l.data === '|' ? 25 : 22,
+                        lineHeight:
+                          l.data === '|'
+                            ? calculationHeigth(100)
+                            : calculationHeigth(22),
                       },
                     ]}
                   >
@@ -355,7 +351,7 @@ export const CheckAttach = observer(() => {
                 ) : (
                   <Text
                     style={[
-                      PublicCss.styles.backgroundText,
+                      PublicCss.styles.backgroundTextMin,
                       {
                         fontSize: 16,
                         // lineHeight: l.data === '|' ? 12 : 22,

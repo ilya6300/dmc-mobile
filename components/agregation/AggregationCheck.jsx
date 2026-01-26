@@ -24,8 +24,6 @@ export const AggregationCheck = ({
   agrCode,
   setAgregationCheck,
 }) => {
-  const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
-
   useLayoutEffect(() => {
     state.setStatusBar(false);
     // hideNavigationBar();
@@ -87,7 +85,7 @@ export const AggregationCheck = ({
       //   state_aggregation.aggregationCollection.group.length >=
       //   state_aggregation.aggregationCollection.size
       // ) {
-        return scanError('КМ не из списка.');
+      return scanError('КМ не из списка.');
       // }
     }
   };
@@ -114,36 +112,31 @@ export const AggregationCheck = ({
     );
   });
 
-  if (!discrepancyFinished) {
-    return (
-      <View style={PublicCss.styles.containerAgregation}>
-        <View style={styles.buttonContainerSerialization}>
-          <Button title="   Выйти   " onPress={closedFinishedModal} />
-          <Text style={{ color: !async_state.black_theme ? 'black' : 'white' }}>
-            Агрегация {state_aggregation.aggregationCollection.aggr_gtin}.
-            Задание
-            {state_aggregation.aggregationCollection.task}
-          </Text>
-        </View>
-        {async_state.scan_camera ? (
-          state.loadingPage ? (
-            <QRScan scanFunc={checkDM}>
-              <AgregateInfo />
-            </QRScan>
-          ) : (
-            <></>
-          )
-        ) : (
-          <>
-            <BroadcastReceiverScaner scanFunc={checkDM} />
-            <AgregateInfo />
-          </>
-        )}
+  return (
+    <View style={PublicCss.styles.containerAgregation}>
+      <View style={styles.buttonContainerSerialization}>
+        <Button title="   Выйти   " onPress={closedFinishedModal} />
+        <Text style={{ color: !async_state.black_theme ? 'black' : 'white' }}>
+          Агрегация {state_aggregation.aggregationCollection.aggr_gtin}. Задание
+          {state_aggregation.aggregationCollection.task}
+        </Text>
       </View>
-    );
-  } else {
-    return <View View style={styles.containerAgregationFinished}></View>;
-  }
+      {async_state.scan_camera ? (
+        state.loadingPage ? (
+          <QRScan scanFunc={checkDM}>
+            <AgregateInfo />
+          </QRScan>
+        ) : (
+          <></>
+        )
+      ) : (
+        <>
+          <BroadcastReceiverScaner scanFunc={checkDM} />
+          <AgregateInfo />
+        </>
+      )}
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({

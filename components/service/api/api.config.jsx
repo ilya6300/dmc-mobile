@@ -23,9 +23,9 @@ axiosRetry(req, {
     );
   },
   retryDelay: (retryCount, error) => {
-    if (retryCount === 1) {
-      state.serverPing(true);
-    }
+    // if (retryCount === 1) {
+    // state.serverPing(true);
+    // }
     return 300;
   },
   // Важно: обрабатываем мгновенные сетевые ошибки
@@ -53,6 +53,7 @@ req.interceptors.request.use(async config => {
 
 req.interceptors.response.use(
   config => {
+    console.log('!!!', config);
     state.setServerStatus(config.status);
     state.serverPing(false);
     state.setPingIndicator(true);
@@ -66,7 +67,7 @@ req.interceptors.response.use(
     return config;
   },
   async e => {
-    console.log('api config error', error.response);
+    console.log('api config error', e.response);
     state.serverPing(false);
     if (axios.isAxiosError(e)) {
       console.log('api config error isAxiosError', e);
@@ -99,10 +100,10 @@ axiosRetry(reqAggr, {
     );
   },
   retryDelay: (retryCount, error) => {
-    if (retryCount === 1) {
-      // Первая повторная попытка
-      state.serverPing(true);
-    }
+    // if (retryCount === 1) {
+    //   // Первая повторная попытка
+    //   state.serverPing(true);
+    // }
     return 300;
   },
   // Важно: обрабатываем мгновенные сетевые ошибки
@@ -153,9 +154,9 @@ axiosRetry(reqPrinter, {
     );
   },
   retryDelay: (retryCount, error) => {
-    if (retryCount === 1) {
-      state.serverPing(true);
-    }
+    // if (retryCount === 1) {
+    //   state.serverPing(true);
+    // }
     return 500;
   },
   // Важно: обрабатываем мгновенные сетевые ошибки
@@ -163,7 +164,7 @@ axiosRetry(reqPrinter, {
 });
 
 reqPrinter.interceptors.request.use(async config => {
-  console.log('!async_state.url_printer', async_state.url_printer, config);
+  state.serverPing(true);
   return config;
 });
 

@@ -11,12 +11,21 @@ import async_state from '../service/state/async_state';
 
 export const AggrResultStructura = observer(({ result }) => {
   const [parentAggregate, setParentAggregate] = useState('');
+  const [parentAggregateTwo, setParentAggregateTwo] = useState('');
 
   const checkParent = async () => {
     const res = await apiRequest.getAggregationID(result.aggregate);
     if (res) {
       if (res.parent_id !== null) {
         setParentAggregate(res.parent_id);
+        const resTwo = await apiRequest.getAggregationID(res.parent_id);
+
+        if (resTwo) {
+          if (resTwo.parent_id !== null) {
+            console.log('!resTwo', resTwo);
+            setParentAggregateTwo(resTwo.parent_id);
+          }
+        }
       }
     }
   };
@@ -34,11 +43,7 @@ export const AggrResultStructura = observer(({ result }) => {
         </Text>
       </MyText>
       <MyText>
-        {/* <View style={styles.structureOne}>
-          <Image style={styles.imagestructure} source={imageLineStructure} />
-          <MyText> Агрегат: </MyText>
-        </View> */}
-        <View style={styles.structureOne}>
+        <View style={styles.structureZero}>
           <Image
             style={styles.imagestructure}
             source={
@@ -56,19 +61,9 @@ export const AggrResultStructura = observer(({ result }) => {
             </MyText>
           </MyText>
         </View>
-        {/* <View style={styles.underline}>
-          <Text>|{'   '} </Text>
-        </View>
-        {result.aggregate !== null && result.aggregate !== ''
-          ? result.aggregate
-          : 'Не в агрегате'} */}
       </MyText>
       {parentAggregate !== '' ? (
         <>
-          {/* <View style={styles.structureTwo}>
-            <Image style={styles.imagestructure} source={imageLineStructure} />
-            <MyText> Агрегат: </MyText>
-          </View> */}
           <View style={styles.structureTwo}>
             <Image
               style={styles.imagestructure}
@@ -84,6 +79,23 @@ export const AggrResultStructura = observer(({ result }) => {
       ) : (
         <></>
       )}
+      {parentAggregateTwo !== '' ? (
+        <>
+          <View style={styles.structureThree}>
+            <Image
+              style={styles.imagestructure}
+              source={
+                !async_state.black_theme
+                  ? imageLineStructure
+                  : imageLineStructureWhite
+              }
+            />
+            <MyText style={styles.textResult}>{parentAggregateTwo}</MyText>
+          </View>
+        </>
+      ) : (
+        <></>
+      )}
     </View>
   );
 });
@@ -93,29 +105,48 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: !async_state.black_theme ? 'black' : 'white',
     borderStyle: 'solid',
+
+    borderRadius: 6,
+    width: state.wDisplay * 0.9,
     paddingTop: 5,
     paddingBottom: 5,
     paddingLeft: 5,
-    paddingRight: 3,
-    borderRadius: 6,
-    width: state.wDisplay * 0.9,
+    paddingRight: 5,
+  },
+  structureZero: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    width: state.wDisplay * 0.89,
+    paddingLeft: 2,
+    paddingRight: 30,
+    paddingTop: 5,
   },
   structureOne: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    paddingLeft: 2,
+    // paddingRight: 15,
     paddingTop: 5,
+  },
+  structureTwo: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     paddingLeft: 20,
-  },
-  structureTwo: {
+    // paddingRight: 15,
     paddingTop: 5,
+  },
+  structureThree: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     paddingLeft: 40,
+    // paddingRight: 15,
+    paddingTop: 5,
   },
   textScanColor: {
     color: mastBlue,
   },
   textResult: {
     fontWeight: '700',
+    paddingRight: 15,
   },
 });

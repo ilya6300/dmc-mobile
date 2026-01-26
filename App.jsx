@@ -131,7 +131,7 @@ const App = observer(() => {
     const deviceInfo = await DeviceInfo.getAndroidId();
     state.setParameters('device_id', deviceInfo);
     await apiRequest.getHandOverClientID();
-    state_template.getListTemplates();
+    
   };
 
   // const [loaded, setLoaded] = useState(false);

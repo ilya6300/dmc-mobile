@@ -158,6 +158,14 @@ export const Serialization = observer(
     };
 
     const serialization = async (dm_id, dubleCam) => {
+      // Уведомление, что сканирование заперещено. Причина собирается агрегат
+      console.log('!state.scan_allowed', state.scan_allowed);
+      if (!state.scan_allowed) {
+        return state.visibleMessageServer(
+          true,
+          'Сканирование запрещено, выполняется операция сбора агрегата, пожалуйста, подождите...',
+        );
+      }
       if (useDM.includes(dm_id.dm)) {
         state.setScanAllowed(true);
         return scanError(`КМ "${dm_id.dm}" - уже отсканирован`);
@@ -168,8 +176,7 @@ export const Serialization = observer(
           state_aggregation.aggregationCollection.group.length ===
           state_aggregation.structure_list_aggregation[0].size
         ) {
-          state.setScanAllowed(true);
-          return;
+          state.setScanAllowed(false);
         }
       }
       if (state_aggregation.modal_printer_flag) {
@@ -287,9 +294,6 @@ export const Serialization = observer(
         taskid: task.taskid,
         status: 30,
       };
-      if (!state.scan_allowed) {
-        return;
-      }
       //Сохраняем функцию на случай отвала интернета
       async_state.url = `http://${async_state.server}:${async_state.port}/api/`;
       const func = async () => {
@@ -343,7 +347,12 @@ export const Serialization = observer(
               state.setScanAllowed(true);
               await completeTasks();
             }
-            state.setScanAllowed(true);
+            if (
+              state_aggregation.aggregationCollection.group.length !==
+              state_aggregation.structure_list_aggregation[0].size
+            ) {
+              state.setScanAllowed(true);
+            }
           } else {
             state.setScanAllowed(true);
           }
@@ -674,8 +683,12 @@ export const Serialization = observer(
                       <BtnStyle
                         title="Собрать"
                         color={tasksGreen}
-                        style={{ width: state.wDisplay * 0.40 }}
+                        style={{ width: state.wDisplay * 0.4 }}
                         onPress={completeAgregateBtn}
+                        disabled={
+                          state_aggregation.aggregationCollection.group
+                            .length === 0
+                        }
                       />
                     </MyText>
                   ) : (
@@ -684,8 +697,12 @@ export const Serialization = observer(
                         <BtnStyle
                           title="Собрать"
                           color={tasksGreen}
-                          style={{ width: state.wDisplay * 0.40 }}
+                          style={{ width: state.wDisplay * 0.4 }}
                           onPress={completeAgregateBtn}
+                          disabled={
+                            state_aggregation.aggregationCollection.group
+                              .length === 0
+                          }
                         />
                         <View>
                           <MyText style={styles.taskSerializationText}>
@@ -717,8 +734,14 @@ export const Serialization = observer(
                         <BtnStyle
                           title="Собрать"
                           color={tasksGreen}
-                          style={{ width: state.wDisplay * 0.40 }}
+                          style={{ width: state.wDisplay * 0.4 }}
                           onPress={completeAgregateBtnOne}
+                          disabled={
+                            state_aggregation.aggregationCollection.group
+                              .length !== 0 ||
+                            state_aggregation.aggregationCollection.groupParent
+                              .length === 0
+                          }
                         />
                       </View>
                     </MyText>

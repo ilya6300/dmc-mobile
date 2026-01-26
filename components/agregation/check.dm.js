@@ -40,6 +40,13 @@ class checkDM {
         JSON.stringify(this.result._dm) !== '{}' &&
         this.result._dm !== undefined
       ) {
+        // if (state_aggregation.aggregationCollection.level !== 0) {
+        //   await this.updateResult(
+        //     `Операция запрещена! Вы пытаетесь добавить штучный КМ в агрегат выше 0 уровня.`,
+        //   );
+        //   return this.result;
+        // }
+        console.log('!this.result._dm');
         if (
           this.result._dm.gtin !== state_aggregation.aggregationCollection.gtin
         ) {
@@ -62,14 +69,16 @@ class checkDM {
         }
       } else {
         this.result._dm = await apiRequest.getAggregationID(dm_id);
-        console.log(
-          'this.result._dm',
-          this.result._dm.level,
-          state_aggregation.aggregationCollection.level,
-        );
+        if (!this.result._dm) {
+          await this.updateResult(
+            `Операция запрещена! Вы пытаетесь добавить штучный КМ в агрегат выше 0 уровня.`,
+          );
+          return this.result;
+        }
+
         if (JSON.stringify(this.result._dm) === '{}') {
           if (!state.error_ping) {
-            await this.updateResult(`КМ ${dm_id} не найдена в БД`);
+            await this.updateResult(`КМ ${dm_id} не найден в БД`);
           } else {
             await this.updateResult(`Нет подключения к БД`);
           }
@@ -85,10 +94,21 @@ class checkDM {
         //   );
         //   return this.result;
         // }
+        console.log(
+          '!!!',
+          state_aggregation.aggregationCollection.level - 1,
+          this.result._dm.level,
+          this.result._dm,
+          state_aggregation.aggregationCollection.level - 1 !==
+            this.result._dm.level,
+          patch,
+          state_aggregation.agregationLoading,
+        );
         if (
           state_aggregation.aggregationCollection.level - 1 !==
             this.result._dm.level &&
-          !patch
+          // !patch &&
+          state_aggregation.agregationLoading
         ) {
           await this.updateResult(`Неподходящий уровень агрегата`);
           return this.result;
@@ -138,7 +158,7 @@ class checkDM {
         return this.result;
       }
       if (this.result._dm.status === 50) {
-        await this.updateResult(`КМ ${dm_id} помечена как брак`);
+        await this.updateResult(`КМ ${dm_id} помечен как брак`);
         return this.result;
       }
       if (this.result._dm.status > 30 && async_state.aggr_60_80) {

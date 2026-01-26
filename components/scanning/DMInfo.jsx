@@ -13,6 +13,7 @@ import { ResultAggregate } from './ResultAggregate';
 import state_aggregation from '../service/state/state_aggregation';
 import auto_test_state from '../service/state/auto_test_state';
 import { observer } from 'mobx-react-lite';
+import PublicCss from '../../style/PublicCss';
 
 const DMInfo = observer(() => {
   const [modalInfo, setModalInfo] = useState(false);
@@ -24,6 +25,7 @@ const DMInfo = observer(() => {
   const [aggregateFlag, setAggregateFlag] = useState(false);
 
   useEffect(() => {
+    // console.log('!!!', PublicCss.styles);
     if (auto_test_state.auto_test) {
       auto_test_state.autoTesting(requestDm);
     }
@@ -91,7 +93,7 @@ const DMInfo = observer(() => {
             barcode.status_dm_color = '';
           }
         } else {
-          barcode.task = 'КМ не привязана к заданию';
+          barcode.task = 'КМ не привязан к заданию';
         }
         if (dm.aggregate !== null) {
           barcode.aggregate = dm.aggregate;
@@ -214,7 +216,7 @@ const DMInfo = observer(() => {
     );
   } else {
     return (
-      <>
+      <View style={styles.ContainerInfo}>
         {modalInfo && dmFlag ? (
           <ResultComponent
             result={result}
@@ -231,7 +233,7 @@ const DMInfo = observer(() => {
           <></>
         )}
         <BroadcastReceiverScaner scanFunc={requestDm} />
-      </>
+      </View>
     );
   }
 });

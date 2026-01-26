@@ -33,7 +33,7 @@ class State {
   server_msg_modal = false; // отображать ошибку сервера
   server_message = ''; // модальное сообщение об ошибке
   server_status = 0;
-  server_ping = false;
+  server_ping = 0;
   loading_border_server_ping = 0;
   printing_in_progress = false;
   loadingPage = true;
@@ -140,7 +140,13 @@ class State {
   };
 
   serverPing = async boolean => {
-    this.server_ping = boolean;
+    if (boolean) {
+      this.server_ping = this.server_ping + 1;
+    } else {
+      if (this.server_ping === 0) return;
+      this.server_ping = this.server_ping - 1;
+    }
+    console.log('!server ping', this.server_ping);
   };
 
   setBtnCamVisible = boolean => {

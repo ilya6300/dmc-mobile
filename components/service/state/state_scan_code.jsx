@@ -13,6 +13,7 @@ class stateScanCode {
 
   scan_dm = '';
   this_lvl = false;
+  fnc1 = false;
   type_tipografiya = {
     type_code: '',
   };
@@ -43,6 +44,23 @@ class stateScanCode {
     }
   };
 
+  // Проверяем fnc1
+  checkFNC1 = value => {
+    const fnc1 = String(value).match(/^./);
+    if (
+      /''/.test(fnc1) ||
+      /'ё'/.test(fnc1) ||
+      String(fnc1).charCodeAt(0) === 29 ||
+      String(fnc1).charCodeAt(0) === 232
+    ) {
+      this.fnc1 = true;
+      return true;
+    } else {
+      this.fnc1 = false;
+      return false;
+    }
+  };
+
   // Основная функция сканирования
   scaningCode = value => {
     console.log(`Отсканирован код - ${value}`);
@@ -50,11 +68,8 @@ class stateScanCode {
     let dm_id_fnc1;
     const tail = String(value.replace(/^/g, '').match(/.*/));
     state.setParameters('dm', value);
-    const fnc1 = String(value).match(/^./);
-    if (
-      String(fnc1).charCodeAt(0) === 29 ||
-      String(fnc1).charCodeAt(0) === 232
-    ) {
+    // Если fnc1 есть, то мы его срезаем
+    if (this.checkFNC1(value)) {
       dm_id_fnc1 = String(value).replace(/^./, '');
     } else {
       dm_id_fnc1 = String(value);
@@ -72,7 +87,12 @@ class stateScanCode {
         tail !== null || tail !== undefined || tail !== 'null' ? tail : ''
       }`.replace(/null$/, ''),
     );
-    return { dm: this.checkSSCC(dm_id), tail: tail, all_dm: value };
+    return {
+      dm: this.checkSSCC(dm_id),
+      tail: tail,
+      all_dm: value,
+      fnc1: this.fnc1,
+    };
   };
 
   // контрольное окно печати
@@ -89,15 +109,15 @@ class stateScanCode {
   };
 
   controlScreenAggregate = aggr_id => {
-    let chekLiderHiddenSimbol = false;
-    if (
-      /^''/.test(aggr_id.dm) ||
-      /^'ё'/.test(aggr_id.dm) ||
-      String(aggr_id.dm).charCodeAt(0) === 29 ||
-      String(aggr_id.dm).charCodeAt(0) === 232
-    ) {
-      chekLiderHiddenSimbol = true;
-    }
+    const chekLiderHiddenSimbol = this.checkFNC1(aggr_id.dm);
+    // if (
+    //   /^''/.test(aggr_id.dm) ||
+    //   /^'ё'/.test(aggr_id.dm) ||
+    //   String(aggr_id.dm).charCodeAt(0) === 29 ||
+    //   String(aggr_id.dm).charCodeAt(0) === 232
+    // ) {
+    //   chekLiderHiddenSimbol = true;
+    // }
 
     const checkGS =
       state_aggregation.aggregationCollection.aggr_dm.includes(``);
@@ -157,9 +177,9 @@ class stateScanCode {
   controlScreenAggregateTipografiya = async (aggr_id, lvl) => {
     // this.setParametrsTypeTipografiya('exists_aggr', false); // ????
 
-    const regDM = new RegExp(
-      `01${state_aggregation.aggregationCollection.gtin}.*.*`,
-    );
+    // const regDM = new RegExp(
+    //   `01${state_aggregation.aggregationCollection.gtin}.*.*`,
+    // );
     const res = await apiRequest.getAggregationID(aggr_id.dm);
     // есть в БД
     console.log('controlScreenAggregateTipografiya lvl', lvl);

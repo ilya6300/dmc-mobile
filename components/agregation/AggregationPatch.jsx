@@ -50,6 +50,7 @@ export const AggregationPatch = observer(
       state_aggregation.resetCountAggr();
       // setCollectionIsFinished(false);
       // setHeaderVisible(true);
+      state_aggregation.setParameters('agregationLoading', false);
       setAgregationPatch(false);
       state.setStatusBar(true);
       // showNavigationBar();

@@ -11,8 +11,13 @@ import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import apiRequest from '../service/api/api.request';
 import state_variable from '../service/state/state_variable';
 import state_aggregation from '../service/state/state_aggregation';
+import state_scan_code from '../service/state/state_scan_code';
 
 export const PrintingAttachments = () => {
+  useLayoutEffect(() => {
+    state_scan_code.setParametrs('this_lvl', false);
+  }, []);
+
   const scanDM = async dm_id => {
     try {
       const asyncTemplate = JSON.parse(async_state.template_reprinting);
@@ -46,23 +51,23 @@ export const PrintingAttachments = () => {
       const res = await apiRequest.printingAttachments(dm_id.dm);
       if (res) {
         const freePrinter = JSON.parse(async_state.printer_reprinting);
-        console.log('printingAttachments', res, {
-          template_str: {
-            template:
-              state_aggregation.aggregationCollection.printing_date.template_str
-                .template,
-            variable:
-              state_aggregation.aggregationCollection.printing_date.template_str
-                .template.variable,
-          },
-          setting_printer: {
-            host: freePrinter.host,
-            port: freePrinter.port,
-            type_printer: 'tspl',
-            number_labels: 1,
-            printer_resolution: 300,
-          },
-        });
+
+        //   template_str: {
+        //     template:
+        //       state_aggregation.aggregationCollection.printing_date.template_str
+        //         .template,
+        //     variable:
+        //       state_aggregation.aggregationCollection.printing_date.template_str
+        //         .template.variable,
+        //   },
+        //   setting_printer: {
+        //     host: freePrinter.host,
+        //     port: freePrinter.port,
+        //     type_printer: 'tspl',
+        //     number_labels: 1,
+        //     printer_resolution: 300,
+        //   },
+        // });
         let indxDM = 0;
         state.visibleMessageServer(
           true,

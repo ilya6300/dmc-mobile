@@ -29,6 +29,10 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
   // }, []);
   //
 
+  useEffect(() => {
+    state_aggregation.setParameters('agregationLoading', false);
+  }, []);
+
   const openAgregation = async dm_id => {
     state_aggregation.setParameters('ignor_tasks', false);
     try {
@@ -100,12 +104,14 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
         }
 
         if (!res.isError) {
+          state_aggregation.setParameters('agregationLoading', true);
           setAgregationNew(true);
         } else {
           return state.visibleMessageServer(true, res.error);
         }
       } else if (state_aggregation.type_aggretion === 'patch') {
         const res = await checkDm.checkAggregation(dm_id.dm, true);
+
         if (res._dm.aggregate === null || res._dm.aggregate === '') {
           return state.visibleMessageServer(
             true,
@@ -113,12 +119,14 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
           );
         }
         if (!res.isError) {
+          state_aggregation.setParameters('agregationLoading', true);
           setAgregationPatch(true);
         } else {
           return state.visibleMessageServer(true, res.error);
         }
       } else if (state_aggregation.type_aggretion === 'speed') {
         const res = await checkDm.checkAggregation(dm_id.dm, true);
+
         if (res._dm.aggregate === null || res._dm.aggregate === '') {
           return state.visibleMessageServer(
             true,
@@ -126,6 +134,7 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
           );
         }
         if (!res.isError) {
+          state_aggregation.setParameters('agregationLoading', true);
           setAgregationSpeed(true);
         } else {
           return state.visibleMessageServer(true, res.error);
@@ -138,7 +147,6 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
           return state.visibleMessageServer(true, 'Код не является агрегатом.');
         }
       }
-      state_aggregation.setParameters('agregationLoading', true);
     } catch (e) {
       console.error('openAgregation error', e);
     }

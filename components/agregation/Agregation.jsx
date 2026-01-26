@@ -170,6 +170,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
     // setHeaderVisible(true);
     setAgregationNew(false);
     state.setStatusBar(true);
+    state_aggregation.setParameters('agregationLoading', false);
     // showNavigationBar();
   };
 
