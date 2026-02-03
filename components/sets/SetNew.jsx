@@ -29,6 +29,10 @@ const SetNew = observer(({ setNewSet }) => {
     });
     state_aggregation.setParameters('reprint', false);
     state.setStatusBar(true);
+    console.log(
+      'Параметр модальное окно принтера: ',
+      state_aggregation.modal_printer_flag ? 'включен' : 'отключен',
+    );
   }, []);
 
   const checkDmSet = async dm_id => {
@@ -172,16 +176,16 @@ const SetNew = observer(({ setNewSet }) => {
 
   return (
     <View style={PublicCss.styles.containerAgregation}>
-      <View style={PublicCss.styles.btnContainer_sb}>
-        <Button title="Завершить" onPress={completeSet} />
-        <Button title="        Выход        " onPress={exitSet} />
-      </View>
-      <ModeAggregatePrinter height={state.hDisplay * 0.6} />
-      <MyText style={{ fontSize: 16 }}>
-        Задание: {state_sets.setCollection.task}
-      </MyText>
       {!state_aggregation.modal_printer_flag ? (
         <>
+          <View style={PublicCss.styles.btnContainer_sb}>
+            <Button title="Завершить" onPress={completeSet} />
+            <Button title="        Выход        " onPress={exitSet} />
+          </View>
+          <ModeAggregatePrinter height={state.hDisplay * 0.35} />
+          <MyText style={{ fontSize: 16 }}>
+            Задание: {state_sets.setCollection.task}
+          </MyText>
           {async_state.scan_camera ? (
             <>
               <QRScan scanFunc={checkDM}>

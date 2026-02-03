@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     // backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
     // flex: 1,
     width: '100%',
-    height: '100%',
+    height: '94%',
     gap: 10,
     justifyContent: 'center',
   },

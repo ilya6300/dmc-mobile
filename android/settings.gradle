@@ -4,3 +4,5 @@ extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autoli
 rootProject.name = 'dmc_mobile'
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')
+include ':react-native-broadcast-receiver'
+project(':react-native-broadcast-receiver').projectDir = new File(rootProject.projectDir, '../components/modules/react-native-broadcast-receiver/android')

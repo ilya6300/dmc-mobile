@@ -12,6 +12,7 @@ import apiRequest from '../service/api/api.request';
 import state_variable from '../service/state/state_variable';
 import state_aggregation from '../service/state/state_aggregation';
 import state_scan_code from '../service/state/state_scan_code';
+import { RadioBtn_v1 } from '../UI/buttons/RadioBtn_v1';
 
 export const PrintingAttachments = () => {
   useLayoutEffect(() => {
@@ -34,6 +35,11 @@ export const PrintingAttachments = () => {
           'Вы не выбрали принтер, печать невозможна.',
         );
       }
+      const selectedLang = printers.find(lang => lang.active);
+      console.log('!selectedLang', selectedLang);
+      if (!selectedLang) {
+        return state.visibleMessageServer(true, 'Вы не выбрали язык принтера');
+      }
       console.log(JSON.parse(async_state.template_reprinting).template);
       state_aggregation.aggregationCollection.printing_date = {
         template_str: {
@@ -46,28 +52,10 @@ export const PrintingAttachments = () => {
       console.log(
         state_aggregation.aggregationCollection.printing_date.template_str,
       );
-      //   state_aggregation.aggregationCollection.printing_date.template_str.template =
-      //     JSON.parse(async_state.template_reprinting).template;
       const res = await apiRequest.printingAttachments(dm_id.dm);
       if (res) {
         const freePrinter = JSON.parse(async_state.printer_reprinting);
 
-        //   template_str: {
-        //     template:
-        //       state_aggregation.aggregationCollection.printing_date.template_str
-        //         .template,
-        //     variable:
-        //       state_aggregation.aggregationCollection.printing_date.template_str
-        //         .template.variable,
-        //   },
-        //   setting_printer: {
-        //     host: freePrinter.host,
-        //     port: freePrinter.port,
-        //     type_printer: 'tspl',
-        //     number_labels: 1,
-        //     printer_resolution: 300,
-        //   },
-        // });
         let indxDM = 0;
         state.visibleMessageServer(
           true,
@@ -131,10 +119,35 @@ export const PrintingAttachments = () => {
     }
   };
 
+  const [printers, setPrinters] = useState(
+    JSON.parse(JSON.stringify(state.langues_printer)),
+  );
+
+  const setOldPrinter = e => {
+    setPrinters(printer =>
+      printer.map(pr => {
+        pr.active = e === pr.name;
+        return pr;
+      }),
+    );
+    console.log(e, printers);
+  };
+
+  const LanguePrinter = () => {
+    return printers.map(lang => (
+      <RadioBtn_v1
+        value={lang.name}
+        active={lang.active}
+        onValueChange={() => setOldPrinter(lang.name)}
+      />
+    ));
+  };
+
   return (
     <View style={PublicCss.styles.containerAgregation}>
       <ListPrinters height={state.hDisplay * 0.7} />
       <ListTemplates height={state.hDisplay * 0.7} />
+      <LanguePrinter />
       <View style={styles.containerRe}>
         {async_state.scan_camera ? (
           <QRScan scanFunc={scanDM}>

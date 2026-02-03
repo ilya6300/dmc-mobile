@@ -1,10 +1,12 @@
 import { makeAutoObservable } from 'mobx';
+import state from './state';
 
 class stateStatus {
   constructor() {
     makeAutoObservable(this);
   }
 
+  // Статичные массивы статусов из других систем
   status_dm = [
     {
       name: 'EMITTED',
@@ -269,8 +271,55 @@ class stateStatus {
     },
   ];
 
-  
+  // Статичные массивы статусов которые отображаются в приложение и динамически изменяемые параметры ошибок
 
+  // Изменение значений у объекта status_printer
+  setParametersStatusPrinter = value => {
+    this.status_printer.error = value;
+  };
+
+  getMessageStatusPrinter = status => {
+    if (status) {
+      const statusID = this.status_printer.data.find(s => s.status === status);
+      if (statusID) {
+        this.status_printer.message = statusID.message;
+        return statusID.message;
+      }
+    } else {
+      return state.visibleMessageServer(true, `${this.status_printer.message}`);
+    }
+  };
+
+  status_printer = {
+    error: false,
+    type_event: '',
+    message: '',
+    data: [
+      {
+        status: 1,
+        message: 'Принтер найден. Готов к работе',
+      },
+      {
+        status: 2,
+        message:
+          'Ошибка! Принтер не найден! Убедитесь, в правильности настроек линии и приложения! Убедитесь, что выбранный принтер существует!',
+      },
+      {
+        status: 3,
+        message:
+          'Принтер найден. Но выбран язык принетра, который не поддерживается приложением!. В текущей версии реализована работа с TSC (tspl), Godex (ezpl) и old printer',
+      },
+      {
+        status: 10,
+        message: 'Шаблон найден. Готов к печати!',
+      },
+      {
+        status: 11,
+        message:
+          'Печать невозможна! Возможные причины: не найден шаблон, не установлен редактор этикеток DMC или порт 8033 недоступен',
+      },
+    ],
+  };
 }
 
 export default new stateStatus();

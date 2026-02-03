@@ -251,11 +251,13 @@ export const Serialization = observer(
           return scanError(`${dm_id.dm} не являестя кодом DataMatrix`);
         }
       }
-      useDM = [...useDM, dm_id.dm];
+
       if (dmScan === null) {
         dmScan = await apiRequest.dmInfo(dm_id.dm);
       }
-      console.log('dmScan', dmScan);
+      if (JSON.stringify(dmScan) !== '{}') {
+        useDM = [...useDM, dm_id.dm];
+      }
       if (dmScan.status >= 30 && dmScan.status !== 50 && !task.use_printed_dm) {
         state.setScanAllowed(true);
         return scanError(`КМ "${dm_id.dm}" - уже сериализован`);

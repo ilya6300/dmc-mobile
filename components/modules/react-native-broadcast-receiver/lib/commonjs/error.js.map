@@ -1,0 +1,1 @@
+{"version":3,"names":["LINKING_ERROR","Platform","select","ios","default"],"sourceRoot":"../../src","sources":["error.ts"],"mappings":";;;;;;AAAA;AAEA,MAAMA,aAAa,GAChB,0FAAyF,GAC1FC,qBAAQ,CAACC,MAAM,CAAC;EAAEC,GAAG,EAAE,gCAAgC;EAAEC,OAAO,EAAE;AAAG,CAAC,CAAC,GACvE,sDAAsD,GACtD,+BAA+B;AAAC"}

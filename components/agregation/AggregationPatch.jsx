@@ -1,4 +1,4 @@
-import { View, Text, Button, StyleSheet } from 'react-native';
+import { View, Text, Button, StyleSheet, Modal, Pressable } from 'react-native';
 import React, { useLayoutEffect, useState } from 'react';
 import { error, mastBlue, tasksGreen } from '../../style/var_style';
 import { MyText } from '../UI/MyText';
@@ -12,7 +12,7 @@ import apiRequest from '../service/api/api.request';
 import QRScan from '../scanning/QRScan';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 import { ProgressBarSeccess } from '../UI/ProgressBarSeccess';
-import { observer } from 'mobx-react-lite';
+import { observer, toJS } from 'mobx-react-lite';
 import { ListChecAgrDm } from './ListChecAgrDm';
 import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import audio_state from '../service/state/audio_state';
@@ -23,6 +23,7 @@ import checkDm from './check.dm';
 import PublicCss from '../../style/PublicCss';
 import Modal6080on from '../UI/Modal6080on';
 import state_scan_code from '../service/state/state_scan_code';
+import dataUtils from '../service/utils/data.utils';
 
 export const AggregationPatch = observer(
   ({ agrCode, setAgregationPatch, setAgrCode }) => {
@@ -31,16 +32,23 @@ export const AggregationPatch = observer(
     const [clsMsg, setClsMsg] = useState('');
     const [message, setMessage] = useState('');
     const [valueDM, setValueDM] = useState('');
-    const [duble, setDuble] = useState('');
-    const [dubleAgregate, setDubleAgregate] = useState(agrCode);
+    const [baseGroup, setBaseGroup] = useState([]);
+    // const [duble, setDuble] = useState('');
+    // // const [dubleAgregate, setDubleAgregate] = useState(agrCode);
     // const [verificationDefect, setVerificationDefect] = useState(false);
 
+    const [modalSwiftFlag, setModalSwiftFlag] = useState(false);
+
     const swiftModeAggr = () => {
+      console.log(baseGroup);
+      dataUtils.cloneStucture(baseGroup, state_aggregation.saveCollectionGroup);
+      state_aggregation.checkResetCollectionGroup();
       if (async_state.mode_scan_unit) {
         async_state.getStoreData('mode_scan_unit', false);
       } else {
         async_state.getStoreData('mode_scan_unit', true);
       }
+      setModalSwiftFlag(false);
     };
 
     const [confirm, setConfirm] = useState(false);
@@ -57,9 +65,11 @@ export const AggregationPatch = observer(
     };
 
     useLayoutEffect(() => {
-      // hideNavigationBar();
-      // setHeaderVisible(false);
       state.setStatusBar(false);
+      dataUtils.cloneStucture(
+        state_aggregation.aggregationCollection.group,
+        setBaseGroup,
+      );
     }, []);
 
     const finished = () => {
@@ -251,11 +261,11 @@ export const AggregationPatch = observer(
     const checkDM = async dm_id => {
       // const startTime = new Date();
       try {
-        if (dm_id.dm === dubleAgregate) {
-          return;
-        }
+        // if (dm_id.dm === dubleAgregate) {
+        //   return;
+        // }
         if (state_aggregation.aggregationCollection.aggr_gtin === dm_id.dm) {
-          return;
+          return setMessage('Отсканирован код текущего агрегата');
         }
         setValueDM(dm_id);
         if (
@@ -272,7 +282,7 @@ export const AggregationPatch = observer(
           );
           // КМ есть в списке агрегата
           if (!dmID.check) {
-            setDuble(dm_id.dm);
+            // setDuble(dm_id.dm);
             state_aggregation.editDMGroup(dmID);
             if (!async_state.mode_scan_unit) {
               scanSeccess(`КМ ${dm_id.dm} проверен`);
@@ -292,10 +302,13 @@ export const AggregationPatch = observer(
           // } else
 
           if (
-            state_aggregation.aggregationCollection.group.length -
+            (state_aggregation.aggregationCollection.group.length -
               calcMinusUnit() >=
-            state_aggregation.aggregationCollection.size
-            // && async_state.mode_scan_unit
+              state_aggregation.aggregationCollection.size &&
+              async_state.mode_scan_unit) ||
+            (state_aggregation.aggregationCollection.group.length ===
+              state_aggregation.aggregationCollection.size &&
+              !async_state.mode_scan_unit)
           ) {
             console.log(
               state_aggregation.aggregationCollection.group.length,
@@ -307,6 +320,11 @@ export const AggregationPatch = observer(
           } else {
             await checkNewDM(dm_id);
           }
+          console.log(
+            '!!!',
+            state_aggregation.aggregationCollection.group,
+            async_state.mode_scan_unit,
+          );
         }
       } catch (e) {
         console.error(e);
@@ -492,7 +510,9 @@ export const AggregationPatch = observer(
             <Button color={tasksGreen} title="Действия" onPress={finished} />
             <Button title="   Выйти   " onPress={closedFinishedModal} />
           </View>
-          <ModeAgregationComponent swiftModeAggr={swiftModeAggr} />
+          <ModeAgregationComponent
+            swiftModeAggr={() => setModalSwiftFlag(true)}
+          />
           <Text style={{ color: !async_state.black_theme ? 'black' : 'white' }}>
             Агрегация {state_aggregation.aggregationCollection.aggr_gtin}.
             Задание
@@ -519,6 +539,33 @@ export const AggregationPatch = observer(
               <AgregateInfo />
             </View>
           )}
+          <Modal
+            transparent={true}
+            animationType="slide"
+            visible={modalSwiftFlag}
+          >
+            <Pressable
+              style={PublicCss.styles.modalThemeContainer}
+              onPress={() => setModalSwiftFlag(false)}
+            >
+              <Pressable style={PublicCss.styles.modalVisibleThemeContainer}>
+                <Text style={[PublicCss.styles.whiteText, { fontSize: 16 }]}>
+                  Подтвердите действие!
+                </Text>
+                <Text style={[PublicCss.styles.whiteText, { fontSize: 16 }]}>
+                  При смене режима работы, все отсканированные коды сбросятся.
+                  Хотите продолжить и сбросить изменение текущего агрегата?
+                </Text>
+                <View style={PublicCss.styles.btnContainer_sb}>
+                  <Button title="Подтвердить" onPress={swiftModeAggr} />
+                  <Button
+                    title="       Отмена       "
+                    onPress={() => setModalSwiftFlag(false)}
+                  />
+                </View>
+              </Pressable>
+            </Pressable>
+          </Modal>
         </View>
       );
     }

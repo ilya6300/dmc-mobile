@@ -272,12 +272,8 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   name="Разрешить типографские коды агрегата"
                 />
                 <SwiftSettingComponent
-                  async_name="template_free"
-                  name="Использовать свободный шаблон при агрегирование"
-                />
-                <SwiftSettingComponent
-                  async_name="printer_free"
-                  name="Использовать свободный принтер при агрегирование"
+                  async_name="package_weight_controll"
+                  name="Отображать поле ввода веса поддона"
                 />
                 <SubMenuSetting body="Настройки наборов" />
                 <SwiftSettingComponent
@@ -286,6 +282,14 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                 />
                 <SubMenuSetting body="Настройки приложения" />
                 <OldPrinter />
+                <SwiftSettingComponent
+                  async_name="template_free"
+                  name="Использовать свободный шаблон при агрегирование"
+                />
+                <SwiftSettingComponent
+                  async_name="printer_free"
+                  name="Использовать свободный принтер при агрегирование"
+                />
                 <View style={styles.btnConnect}>
                   <Button
                     title="Изменить стартовую страницу"

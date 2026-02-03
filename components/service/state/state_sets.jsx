@@ -1,4 +1,4 @@
-import {makeAutoObservable, toJS} from 'mobx';
+import { makeAutoObservable, toJS } from 'mobx';
 import state_debug from './state_debug';
 import apiRequest from '../api/api.request';
 import audio_state from './audio_state';
@@ -30,27 +30,29 @@ class stateSets {
   };
 
   assemblyStructure = async obj => {
-    const startTime = new Date();
+    // const startTime = new Date();
     try {
       this.resetCollection();
       const res = await apiRequest.getSetCount(obj.product.gtin);
-      const set = res.map(s => ({
-        gtin: s.gtin,
-        amount: s.amount,
-        name: s.name,
-        data: [],
-        collected: false,
-      }));
-      this.setCollection = {
-        ...this.setCollection,
-        gtin: obj.product.gtin,
-        name: obj.product.name,
-        task: obj.taskid,
-        size: obj.amount,
-        set: set,
-      };
-      state_aggregation.setcompleteSizeAggregat(obj.aggregates['0'].verified);
-      state_aggregation.setTaskID(obj.taskid, 0);
+      if (res) {
+        const set = res.map(s => ({
+          gtin: s.gtin,
+          amount: s.amount,
+          name: s.name,
+          data: [],
+          collected: false,
+        }));
+        this.setCollection = {
+          ...this.setCollection,
+          gtin: obj.product.gtin,
+          name: obj.product.name,
+          task: obj.taskid,
+          size: obj.amount,
+          set: set,
+        };
+        state_aggregation.setcompleteSizeAggregat(obj.aggregates['0'].verified);
+        state_aggregation.setTaskID(obj.taskid, 0);
+      }
     } catch (e) {
       console.error(e);
       state_debug.addRowDebugAction(
@@ -69,9 +71,9 @@ class stateSets {
     try {
       const gtinID = this.setCollection.set.find(obj => obj.gtin === data.gtin);
       if (gtinID) {
-        gtinID.data = [...gtinID.data, {dm: data._dm}];
+        gtinID.data = [...gtinID.data, { dm: data._dm }];
         audio_state.soundSeccess();
-        state_aggregation.addDMGroup({dm: data._dm});
+        state_aggregation.addDMGroup({ dm: data._dm });
         if (gtinID.data.length === gtinID.amount) {
           gtinID.collected = true;
           const checkCollected = this.checkSetCollected();
@@ -94,7 +96,7 @@ class stateSets {
       if (gtin.test(dmID.dm)) {
         const gtinID = this.setCollection.set.find(obj => obj.gtin === s.gtin);
         if (gtinID) {
-          gtinID.data = [...gtinID.data, {dm: dmID.dm}];
+          gtinID.data = [...gtinID.data, { dm: dmID.dm }];
         }
       }
     });
@@ -155,7 +157,7 @@ class stateSets {
     const res = await apiRequest.getAggregateList(dm_id);
     if (res) {
       res.map(_dm => {
-        state_aggregation.addDMGroup({dm: _dm.dm, check: false});
+        state_aggregation.addDMGroup({ dm: _dm.dm, check: false });
       });
     }
   };

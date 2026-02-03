@@ -1,3 +1,5 @@
+import state_scan_code from './state_scan_code';
+
 class structureDM {
   dm_group = [
     {
@@ -13,7 +15,7 @@ class structureDM {
         can_dropout: false, // Доступно списание КМ
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [], // Код шаблона КИГУ
-        validators: [{'01': 14, 21: 13, 91: 4, 92: 44, len: 85}],
+        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 85 }],
       },
     },
     {
@@ -29,7 +31,7 @@ class structureDM {
         can_dropout: false, // Доступно списание КМ
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [1], // Код шаблона КИГУ
-        validators: [{'01': 14, 21: 13, 91: 4, 92: 44, len: 85}],
+        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 85 }],
       },
     },
     {
@@ -45,7 +47,7 @@ class structureDM {
         can_dropout: true, // Доступно списание КМ
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [3], // Код шаблона КИГУ
-        validators: [{gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 29}],
+        validators: [{ gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 29 }],
       },
     },
     {
@@ -61,7 +63,7 @@ class structureDM {
         can_dropout: false, // Доступно списание КМ
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [9], // Код шаблона КИГУ
-        validators: [{'01': 14, 21: 13, 91: 4, 92: 44, len: 85}],
+        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 85 }],
       },
     },
     {
@@ -77,7 +79,7 @@ class structureDM {
         can_dropout: false, // Доступно списание КМ
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [7], // Код шаблона КИГУ
-        validators: [{'01': 14, 21: 13, 91: 4, 92: 44, len: 85}],
+        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 85 }],
       },
     },
     {
@@ -93,7 +95,7 @@ class structureDM {
         can_dropout: false, // Доступно списание КМ
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [5], // Код шаблона КИГУ
-        validators: [{'01': 14, 21: 6, 93: 4, len: 31}],
+        validators: [{ '01': 14, 21: 6, 93: 4, len: 31 }],
       },
     },
     {
@@ -110,8 +112,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [20], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 6, 93: 4, len: 31},
-          {'01': 14, 21: 6, 93: 4, 3103: 6, len: 42},
+          { '01': 14, 21: 6, 93: 4, len: 31 },
+          { '01': 14, 21: 6, 93: 4, 3103: 6, len: 42 },
         ],
       },
     },
@@ -128,7 +130,7 @@ class structureDM {
         can_dropout: false, // Доступно списание КМ
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [11], // Код шаблона КИГУ
-        validators: [{'01': 14, 21: 6, 93: 4, len: 31}],
+        validators: [{ '01': 14, 21: 6, 93: 4, len: 31 }],
       },
     },
     {
@@ -144,7 +146,7 @@ class structureDM {
         can_dropout: false, // Доступно списание КМ
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [12], // Код шаблона КИГУ
-        validators: [{'01': 14, 21: 13, 91: 4, 92: 44, len: 85}],
+        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 85 }],
       },
     },
     {
@@ -160,7 +162,7 @@ class structureDM {
         can_dropout: true, // Доступно списание КМ
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [14], // Код шаблона КИГУ
-        validators: [{gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 29}],
+        validators: [{ gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 29 }],
       },
     },
     {
@@ -176,7 +178,7 @@ class structureDM {
         can_dropout: true, // Доступно списание КМ
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [16], // Код шаблона КИГУ
-        validators: [{'01': 14, 21: 13, 93: 4, len: 38}],
+        validators: [{ '01': 14, 21: 13, 93: 4, len: 38 }],
       },
     },
     {
@@ -193,8 +195,8 @@ class structureDM {
         volume_required: true, // Требуется объём в отчёте о нанесении
         group_templates: [18], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 7, 93: 4, len: 32},
-          {'01': 14, 21: 7, 93: 4, 3353: 6, len: 43},
+          { '01': 14, 21: 7, 93: 4, len: 32 },
+          { '01': 14, 21: 7, 93: 4, 3353: 6, len: 43 },
         ],
       },
     },
@@ -211,7 +213,7 @@ class structureDM {
         can_dropout: true, // Доступно списание КМ
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [21], // Код шаблона КИГУ
-        validators: [{gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 29}],
+        validators: [{ gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 29 }],
       },
     },
     {
@@ -228,8 +230,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [30, 23], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 13, 91: 4, 92: 44, len: 85},
-          {'01': 14, 21: 13, 93: 4, len: 38},
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
+          { '01': 14, 21: 13, 93: 4, len: 38 },
         ],
       },
     },
@@ -247,8 +249,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [31, 25], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 13, 91: 4, 92: 44, len: 85},
-          {'01': 14, 21: 13, 93: 4, len: 38},
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
+          { '01': 14, 21: 13, 93: 4, len: 38 },
         ],
       },
     },
@@ -266,8 +268,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [27, 38], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 6, 91: 4, 92: 44, len: 78},
-          {'01': 14, 21: 6, 93: 4, len: 31},
+          { '01': 14, 21: 6, 91: 4, 92: 44, len: 78 },
+          { '01': 14, 21: 6, 93: 4, len: 31 },
         ],
       },
     },
@@ -284,7 +286,7 @@ class structureDM {
         can_dropout: false, // Доступно списание КМ
         volume_required: true, // Требуется объём в отчёте о нанесении
         group_templates: [28], // Код шаблона КИГУ
-        validators: [{'01': 14, 21: 7, 93: 4, len: 32}],
+        validators: [{ '01': 14, 21: 7, 93: 4, len: 32 }],
       },
     },
     {
@@ -300,7 +302,7 @@ class structureDM {
         can_dropout: false, // Доступно списание КМ
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [29], // Код шаблона КИГУ
-        validators: [{'01': 14, 21: 13, 93: 4, len: 38}],
+        validators: [{ '01': 14, 21: 13, 93: 4, len: 38 }],
       },
     },
     {
@@ -317,8 +319,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [51, 40], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 13, 93: 4, len: 38},
-          {'01': 14, 21: 13, 91: 4, 92: 44, len: 85},
+          { '01': 14, 21: 13, 93: 4, len: 38 },
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
         ],
       },
     },
@@ -336,8 +338,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [46, 47], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 6, 91: 4, 92: 44, len: 78},
-          {'01': 14, 21: 6, 93: 4, len: 31},
+          { '01': 14, 21: 6, 91: 4, 92: 44, len: 78 },
+          { '01': 14, 21: 6, 93: 4, len: 31 },
         ],
       },
     },
@@ -355,8 +357,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [48, 49], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 6, 91: 4, 92: 44, len: 78},
-          {'01': 14, 21: 6, 93: 4, len: 31},
+          { '01': 14, 21: 6, 91: 4, 92: 44, len: 78 },
+          { '01': 14, 21: 6, 93: 4, len: 31 },
         ],
       },
     },
@@ -374,8 +376,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [26, 41], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 6, 91: 4, 92: 44, len: 78},
-          {'01': 14, 21: 6, 93: 4, len: 31},
+          { '01': 14, 21: 6, 91: 4, 92: 44, len: 78 },
+          { '01': 14, 21: 6, 93: 4, len: 31 },
         ],
       },
     },
@@ -392,7 +394,7 @@ class structureDM {
         can_dropout: false, // Доступно списание КМ
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [50], // Код шаблона КИГУ
-        validators: [{'01': 14, 21: 13, 91: 4, 92: 44, len: 85}],
+        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 85 }],
       },
     },
     {
@@ -409,8 +411,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [34, 59], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 13, 91: 4, 92: 44, len: 85},
-          {'01': 14, 21: 6, 93: 4, len: 31},
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
+          { '01': 14, 21: 6, 93: 4, len: 31 },
         ],
       },
     },
@@ -428,8 +430,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [42, 43], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 13, 91: 4, 92: 44, len: 85},
-          {'01': 14, 21: 13, 93: 4, len: 38},
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
+          { '01': 14, 21: 13, 93: 4, len: 38 },
         ],
       },
     },
@@ -447,8 +449,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [54, 53], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 13, 91: 4, 92: 44, len: 85},
-          {'01': 14, 21: 13, 93: 4, len: 38},
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
+          { '01': 14, 21: 13, 93: 4, len: 38 },
         ],
       },
     },
@@ -466,8 +468,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [61, 60], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 13, 91: 4, 92: 44, len: 85},
-          {'01': 14, 21: 13, 93: 4, len: 38},
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
+          { '01': 14, 21: 13, 93: 4, len: 38 },
         ],
       },
     },
@@ -549,8 +551,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [36, 37], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 13, 91: 4, 92: 44, len: 85},
-          {'01': 14, 21: 13, 93: 4, len: 38},
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
+          { '01': 14, 21: 13, 93: 4, len: 38 },
         ],
       },
     },
@@ -568,8 +570,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [44, 45], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 13, 91: 4, 92: 44, len: 85},
-          {'01': 14, 21: 13, 93: 4, len: 38},
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
+          { '01': 14, 21: 13, 93: 4, len: 38 },
         ],
       },
     },
@@ -587,8 +589,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [68, 69], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 13, 91: 4, 92: 44, len: 85},
-          {'01': 14, 21: 6, 93: 4, len: 31},
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
+          { '01': 14, 21: 6, 93: 4, len: 31 },
         ],
       },
     },
@@ -606,8 +608,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [62, 63], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 13, 91: 4, 92: 44, len: 85},
-          {'01': 14, 21: 13, 93: 4, len: 38},
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
+          { '01': 14, 21: 13, 93: 4, len: 38 },
         ],
       },
     },
@@ -625,8 +627,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [57, 58], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 6, 91: 4, 92: 44, len: 78},
-          {'01': 14, 21: 6, 93: 4, len: 31},
+          { '01': 14, 21: 6, 91: 4, 92: 44, len: 78 },
+          { '01': 14, 21: 6, 93: 4, len: 31 },
         ],
       },
     },
@@ -644,8 +646,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [66, 67], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 13, 91: 4, 92: 44, len: 85},
-          {'01': 14, 21: 6, 93: 4, len: 31},
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
+          { '01': 14, 21: 6, 93: 4, len: 31 },
         ],
       },
     },
@@ -663,8 +665,8 @@ class structureDM {
         volume_required: false, // Требуется объём в отчёте о нанесении
         group_templates: [56, 55], // Код шаблона КИГУ
         validators: [
-          {'01': 14, 21: 13, 91: 4, 92: 44, len: 85},
-          {'01': 14, 21: 6, 93: 4, len: 31},
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
+          { '01': 14, 21: 6, 93: 4, len: 31 },
         ],
       },
     },
@@ -679,8 +681,12 @@ class structureDM {
       tail: '',
     };
     if (dm === null) return;
-    if (result?.dm.charCodeAt(0) === 232 || result?.dm.charCodeAt(0) === 29) {
-      result = {...result, fnc1: 'FNC1', dm: dm.slice(1)};
+    if (
+      result?.dm.charCodeAt(0) === 232 ||
+      result?.dm.charCodeAt(0) === 29 ||
+      state_scan_code.fnc1
+    ) {
+      result = { ...result, fnc1: 'FNC1', dm: dm.slice(1) };
     }
     this.dm_group.forEach(d => {
       if (result.valid) return;
@@ -717,7 +723,7 @@ class structureDM {
               const tail =
                 String(result.dm).replace(regGTINtabak, '') ||
                 String(result.dm).replace(regGTIN, '').replace(//gm, ' GS ');
-              result = {...result, valid: true, gtin: gtin, tail: tail};
+              result = { ...result, valid: true, gtin: gtin, tail: tail };
             }
           });
         }

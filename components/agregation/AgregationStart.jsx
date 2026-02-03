@@ -77,7 +77,7 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
       ) {
         return state.visibleMessageServer(
           true,
-          'Задание завершено, сбор агрегата запрещён',
+          'Задание завершено, работа с агрегатом запрещёна',
         );
       }
 

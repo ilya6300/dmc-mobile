@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import state from '../components/service/state/state';
 import async_state from '../components/service/state/async_state';
-import { tasksGreen, whiteBack } from './var_style';
+import { mastBlue, tasksGreen, whiteBack } from './var_style';
 import { makeAutoObservable, computed } from 'mobx';
 
 class PublicCss {
@@ -33,6 +33,11 @@ class PublicCss {
         width: '100%',
         flexDirection: 'row',
         justifyContent: 'space-between',
+        alignItems: 'center',
+      },
+      flxRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
       },
       heightContainerSb: {
         // flex: 1,
@@ -158,6 +163,28 @@ class PublicCss {
       },
       p3: {
         padding: 3,
+      },
+      modalThemeContainer: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+      },
+      modalVisibleThemeContainer: {
+        height: 250,
+        width: '99%',
+        backgroundColor: '#000000d6',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 30,
+        padding: 15,
+        borderTopLeftRadius: 18,
+        borderTopRightRadius: 18,
+      },
+      whiteText: {
+        color: 'white',
+      },
+      blueText: {
+        color: mastBlue,
       },
     });
   }

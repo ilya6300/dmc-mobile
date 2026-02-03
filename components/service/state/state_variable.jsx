@@ -1,5 +1,6 @@
 import { error, tasksGreen } from '../../../style/var_style';
 import apiRequest from '../api/api.request';
+import async_state from './async_state';
 import state from './state';
 import state_aggregation from './state_aggregation';
 import state_debug from './state_debug';
@@ -89,6 +90,8 @@ class stateVariable {
         const createStringDate = `${y}.${m}.${day}`;
         return createStringDate;
       };
+
+   
       // Расчитываем срок годности
       const lifeTime = (mandate, value, unit) => {
         if (
@@ -238,6 +241,29 @@ class stateVariable {
       // Получить уровень агрегации
       const getDimensions = () => {
         return state_aggregation.structure_list_aggregation[lvl];
+      };
+
+      // Расчитать весс брутто с учётом веса паллета
+      const getBruttoWeightGramm = () => {
+        if (state_aggregation.aggregationCollection.level !== 0) {
+          const weight_count =
+            state_aggregation.aggregationCollection.group.reduce(
+              (acc, item) => acc + item.weight,
+              0,
+            );
+          const childrenLevel =
+            state_aggregation.aggregationCollection.level - 1;
+          const weight_all =
+            state_aggregation.aggregationCollection.dimensions[childrenLevel]
+              .width_mm *
+              state_aggregation.aggregationCollection.group.length +
+            async_state.package_weight * 1000 +
+            weight_count;
+          console.log('!weight_all | 0', weight_all);
+          return weight_all;
+        } else {
+          return 0;
+        }
       };
 
       // Расчитать количество штучного количетсва в агрегате
@@ -528,12 +554,9 @@ class stateVariable {
 
       // mandate_11
       if (this.checkLifeVariable('mandate_11')) {
-        this.checkVariable(
-          'mandate_11',
-          convertorGGMMDD(
-            state_aggregation.aggregationCollection.mandate.replace(/\./g, ''),
-          ),
-        );
+        this.checkVariable('mandate_11',  convertorGGMMDD(
+          String(state_aggregation.aggregationCollection.mandate),
+        ).replace(/\./gm, ''));
       }
 
       // weight_3103
@@ -669,31 +692,6 @@ class stateVariable {
             );
           }
         }
-        console.log(
-          'barcode 0',
-          barcode,
-          state_aggregation.reprint,
-          state_aggregation.tail,
-          typeof state_aggregation.tail.replace(//gm, ''),
-          state_aggregation.tail.replace(//gm, ''),
-          state_aggregation.tail !== null ? state_aggregation.tail : '',
-          state_aggregation.tail.replace(//gm, '') !== 'null'
-            ? state_aggregation.tail
-            : '',
-        );
-        console.log(
-          'barcode 01',
-          typeof state_aggregation.tail.replace(//gm, ''),
-          state_aggregation.tail.replace(//gm, ''),
-          state_aggregation.tail.replace(//gm, '') === 'null',
-          state_aggregation.tail === 'null',
-        );
-        // if (!state_aggregation.kigu) {
-        // this.checkVariable(
-        //   'barcode',
-        //   barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
-        // );
-        // } else {
         const checkSSCCBarcode = barcode => {
           console.log(
             'checkSSCCBarcode',
@@ -709,9 +707,6 @@ class stateVariable {
             this.checkVariable('barcode', barcode);
           }
         } else if (state_aggregation.reprint && !state_scan_code.this_lvl) {
-          console.log(
-            'barcode >>> state_aggregation.reprint && !state_scan_code.this_lvl !!!',
-          );
           this.checkVariable(
             'barcode',
             `${checkSSCCBarcode(barcode)}${
@@ -723,18 +718,6 @@ class stateVariable {
             }`,
           );
         } else if (state_aggregation.reprint && state_scan_code.this_lvl) {
-          console.log(
-            'barcode >>> state_aggregation.reprint && state_scan_code.this_lvl',
-            state_scan_code.scan_dm,
-            /^\d{18}$/.test(barcode),
-            barcode,
-          );
-
-          //  const checkSSCCBarcode = barcode => {
-          // console.log(
-          //   'checkSSCCBarcode',
-          //   barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
-
           this.checkVariable(
             'barcode',
             /^\d{18}$/.test(barcode)
@@ -742,7 +725,13 @@ class stateVariable {
               : state_scan_code.scan_dm.replace(/null$/, ''),
           );
         }
-        // }
+      }
+      // brutto_weight_g
+      if (this.checkLifeVariable('brutto_weight_g')) {
+        this.checkVariable('brutto_weight_g', getBruttoWeightGramm());
+      }
+      if (this.checkLifeVariable('brutto_weight_kg')) {
+        this.checkVariable('brutto_weight_kg', getBruttoWeightGramm() / 1000);
       }
     } catch (e) {
       console.error('writeVariable', e);

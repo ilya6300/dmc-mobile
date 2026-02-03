@@ -11,6 +11,7 @@ import state_task from './state_task';
 import state_funcional from './state_funcional';
 import auto_test_state from './auto_test_state';
 import state_scan_code from './state_scan_code';
+import state_status from './state_status';
 
 class stateAggregation {
   constructor() {
@@ -235,6 +236,14 @@ class stateAggregation {
     this.aggregationCollection.group = group;
   };
 
+  checkResetCollectionGroup = () => {
+    this.aggregation_counter = 0;
+    this.aggregationCollection.group.map(dm => {
+      dm.check = false;
+      return dm;
+    });
+  };
+
   addDMGroupParent = (dm, lvl, weight) => {
     console.log('addDMGroupParent 2', dm, lvl, weight);
     if (lvl === 1 && async_state.control_print_aggregation) return;
@@ -315,7 +324,6 @@ class stateAggregation {
         this.aggregationCollection.status = this.tasks.status;
         // Обновляем aggregationCollection
         const { product, line, dimensions } = resTask;
-
         this.aggregationCollection = {
           ...this.aggregationCollection,
           gtin: product.gtin,
@@ -335,7 +343,8 @@ class stateAggregation {
           product: product.short_name,
           additional_text: product.additional_text,
           ean13barcode: product.barcode || product.gtin.replace(/^0/, ''),
-          dimensions,
+          dimensions: dimensions,
+          type_product: product.type,
           beer_volume_ml: product.beer_volume_ml,
           complete_size_aggregat:
             resTask.aggregates[this.aggregationCollection.level]?.verified || 0,
@@ -366,13 +375,7 @@ class stateAggregation {
         this.aggregationCollection.pack_name = currentDimension.name;
         this.aggregationCollection.size = currentDimension.size;
 
-        this.aggregationCollection.dimensions = await this.getDimensions(
-          resSize[0],
-        );
-        console.log(
-          'this.aggregationCollection.dimensions',
-          this.aggregationCollection.dimensions,
-        );
+        await this.getDimensions(resSize[0]);
         return this.aggregationCollection.group;
       }
     } catch (e) {
@@ -406,7 +409,8 @@ class stateAggregation {
   };
 
   createListAgrehate = async (agrid, info) => {
-    // const startTime = new Date(); // Записываем время начала выполнения функции
+    // Сбрасываем значения
+
     this.weight = 0;
     this.request_is_resolved = true;
     this.resetCountAggr();
@@ -466,7 +470,6 @@ class stateAggregation {
         }
       }
       this.aggregationCollection.task = resLevel.taskid;
-      console.log('createListAgrehate 1', resLevel, resAggregateList);
       if (
         this.type_aggretion !== 'new' &&
         this.type_aggretion !== 'serialization'
@@ -480,7 +483,6 @@ class stateAggregation {
           this.aggregationCollection.gtin = resAggregateList[0].gtin;
         } else {
           const aggr_res = await apiRequest.getAllAggregates(agrid);
-          console.log('createListAgrehate 2 aggr_res', aggr_res);
           if (aggr_res) {
             this.aggregationCollection.group = aggr_res.map(a => ({
               dm: a.unit_id,
@@ -503,13 +505,21 @@ class stateAggregation {
       }
       return this.getInfoThisAggregate(this.aggregationCollection.task);
     } catch (e) {
-      console.error('eeeee resLevel', e);
+      console.error('Ошибка создания списка агрегата', e);
     }
   };
 
+  getErrorPrinter = status => {
+    state_status.setParametersStatusPrinter(true);
+    state_status.getMessageStatusPrinter(status);
+  };
+
   getTypePrinter = printer => {
-    let lang_printer;
     let print = printer.printers[0];
+    if (print.name === null) {
+      return this.getErrorPrinter(2);
+    }
+    let lang_printer;
     if (
       print.type !== 0 &&
       print.type !== 4 &&
@@ -517,10 +527,7 @@ class stateAggregation {
       print.type !== 8 &&
       print.type !== 9
     ) {
-      return state.visibleMessageServer(
-        true,
-        'Работа с данным принтером не поддерживается. В текущей версии реализована работа с TSC (tspl) и Godex (ezpl)',
-      );
+      return this.getErrorPrinter(3);
     } else if (print.type === 4 || print.type === 8) {
       lang_printer = 'tspl';
     } else if (print.type === 0 || print.type === 9) {
@@ -601,10 +608,22 @@ class stateAggregation {
     const gtin0Line = this.tasks.dimensions['0'].gtin;
     const regGtin = /^0\d{13}/;
     const kigu = regGtin.test(gtin0Line);
-    if (lineID.generator_type === 0 && kigu && lvl === 0) {
+    if (
+      (kigu && lvl === 0) ||
+      this.aggregationCollection.type_product === 'BUNDLE'
+    ) {
       this.kigu = true;
+      console.log(
+        'Генератор кода агрегата выбран КИГУ',
+        `GTIN: ${gtin0Line}`,
+        `Тип продукции: ${this.aggregationCollection.type_product}`,
+      );
       return 99;
     } else {
+      console.log(
+        `Генератор кода агрегата выбран ${lineID.generator_type}`,
+        `Тип продукции: ${this.aggregationCollection.type_product}`,
+      );
       this.kigu = false;
       return lineID.generator_type;
     }
@@ -625,6 +644,7 @@ class stateAggregation {
 
   getLine = async (lvl, reprint) => {
     try {
+      state_status.setParametersStatusPrinter(false);
       const l = await this.getLineID(lvl);
       if (l.lineID === undefined) {
         // рефактор левел
@@ -660,19 +680,10 @@ class stateAggregation {
           printer,
         );
         if (printer === undefined) {
-          state_debug.addRowDebugAction(
-            `Печать агрегата по заданию ${this.aggregationCollection.task}`,
-            'принетр не найден',
-            error,
-          );
-          state.visibleMessageServer(
-            true,
-            'Ошибка! Принтер не найден. Выберите свободный принтер или добавьте принтер агрегата в линию и создайте новое задание!',
-          );
+          this.getErrorPrinter(2);
         }
 
         // Шаблон
-        // let template;
         lang_printer = this.getTypePrinter(printer);
         const printTemplate = await this.getTemplate(
           lang_printer,
@@ -682,13 +693,7 @@ class stateAggregation {
         );
 
         if (!printTemplate) {
-          state.visibleMessageServer(
-            false,
-            'Печать невозможна! Возможные причины: не найден шаблон, не установлен редактор этикеток DMC или порт 8033 недоступен',
-          );
-          return console.error(
-            'Печать невозможна! Возможные причины: не найден шаблон, не установлен редактор этикеток DMC или порт 8033 недоступен',
-          );
+          this.getErrorPrinter(11);
         }
 
         // Шаблон конец
@@ -718,12 +723,6 @@ class stateAggregation {
       state_debug.addRowDebugAction(`Ошибка! getLine`, `${e}`, error);
       console.error('getLine e', e);
     }
-    // finally {
-    //   await state_variable.writeVariable(
-    //     this.aggregationCollection.level,
-    //     this.aggregationCollection.aggr_dm,
-    //   );
-    // }
   };
 
   // не используется?????
@@ -744,11 +743,14 @@ class stateAggregation {
     if (async_state.aggr_tipografiya) {
       return this.setModalPrinterFlag(true);
     }
+
     try {
       state.setPrintingInProgress(true);
       // рефактор lvl
       const line = await this.getLine(lvl);
-
+      if (state_status.status_printer.error) {
+        return state_status.getMessageStatusPrinter();
+      }
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,

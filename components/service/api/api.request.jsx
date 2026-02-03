@@ -1176,7 +1176,10 @@ class apiRequest {
             300,
           );
           await this.upDateAggregationID(aggregat, { status: 30 });
-          if (parent === 1) {
+          if (
+            parent === 1 &&
+            state_aggregation.type_aggretion === 'serialization'
+          ) {
             state_aggregation.clearGroupAggregationParent();
           } else {
             state_aggregation.clearGroupAggregation();
@@ -1192,15 +1195,16 @@ class apiRequest {
           return true;
         }
       } else {
-        // if (parent === 1) {
-        //   state_aggregation.clearGroupAggregationParent();
-        // } else {
-        //   state_aggregation.clearGroupAggregation();
-        // }
-        state.visibleMessageServer(
-          false,
-          'Внимание! Сборка не удалась! Не найдены коды для сбора агрегата! Попробуйте повторить или перезапустите операцию',
-        );
+        if (
+          state_aggregation.type_aggretion === 'serialization' &&
+          state_aggregation.type_aggretion === 'new'
+        ) {
+          state.visibleMessageServer(
+            false,
+            'Внимание! Сборка не удалась! Не найдены коды для сбора агрегата! Попробуйте повторить или перезапустите операцию',
+          );
+        }
+
         return true;
       }
     };

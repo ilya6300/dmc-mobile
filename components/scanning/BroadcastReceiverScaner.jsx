@@ -1,5 +1,7 @@
-import {useEffect} from 'react';
-import {BroadcastReceiver} from 'react-native-broadcast-receiver';
+import { useEffect } from 'react';
+// import {BroadcastReceiver} from 'react-native-broadcast-receiver';
+import { BroadcastReceiver } from '../modules/react-native-broadcast-receiver/src/index';
+
 import state from '../service/state/state';
 import state_broadcast from '../service/state/state_broadcast';
 import state_scan_code from '../service/state/state_scan_code';
@@ -9,7 +11,7 @@ export const BroadcastReceiverScaner = props => {
 
   const onScan = value => {
     try {
-        props.scanFunc(state_scan_code.scaningCode(value));
+      props.scanFunc(state_scan_code.scaningCode(value));
     } catch (e) {
       console.error(e);
     }

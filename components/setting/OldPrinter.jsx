@@ -5,14 +5,10 @@ import { RadioBtn_v1 } from '../UI/buttons/RadioBtn_v1';
 import { useEffect } from 'react';
 import { useState } from 'react';
 import async_state from '../service/state/async_state';
-
+import state from '../service/state/state';
 
 export const OldPrinter = () => {
-  const [printers, setPrinters] = useState([
-    { name: 'ezpl', active: false },
-    { name: 'tspl', active: false },
-    { name: 'zpl', active: false },
-  ]);
+  const [printers, setPrinters] = useState(state.langues_printer);
 
   const setOldPrinter = e => {
     setPrinters(printer =>

@@ -1,0 +1,1 @@
+{"version":3,"names":["BroadcastEvent","Constants","BROADCAST_EVENT_NAME","ModuleName","MODULE_NAME","DataKey","DATA_PROP"],"sourceRoot":"../../src","sources":["index.ts"],"mappings":";;;;;;;;;;;;;AAAA;AACA;AAEA,MAAMA,cAAc,GAAGC,iBAAS,CAACC,oBAAoB;AAAC;AACtD,MAAMC,UAAU,GAAGF,iBAAS,CAACG,WAAW;AAAC;AACzC,MAAMC,OAAO,GAAGJ,iBAAS,CAACK,SAAS;AAAC"}

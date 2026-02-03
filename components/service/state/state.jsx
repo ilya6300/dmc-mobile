@@ -10,6 +10,7 @@ class State {
   }
 
   device_id = ''; // id устройства
+  device_tsd = true; // true - устройство ТСД, false - смартфон
   size_response = 500; // размер запросов
   count_verification = 0; // счётчик верификации (?)
   count_defects = 0;
@@ -51,6 +52,12 @@ class State {
     modal: false,
     messages: '',
   };
+
+  langues_printer = [
+    { name: 'ezpl', active: false },
+    { name: 'tspl', active: false },
+    { name: 'zpl', active: false },
+  ];
 
   setParamrtersRetry = (name, value) => {
     console.log('setParamrtersRetry', name, value);

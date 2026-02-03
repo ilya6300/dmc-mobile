@@ -58,7 +58,7 @@ req.interceptors.response.use(
     state.setPingIndicator(true);
     if (config.status === 200 && config.config.url === 'dmc_db_version') {
       state.setErrorPing(false);
-      state.setParameters('audio_error', true);
+      // state.setParameters('audio_error', true);
     }
     if (async_state.dubug_mode) {
       console.debug(config.data.data);
@@ -73,10 +73,10 @@ req.interceptors.response.use(
       if (e.code === 'ERR_NETWORK') {
         state.setPingIndicator(false);
         state.setErrorPing(true);
-        if (state.audio_error) {
-          audio_state.soundNoConnection();
-          state.setParameters('audio_error', false);
-        }
+        // if (state.audio_error) {
+        // audio_state.soundNoConnection();
+        // state.setParameters('audio_error', false);
+        // }
         state.setServerStatus(0);
       }
     }
@@ -174,7 +174,7 @@ reqPrinter.interceptors.response.use(
     state.serverPing(false);
     state.setPingIndicator(true);
     state.setErrorPing(false);
-    state.setParameters('audio_error', true);
+    // state.setParameters('audio_error', true);
 
     if (async_state.dubug_mode) {
       console.debug(response.data.data);
@@ -189,10 +189,10 @@ reqPrinter.interceptors.response.use(
       if (e.code === 'ERR_NETWORK') {
         state.setPingIndicator(false);
         state.setErrorPing(true);
-        if (state.audio_error) {
-          audio_state.soundNoConnection();
-          state.setParameters('audio_error', false);
-        }
+        // if (state.audio_error) {
+        //   audio_state.soundNoConnection();
+        //   state.setParameters('audio_error', false);
+        // }
         state.setServerStatus(0);
       }
     }

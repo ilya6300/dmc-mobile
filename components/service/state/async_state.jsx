@@ -13,10 +13,8 @@ class asyncState {
   getStoreDataStart = async (name, value) => {
     try {
       console.log(
-        'getStoreDataStart 1',
+        'Инициализация настроек:',
         name,
-        value,
-        typeof value,
         await AsyncStorage.getItem(name),
       );
       if ((await AsyncStorage.getItem(name)) === null) {
@@ -147,6 +145,9 @@ class asyncState {
   dubug_mode = false; // Режим логирвоания
   check_structure_dm = true; // проверять структуру штучного кода
   old_printer = ''; // Язык принтера, если выбран тип олд принтер ezpl или tspl
+  package_weight_controll = false; // Флаг включающий видимость package_weight
+  package_weight = 0; // Переменная для переменных печати brutto_weight_g и brutto_weight_kg.
+
   _1с = false; // Работа с 1С
   _1с_login = '';
   _1с_password = '';
@@ -183,6 +184,8 @@ class asyncState {
       await this.getStoreDataStart('check_modal_speed_aggr', true);
       await this.getStoreDataStart('dubug_mode', false);
       await this.getStoreDataStart('aggr_60_80', false);
+      await this.getStoreDataStart('package_weight', 0);
+      await this.getStoreDataStart('package_weight_controll', false);
       await this.getStoreDataStart('aggr_tipografiya', false);
       await this.getStoreDataStart('check_structure_dm', true);
       await this.getStoreDataStart('allow_sleep', false);

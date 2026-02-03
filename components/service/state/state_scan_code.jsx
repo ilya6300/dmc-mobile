@@ -14,6 +14,7 @@ class stateScanCode {
   scan_dm = '';
   this_lvl = false;
   fnc1 = false;
+  leader_remove = false;
   type_tipografiya = {
     type_code: '',
   };
@@ -45,42 +46,93 @@ class stateScanCode {
   };
 
   // Проверяем fnc1
-  checkFNC1 = value => {
-    const fnc1 = String(value).match(/^./);
-    if (
-      /''/.test(fnc1) ||
-      /'ё'/.test(fnc1) ||
-      String(fnc1).charCodeAt(0) === 29 ||
-      String(fnc1).charCodeAt(0) === 232
-    ) {
-      this.fnc1 = true;
-      return true;
-    } else {
-      this.fnc1 = false;
-      return false;
+  checkFNC1 = data => {
+    try {
+      // Логика для смартфона
+      if (!state.device_tsd) {
+        const fnc1 = String(data).match(/^./);
+        if (
+          /''/.test(fnc1) ||
+          /'ё'/.test(fnc1) ||
+          String(fnc1).charCodeAt(0) === 29 ||
+          String(fnc1).charCodeAt(0) === 232
+        ) {
+          this.fnc1 = true;
+          return true;
+        } else {
+          return false;
+        }
+      }
+
+      // Логика для ТСД
+      if (state.device_tsd) {
+        const fnc1 = String(data.value).match(/^./);
+
+        let fnc1Value;
+        if (data?.data) {
+          fnc1Value = data?.data.toLowerCase().includes('gs1 ');
+        }
+        const leaderHidenSymbol = symbol => {
+          if (
+            /''/.test(symbol) ||
+            /'ё'/.test(symbol) ||
+            String(symbol).charCodeAt(0) === 29 ||
+            String(symbol).charCodeAt(0) === 232
+          ) {
+            return true;
+          } else {
+            return false;
+          }
+        };
+
+        if (leaderHidenSymbol(fnc1) || fnc1Value) {
+          this.fnc1 = true;
+          // Проверка на то, нужно ли срезать лидирующий символ
+          if (leaderHidenSymbol(fnc1)) {
+            this.leader_remove = true;
+          } else {
+            this.leader_remove = false;
+          }
+          return true;
+        } else {
+          this.fnc1 = false;
+          return false;
+        }
+      }
+    } catch (e) {
+      console.error(e);
     }
   };
 
   // Основная функция сканирования
-  scaningCode = value => {
+  scaningCode = data => {
+    // Сбрасываем fnc1
+    this.fnc1 = false;
+    let value;
+    // Логика для ТСД
+    if (data?.value !== undefined) {
+      value = data.value;
+      // С телефона
+    } else {
+      // Меняем устройство на смартфон
+      if (state.device_tsd) {
+        state.setParameters('device_tsd', false);
+      }
+      value = data;
+    }
     console.log(`Отсканирован код - ${value}`);
     let dm_id;
     let dm_id_fnc1;
     const tail = String(value.replace(/^/g, '').match(/.*/));
     state.setParameters('dm', value);
-    // Если fnc1 есть, то мы его срезаем
-    if (this.checkFNC1(value)) {
+    this.checkFNC1(data);
+    // Если есть лидирующий скрытый символ, то мы его срезаем
+    if (this.leader_remove) {
       dm_id_fnc1 = String(value).replace(/^./, '');
     } else {
       dm_id_fnc1 = String(value);
     }
     dm_id = dm_id_fnc1.replace(/(93.*)|(91.*)|(92.*)/g, '');
-    // state_debug.addRowDebugAction(
-    //   `Отсканирован код - `,
-    //   `${value.replace(//gm, '\u001d')}`,
-    //   tasksGreen,
-    // );
-    console.log('scan_dm', dm_id, tail);
     this.setParametrs(
       'scan_dm',
       `${dm_id}${
@@ -97,7 +149,6 @@ class stateScanCode {
 
   // контрольное окно печати
   completePrinting = async (aggr_id, lvl) => {
-    console.log('контрольное окно печати', aggr_id);
     let result;
     if (!async_state.aggr_tipografiya) {
       result = await this.controlScreenAggregate(aggr_id);
@@ -109,7 +160,7 @@ class stateScanCode {
   };
 
   controlScreenAggregate = aggr_id => {
-    const chekLiderHiddenSimbol = this.checkFNC1(aggr_id.dm);
+    // const chekLiderHiddenSimbol = this.checkFNC1(aggr_id.dm);
     // if (
     //   /^''/.test(aggr_id.dm) ||
     //   /^'ё'/.test(aggr_id.dm) ||
@@ -118,14 +169,19 @@ class stateScanCode {
     // ) {
     //   chekLiderHiddenSimbol = true;
     // }
-
+    console.log(
+      '!controlScreenAggregate',
+      aggr_id,
+      state_aggregation.aggregationCollection.aggr_dm,
+      this.leader_remove,
+      this.leader_remove ? aggr_id.dm.replace(/^./, '') : aggr_id.dm,
+      state_aggregation.aggregationCollection.aggr_dm,
+    );
     const checkGS =
       state_aggregation.aggregationCollection.aggr_dm.includes(``);
     if (
-      (chekLiderHiddenSimbol ? aggr_id.dm.replace(/^./, '') : aggr_id.dm) !==
-        state_aggregation.aggregationCollection.aggr_dm &&
-      (chekLiderHiddenSimbol ? aggr_id.dm.replace(/^./, '') : aggr_id.dm) !==
-        `00${state_aggregation.aggregationCollection.aggr_dm}` &&
+      aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm &&
+      aggr_id.dm !== `00${state_aggregation.aggregationCollection.aggr_dm}` &&
       !checkGS
     ) {
       console.error(
@@ -143,18 +199,25 @@ class stateScanCode {
       );
     }
     if (
-      (chekLiderHiddenSimbol
-        ? `${aggr_id.dm.replace(/^./, '')}`
-        : `${aggr_id.dm}${aggr_id.tail}`) !==
+      // (this.leader_remove
+      //   ? `${aggr_id.dm.replace(/^./, '')}`
+      //   : `${aggr_id.dm}${aggr_id.tail}`) !==
+      //   state_aggregation.aggregationCollection.aggr_dm &&
+      // checkGS
+      `${aggr_id.dm}${aggr_id.tail}` !==
         state_aggregation.aggregationCollection.aggr_dm &&
       checkGS
     ) {
       console.log(
-        ' ${aggr_id.dm}${aggr_id.tail}',
+        ' !${aggr_id.dm}${aggr_id.tail}',
         ` ${aggr_id.dm}${aggr_id.tail}`,
         aggr_id,
         aggr_id.dm,
         aggr_id.tail,
+        checkGS,
+        this.leader_remove
+          ? `${aggr_id.dm.replace(/^./, '')}`
+          : `${aggr_id.dm}${aggr_id.tail}`,
       );
       console.error(
         `Контрольное окно печати c gs`,

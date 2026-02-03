@@ -28,6 +28,8 @@ import { NoCompectCheck } from './NoCompectCheck';
 import Modal6080on from '../UI/Modal6080on';
 import state_scan_code from '../service/state/state_scan_code';
 import { TipografiyaAggrInfo } from './TipografiyaAggrInfo';
+import { InputBruttoPackage } from './InputBruttoPackage';
+import { BtnTimer } from '../UI/buttons/BtnTimer';
 
 export const Agregation = observer(({ setAgregationNew }) => {
   const [collectionIsFinished, setCollectionIsFinished] = useState(false);
@@ -41,18 +43,20 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const [aggregateUnit, setAggregateUnit] = useState(0);
   const [queryAggrTypografiya, setQueryAggrTypografiya] = useState(false);
 
-  const [couting, setCouting] = useState(15);
-  const timeCouting = () => {
-    let time = 15;
-    const intervalID = setInterval(() => {
-      setCouting(time);
-      time--;
-      if (time < 0) {
-        setCouting(0);
-        clearInterval(intervalID);
-      }
-    }, 1000);
-  };
+  // const [couting, setCouting] = useState(15);
+  // const timeCouting = () => {
+  //   let time = 15;
+  //   const intervalID = setInterval(() => {
+  //     setCouting(time);
+  //     time--;
+  //     if (time < 0) {
+  //       setCouting(0);
+  //       clearInterval(intervalID);
+  //     }
+  //   }, 1000);
+  // };
+
+  const [timerFlag, setTimerFlag] = useState(false);
 
   const scanSeccess = messages => {
     audio_state.soundSeccess();
@@ -245,6 +249,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
     // if (state_aggregation.auto_flag_aggregation) {
     // state_aggregation.incrementCountAggr();
     // }
+    // timeCouting();
     checkAggregateUnit();
   }, []);
 
@@ -254,7 +259,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
         state_aggregation.printCodeAggregation(
           state_aggregation.aggregationCollection.level,
         );
-        timeCouting();
+
         setDiscrepancyFinished(false);
       } catch (e) {
         console.error(e);
@@ -303,6 +308,12 @@ export const Agregation = observer(({ setAgregationNew }) => {
           <View>
             <MyText>Вес: {state_aggregation?.weight} кг.</MyText>
           </View>
+        ) : (
+          <></>
+        )}
+        {async_state.package_weight_controll &&
+        state_aggregation.aggregationCollection.level !== 0 ? (
+          <InputBruttoPackage />
         ) : (
           <></>
         )}
@@ -375,20 +386,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
             />
           </View>
         ) : (
-          <TouchableOpacity
-            style={[
-              styles.btnTimeoutExit,
-              { backgroundColor: couting === 0 ? mastBlue : '#00000085' },
-            ]}
-            onPress={couting === 0 ? closedModalControl : null}
-          >
-            <Text style={styles.btnTimeoutExittext}>ОТМЕНА </Text>
-            {couting !== 0 ? (
-              <Text style={styles.btnTimeoutExittext}> {couting} </Text>
-            ) : (
-              <></>
-            )}
-          </TouchableOpacity>
+          <BtnTimer title="Отмена" onPress={closedModalControl} time={15} />
         )}
         {!state_aggregation.modal_printer_flag ? (
           <>
@@ -407,8 +405,9 @@ export const Agregation = observer(({ setAgregationNew }) => {
         ) : (
           <ModalPrinting
             lvl={state_aggregation.aggregationCollection.level}
-            nextAggregationFunc={nextAggregationFunc}
+            // nextAggregationFunc={nextAggregationFunc}
             completePrinting={completePrinting}
+            setTimerFlag={setTimerFlag}
           />
         )}
       </View>
