@@ -12,6 +12,8 @@ import { observer } from 'mobx-react-lite';
 import audio_state from '../service/state/audio_state';
 import { error, tasksGreen } from '../../style/var_style';
 import async_state from '../service/state/async_state';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
+import state from '../service/state/state';
 
 export const CheckSet = observer(({ setCheckSet }) => {
   const [message, setMessage] = useState('');
@@ -56,7 +58,12 @@ export const CheckSet = observer(({ setCheckSet }) => {
           <MyText style={{ fontSize: 16 }}>
             Задание: {state_sets.setCollection.task}
           </MyText>
-          <Button title="Выход" onPress={() => setCheckSet(false)} />
+          <BtnStyle
+            title="Выход"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={() => setCheckSet(false)}
+          />
+          {/* <Button title="Выход" onPress={() => setCheckSet(false)} /> */}
         </View>
 
         {!state_aggregation.modal_printer_flag ? (

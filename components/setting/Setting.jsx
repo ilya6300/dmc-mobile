@@ -25,6 +25,7 @@ import Version from '../version/Version';
 import PublicCss from '../../style/PublicCss';
 import state_version from '../service/state/state_version';
 import { BroadCastInstruction } from './BroadCastInstruction';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
 
 export const Setting = observer(({ setAutoOpenSettings }) => {
   const [modalInpt, setModalInpt] = useState(false);
@@ -137,12 +138,6 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
   }, []);
 
   const showInput = parameter => {
-    console.log(
-      parameter.name,
-      parameter.body,
-      parameter.nameStorage,
-      parameter,
-    );
     setNameInpt(parameter.name);
     setBodyInpt(parameter.body);
     setIdInpt(parameter.nameStorage);
@@ -151,7 +146,6 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
 
   const storeData = async (name, value) => {
     try {
-      console.log(name, value);
       await AsyncStorage.setItem(name, value);
       async_state[`${name}`] = await AsyncStorage.getItem(name);
     } catch (e) {
@@ -345,7 +339,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   <></>
                 )}
                 <SwiftSettingComponent
-                  async_name="dubug_mode"
+                  async_name="debug_mode"
                   name="Режим отладки"
                 />
                 <SwiftSettingComponent
@@ -375,8 +369,18 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     value={bodyInpt}
                   />
                   <View style={styles.btnContainer}>
-                    <Button title="Отменить" onPress={closedResetModal} />
-                    <Button title="Сохранить" onPress={closedSaveModal} />
+                    {/* <Button title="Отменить" onPress={closedResetModal} /> */}
+                    <BtnStyle
+                      title="Отменить"
+                      style={{ width: state.wDisplay * 0.4 }}
+                      onPress={closedResetModal}
+                    />
+                    <BtnStyle
+                      title="Сохранить"
+                      style={{ width: state.wDisplay * 0.4 }}
+                      onPress={closedSaveModal}
+                    />
+                    {/* <Button title="Сохранить" onPress={closedSaveModal} /> */}
                   </View>
                 </View>
               </View>

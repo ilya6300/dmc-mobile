@@ -1,12 +1,13 @@
-import {Button, StyleSheet, Switch, View} from 'react-native';
-import React, {useState} from 'react';
-import {MyText} from '../UI/MyText';
+import { Button, StyleSheet, Switch, View } from 'react-native';
+import React, { useState } from 'react';
+import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
-import {observer} from 'mobx-react-lite';
+import { observer } from 'mobx-react-lite';
 import PublicCss from '../../style/PublicCss';
 import state from '../service/state/state';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
 
-const IgnorTasksModal = observer(({setModalTadkCkeckFlag, funcOk}) => {
+const IgnorTasksModal = observer(({ setModalTadkCkeckFlag, funcOk }) => {
   const [saValue, setSaValue] = useState(false);
   const ok = () => {
     funcOk();
@@ -39,8 +40,18 @@ const IgnorTasksModal = observer(({setModalTadkCkeckFlag, funcOk}) => {
         />
       </View>
       <View style={styles.btnContainer}>
-        <Button title="Добавить" onPress={ok} />
-        <Button title="   Отмена   " onPress={cancel} />
+        {/* <Button title="Добавить" onPress={ok} /> */}
+        <BtnStyle
+          title="Добавить"
+          style={{ width: state.wDisplay * 0.4 }}
+          onPress={ok}
+        />
+        {/* <Button title="   Отмена   " onPress={cancel} /> */}
+        <BtnStyle
+          title="Отмена"
+          style={{ width: state.wDisplay * 0.4 }}
+          onPress={cancel}
+        />
       </View>
     </View>
   );

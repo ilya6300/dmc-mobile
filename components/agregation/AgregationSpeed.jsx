@@ -23,6 +23,7 @@ import Modal6080on from '../UI/Modal6080on';
 import IgnorTasksModal from './IgnorTasksModal';
 import IgnoreTasks from './IgnoreTasks';
 import state_scan_code from '../service/state/state_scan_code';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
 
 export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   const [dubleAgregate, setDubleAgregate] = useState(agrCode);
@@ -100,7 +101,6 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   };
 
   const updateParent = async (dm_id, _value) => {
-    // console.log('updateParentupdateParent 1', _value);
     let value = _value;
     if (value?.length === 20 || value?.length === 18) {
       const res = await apiRequest.getAggregationID(value);
@@ -110,8 +110,6 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     }
 
     if (state_aggregation.aggregationCollection.level === 0) {
-      // console.log('updateParentupdateParent 2', value);
-
       apiRequest.patchDM(
         dm_id,
         { aggregate: value },
@@ -133,7 +131,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     }
   };
   const checkNewDM = async dm_id => {
-    const res = await checkDm.checkAggregation(dm_id, true);
+    const res = await checkDm.checkResultCodeAggregate(dm_id, true);
     return await responsHandler(res, dm_id);
   };
 
@@ -162,9 +160,6 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
         setFlagMessageModal(true);
       } else {
         removeParentControl(dm_id, null);
-        // await updateParent(dm_id.dm, null);
-        // state_aggregation.removeDMGroup(dm.dm);
-        // state.setScanAllowed(true);
       }
     } else {
       setRemoveFlagModal(false);
@@ -188,14 +183,6 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
           }, 150);
           setFlagMessageModal(true);
         } else {
-          console.log('dm_id.dm', dm_id);
-          // scanSeccess(`КМ ${dm_id.dm} добавлен в агрегат`);
-          // await updateParent(dm_id, agrCode);
-          // state_aggregation.addDMGroup(
-          //   { dm: dm_id.dm, check: true, new: true },
-          //   dm_id.tail,
-          // );
-          // state.setScanAllowed(true);
           addOk(dm_id);
         }
       }
@@ -239,11 +226,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
 
   const moda6080Ok = async () => {
     try {
-      console.log('moda6080Ok', valueDM);
       addOk(valueDM);
-      // scanSeccess(`КМ ${valueDM.dm} добавлен в агрегат`);
-      // state_aggregation.addDMGroup({ dm: valueDM.dm, check: true, new: true });
-      // state.setScanAllowed(true);
       state.setParameters('modal_60_80', false);
     } catch (e) {
       console.error('moda6080Ok');
@@ -255,16 +238,21 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
       <View style={PublicCss.styles.modalContainerTop}>
         <MyText style={styles.infoText}>{messageModal}</MyText>
         <View style={PublicCss.styles.btnContainer}>
-          <Button
+          <BtnStyle
+            title={removeFlagModal ? 'Изъять' : 'Добавить'}
             color={tasksGreen}
-            title={removeFlagModal ? '      Изъять      ' : '   Добавить   '}
+            style={{ width: state.wDisplay * 0.4 }}
             onPress={
               removeFlagModal
                 ? () => removeParentControl(valueDM, null)
                 : addParentControl
             }
           />
-          <Button title="          Нет          " onPress={noModalFunc} />
+          <BtnStyle
+            title="Нет"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={noModalFunc}
+          />
         </View>
       </View>
     );
@@ -280,7 +268,11 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
       ) : (
         <></>
       )}
-      <Button title="   Выйти   " onPress={closedFinishedModal} />
+      <BtnStyle
+        title="Выйти"
+        style={{ width: state.wDisplay * 0.4 }}
+        onPress={closedFinishedModal}
+      />
       {flagMessageModal ? <ModalCheck /> : <></>}
       <Text style={{ color: !async_state.black_theme ? 'black' : 'white' }}>
         Агрегация {state_aggregation.aggregationCollection.aggr_gtin}. Задание

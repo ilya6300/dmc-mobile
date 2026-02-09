@@ -5,6 +5,7 @@ import async_state from './async_state';
 import state from './state';
 import state_aggregation from './state_aggregation';
 import state_debug from './state_debug';
+import state_status from './state_status';
 
 class stateScanCode {
   constructor() {
@@ -106,6 +107,8 @@ class stateScanCode {
 
   // Основная функция сканирования
   scaningCode = data => {
+    // Сбрасываем статус ошибки отсканированного кода
+    state_status.setParametersStatusCode(false);
     // Сбрасываем fnc1
     this.fnc1 = false;
     let value;
@@ -132,7 +135,7 @@ class stateScanCode {
     } else {
       dm_id_fnc1 = String(value);
     }
-    dm_id = dm_id_fnc1.replace(/(93.*)|(91.*)|(92.*)/g, '');
+    dm_id = dm_id_fnc1.replace(state.reg_x_tail, '');
     this.setParametrs(
       'scan_dm',
       `${dm_id}${
@@ -154,29 +157,12 @@ class stateScanCode {
       result = await this.controlScreenAggregate(aggr_id);
     } else {
       result = await this.controlScreenAggregateTipografiya(aggr_id, lvl);
-      state.setScanAllowed(true);
     }
+    state.setScanAllowed(true);
     return result;
   };
 
   controlScreenAggregate = aggr_id => {
-    // const chekLiderHiddenSimbol = this.checkFNC1(aggr_id.dm);
-    // if (
-    //   /^''/.test(aggr_id.dm) ||
-    //   /^'ё'/.test(aggr_id.dm) ||
-    //   String(aggr_id.dm).charCodeAt(0) === 29 ||
-    //   String(aggr_id.dm).charCodeAt(0) === 232
-    // ) {
-    //   chekLiderHiddenSimbol = true;
-    // }
-    console.log(
-      '!controlScreenAggregate',
-      aggr_id,
-      state_aggregation.aggregationCollection.aggr_dm,
-      this.leader_remove,
-      this.leader_remove ? aggr_id.dm.replace(/^./, '') : aggr_id.dm,
-      state_aggregation.aggregationCollection.aggr_dm,
-    );
     const checkGS =
       state_aggregation.aggregationCollection.aggr_dm.includes(``);
     if (
@@ -208,17 +194,6 @@ class stateScanCode {
         state_aggregation.aggregationCollection.aggr_dm &&
       checkGS
     ) {
-      console.log(
-        ' !${aggr_id.dm}${aggr_id.tail}',
-        ` ${aggr_id.dm}${aggr_id.tail}`,
-        aggr_id,
-        aggr_id.dm,
-        aggr_id.tail,
-        checkGS,
-        this.leader_remove
-          ? `${aggr_id.dm.replace(/^./, '')}`
-          : `${aggr_id.dm}${aggr_id.tail}`,
-      );
       console.error(
         `Контрольное окно печати c gs`,
         `Отсканировано - ${aggr_id.dm}${aggr_id.tail}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
@@ -245,7 +220,7 @@ class stateScanCode {
     // );
     const res = await apiRequest.getAggregationID(aggr_id.dm);
     // есть в БД
-    console.log('controlScreenAggregateTipografiya lvl', lvl);
+
     if (res) {
       if (res.status > 20) {
         state.visibleMessageServer(
@@ -255,7 +230,6 @@ class stateScanCode {
         return;
       }
       const l = await state_aggregation.getLineID(lvl);
-      console.log('controlScreenAggregateTipografiya l', l);
       if (l) {
         const typeCodeAggregate = await state_aggregation.getTypeCodeAggregate(
           l.lineID,
@@ -263,7 +237,6 @@ class stateScanCode {
         );
         state_aggregation.getDimensions(state_aggregation.tasks);
         // return typeCodeAggregate;
-        console.log('controlScreenAggregateTipografiya 2', typeCodeAggregate);
         if (typeCodeAggregate === 99) {
           // кигу
           const regKigu = new RegExp(
@@ -321,11 +294,6 @@ class stateScanCode {
       );
     }
 
-    // state_aggregation.setCompleteSizeAggregation(lvl);
-    // console.log(
-    //   'nextAggregationFunc 4',
-    //   state_aggregation.structure_list_aggregation[lvl].verified,
-    // );
     return { status: 200 };
   };
 }

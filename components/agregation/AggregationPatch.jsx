@@ -24,6 +24,8 @@ import PublicCss from '../../style/PublicCss';
 import Modal6080on from '../UI/Modal6080on';
 import state_scan_code from '../service/state/state_scan_code';
 import dataUtils from '../service/utils/data.utils';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
+import state_status from '../service/state/state_status';
 
 export const AggregationPatch = observer(
   ({ agrCode, setAgregationPatch, setAgrCode }) => {
@@ -40,7 +42,6 @@ export const AggregationPatch = observer(
     const [modalSwiftFlag, setModalSwiftFlag] = useState(false);
 
     const swiftModeAggr = () => {
-      console.log(baseGroup);
       dataUtils.cloneStucture(baseGroup, state_aggregation.saveCollectionGroup);
       state_aggregation.checkResetCollectionGroup();
       if (async_state.mode_scan_unit) {
@@ -167,53 +168,53 @@ export const AggregationPatch = observer(
       }
     };
 
-    const updateDefectDm = async () => {
-      try {
-        state_aggregation.aggregationCollection.group.forEach(a => {
-          if (!async_state.mode_scan_unit) {
-            if (!a.check) {
-              if (state_aggregation.aggregationCollection.level === 0) {
-                apiRequest.patchDM(
-                  a.dm,
-                  { aggregate: null, status: 50 },
-                  'defects_v',
-                  state_aggregation.aggregationCollection.task,
-                );
-              } else {
-                apiRequest.upDateAggregationID(a.dm, {
-                  parent_id: null,
-                  status: 50,
-                });
-              }
-            }
-          } else {
-            if (a.check && !a.new) {
-              if (state_aggregation.aggregationCollection.level === 0) {
-                apiRequest.patchDM(
-                  a.dm,
-                  { aggregate: null, status: 50 },
-                  'defects_v',
-                  state_aggregation.aggregationCollection.task,
-                );
-              } else {
-                apiRequest.upDateAggregationID(a.dm, {
-                  parent_id: null,
-                  status: 50,
-                });
-              }
-            }
-          }
-        });
-        setConfirm(false);
-      } catch (e) {
-        console.error(e);
-      } finally {
-        // setVerificationDefect(false);
-        // setCollectionIsFinished(false);
-        setDiscrepancyFinished(false);
-        state_aggregation.filterActiveGroupAggregation();
-      }
-    };
+    // const updateDefectDm = async () => {
+    //   try {
+    //     state_aggregation.aggregationCollection.group.forEach(a => {
+    //       if (!async_state.mode_scan_unit) {
+    //         if (!a.check) {
+    //           if (state_aggregation.aggregationCollection.level === 0) {
+    //             apiRequest.patchDM(
+    //               a.dm,
+    //               { aggregate: null, status: 50 },
+    //               'defects_v',
+    //               state_aggregation.aggregationCollection.task,
+    //             );
+    //           } else {
+    //             apiRequest.upDateAggregationID(a.dm, {
+    //               parent_id: null,
+    //               status: 50,
+    //             });
+    //           }
+    //         }
+    //       } else {
+    //         if (a.check && !a.new) {
+    //           if (state_aggregation.aggregationCollection.level === 0) {
+    //             apiRequest.patchDM(
+    //               a.dm,
+    //               { aggregate: null, status: 50 },
+    //               'defects_v',
+    //               state_aggregation.aggregationCollection.task,
+    //             );
+    //           } else {
+    //             apiRequest.upDateAggregationID(a.dm, {
+    //               parent_id: null,
+    //               status: 50,
+    //             });
+    //           }
+    //         }
+    //       }
+    //     });
+    //     setConfirm(false);
+    //   } catch (e) {
+    //     console.error(e);
+    //   } finally {
+    //     // setVerificationDefect(false);
+    //     // setCollectionIsFinished(false);
+    //     setDiscrepancyFinished(false);
+    //     state_aggregation.filterActiveGroupAggregation();
+    //   }
+    // };
 
     const AgregateInfo = observer(() => {
       return (
@@ -244,10 +245,9 @@ export const AggregationPatch = observer(
       setMessage(messages);
     };
 
-    const scanError = messages => {
+    const scanError = () => {
       audio_state.soundError();
-      setClsMsg(error);
-      setMessage(messages);
+      // setMessage(messages);
     };
 
     const calcMinusUnit = () => {
@@ -290,7 +290,11 @@ export const AggregationPatch = observer(
               scanSeccess(`КМ ${dm_id.dm} помечен на изъятие`);
             }
           } else if (dmID.check) {
-            return scanError(`КМ ${dm_id.dm} уже отсканирован ранее`);
+            state.visibleMessageServer(
+              true,
+              `Код уже был отсканирован ${dm_id.dm}`,
+            );
+            return scanError();
           }
         } else {
           // if (
@@ -310,48 +314,45 @@ export const AggregationPatch = observer(
               state_aggregation.aggregationCollection.size &&
               !async_state.mode_scan_unit)
           ) {
-            console.log(
-              state_aggregation.aggregationCollection.group.length,
-              calcMinusUnit(),
-              state_aggregation.aggregationCollection.size,
-              state_aggregation.structure_list_aggregation,
+            state.visibleMessageServer(
+              true,
+              'Текущий агрегат полон, добавить невозможно',
             );
-            return scanError('Текущий агрегат полон, добавить невозможно');
+            return scanError();
+            // return scanError('Текущий агрегат полон, добавить невозможно');
           } else {
             await checkNewDM(dm_id);
           }
-          console.log(
-            '!!!',
-            state_aggregation.aggregationCollection.group,
-            async_state.mode_scan_unit,
-          );
         }
       } catch (e) {
         console.error(e);
       }
     };
-    const responsHandler = async (res, dm_id) => {
-      if (!res.isError) {
-        // setMessage();
-        scanSeccess(`КМ ${dm_id.dm} добавлен в агрегат`);
-        state_aggregation.addDMGroup(
-          { dm: dm_id.dm, check: true, new: true },
-          dm_id.tail,
-        );
-        state.setScanAllowed(true);
-        state.setParameters('modal_60_80', false);
-      } else {
-        return scanError(`${res.error}`);
-      }
+    const responsHandler = async (dm_id) => {
+      // if (!res.isError) {
+      // setMessage();
+      scanSeccess(`КМ ${dm_id.dm} добавлен в агрегат`);
+      state_aggregation.addDMGroup(
+        { dm: dm_id.dm, check: true, new: true },
+        dm_id.tail,
+      );
+      state.setScanAllowed(true);
+      state.setParameters('modal_60_80', false);
+      // } else {
+
+      // }
     };
 
     const checkNewDM = async dm_id => {
-      const res = await checkDm.checkAggregation(dm_id.dm, true);
-      await responsHandler(res, dm_id);
+      const res = await checkDm.checkResultCodeAggregate(dm_id.dm, true);
+      if (!state_status.status_dm.error) {
+        responsHandler(dm_id);
+      } else {
+        scanError(`${res.error}`);
+      }
     };
 
     const moda6080Ok = async () => {
-      console.log('moda6080Ok', valueDM);
       // scanSeccess(`КМ ${valueDM} добавлен в агрегат`);
       state_aggregation.addDMGroup(
         { dm: valueDM.dm, check: true, new: true },
@@ -385,9 +386,15 @@ export const AggregationPatch = observer(
           </View>
           <View style={styles.buttonContainerSerialization}>
             <View style={styles.subContainerBtn}>
-              <Button
+              {/* <Button
                 color={tasksGreen}
                 title="Пересобрать"
+                onPress={() => writeNameAction('complete')}
+              /> */}
+              <BtnStyle
+                title="Пересобрать"
+                color={tasksGreen}
+                style={{ width: state.wDisplay * 0.4 }}
                 onPress={() => writeNameAction('complete')}
               />
 
@@ -398,10 +405,21 @@ export const AggregationPatch = observer(
               /> */}
             </View>
             <View style={styles.subContainerBtn}>
-              <Button title="Продолжить" onPress={continueAgregation} />
-              <Button
+              {/* <Button title="Продолжить" onPress={continueAgregation} /> */}
+              <BtnStyle
+                title="Продолжить"
+                style={{ width: state.wDisplay * 0.4 }}
+                onPress={continueAgregation}
+              />
+              {/* <Button
                 color={tasksGreen}
                 title="Изъять"
+                onPress={() => writeNameAction('ungroup')}
+              /> */}
+              <BtnStyle
+                title="Изъять"
+                color={tasksGreen}
+                style={{ width: state.wDisplay * 0.4 }}
                 onPress={() => writeNameAction('ungroup')}
               />
             </View>
@@ -427,10 +445,22 @@ export const AggregationPatch = observer(
               </View>
               <View style={styles.buttonContainerSerialization}>
                 <View style={styles.subContainerBtn}>
-                  <Button title="Пересобрать" onPress={completeAggrigate} />
-                  <Button
+                  {/* <Button title="Пересобрать" onPress={completeAggrigate} /> */}
+                  <BtnStyle
+                    title="Пересобрать"
+                    color={tasksGreen}
+                    style={{ width: state.wDisplay * 0.4 }}
+                    onPress={completeAggrigate}
+                  />
+                  {/* <Button
                     color={tasksGreen}
                     title="Закрыть"
+                    onPress={continueAgregation}
+                  /> */}
+                  <BtnStyle
+                    title="Закрыть"
+                    color={tasksGreen}
+                    style={{ width: state.wDisplay * 0.4 }}
                     onPress={continueAgregation}
                   />
                 </View>
@@ -439,35 +469,7 @@ export const AggregationPatch = observer(
           ) : (
             <></>
           )}
-          {confirmName === 'defected' ? (
-            <>
-              <View style={styles.infoContainer}>
-                <MyText style={styles.infoText}>
-                  Вы уверены, что хотите?
-                  <Text style={{ color: error }}>обраковать</Text>
-                  {async_state.mode_scan_unit
-                    ? ` отсканированные коды из текущего агрегата`
-                    : `не отсканированные коды`}
-                </MyText>
-              </View>
-              <View style={styles.buttonContainerSerialization}>
-                <View style={styles.subContainerBtn}>
-                  <Button
-                    title="Отбраковать"
-                    color={error}
-                    onPress={updateDefectDm}
-                  />
-                  <Button
-                    color={tasksGreen}
-                    title="Закрыть"
-                    onPress={continueAgregation}
-                  />
-                </View>
-              </View>
-            </>
-          ) : (
-            <></>
-          )}
+
           {confirmName === 'ungroup' ? (
             <>
               <View style={styles.infoContainer}>
@@ -481,10 +483,22 @@ export const AggregationPatch = observer(
               </View>
               <View style={styles.buttonContainerSerialization}>
                 <View style={styles.subContainerBtn}>
-                  <Button title="Изъять" onPress={ungroupDm} />
-                  <Button
+                  {/* <Button title="Изъять" onPress={ungroupDm} /> */}
+                  <BtnStyle
+                    title="Изъять"
+                    // color={tasksGreen}
+                    style={{ width: state.wDisplay * 0.4 }}
+                    onPress={ungroupDm}
+                  />
+                  {/* <Button
                     color={tasksGreen}
                     title="Закрыть"
+                    onPress={continueAgregation}
+                  /> */}
+                  <BtnStyle
+                    title="Закрыть"
+                    color={tasksGreen}
+                    style={{ width: state.wDisplay * 0.4 }}
                     onPress={continueAgregation}
                   />
                 </View>
@@ -507,8 +521,19 @@ export const AggregationPatch = observer(
             <></>
           )}
           <View style={styles.buttonContainerSerialization}>
-            <Button color={tasksGreen} title="Действия" onPress={finished} />
-            <Button title="   Выйти   " onPress={closedFinishedModal} />
+            {/* <Button color={tasksGreen} title="Действия" onPress={finished} /> */}
+            <BtnStyle
+              title="Действия"
+              color={tasksGreen}
+              style={{ width: state.wDisplay * 0.4 }}
+              onPress={finished}
+            />
+            {/* <Button title="   Выйти   " onPress={closedFinishedModal} /> */}
+            <BtnStyle
+              title="Выйти"
+              style={{ width: state.wDisplay * 0.4 }}
+              onPress={closedFinishedModal}
+            />
           </View>
           <ModeAgregationComponent
             swiftModeAggr={() => setModalSwiftFlag(true)}
@@ -557,9 +582,19 @@ export const AggregationPatch = observer(
                   Хотите продолжить и сбросить изменение текущего агрегата?
                 </Text>
                 <View style={PublicCss.styles.btnContainer_sb}>
-                  <Button title="Подтвердить" onPress={swiftModeAggr} />
-                  <Button
+                  {/* <Button title="Подтвердить" onPress={swiftModeAggr} /> */}
+                  <BtnStyle
+                    title="Подтвердить"
+                    style={{ width: state.wDisplay * 0.4 }}
+                    onPress={swiftModeAggr}
+                  />
+                  {/* <Button
                     title="       Отмена       "
+                    onPress={() => setModalSwiftFlag(false)}
+                  /> */}
+                  <BtnStyle
+                    title="Отмена"
+                    style={{ width: state.wDisplay * 0.4 }}
                     onPress={() => setModalSwiftFlag(false)}
                   />
                 </View>

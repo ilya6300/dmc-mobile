@@ -155,10 +155,6 @@ class stateAggregation {
   };
 
   setCompleteSizeAggregation = async level => {
-    // console.log(
-    //   'setCompleteSizeAggregation',
-    //   this.structure_list_aggregation[level],
-    // );
     this.structure_list_aggregation[level].verified =
       this.structure_list_aggregation[level].verified + 1;
   };
@@ -170,10 +166,6 @@ class stateAggregation {
   resetCountAggr = async () => {
     this.aggregation_counter = 0;
   };
-  // resetCountAggrParent = async () => {
-  //   this.aggregation_counter_parent = 0;
-  // };
-
   clearGroupAggregation = () => {
     this.resetCountAggr();
     this.aggregationCollection.group = [];
@@ -204,11 +196,11 @@ class stateAggregation {
   };
 
   checkWeight = async tail => {
-    const checkTail = String(tail.match(/93.*310\d{7}/));
+    const checkTail = String(tail.match(/3103\d{6}/));
     if (checkTail !== 'null') {
       const weight_tail = String(checkTail.match(/\d{6}$/));
       const _weight = Number(weight_tail) / 1000;
-      const calc_weight = this.weight + _weight;
+      // const calc_weight = this.weight + _weight;
       this.setParameters(
         'weight',
         (Number(this.weight) + Number(_weight)).toFixed(3),
@@ -251,7 +243,7 @@ class stateAggregation {
       this.aggregation_counter_parent = this.aggregation_counter_parent + 1;
       this.aggregationCollection.groupParent = [
         ...this.aggregationCollection.groupParent,
-        { dm: dm.replace(/(93.*)|(91.*)|(92.*)/g, ''), weight: weight },
+        { dm: dm.replace(state.reg_x_tail, ''), weight: weight },
       ];
       return true;
     } catch (e) {
@@ -311,7 +303,6 @@ class stateAggregation {
           `?size=1&number=0&tasks=${encodeURIComponent(taskID)}`,
         ),
       ]);
-      console.log('resTask', resTask);
       state_task.setParameters('task_status', resTask.status);
       if (resTask) {
         // Обновляем состояние задачи
@@ -355,7 +346,6 @@ class stateAggregation {
         }
         const currentLevel = this.aggregationCollection.level;
         const currentDimension = resSize[0].dimensions[currentLevel];
-        console.log('currentDimension 111', currentDimension);
         if (!currentDimension) return null;
         this.aggregationCollection.pack_ean13barcode =
           currentDimension?.gtin !== null && currentDimension?.gtin
@@ -425,13 +415,12 @@ class stateAggregation {
           ? apiRequest.getAggregateList(agrid)
           : Promise.resolve([]),
       ]);
-      console.log('resLevel, resAggregateList', resLevel, resAggregateList);
       if (resLevel === null) {
         if (
           this.type_aggretion !== 'new' &&
           this.type_aggretion !== 'serialization'
         ) {
-          state.visibleMessageServer(true, 'Уровень агрегации отсутствует');
+          // state.visibleMessageServer(true, 'Уровень агрегации отсутствует');
         }
         return null;
       }
@@ -441,7 +430,7 @@ class stateAggregation {
         (resLevel.status === 50 && this.type_aggretion === 'serialization')
         // && !info && typeof info !== 'string'
       ) {
-        state.visibleMessageServer(true, 'Код отбракован');
+        // state.visibleMessageServer(true, 'Код отбракован');
         return null;
       }
       if (
@@ -462,7 +451,7 @@ class stateAggregation {
             !checkDm.checkPreaggr(resLevel) &&
             resLevel.aggregate !== ''
           ) {
-            state.visibleMessageServer(true, 'КМ уже находится в агрегате.');
+            // state.visibleMessageServer(true, 'КМ уже находится в агрегате.');
             return null;
           }
         } else {
@@ -509,15 +498,10 @@ class stateAggregation {
     }
   };
 
-  getErrorPrinter = status => {
-    state_status.setParametersStatusPrinter(true);
-    state_status.getMessageStatusPrinter(status);
-  };
-
   getTypePrinter = printer => {
     let print = printer.printers[0];
     if (print.name === null) {
-      return this.getErrorPrinter(2);
+      return state_status.writeErrorPrinter(2);
     }
     let lang_printer;
     if (
@@ -527,7 +511,7 @@ class stateAggregation {
       print.type !== 8 &&
       print.type !== 9
     ) {
-      return this.getErrorPrinter(3);
+      return state_status.writeErrorPrinter(3);
     } else if (print.type === 4 || print.type === 8) {
       lang_printer = 'tspl';
     } else if (print.type === 0 || print.type === 9) {
@@ -541,17 +525,12 @@ class stateAggregation {
   // Получить шаблон
   getTemplate = async (lang_printer, printer, lvl, line) => {
     try {
-      console.log('getLineID 4', lang_printer, printer, lvl, line);
       let resTemplate;
       let template;
 
       if (!async_state.template_free) {
         const templateDimensionsID = this.structure_list_aggregation.find(
           d => Number(d.level) === Number(lvl),
-        );
-        console.log(
-          'structure_list_aggregation templateDimensionsID',
-          templateDimensionsID,
         );
         if (
           templateDimensionsID.template.template ||
@@ -680,7 +659,7 @@ class stateAggregation {
           printer,
         );
         if (printer === undefined) {
-          this.getErrorPrinter(2);
+          state_status.writeErrorPrinter(2);
         }
 
         // Шаблон
@@ -693,7 +672,7 @@ class stateAggregation {
         );
 
         if (!printTemplate) {
-          this.getErrorPrinter(11);
+          state_status.writeErrorPrinter(11);
         }
 
         // Шаблон конец
@@ -749,7 +728,7 @@ class stateAggregation {
       // рефактор lvl
       const line = await this.getLine(lvl);
       if (state_status.status_printer.error) {
-        return state_status.getMessageStatusPrinter();
+        return state_status.showMessageStatusPrinter();
       }
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
@@ -907,7 +886,7 @@ class stateAggregation {
     try {
       await apiRequest.postAggregation(parent);
       await apiRequest.buildAggregate(
-        this.aggregationCollection.aggr_dm.replace(/(92.*)|(91.*)|(93.*)/g, ''),
+        this.aggregationCollection.aggr_dm.replace(state.reg_x_tail, ''),
         parent,
       );
       // const verified =

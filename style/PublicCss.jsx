@@ -68,7 +68,7 @@ class PublicCss {
         padding: 5,
         // alignItems: 'center',
         // justifyContent: 'center',
-        gap: state.hDisplay * 0.004,
+        gap: state.hDisplay * 0.003,
         top: 25,
       },
 

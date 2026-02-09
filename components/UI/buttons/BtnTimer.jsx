@@ -12,7 +12,6 @@ export const BtnTimer = props => {
       setTime(t => t - 1);
     }, 1000);
 
-    console.log('!time', time);
     return () => clearInterval(intervalId);
   }, [time]);
 

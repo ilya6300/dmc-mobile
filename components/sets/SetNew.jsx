@@ -18,6 +18,7 @@ import { SetsInfo } from './SetInfo';
 // import {hideNavigationBar} from 'react-native-navigation-bar-color';
 import state_scan_code from '../service/state/state_scan_code';
 import { ModeAggregatePrinter } from '../agregation/ModeAggregatePrinter';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
 
 const SetNew = observer(({ setNewSet }) => {
   const [message, setMessage] = useState('');
@@ -179,8 +180,18 @@ const SetNew = observer(({ setNewSet }) => {
       {!state_aggregation.modal_printer_flag ? (
         <>
           <View style={PublicCss.styles.btnContainer_sb}>
-            <Button title="Завершить" onPress={completeSet} />
-            <Button title="        Выход        " onPress={exitSet} />
+            {/* <Button title="Завершить" onPress={completeSet} /> */}
+            <BtnStyle
+              title="Завершить"
+              style={{ width: state.wDisplay * 0.4 }}
+              onPress={completeSet}
+            />
+            <BtnStyle
+              title="Выход"
+              style={{ width: state.wDisplay * 0.4 }}
+              onPress={exitSet}
+            />
+            {/* <Button title="        Выход        " onPress={exitSet} /> */}
           </View>
           <ModeAggregatePrinter height={state.hDisplay * 0.35} />
           <MyText style={{ fontSize: 16 }}>

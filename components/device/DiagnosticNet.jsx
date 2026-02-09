@@ -44,7 +44,6 @@ export const DiagnosticNet = observer(() => {
 
   useEffect(() => {
     if (result) {
-      console.log(result);
       setListPing([
         ...listPing,
         {
@@ -58,7 +57,6 @@ export const DiagnosticNet = observer(() => {
       if (count + 1 === 20) {
         setBtnActive(true);
       }
-      console.log(listPing);
       refScrollList.current.scrollToEnd({ animated: true });
     }
   }, [result]);

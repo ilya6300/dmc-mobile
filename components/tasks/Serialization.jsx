@@ -30,6 +30,9 @@ import state_scan_code from '../service/state/state_scan_code';
 import auto_test_state from '../service/state/auto_test_state';
 import { TipografiyaAggrInfo } from '../agregation/TipografiyaAggrInfo';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
+import { BtnTimer } from '../UI/buttons/BtnTimer';
+import state_status from '../service/state/state_status';
+import checkDm from '../agregation/check.dm';
 
 export const Serialization = observer(
   ({
@@ -88,19 +91,20 @@ export const Serialization = observer(
       if (JSON.stringify(task.dimensions) === '{}') {
         setQuery(false);
         setLoadingPage(true);
+        state_aggregation.setParameters('tasks', task);
       }
       state_aggregation.aggregationCollection.task = task.taskid;
     }, []);
 
-    useEffect(() => {
-      if (auto_test_state.auto_test) {
-        auto_test_state.autoTesting(
-          serialization,
-          setSerialization,
-          setAutoOpenTask,
-        );
-      }
-    }, []);
+    // useEffect(() => {
+    //   if (auto_test_state.auto_test) {
+    //     auto_test_state.autoTesting(
+    //       serialization,
+    //       setSerialization,
+    //       setAutoOpenTask,
+    //     );
+    //   }
+    // }, []);
 
     const updateClosedTask = async statusNumber => {
       state.writeScanMessage('');
@@ -136,17 +140,14 @@ export const Serialization = observer(
         tasksGreen,
       );
     };
-    const scanError = async message => {
+    const scanError = () => {
       audio_state.soundError();
       setClsBarcodeColor(error);
-      state_debug.addRowDebugAction(
-        `Сериализация задания ${task.taskid}`,
-        message,
-        error,
-      );
-      console.error(`Сериализация задания ${task.taskid}`, message);
+      // state_status.writeErrorCode(message, code);
+      // console.error(`Сериализация задания ${task.taskid}`, message);
       state.setScanAllowed(true);
-      return await state.writeScanMessage(message);
+      state.writeScanMessage('');
+      state_status.showMessageStatusCode();
     };
     let useDM = [];
 
@@ -166,8 +167,8 @@ export const Serialization = observer(
         );
       }
       if (useDM.includes(dm_id.dm)) {
-        state.setScanAllowed(true);
-        return scanError(`КМ "${dm_id.dm}" - уже отсканирован`);
+        state_status.writeErrorCode(16, dm_id.dm);
+        return scanError();
       }
       if (state_aggregation.aggregationActive?.yes) {
         if (
@@ -200,23 +201,21 @@ export const Serialization = observer(
           const numberTail91 = String(dm_id.tail.match(/91.*/));
           const numberTail92 = String(dm_id.tail.match(/92.*/));
           const numberTail93 = String(dm_id.tail.match(/93.*/));
-          const checkDmBd = await apiRequest.dmInfo(dm_id.dm);
-          if (checkDmBd && JSON.stringify(checkDmBd) !== '{}') {
-            if (checkDmBd.taskid === null || checkDmBd.taskid === '') {
-              return state.visibleMessageServer(
-                true,
-                `КМ уже находится в задание - ${checkDmBd.taskid}`,
-              );
-            } else if (checkDmBd.gtin !== task.product.gtin) {
-              return state.visibleMessageServer(
-                true,
-                `КМ не соответствует продукции (gtin) задания`,
-              );
-            } else if (checkDmBd.status >= 30 && checkDmBd.status !== 50) {
-              return state.visibleMessageServer(true, `КМ уже сериализован`);
-            } else if (checkDmBd.status === 50) {
-              return state.visibleMessageServer(true, `КМ отбракован`);
-            }
+          // const checkDmBd = await apiRequest.dmInfo(dm_id.dm);
+          // if (checkDmBd && JSON.stringify(checkDmBd) !== '{}') {
+          //   if (checkDmBd.taskid === null || checkDmBd.taskid === '') {
+          //     return scanError(8, dm_id.dm);
+          //   } else if (checkDmBd.gtin !== task.product.gtin) {
+          //     return scanError(1, dm_id.dm);
+          //   } else if (checkDmBd.status >= 30 && checkDmBd.status !== 50) {
+          //     return scanError(11, dm_id.dm);
+          //   } else if (checkDmBd.status === 50) {
+          //     return scanError(7, dm_id.dm);
+          //   }
+          // }
+          await checkDm.checkResultCodeDM(dm_id.dm, true);
+          if (state_status.status_dm.error) {
+            return state_status.showMessageStatusCode();
           }
           dmScan = {
             status: 30,
@@ -248,7 +247,8 @@ export const Serialization = observer(
           };
           await apiRequest.postDM(dmScan);
         } else {
-          return scanError(`${dm_id.dm} не являестя кодом DataMatrix`);
+          state_status.writeErrorCode(12, dm_id.dm);
+          return scanError();
         }
       }
 
@@ -258,32 +258,29 @@ export const Serialization = observer(
       if (JSON.stringify(dmScan) !== '{}') {
         useDM = [...useDM, dm_id.dm];
       }
-      if (dmScan.status >= 30 && dmScan.status !== 50 && !task.use_printed_dm) {
-        state.setScanAllowed(true);
-        return scanError(`КМ "${dm_id.dm}" - уже сериализован`);
+      await checkDm.checkResultCodeDM(dm_id.dm, false, dmScan);
+      if (state_status.status_dm.error) {
+        return state_status.showMessageStatusCode();
       }
-      if (dmScan.status === 50) {
-        state.setScanAllowed(true);
-        return scanError(`КМ "${dm_id.dm}" отбракован!`);
-      }
-      if (dmScan.gtin !== task.product.gtin) {
-        state.setScanAllowed(true);
-        return scanError('gtin КМ не соответствует gtin задания ');
-      }
-      console.log(
-        'dmScan 2',
-        dmScan.taskid,
-        task.taskid,
-        task.use_printed_dm,
-        task,
-        dmScan.taskid ? dmScan.taskid : dmScan.task,
-      );
-      const taskCheck = dmScan.taskid ? dmScan.taskid : dmScan.task;
-      if (taskCheck !== task.taskid && !task.use_printed_dm) {
-        state.setScanAllowed(true);
-        return scanError('Отсканированная КМ не соответствует заданию');
-      }
+      // if (dmScan.status >= 30 && dmScan.status !== 50 && !task.use_printed_dm) {
+      //   state.setScanAllowed(true);
+      //   return scanError(11, dm_id.dm);
+      // }
+      // if (dmScan.status === 50) {
+      //   state.setScanAllowed(true);
+      //   return scanError(7, dm_id.dm);
+      // }
+      // if (dmScan.gtin !== task.product.gtin) {
+      //   state.setScanAllowed(true);
+      //   return scanError(1, dm_id.dm);
+      // }
+      // const taskCheck = dmScan.taskid ? dmScan.taskid : dmScan.task;
+      // if (taskCheck !== task.taskid && !task.use_printed_dm) {
+      //   state.setScanAllowed(true);
+      //   return scanError(8, dm_id.dm);
+      // }
       if (dubleCam) {
+        // ????
         state.setScanAllowed(true);
         return;
       }
@@ -298,7 +295,6 @@ export const Serialization = observer(
       //Сохраняем функцию на случай отвала интернета
       async_state.url = `http://${async_state.server}:${async_state.port}/api/`;
       const func = async () => {
-        console.log('patchDM 2', dm_id.dm, updateDM, 'verified', task.taskid);
         try {
           const patch_res = await apiRequest.patchDM(
             dm_id.dm,
@@ -330,7 +326,8 @@ export const Serialization = observer(
             await completeTasks();
             if (state_aggregation.aggregationActive?.yes) {
               if (dmScan.aggregate !== null) {
-                scanError(`КМ "${dm_id.dm}" находится уже в другом агрегате`);
+                state_status.writeErrorCode(2, dm_id.dm);
+                return scanError();
               } else {
                 state_aggregation.addDMGroup(
                   { dm: dm_id.dm, check: true },
@@ -401,24 +398,10 @@ export const Serialization = observer(
 
     const completeAggrigateNoComplect = async aggrParent => {
       // aggrParent - используется только тогда, когда мы заевершаем неполный агрегат 1 уровня
-      // if (auto_test_state.auto_test) {
-      //   auto_test_state.setParametrs('wait', true);
-      // }
       // Сохраняем функцию, на случай отвала интернета
       const func = async () => {
         setQueryNoComplete(false);
         setQueryNoCompleteParent(false);
-
-        console.log(
-          aggrParent,
-          state_aggregation.aggregationCollection.level,
-          'parent === undefined',
-          aggrParent === undefined,
-        );
-
-        // const res = await state_aggregation.printCodeAggregation(
-        //   state_aggregation.aggregationCollection.level,
-        // );
 
         if (!aggrParent) {
           const res = await state_aggregation.printCodeAggregation(
@@ -522,12 +505,22 @@ export const Serialization = observer(
       return (
         <View style={styles.modalContainer}>
           <GrayInfo text="Вы уверены, что хотите прервать выполнение сериализации? Статус задания вернется на 'Готов к сериализации'" />
-          <View style={styles.btnContainer}>
-            <Button
+          <View style={PublicCss.styles.btnContainer_sb}>
+            {/* <Button
               onPress={() => setQueryClosed(false)}
               title="   Вернуться   "
+            /> */}
+            <BtnStyle
+              title="Вернуться"
+              style={{ width: state.wDisplay * 0.4 }}
+              onPress={() => setQueryClosed(false)}
             />
-            <Button onPress={interruptTask} title="        Прервать        " />
+            <BtnStyle
+              title="Прервать"
+              style={{ width: state.wDisplay * 0.4 }}
+              onPress={interruptTask}
+            />
+            {/* <Button onPress={interruptTask} title="        Прервать        " /> */}
           </View>
         </View>
       );
@@ -548,12 +541,22 @@ export const Serialization = observer(
             <GrayInfo text="Задание собрано не польностью, вы уверены , что хотите завершить его?" />
           )}
 
-          <View style={PublicCss.styles.btnContainer}>
-            <Button onPress={closedTasks} title="   Завершить   " />
-            <Button
+          <View style={PublicCss.styles.btnContainer_sb}>
+            {/* <Button onPress={closedTasks} title="   Завершить   " /> */}
+            <BtnStyle
+              title="Завершить"
+              style={{ width: state.wDisplay * 0.4 }}
+              onPress={closedTasks}
+            />
+            <BtnStyle
+              title="Вернуться"
+              style={{ width: state.wDisplay * 0.4 }}
+              onPress={() => setClosedModalFlag(false)}
+            />
+            {/* <Button
               onPress={() => setClosedModalFlag(false)}
               title="      Вернуться      "
-            />
+            /> */}
           </View>
         </View>
       );
@@ -806,29 +809,59 @@ export const Serialization = observer(
     if (loadingPage && !queryNoComplete) {
       return (
         <View style={PublicCss.styles.containerAgregation}>
-          <View style={styles.buttonContainerSerialization}>
-            {!inWork ? (
-              <Button
-                onPress={() => setClosedModalFlag(true)}
-                title="Завершить"
-                color={tasksGreen}
+          {!state_aggregation.modal_printer_flag ? (
+            <View style={PublicCss.styles.btnContainer_sb}>
+              {!inWork ? (
+                // <Button
+                //   onPress={() => setClosedModalFlag(true)}
+                //   title="Завершить"
+                //   color={tasksGreen}
+                // />
+                <BtnStyle
+                  title="Завершить"
+                  style={{ width: state.wDisplay * 0.4 }}
+                  onPress={() => setClosedModalFlag(true)}
+                  color={tasksGreen}
+                />
+              ) : (
+                // <Button
+                //   onPress={disableClosedTask}
+                //   title="Завершить"
+                //   color="#c9c0c0"
+                // />
+                <BtnStyle
+                  title="Завершить"
+                  style={{ width: state.wDisplay * 0.4 }}
+                  onPress={disableClosedTask}
+                  color="#c9c0c0"
+                />
+              )}
+
+              {/* <Button
+                onPress={() => setQueryClosed(true)}
+                title="   Прервать   "
+              /> */}
+              <BtnStyle
+                title="Прервать"
+                style={{ width: state.wDisplay * 0.4 }}
+                onPress={() => setQueryClosed(true)}
               />
-            ) : (
-              <Button
-                onPress={disableClosedTask}
-                title="Завершить"
-                color="#c9c0c0"
+            </View>
+          ) : (
+            <View style={PublicCss.styles.btnContainer_sb}>
+              <BtnTimer
+                title="Вернуться"
+                onPress={() =>
+                  state_aggregation.setParameters('modal_printer_flag', false)
+                }
+                time={15}
               />
-            )}
-            <Button
-              onPress={() => setQueryClosed(true)}
-              title="   Прервать   "
-            />
-          </View>
+            </View>
+          )}
 
           {state_aggregation.aggregationActive?.yes &&
           JSON.stringify(task.dimensions) !== '{}' ? (
-            <ModeAggregatePrinter height={state.hDisplay * 0.6} />
+            <ModeAggregatePrinter height={state.hDisplay * 0.55} />
           ) : (
             <></>
           )}
@@ -920,7 +953,7 @@ const styles = StyleSheet.create({
   containerSerializationTaskNumber: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
-    marginTop: '4%',
+    marginTop: '2%',
   },
   containerSerializationNameContainer: {
     alignItems: 'center',
@@ -981,10 +1014,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 50,
-  },
-  btnContainer: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
   },
 });

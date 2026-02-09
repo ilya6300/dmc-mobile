@@ -68,22 +68,18 @@ const ListTemplates = observer(props => {
   useLayoutEffect(() => {
     getListTemplate();
     const asyncTemplate = JSON.parse(async_state.template_reprinting);
-    console.log(asyncTemplate);
     if (asyncTemplate.name === null) {
       setListTemplatesFlag(true);
     }
   }, []);
 
   const selectedTemplate = async t => {
-    console.log(t, async_state.template_reprinting);
     let dateTemplate = JSON.parse(async_state.template_reprinting);
     if (t.template.includes('labeleditor_')) {
       const templateID = t.template.replace(/labeleditor_/, '');
-      console.log('labeleditor_', templateID);
       const res = await apiRequest.getPrintTemplates(templateID);
       if (res) {
         dateTemplate = { ...dateTemplate, template: res, name: t.name };
-        console.log(res);
       }
     } else {
       dateTemplate = { ...dateTemplate, template: t.template, name: t.name };
@@ -93,7 +89,6 @@ const ListTemplates = observer(props => {
       'template_reprinting',
       JSON.stringify(dateTemplate),
     );
-    console.log(JSON.stringify(dateTemplate));
     setListTemplatesFlag(false);
   };
 

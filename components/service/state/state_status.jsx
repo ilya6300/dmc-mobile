@@ -7,7 +7,7 @@ class stateStatus {
   }
 
   // Статичные массивы статусов из других систем
-  status_dm = [
+  status_dm_info = [
     {
       name: 'EMITTED',
       status: 10,
@@ -278,6 +278,7 @@ class stateStatus {
     this.status_printer.error = value;
   };
 
+  // Получить ошибку печати
   getMessageStatusPrinter = status => {
     if (status) {
       const statusID = this.status_printer.data.find(s => s.status === status);
@@ -285,9 +286,17 @@ class stateStatus {
         this.status_printer.message = statusID.message;
         return statusID.message;
       }
-    } else {
-      return state.visibleMessageServer(true, `${this.status_printer.message}`);
     }
+  };
+  // Записать ошибку печати
+  writeErrorPrinter = status => {
+    this.setParametersStatusPrinter(true);
+    this.getMessageStatusPrinter(status);
+  };
+  // Получить сообщение об ошибке у принтера
+  showMessageStatusPrinter = () => {
+    console.error(`${this.status_printer.message}`);
+    return state.visibleMessageServer(true, `${this.status_printer.message}`);
   };
 
   status_printer = {
@@ -317,6 +326,92 @@ class stateStatus {
         status: 11,
         message:
           'Печать невозможна! Возможные причины: не найден шаблон, не установлен редактор этикеток DMC или порт 8033 недоступен',
+      },
+    ],
+  };
+
+  // Изменение значений у объекта status_dm
+  setParametersStatusCode = value => {
+    this.status_dm.error = value;
+    this.status_dm.message = '';
+  };
+
+  // Записать ошибку при сканирование кода
+  writeErrorCode = (status, code) => {
+    this.setParametersStatusCode(true);
+    this.getMessageStatusCode(status, code);
+  };
+
+  // Получить ошибку при сканирование кода
+  getMessageStatusCode = (status, code) => {
+    if (status) {
+      const statusID = this.status_dm.data.find(s => s.status === status);
+      if (statusID) {
+        this.status_dm.message = `${statusID.message} ${code}`;
+        this.showMessageStatusCode();
+        return statusID.message;
+      }
+    }
+  };
+  // Получить сообщение об ошибке при сканирование кода
+  showMessageStatusCode = () => {
+    state.setParameters('server_msg_modal', false);
+    console.error(`${this.status_dm.message}`);
+    state.visibleMessageServer(true, `${this.status_dm.message}`);
+  };
+
+  status_dm = {
+    error: false,
+    type_event: '',
+    message: '',
+    data: [
+      { status: 1, message: 'GTIN не соответствует заданию!', event: 'all' },
+      { status: 2, message: 'Код находится в другом агрегате', event: 'all' },
+      { status: 3, message: 'Неподходящий статус. Статус: ', event: 'all' },
+      {
+        status: 4,
+        message:
+          'Операция запрещена! Вы пытаетесь добавить код который нарушает структурную вложенность',
+        event: 'all',
+      },
+      { status: 5, message: 'Код не найден в базе данных', event: 'all' },
+      { status: 6, message: 'Неподходящий уровень агрегата', event: 'all' },
+      { status: 7, message: 'Код отбракован', event: 'all' },
+      { status: 8, message: 'Код не из текущего задания', event: 'all' },
+      {
+        status: 9,
+        message: 'Задание завершено, работа с кодами запрещена',
+        event: 'all',
+      },
+      {
+        status: 10,
+        message:
+          'Это последний уровень агрегации, последующая сборка невозможна',
+        event: 'all',
+      },
+      { status: 11, message: 'Код уже сериализован', event: 'serialization' },
+      {
+        status: 12,
+        message: 'Код не являестя кодом DataMatrix',
+        event: 'serialization',
+      },
+      { status: 13, message: 'Код не является набором', event: 'set' },
+      {
+        status: 14,
+        message: 'Недопустимый статус задания для сериализации',
+        event: 'serialization',
+      },
+      {
+        status: 15,
+        message: 'В задание сериализовано нужное количество КМ',
+        event: 'serialization',
+      },
+      { status: 16, message: 'Код уже отсканирован', event: 'all' },
+      {
+        status: 17,
+        message:
+          'Отсканированный код является штучным, отсканируйте код агрегата',
+        event: 'aggregate',
       },
     ],
   };

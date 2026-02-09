@@ -50,8 +50,17 @@ class stateSets {
           size: obj.amount,
           set: set,
         };
-        state_aggregation.setcompleteSizeAggregat(obj.aggregates['0'].verified);
-        state_aggregation.setTaskID(obj.taskid, 0);
+        if (obj.aggregates.length !== 0) {
+          state_aggregation.setcompleteSizeAggregat(
+            obj.aggregates['0'].verified,
+          );
+          state_aggregation.setTaskID(obj.taskid, 0);
+        } else {
+          return state.visibleMessageServer(
+            true,
+            'Некорректно создано задание! Не удалось получить состав набора! Проверьте правильность создание заказа.',
+          );
+        }
       }
     } catch (e) {
       console.error(e);

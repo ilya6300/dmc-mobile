@@ -97,6 +97,7 @@ const App = observer(() => {
   };
 
   useEffect(() => {
+    
     try {
       const subscription = AppState.addEventListener('change', nextAppState => {
         if (

@@ -83,7 +83,6 @@ class asyncState {
 
     await AsyncStorage.setItem(name, String(value));
     if (name === 'aggr_tipografiya' && value === true) {
-      console.log(222, typeof name, name, typeof value, value);
 
       await AsyncStorage.setItem('control_print_aggregation', 'true');
       this.control_print_aggregation = true;
@@ -137,12 +136,11 @@ class asyncState {
   aggr_60_80 = false; // Разрешить агрегаты 60 и 80 статуса
   aggr_tipografiya = false; // Разрешить агрегаты 60 и 80 статуса
   check_modal_speed_aggr = true; // Модальное окно подтверждения действий, при быстром изменении агрегации
-  dubug_mode = false; // Логирование
   check_structure_dm = true; // Показывать результат сканирования структуры марки в "Информации по коду"
   allow_sleep = false; // Разрешить уходить приложению в сон
   big_font_my_text = false; // Увеличить шрифт компонента MyText
   // Логирование
-  dubug_mode = false; // Режим логирвоания
+  debug_mode = false; // Режим логирвоания
   check_structure_dm = true; // проверять структуру штучного кода
   old_printer = ''; // Язык принтера, если выбран тип олд принтер ezpl или tspl
   package_weight_controll = false; // Флаг включающий видимость package_weight
@@ -182,7 +180,7 @@ class asyncState {
       await this.getStoreDataStart('old_printer', 'ezpl');
       await this.getStoreDataStart('template_free', false);
       await this.getStoreDataStart('check_modal_speed_aggr', true);
-      await this.getStoreDataStart('dubug_mode', false);
+      await this.getStoreDataStart('debug_mode', false);
       await this.getStoreDataStart('aggr_60_80', false);
       await this.getStoreDataStart('package_weight', 0);
       await this.getStoreDataStart('package_weight_controll', false);

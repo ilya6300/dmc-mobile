@@ -39,6 +39,7 @@ class State {
   printing_in_progress = false;
   loadingPage = true;
   error_ping = false;
+  modal_timeout = null;
   scan_allowed = true; // сканирование разрешено
   audio_error = true;
   modal_60_80 = false; // показывать модальное окно предупреждения, чтовозможно агрегировать коды со статусом 60 и 80
@@ -46,6 +47,7 @@ class State {
     visible: true,
     backgroundColor: '#61dafb',
   };
+  reg_x_tail = /(93.*)|(91.*)|(92.*)|(3103.*)|(8005.*)/g; // глобальная переменная поиска хвоста
 
   retry = {
     function: null,
@@ -59,8 +61,22 @@ class State {
     { name: 'zpl', active: false },
   ];
 
+  list_months = [
+    'январь',
+    'февраль',
+    'март',
+    'апрель',
+    'май',
+    'июнь',
+    'июль',
+    'август',
+    'сентябрь',
+    'октябрь',
+    'ноябрь',
+    'декабрь',
+  ];
+
   setParamrtersRetry = (name, value) => {
-    console.log('setParamrtersRetry', name, value);
     this.retry[name] = value;
   };
 
@@ -127,15 +143,20 @@ class State {
   };
   visibleMessageServer = async (boolean, message) => {
     runInAction(() => {
+      // Очищаем существующий таймер при любом новом вызове
+      if (this.modal_timeout) {
+        clearTimeout(this.modal_timeout);
+        this.modal_timeout = null;
+      }
       if (boolean) {
         this.server_msg_modal = boolean;
         if (boolean) {
           this.server_message = message;
-          setTimeout(() => {
+          this.modal_timeout = setTimeout(() => {
             runInAction(() => {
               this.server_msg_modal = false;
             });
-          }, 5000);
+          }, 4000);
         }
       } else if (message !== undefined && !boolean) {
         this.server_msg_modal = true;

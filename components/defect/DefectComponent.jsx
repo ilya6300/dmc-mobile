@@ -11,6 +11,7 @@ import state_debug from '../service/state/state_debug';
 import state from '../service/state/state';
 import state_aggregation from '../service/state/state_aggregation';
 import PublicCss from '../../style/PublicCss';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
 
 export const DefectComponent = () => {
   const [dmDefected, setDmDefected] = useState(false);
@@ -37,7 +38,6 @@ export const DefectComponent = () => {
         dmFull.taskid,
       );
       if (res) {
-        console.log(`Отбракован ${dmValue.dm}. Задания ${dmFull.taskid}`);
         setDmDefected(false);
       }
     } catch (e) {
@@ -99,13 +99,10 @@ export const DefectComponent = () => {
       );
       // Изменение вложений
       if (aggregate.level === 0) {
-        // console.log('apiRequest.patchDM defects_v', obj_dm.status);
         const listDM = await apiRequest.getAggregateList(dmValue.dm);
         // проверяем, что есть статус для определения изъятия или брака
         if (listDM) {
-          // console.log('apiRequest.patchDM defects_v listDM', listDM);
           if (obj_dm.status !== 50) {
-            console.log('apiRequest.patchDM defects_v !== 50', obj_dm);
             for (i = 0; i <= listDM.length - 1; i++) {
               await apiRequest.patchDM(
                 listDM[i].dm,
@@ -115,15 +112,7 @@ export const DefectComponent = () => {
               );
             }
           } else if (obj_dm.status === 50) {
-            // console.log('apiRequest.patchDM defects_v == 50', obj_dm);
             for (i = 0; i < listDM.length; i++) {
-              // console.log(
-              //   'apiRequest.patchDM defects_v',
-              //   listDM[i].dm,
-              //   obj_dm,
-              //   'defects_v',
-              //   aggregate.taskid,
-              // );
               await apiRequest.patchDM(
                 listDM[i].dm,
                 obj_dm,
@@ -140,7 +129,6 @@ export const DefectComponent = () => {
           aggregate.level - 1,
         );
         const listDM = await apiRequest.getAllAggregates(dmValue.dm);
-        console.log(listDM, dmValue.dm, dmValue);
         await listDM.map(async dm => {
           const res = await apiRequest.upDateAggregationID(
             dm.unit_id,
@@ -157,7 +145,6 @@ export const DefectComponent = () => {
               const resDM = await apiRequest.getAggregateList(dm.unit_id);
               if (resDM) {
                 const listDMAttach = resDM.map(d => d.dm);
-                // console.log('resDMresDM', resDM, dm.unit_id, listDM);
                 await apiRequest.patchListDM(
                   {
                     aggregate: null,
@@ -184,7 +171,6 @@ export const DefectComponent = () => {
         });
       }
       const reqAggr = await apiRequest.getAggregationID(dmValue.dm);
-      console.log('reqAggrreqAggrreqAggr', reqAggr);
       if (reqAggr) {
         if (reqAggr.status === 50 && boolean) {
           state.visibleMessageServer(true, 'Успешно отбраковано');
@@ -237,15 +223,24 @@ export const DefectComponent = () => {
         </MyText>
 
         <View style={styles.buttonContainerSerialization}>
-          <Button title="  Этот код  " onPress={updateThisCode} />
-          <Button title="Его агрегат" onPress={updateParentCode} />
+          {/* <Button title="  Этот код  " onPress={updateThisCode} /> */}
+          <BtnStyle
+            title="Этот код"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={updateThisCode}
+          />
+          <BtnStyle
+            title="Его агрегат"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={updateParentCode}
+          />
+          {/* <Button title="Его агрегат" onPress={updateParentCode} /> */}
         </View>
       </View>
     );
   };
 
   const scanDefected = async dm_id => {
-    console.log(dm_id);
     try {
       let res = await apiRequest.dmInfo(dm_id.dm);
 
@@ -272,7 +267,6 @@ export const DefectComponent = () => {
           if (resAggr.status === 50) {
             return state.visibleMessageServer(true, 'Уже отбракован');
           }
-          console.log('resAggr', resAggr);
           setDmValue({
             ...dmValue,
             dm: resAggr.unit_id,

@@ -10,6 +10,7 @@ import state_aggregation from '../service/state/state_aggregation';
 import { observer } from 'mobx-react-lite';
 import { error, tasksGreen } from '../../style/var_style';
 import state from '../service/state/state';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
 
 export const CheckAttach = observer(() => {
   // let state_aggregation.parent_check_aggr_attach= '';
@@ -175,8 +176,6 @@ export const CheckAttach = observer(() => {
     try {
       const resAggr = await apiRequest.getAggregationID(dm);
       if (resAggr) {
-        console.log(resAggr);
-
         const dimensionsID = dimensions.find(d => d.level === resAggr.level);
         if (dimensionsID) {
           updateListRender(resAggr, dimensionsID.name);
@@ -225,12 +224,7 @@ export const CheckAttach = observer(() => {
     state_aggregation.setParameters('parent_check_aggr_attach', '');
   };
 
-  // const resetDM = () => {
-  //   setStatus('check');
-  // };
-
   const calculationHeigth = h => {
-    console.log(listRender);
     const length = listRender.filter(l => l.data === '|');
     if (length.length === 0) return;
 
@@ -384,7 +378,12 @@ export const CheckAttach = observer(() => {
 
   return (
     <View style={PublicCss.styles.containerAgregation}>
-      <Button title="Сброс" onPress={resetComponent} />
+      {/* <Button title="Сброс" onPress={resetComponent} /> */}
+      <BtnStyle
+        title="Сброс"
+        style={{ width: state.wDisplay * 0.4 }}
+        onPress={resetComponent}
+      />
       {async_state.scan_camera ? (
         <QRScan scanFunc={checkDM}>
           <AgregateInfo />

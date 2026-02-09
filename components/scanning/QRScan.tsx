@@ -53,16 +53,6 @@ const QRScan = observer(props => {
         const tail = String(codes[0].value.match(/.*/));
         if (String(codes[0].type) === 'data-matrix') {
           try {
-            // let dm_id_fnc1;
-            // const fnc1 = String(codes[0].value).match(/^./);
-            // if (
-            //   String(fnc1).charCodeAt(0) === 29 ||
-            //   String(fnc1).charCodeAt(0) === 232
-            // ) {
-            //   dm_id_fnc1 = String(codes[0].value).replace(/^./, '');
-            // } else {
-            //   dm_id_fnc1 = String(codes[0].value);
-            // }
             setScanBorder({
               x: codes[0].frame.x * (layoutCamDimesions.w / scanFrame.height),
               y: codes[0].frame.y * (layoutCamDimesions.h / scanFrame.width),
@@ -74,16 +64,7 @@ const QRScan = observer(props => {
                 (layoutCamDimesions.w / scanFrame.height),
               visible: true,
             });
-            // if (!props.aggregat_check_print) {
-            //   dm_id = dm_id_fnc1.replace(/(93.*)|(91.*)|(92.*)/g, '');
-            // }
-            // const liderZeros = String(dm_id.match(/^00/));
-            // if (dm_id.length === 20 && liderZeros === null) {
-            //   dm_id = dm_id.replace(/^00/, '');
-            // }
             if (codeCollections.includes(String(dm_id))) {
-              // props.scanFunc(dm_id, true);
-
               return state.writeScanMessage(
                 `КМ "${dm_id}" - уже отсканирован!`,
               );
@@ -91,11 +72,6 @@ const QRScan = observer(props => {
               setCodeCollections([...codeCollections, String(dm_id)]);
             }
             props.scanFunc(state_scan_code.scaningCode(String(dm_id)));
-            // props.scanFunc({
-            //   dm: dm_id,
-            //   tail: tail,
-            //   all_dm: codes[0].value,
-            // });
           } catch (e) {
             console.error(e);
           }

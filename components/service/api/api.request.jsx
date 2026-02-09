@@ -51,7 +51,6 @@ class apiRequest {
   getPrintTemplatesList = async () => {
     try {
       const res = await req(`print_templates/?size=300`);
-      console.log(res.data.data.response);
       return res.data.data.response;
     } catch (e) {
       console.error(e);
@@ -170,9 +169,7 @@ class apiRequest {
   getTask = async task => {
     const startTime = new Date(); // Записываем время начала выполнения функции
     try {
-      console.log('------ 1', task);
       const res = await req(`tasks/unified_query?tasks=${task}`);
-      console.log('------ 2', res);
       if (res) {
         await state_debug.addRowDebugTime(
           `get-запрос tasks/unified_query?tasks=${task}`,
@@ -198,7 +195,6 @@ class apiRequest {
   };
 
   checkCountAggr = async (task, lvl) => {
-    console.log('checkCountAggr', lvl);
     const res = await req(`task_aggr_count_data/${task}`);
     if (res) {
       return res.data.data.response[
@@ -232,7 +228,6 @@ class apiRequest {
     const startTime = new Date();
     try {
       const resDm = await this.dmInfo(dm_id);
-      console.log('decrementWeigth 0', resDm);
       const res = await req.patch(
         `dm/dm?dm_id=${encodeURIComponent(dm_id)}`,
         obj,
@@ -363,18 +358,7 @@ class apiRequest {
   };
 
   patchListDM = async (obj, event) => {
-    // const startTime = new Date();
     try {
-      // const res = await req.patch('dm/list_dm', obj);
-      // if (res) {
-      //   await state_debug.addRowDebugTime(
-      //     `patch-запрос dm/list_dm`,
-      //     startTime,
-      //     300,
-      //   );
-      //   console.log('patchListDM', res);
-      // }
-
       let indexInterval = 0;
       const intervalID = setInterval(async () => {
         await this.patchDM(
@@ -406,7 +390,6 @@ class apiRequest {
     try {
       const res = await req.patch(`task_count_data/${taskid}`, obj);
       if (res) {
-        console.log('=== obj.status === 50 === 8 decrementWeigth 10', res, obj);
         await state_debug.addRowDebugTime(
           `patch-запрос task_count_data/${taskid}`,
           startTime,
@@ -460,16 +443,11 @@ class apiRequest {
       let res = await req(
         `dm?size=${state.size_response}&aggregate=${encodeURIComponent(agrid)}`,
       );
-      // console.log('getAggregateList ==>', res);
       if (
         state_aggregation.type_aggretion !== 'serialization' &&
         state_aggregation.type_aggretion !== 'new'
       ) {
-        // console.log('getAggregateList 0');
-
         if (res) {
-          // console.log('getAggregateList 0.1');
-
           await state_debug.addRowDebugTime(
             `get-запрос dm?size=${
               state.size_response
@@ -477,25 +455,17 @@ class apiRequest {
             startTime,
             300,
           );
-          // console.log('getAggregateList 0.2');
           if (res.data['data']['response'].length !== 0) {
-            // console.log('getAggregateList 2', res.data['data']['response']);
-
             return res.data['data']['response'];
           } else {
-            // console.log('getAggregateList 0.3');
             const resAggr = await this.mutationSSCCCode(
               agrid,
               `dm?size=${state.size_response}&aggregate`,
               'get',
             );
             if (resAggr) {
-              // console.log('getAggregateList 3', resAggr);
-
               return resAggr.response;
             } else {
-              // console.log('getAggregateList 0.4');
-
               return [];
             }
           }
@@ -556,7 +526,6 @@ class apiRequest {
         return resAggr.data.data;
       }
     } else if (/^\d{20}$/.test(id)) {
-      console.log('mutationSSCCCode 20 1');
       const startTime = new Date();
       const resAggr = await req(
         `${url}=${encodeURIComponent(id.replace(/^00/, ''))}`,
@@ -595,7 +564,6 @@ class apiRequest {
           startTime,
           300,
         );
-        console.log('resAggr', resAggr);
         return resAggr.data.data;
       } else {
         await state_debug.addRowDebugTime(
@@ -608,12 +576,9 @@ class apiRequest {
     } catch (e) {
       if (
         state_aggregation.type_aggretion !== 'new' &&
-        state_aggregation.type_aggretion !== 'serialization'
+        state_aggregation.type_aggretion !== 'serialization' &&
+        state_aggregation.type_aggretion !== 'dm_info'
       ) {
-        console.error(
-          'getAggregationID ошибка получения информации по агрегату',
-          e,
-        );
         if (e?.status === 404) {
           return await this.mutationSSCCCode(
             id,
@@ -621,9 +586,11 @@ class apiRequest {
             'get',
           );
         }
+        console.error(
+          'getAggregationID ошибка получения информации по агрегату',
+          e,
+        );
       }
-
-      console.error('getAggregationID error 3', e);
     }
     // finally {
     // if (state_aggregation.type_aggretion === 'patch') {
@@ -690,7 +657,6 @@ class apiRequest {
           `aggregate/unit_id?unit_id=${encodeURIComponent(resID.unit_id)}`,
           obj,
         );
-        console.log('resID 1', resID, obj, res, res.status);
         if (res.status === 200) {
           await state_debug.addRowDebugTime(
             `patch-запрос aggregate/unit_id?unit_id=${encodeURIComponent(
@@ -775,28 +741,16 @@ class apiRequest {
 
             return null;
           }
-          console.log(
-            'freeDM 1',
-            state_aggregation.type_aggretion === 'new',
-            freeDM.aggregate !== null,
-            freeDM.aggregate !== '',
-            !checkDm.checkPreaggr(freeDM),
-            state_aggregation.type_aggretion === 'new' &&
-              freeDM.aggregate !== null &&
-              freeDM.aggregate !== '' &&
-              !checkDm.checkPreaggr(freeDM),
-          );
           if (
             state_aggregation.type_aggretion === 'new' &&
             freeDM.aggregate !== null &&
             freeDM.aggregate !== '' &&
             !checkDm.checkPreaggr(freeDM)
           ) {
-            console.log('freeDM 2');
-            state.visibleMessageServer(
-              true,
-              `КМ ${freeDM.dm} уже находится в агрегате.`,
-            );
+            // state.visibleMessageServer(
+            //   true,
+            //   `КМ ${freeDM.dm} уже находится в агрегате.`,
+            // );
             return null;
           }
 
@@ -807,10 +761,10 @@ class apiRequest {
           state_aggregation.type_aggretion === 'new' &&
           res.parent_id !== null
         ) {
-          state.visibleMessageServer(
-            true,
-            `КМ ${res.unit_id} уже находится в агрегате.`,
-          );
+          // state.visibleMessageServer(
+          //   true,
+          //   `КМ ${res.unit_id} уже находится в агрегате.`,
+          // );
           return null;
         }
 
@@ -863,7 +817,6 @@ class apiRequest {
 
   codegenAggrKigu = async lvl => {
     const startTime = new Date();
-    console.log('codegenAggrKigu');
     if (state_aggregation.data_kigu !== null) {
       return state_aggregation.data_kigu;
     }
@@ -1027,7 +980,7 @@ class apiRequest {
       );
     }
     const aggr = state_aggregation.aggregationCollection.aggr_dm.replace(
-      /(93.*)|(91.*)|(92.*)/g,
+      state.reg_x_tail,
       '',
     );
     const numberTail91 = String(
@@ -1136,14 +1089,6 @@ class apiRequest {
 
   buildAggregate = async (aggregat, parent) => {
     const reqFunc = async content_dm => {
-      console.log(
-        'проверка',
-        state_aggregation.data_kigu,
-        aggregat,
-        state_aggregation.data_kigu !== null
-          ? state_aggregation.data_kigu
-          : aggregat,
-      );
       if (state_aggregation.data_kigu !== null) {
         console.log(
           'Агрегат взят из памяти. Ранее сгенерированный КИГУ',
@@ -1260,7 +1205,7 @@ class apiRequest {
       const res = await reqPrinter.post('printing/str_template', {
         template: {
           id_template: id,
-          is_update: true,
+          is_update: false,
         },
         setting_printer: {
           host: printer.ip !== undefined ? printer.ip : printer.host,
@@ -1277,7 +1222,6 @@ class apiRequest {
           300,
         );
       }
-      console.log('getCodeTemplate', res);
       if (res.data.success) {
         return res.data.data;
       } else {
@@ -1317,8 +1261,8 @@ class apiRequest {
         return res.data.data[`${id}`][0];
       }
     } catch (e) {
-      console.error(e);
-      return 'Не удалось получить статус';
+      state.visibleMessageServer(false, 'Не удалось получить статус из ЦРПТ');
+      return 'Не удалось получить статус из ЦРПТ';
     }
   };
 
@@ -1414,13 +1358,11 @@ class apiRequest {
             true,
             'Неверный уровень агрегата, отканируйте, пожалуйста, упаковку (0 уровень в ПО DMC)',
           );
-        console.log('resAggr', resAggr);
         const res = await req(
           `code_hierarchy?code=${encodeURIComponent(
             resAggr.unit_id,
           )}&tails_from_order=true`,
         );
-        console.log(res);
         if (res.status === 200) {
           return res.data.data.content;
         }
@@ -1440,7 +1382,6 @@ class apiRequest {
     try {
       return;
       const res = await req(`clients/${state.device_id}`);
-      console.log('getHandOverClientID', res);
       if (res) {
         console.log('есть данные');
         this.patchHandOverClientID();
@@ -1462,15 +1403,6 @@ class apiRequest {
       const getSHA256 = str => {
         return createHash('sha256').update(str).digest('hex');
       };
-      // console.log({
-      //   name: 'DMC Mobile',
-      //   type: 'TSD',
-      //   version: 'DMC Mobile 1.0.4.5.021',
-      //   last_session: date.toJSON().replace(/.{5}$/, ''),
-      //   pc_data: state.device_id,
-      //   pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
-      //   id: state.device_id,
-      // });
       const res = await req.post('clients', {
         name: 'DMC Mobile',
         type: 'TSD',
@@ -1482,11 +1414,6 @@ class apiRequest {
       });
       if (res.status === 200) {
         this.checkLicensing();
-        // await state_debug.addRowDebugTime(
-        //   `post-запрос clients`,
-        //   startTime,
-        //   300,
-        // );
       }
     } catch (e) {
       console.error(e);
@@ -1528,14 +1455,12 @@ class apiRequest {
       const res = await req(
         `client_licencing/licencing/${encodeURIComponent(state.device_id)}`,
       );
-      console.log('checkLicensing 1', res);
       if (res.status === 200) {
         // await state_debug.addRowDebugTime(
         //   `get-запрос client_licencing/licencing/${state.device_id}`,
         //   startTime,
         //   300,
         // );
-        console.log('checkLicensing 2', res);
         if (res.data.data.licence_key) {
           console.log('Лицензия найдена');
         } else {

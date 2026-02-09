@@ -14,7 +14,7 @@ import { MyText } from '../UI/MyText';
 import PublicCss from '../../style/PublicCss';
 
 export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
-  const collectionMenu = async_state.dubug_mode
+  const collectionMenu = async_state.debug_mode
     ? [
         {
           id: 1,
@@ -212,7 +212,7 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
             </TouchableOpacity>
           ))
         : collectionMenu.map(c =>
-            (async_state.dubug_mode && c.event === 'debug') ||
+            (async_state.debug_mode && c.event === 'debug') ||
             (async_state._1с && c.event === '_1с') ||
             (c.event !== 'debug' && c.event !== '_1с') ? (
               <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>

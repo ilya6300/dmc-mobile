@@ -109,13 +109,6 @@ const RePrinting = observer(() => {
   };
 
   const selectRePrinting = async item => {
-    console.log(
-      dmState,
-      item,
-      Number(dmState.level) === Number(item.level),
-      Number(dmState.level),
-      Number(item.level),
-    );
     if (Number(dmState.level) === Number(item.level)) {
       console.log('Да');
     } else {
@@ -125,13 +118,10 @@ const RePrinting = observer(() => {
     try {
       if (Number(dmState.level) === Number(item.level)) {
         state_scan_code.setParametrs('this_lvl', true);
-        // return console.log('Логика 1'); // <=====
         await state_aggregation.rePrinting(dmState.unit_id);
       } else if (Number(dmState.level) === Number(item.level) + 1) {
-        // return console.log('Логика 2'); // <=====
         await state_aggregation.rePrinting(dmState.parent_id);
       } else if (dmState.level === undefined) {
-        // return console.log('Логика 3', state_scan_code.this_lvl); // <=====
         if (Number(item.level) === 0) {
           await state_aggregation.rePrinting(dmState.aggregate);
         } else if (Number(item.level) === 1) {
@@ -166,7 +156,6 @@ const RePrinting = observer(() => {
           const level3 = await state_aggregation.rePrinting(level2.parent_id);
         }
       } else {
-        // return console.log('Логика 4'); // <=====
         if (Number(dmState.level) === Number(item.level)) {
           await state_aggregation.rePrinting(dmState.unit_id);
         } else if (Number(dmState.level) + 1 === Number(item.level)) {

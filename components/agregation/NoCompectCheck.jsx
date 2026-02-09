@@ -2,6 +2,8 @@ import { View, Text, StyleSheet, Button } from 'react-native';
 import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import { tasksGreen } from '../../style/var_style';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
+import state from '../service/state/state';
 export const NoCompectCheck = props => {
   return (
     <View style={styles.containerAgregationFinished}>
@@ -12,8 +14,6 @@ export const NoCompectCheck = props => {
             <Text style={{ color: tasksGreen }}>Собрать</Text> - агрегат собран
             не полностью {props.info}. Если вы уверены, что хотите закрыть
             неполный агрегат, нажмите - "Собрать"
-            {/* {state_aggregation.aggregation_counter} из{' '}
-            {state_aggregation.aggregationCollection.size} */}
           </MyText>
         ) : (
           <MyText style={styles.infoText}>
@@ -23,12 +23,17 @@ export const NoCompectCheck = props => {
       </View>
       <View style={styles.buttonContainerSerialization}>
         <View style={styles.subContainerBtn}>
-          <Button
+          <BtnStyle
+            title="Собрать"
             color={tasksGreen}
-            title="     Собрать     "
+            style={{ width: state.wDisplay * 0.4 }}
             onPress={props.completeAggrigate}
           />
-          <Button title="Продолжить" onPress={props.continueAgregation} />
+          <BtnStyle
+            title="Вернуться"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={props.continueAgregation}
+          />
         </View>
       </View>
     </View>

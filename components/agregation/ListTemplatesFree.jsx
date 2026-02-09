@@ -75,7 +75,6 @@ export const ListTemplatesFree = observer(props => {
   });
 
   const selectedPrinter = async e => {
-    console.log(e);
     state_aggregation.setParameters('template_free', e);
     await async_state.getStoreData('template_reprinting', JSON.stringify(e));
     state_template.setParameters('flag_visible_list_templates', false);

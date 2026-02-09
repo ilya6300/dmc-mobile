@@ -15,7 +15,6 @@ export const HeaderInfoBar = observer(() => {
         return bar;
       }),
     );
-    console.log(listBar, i);
   };
 
   useEffect(() => {

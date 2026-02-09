@@ -15,6 +15,7 @@ import { AgregationSpeed } from './AgregationSpeed';
 import Modal6080on from '../UI/Modal6080on';
 import checkDm from './check.dm';
 import state_task from '../service/state/state_task';
+import state_status from '../service/state/state_status';
 
 export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
   const [agregationNew, setAgregationNew] = useState(false);
@@ -22,12 +23,6 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
   const [agregationCheck, setAgregationCheck] = useState(false);
   const [_agregationSpeed, setAgregationSpeed] = useState(false);
   const [agrCode, setAgrCode] = useState('');
-
-  // тест
-  // useEffect(() => {
-  //   openAgregation({dm: '0103665585002190215*SgNS:ZeJpes', tail: '93dGVz'});
-  // }, []);
-  //
 
   useEffect(() => {
     state_aggregation.setParameters('agregationLoading', false);
@@ -51,20 +46,6 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
       if (state.server_status !== 200) {
         return;
       }
-      // if (res === null && state_aggregation.type_aggretion !== 'new') {
-      //   return state.visibleMessageServer(
-      //     true,
-      //     'Не удалось начать работать с агрегатом',
-      //   );
-      // }
-
-      // if (!res) {
-      //   state.visibleMessageServer(
-      //     true,
-      //     'Это последний уровень агрегации, последующая сборка невозможна.',
-      //   );
-      //   return;
-      // }
       setAgrCode(dm_id.dm);
       setAgregationPatch(false);
       setAgregationNew(false);
@@ -84,60 +65,48 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
       if (state_aggregation.aggr_dm_status === false) {
         return state.setScanAllowed(false);
       } else if (state_aggregation.type_aggretion === 'new') {
-        const res = await checkDm.checkAggregation(dm_id.dm, false);
+        await checkDm.checkResultCodeAggregate(dm_id.dm, false);
 
-        const parent =
-          res._dm.parent_id !== undefined
-            ? res._dm?.parent_id
-            : res._dm?.aggregate;
-        if (parent !== null && parent !== '')
-          return state.visibleMessageServer(true, 'Код уже агрегирован');
-        if (
-          state_aggregation.structure_list_aggregation.length - 1 ===
-            res._dm.level ||
-          state_aggregation.structure_list_aggregation.length === 0
-        ) {
-          return state.visibleMessageServer(
-            true,
-            'Это последний уровень агрегации, последующая сборка невозможна.',
-          );
-        }
+        // const parent =
+        //   res._dm.parent_id !== undefined
+        //     ? res._dm?.parent_id
+        //     : res._dm?.aggregate;
+        // if (parent !== null && parent !== '')
+        //   return state.visibleMessageServer(true, 'Код уже агрегирован');
+        // if (
+        //   state_aggregation.structure_list_aggregation.length - 1 ===
+        //     res._dm.level ||
+        //   state_aggregation.structure_list_aggregation.length === 0
+        // ) {
+        //   return state.visibleMessageServer(
+        //     true,
+        //     'Это последний уровень агрегации, последующая сборка невозможна.',
+        //   );
+        // }
 
-        if (!res.isError) {
+        if (!state_status.status_dm.error) {
           state_aggregation.setParameters('agregationLoading', true);
           setAgregationNew(true);
-        } else {
-          return state.visibleMessageServer(true, res.error);
         }
       } else if (state_aggregation.type_aggretion === 'patch') {
-        const res = await checkDm.checkAggregation(dm_id.dm, true);
+        await checkDm.checkResultCodeAggregate(dm_id.dm, true);
 
-        if (res._dm.aggregate === null || res._dm.aggregate === '') {
-          return state.visibleMessageServer(
-            true,
-            'Отсканированный код является штучным кодом, а не агрегатом.',
-          );
-        }
-        if (!res.isError) {
+        if (!state_status.status_dm.error) {
           state_aggregation.setParameters('agregationLoading', true);
           setAgregationPatch(true);
-        } else {
-          return state.visibleMessageServer(true, res.error);
         }
       } else if (state_aggregation.type_aggretion === 'speed') {
-        const res = await checkDm.checkAggregation(dm_id.dm, true);
+        await checkDm.checkResultCodeAggregate(dm_id.dm, true);
 
-        if (res._dm.aggregate === null || res._dm.aggregate === '') {
-          return state.visibleMessageServer(
-            true,
-            'Отсканированный код является штучным кодом, а не агрегатом.',
-          );
-        }
-        if (!res.isError) {
+        // if (res._dm.aggregate === null || res._dm.aggregate === '') {
+        //   return state.visibleMessageServer(
+        //     true,
+        //     'Отсканированный код является штучным кодом, а не агрегатом.',
+        //   );
+        // }
+        if (!state_status.status_dm.error) {
           state_aggregation.setParameters('agregationLoading', true);
           setAgregationSpeed(true);
-        } else {
-          return state.visibleMessageServer(true, res.error);
         }
       } else if (state_aggregation.type_aggretion === 'check') {
         const check = await apiRequest.getAggregationID(dm_id.dm);
@@ -212,13 +181,13 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
             ) : state_aggregation.type_aggretion === 'patch' ? (
               <Text style={styles.infoText}>
                 Отсканируйте код агрегата, чтобы изменить уже существующий
-                состав (Отбраковать, изьять, добавить).
+                состав (Изьять, добавить).
               </Text>
             ) : state_aggregation.type_aggretion === 'speed' ? (
               <View>
                 <Text style={styles.infoText}>
                   Отсканируйте код агрегата, чтобы изменить уже существующий
-                  состав (Отбраковать, изьять, добавить).
+                  состав (Изьять, добавить).
                 </Text>
                 <Text style={styles.infoText}>
                   Быстрый режим позволяет изменять состав, мгновенно отсанировав
@@ -239,13 +208,13 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
             ) : state_aggregation.type_aggretion === 'patch' ? (
               <GrayInfo
                 text="Отсканируйте код агрегата, чтобы изменить уже существующий
-                состав (Отбраковать, изьять, добавить)."
+                состав (Изьять, добавить)."
               />
             ) : state_aggregation.type_aggretion === 'speed' ? (
               <View style={{ gap: 20 }}>
                 <GrayInfo
                   text="Отсканируйте код агрегата, чтобы изменить уже существующий
-                  состав (Отбраковать, изьять, добавить)."
+                  состав (Изьять, добавить)."
                 />
                 <GrayInfo text="Быстрый режим позволяет мгновенно изымать или добавлять в агрегат, отсканировав код" />
               </View>

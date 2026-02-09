@@ -27,7 +27,6 @@ export const DateInputUI = props => {
   };
 
   useEffect(() => {
-    console.log('DateInputUI');
     setDateStart(parseDate(state_1c.dateStart));
     setDateEnd(parseDate(state_1c.dateEnd));
     getDocuments();

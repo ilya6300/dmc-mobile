@@ -9,17 +9,11 @@ export const InputBruttoPackage = observer(() => {
   const [value, setValue] = useState(async_state.package_weight);
 
   useEffect(() => {
-    console.log(
-      '!async_state.package_weight',
-      async_state.package_weight,
-      value,
-    );
     setValue(async_state.package_weight);
   }, []);
 
   const changeValue = e => {
     const value = String(e).replace(/\./, '').replace(/,/, '');
-    console.log(typeof e, e, value);
     setValue(value);
     async_state.getStoreData(
       'package_weight',

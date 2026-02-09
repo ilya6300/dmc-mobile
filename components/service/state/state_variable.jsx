@@ -15,15 +15,12 @@ class stateVariable {
           .template;
 
       const regString = new RegExp(`{${variable}(:.*)?}`);
-      console.log('varReal regString', regString, variable);
 
       if (!regString) return;
-      console.log('varReal 2');
 
       // const varReal = template.match(regString.replace(/:.*/g, ''));
       const varReal = template.match(regString);
 
-      console.log('varReal 3', varReal);
       return varReal;
     } catch (e) {
       console.error('checkLifeVariable', `{${variable}}`, e);
@@ -37,7 +34,6 @@ class stateVariable {
 
   checkVariable = (variable, value) => {
     try {
-      console.log(`${variable}`, value);
       state_aggregation.aggregationCollection.printing_date.template_str.variable[
         `${variable}`
       ] = value;
@@ -90,10 +86,36 @@ class stateVariable {
         const createStringDate = `${y}.${m}.${day}`;
         return createStringDate;
       };
+      // ММ.ДД.ГГ
+      const convertorMMDDGG = date => {
+        const d = new Date(date);
+        const y = String(d.getFullYear()).slice(2);
+        const m = (d.getMonth() + 1).toString().padStart(2, '0');
+        const day = d.getDate().toString().padStart(2, '0');
+        const createStringDate = `${m}.${day}.${y}`;
+        return createStringDate;
+      };
 
-   
+      //expdate_mm_dot_yyyy
+      const convertorMountNameGG = date => {
+        const d = new Date(date);
+
+        const y = String(d.getFullYear()).slice(2);
+        const m = state.list_months[d.getMonth()];
+        console.log(
+          '!expdate_mm_dot_yyyy',
+          d.getMonth(),
+          state.list_months[d.getMonth()],
+        );
+        const createStringDate = `${m} ${y}`;
+        return createStringDate;
+      };
+
       // Расчитываем срок годности
-      const lifeTime = (mandate, value, unit) => {
+      const lifeTime = () => {
+        const mandate = state_aggregation.aggregationCollection.mandate;
+        const value = state_aggregation.aggregationCollection.lifetime;
+        const unit = state_aggregation.aggregationCollection.lifetime_unit;
         if (
           state_aggregation.aggregationCollection.expiration_date !== null &&
           state_aggregation.aggregationCollection.expiration_date !== ''
@@ -170,11 +192,6 @@ class stateVariable {
           ) {
             const result = state_aggregation.aggregationCollection.group
               .map(w => {
-                console.log(
-                  'getWeight 0',
-                  w?.weight,
-                  state_aggregation.aggregationCollection.group,
-                );
                 return w?.weight;
               })
               .reduce((acc, value) => acc + value, 0);
@@ -182,11 +199,9 @@ class stateVariable {
           } else {
             const result = state_aggregation.aggregationCollection.groupParent
               .map(w => {
-                console.log('getWeight 1', w?.weight);
                 return w?.weight;
               })
               .reduce((acc, value) => acc + value, 0);
-            console.log('getWeight 2', result, result / 1000);
             return result / 1000;
           }
         } catch (e) {
@@ -259,7 +274,6 @@ class stateVariable {
               state_aggregation.aggregationCollection.group.length +
             async_state.package_weight * 1000 +
             weight_count;
-          console.log('!weight_all | 0', weight_all);
           return weight_all;
         } else {
           return 0;
@@ -416,32 +430,32 @@ class stateVariable {
 
       // lifetime
       if (this.checkLifeVariable('lifetime')) {
-        const l_Time = lifeTime(
-          state_aggregation.aggregationCollection.mandate,
-          state_aggregation.aggregationCollection.lifetime,
-          state_aggregation.aggregationCollection.lifetime_unit,
-        );
+        const l_Time = lifeTime();
         this.checkVariable('lifetime', this.toLocaleDateFormat(l_Time));
       }
 
       // slifetime
       if (this.checkLifeVariable('slifetime')) {
-        const l_Time = lifeTime(
-          state_aggregation.aggregationCollection.mandate,
-          state_aggregation.aggregationCollection.lifetime,
-          state_aggregation.aggregationCollection.lifetime_unit,
-        );
+        const l_Time = lifeTime();
         this.checkVariable('slifetime', createSDate(l_Time));
       }
 
       // expdate_17
       if (this.checkLifeVariable('expdate_17')) {
-        const l_Time = lifeTime(
-          state_aggregation.aggregationCollection.mandate,
-          state_aggregation.aggregationCollection.lifetime,
-          state_aggregation.aggregationCollection.lifetime_unit,
-        );
+        const l_Time = lifeTime();
         this.checkVariable('expdate_17', convertorGGMMDD(l_Time));
+      }
+
+      // slifetime_mmddyy
+      if (this.checkLifeVariable('slifetime_mmddyy')) {
+        const l_Time = lifeTime();
+        this.checkVariable('slifetime_mmddyy', convertorMMDDGG(l_Time));
+      }
+
+      // expdate_mm_dot_yyyy
+      if (this.checkLifeVariable('expdate_mm_dot_yyyy')) {
+        const l_Time = lifeTime();
+        this.checkVariable('expdate_mm_dot_yyyy', convertorMountNameGG(l_Time));
       }
 
       // mandate_mmdd
@@ -449,6 +463,14 @@ class stateVariable {
         this.checkVariable(
           'mandate_mmdd',
           convertorMMDD(state_aggregation.aggregationCollection.mandate),
+        );
+      }
+
+      // smandate_mmddyy
+      if (this.checkLifeVariable('smandate_mmddyy')) {
+        this.checkVariable(
+          'smandate_mmddyy',
+          convertorMMDDGG(state_aggregation.aggregationCollection.mandate),
         );
       }
 
@@ -554,9 +576,12 @@ class stateVariable {
 
       // mandate_11
       if (this.checkLifeVariable('mandate_11')) {
-        this.checkVariable('mandate_11',  convertorGGMMDD(
-          String(state_aggregation.aggregationCollection.mandate),
-        ).replace(/\./gm, ''));
+        this.checkVariable(
+          'mandate_11',
+          convertorGGMMDD(
+            String(state_aggregation.aggregationCollection.mandate),
+          ).replace(/\./gm, ''),
+        );
       }
 
       // weight_3103
@@ -693,10 +718,6 @@ class stateVariable {
           }
         }
         const checkSSCCBarcode = barcode => {
-          console.log(
-            'checkSSCCBarcode',
-            barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode,
-          );
           return barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode;
         };
 

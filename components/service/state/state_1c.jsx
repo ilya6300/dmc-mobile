@@ -32,7 +32,6 @@ class state1C {
   //product_scan_count
 
   updateCountDocument1C = prod => {
-    console.log('updateCountDocument1C', this.document_1c.doc_products, prod);
     const productID = this.document_1c.doc_products.find(
       p => p.product_uid === prod.product_uid,
     );

@@ -23,12 +23,6 @@ export const SetsStart = observer(() => {
     setCheckSet(false);
     state_sets.resetCollection();
     state_aggregation.setParameters('modal_printer_flag', false);
-    // if (state_sets.type_sets === 'new') {
-    // setLocation('Сбор набора');
-    // }
-    // if (state_sets.type_sets === 'check') {
-    // setLocation('Проверка набора');
-    // }
   }, [state_sets.type_sets]);
 
   const assemblySet = async e => {

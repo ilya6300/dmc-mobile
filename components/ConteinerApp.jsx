@@ -4,7 +4,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   StatusBar,
-  Button,
 } from 'react-native';
 import React from 'react';
 import { blackBack, mastBlue, whiteBack } from '../style/var_style';
@@ -16,7 +15,6 @@ import { ModalserverPing } from './UI/ModalserverPing';
 import async_state from './service/state/async_state';
 import { CheckStructureDM } from './scanning/CheckStructureDM';
 import routing from './service/routing/routing';
-import { MyText } from './UI/MyText';
 import { ModalRetryFunction } from './UI/ModalRetryFunction';
 import { HeaderInfoBar } from './UI/HeaderInfoBar';
 

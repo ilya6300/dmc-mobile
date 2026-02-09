@@ -87,12 +87,7 @@ export const Document1C = observer(({setHeaderVisible}) => {
     }
   };
 
-  const deleteDM = async () => {
-    // apiRequest1c.deleteDM1CID(dm_id)
-  };
-
   const scanFuncDelete = async dm_id => {
-    console.log('scanFuncDelete', dm_id, deleteData);
     setDeleteData(prev => [...prev, dm_id]);
   };
 

@@ -22,7 +22,6 @@ export const PrintingAttachments = () => {
   const scanDM = async dm_id => {
     try {
       const asyncTemplate = JSON.parse(async_state.template_reprinting);
-      console.log(asyncTemplate);
       if (asyncTemplate.name === null) {
         return state.visibleMessageServer(
           true,
@@ -36,11 +35,9 @@ export const PrintingAttachments = () => {
         );
       }
       const selectedLang = printers.find(lang => lang.active);
-      console.log('!selectedLang', selectedLang);
       if (!selectedLang) {
         return state.visibleMessageServer(true, 'Вы не выбрали язык принтера');
       }
-      console.log(JSON.parse(async_state.template_reprinting).template);
       state_aggregation.aggregationCollection.printing_date = {
         template_str: {
           template: '',
@@ -49,9 +46,6 @@ export const PrintingAttachments = () => {
       };
       state_aggregation.aggregationCollection.printing_date.template_str.template =
         JSON.parse(async_state.template_reprinting).template;
-      console.log(
-        state_aggregation.aggregationCollection.printing_date.template_str,
-      );
       const res = await apiRequest.printingAttachments(dm_id.dm);
       if (res) {
         const freePrinter = JSON.parse(async_state.printer_reprinting);
@@ -79,9 +73,6 @@ export const PrintingAttachments = () => {
             // return clearInterval(intervalPrinting);
             if (resVar) {
               state.setPrintingInProgress(true);
-              //   state_aggregation.aggregationCollection.aggr_dm = `${res[indxDM].dm}${res[indxDM].dm_93}`;
-              //   console.log(`${res[indxDM].dm}${res[indxDM].dm_93}`);
-              //   console.log(state_aggregation.aggregationCollection.aggr_dm);
               await apiRequest.tsdPrinting({
                 template_str: {
                   template:
@@ -94,7 +85,7 @@ export const PrintingAttachments = () => {
                 setting_printer: {
                   host: freePrinter.host,
                   port: freePrinter.port,
-                  type_printer: 'tspl',
+                  type_printer: printers.find(p => p.active).name,
                   number_labels: 1,
                   printer_resolution: 300,
                 },
@@ -130,7 +121,6 @@ export const PrintingAttachments = () => {
         return pr;
       }),
     );
-    console.log(e, printers);
   };
 
   const LanguePrinter = () => {
@@ -145,8 +135,8 @@ export const PrintingAttachments = () => {
 
   return (
     <View style={PublicCss.styles.containerAgregation}>
-      <ListPrinters height={state.hDisplay * 0.7} />
-      <ListTemplates height={state.hDisplay * 0.7} />
+      <ListPrinters height={state.hDisplay * 0.55} />
+      <ListTemplates height={state.hDisplay * 0.55} />
       <LanguePrinter />
       <View style={styles.containerRe}>
         {async_state.scan_camera ? (

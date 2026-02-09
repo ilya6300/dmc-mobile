@@ -30,6 +30,8 @@ import state_scan_code from '../service/state/state_scan_code';
 import { TipografiyaAggrInfo } from './TipografiyaAggrInfo';
 import { InputBruttoPackage } from './InputBruttoPackage';
 import { BtnTimer } from '../UI/buttons/BtnTimer';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
+import state_status from '../service/state/state_status';
 
 export const Agregation = observer(({ setAgregationNew }) => {
   const [collectionIsFinished, setCollectionIsFinished] = useState(false);
@@ -56,8 +58,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
   //   }, 1000);
   // };
 
-  const [timerFlag, setTimerFlag] = useState(false);
-
   const scanSeccess = messages => {
     audio_state.soundSeccess();
     setClsMsg(tasksGreen);
@@ -65,14 +65,13 @@ export const Agregation = observer(({ setAgregationNew }) => {
     state.setScanAllowed(true);
   };
 
-  const scanError = messages => {
+  const scanError = () => {
     audio_state.soundError();
-    setClsMsg(error);
-    setMessage(messages);
+    // setClsMsg(error);
+    // setMessage(messages);
     state.setScanAllowed(true);
   };
   const addOk = (dm_id, tail, res) => {
-    console.log('addOk', res);
     scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
     state_aggregation.addDMGroup(
       { dm: dm_id, check: true, new: true, weight: res?._dm?.weight },
@@ -87,23 +86,23 @@ export const Agregation = observer(({ setAgregationNew }) => {
     }
     state.setParameters('modal_60_80', false);
   };
-  const responsHandler = async (res, dm_id) => {
-    if (!res.isError) {
-      if (state_aggregation.ignor_tasks && state_aggregation.save_ignor_tasks) {
-        addOk(dm_id.dm, dm_id.tail, res);
-      } else if (
-        state_aggregation.ignor_tasks &&
-        !state_aggregation.save_ignor_tasks
-      ) {
-        setModalTadkCkeckFlag(true);
-      } else {
-        addOk(dm_id.dm, dm_id.tail, res);
-      }
-    } else {
-      state.setParameters('scan_allowed', true);
-      return scanError(`${res.error}`);
-    }
-  };
+  // const responsHandler = async (res, dm_id) => {
+  //   if (!res.isError) {
+  //     if (state_aggregation.ignor_tasks && state_aggregation.save_ignor_tasks) {
+  //       addOk(dm_id.dm, dm_id.tail, res);
+  //     } else if (
+  //       state_aggregation.ignor_tasks &&
+  //       !state_aggregation.save_ignor_tasks
+  //     ) {
+  //       setModalTadkCkeckFlag(true);
+  //     } else {
+  //       addOk(dm_id.dm, dm_id.tail, res);
+  //     }
+  //   } else {
+  //     state.setParameters('scan_allowed', true);
+  //     return scanError(`${res.error}`);
+  //   }
+  // };
 
   const nextAggregationFunc = async () => {
     try {
@@ -127,7 +126,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
         return;
       }
       setValueDm(dm_id);
-      // const checkResutl = await checkDm.checkAggregation(dm_id.dm);
+      // const checkResutl = await checkDm.checkResultCodeAggregate(dm_id.dm);
       const dmID = state_aggregation.aggregationCollection.group.find(
         dm =>
           dm.dm === dm_id.dm ||
@@ -139,7 +138,8 @@ export const Agregation = observer(({ setAgregationNew }) => {
         state_aggregation.aggregationCollection.size
       ) {
         state.setScanAllowed(true);
-        return scanError(`Агрегат собран.`);
+        state.visibleMessageServer(true, 'Агрегат полностью собран');
+        // return scanError(`Агрегат собран.`);
       }
       if (dmID) {
         if (dmID.check) {
@@ -147,11 +147,28 @@ export const Agregation = observer(({ setAgregationNew }) => {
           return scanError(`КМ ${dm_id.dm} уже в списке!`);
         }
       }
-      const res = await checkDm.checkAggregation(dm_id.dm);
-      if (res) {
-        setResultDm(res);
-        await responsHandler(res, dm_id);
+      const res = await checkDm.checkResultCodeAggregate(dm_id.dm);
+      if (!state_status.status_dm.error) {
+        if (
+          state_aggregation.ignor_tasks &&
+          state_aggregation.save_ignor_tasks
+        ) {
+          addOk(dm_id.dm, dm_id.tail, res);
+        } else if (
+          state_aggregation.ignor_tasks &&
+          !state_aggregation.save_ignor_tasks
+        ) {
+          setModalTadkCkeckFlag(true);
+        } else {
+          addOk(dm_id.dm, dm_id.tail, res);
+        }
+      } else {
+        scanError();
       }
+      // if (res) {
+      //   setResultDm(res);
+      //   await responsHandler(res, dm_id);
+      // }
     } catch (e) {
       console.error(e);
     } finally {
@@ -183,13 +200,25 @@ export const Agregation = observer(({ setAgregationNew }) => {
       <View style={styles.containerAgregationFinished}>
         <GrayInfo text="Вы уверены, что хотите завершить сборку агрегата текущего задания?" />
         <View style={styles.buttonContainerSerialization}>
-          <Button
+          {/* <Button
             color={tasksGreen}
             title="Завершить"
             onPress={() => closedFinishedModal(62)}
+          /> */}
+          <BtnStyle
+            title="Завершить"
+            color={tasksGreen}
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={() => closedFinishedModal(62)}
           />
-          <Button
+          {/* <Button
             title="   Продолжить   "
+            onPress={() => setFinishedProgreeFlag(false)}
+          /> */}
+          <BtnStyle
+            title="Продолжить"
+            // color={tasksGreen}
+            style={{ width: state.wDisplay * 0.4 }}
             onPress={() => setFinishedProgreeFlag(false)}
           />
         </View>
@@ -302,7 +331,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
         ) : (
           <></>
         )}
-        <ModeAggregatePrinter height={state.hDisplay * 0.61} />
+        <ModeAggregatePrinter height={state.hDisplay * 0.56} />
         <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
         {state_aggregation?.weight !== 0 ? (
           <View>
@@ -363,30 +392,35 @@ export const Agregation = observer(({ setAgregationNew }) => {
         )}
         {!state_aggregation.modal_printer_flag ? (
           <View style={styles.buttonContainerSerialization}>
-            <Button
+            <BtnStyle
+              title="Собрать"
+              color={tasksGreen}
+              style={{ width: state.wDisplay * 0.4 }}
+              onPress={compileAgregateBtn}
               disabled={
                 state_aggregation.aggregationCollection.group.length === 0
               }
-              color={tasksGreen}
-              title="Собрать"
-              onPress={compileAgregateBtn}
             />
+
             {!state_aggregation.aggregationCollection.inWork ? (
-              <Button
-                color={tasksGreen}
+              <BtnStyle
                 title="Завершить"
+                color={tasksGreen}
+                style={{ width: state.wDisplay * 0.4 }}
                 onPress={() => setFinishedProgreeFlag(true)}
               />
             ) : (
               <></>
             )}
-            <Button
-              title="   Прервать   "
+
+            <BtnStyle
+              title="Прервать"
+              style={{ width: state.wDisplay * 0.4 }}
               onPress={() => closedFinishedModal(61)}
             />
           </View>
         ) : (
-          <BtnTimer title="Отмена" onPress={closedModalControl} time={15} />
+          <BtnTimer title="Вернуться" onPress={closedModalControl} time={15} />
         )}
         {!state_aggregation.modal_printer_flag ? (
           <>
@@ -407,7 +441,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
             lvl={state_aggregation.aggregationCollection.level}
             // nextAggregationFunc={nextAggregationFunc}
             completePrinting={completePrinting}
-            setTimerFlag={setTimerFlag}
           />
         )}
       </View>
@@ -418,8 +451,19 @@ export const Agregation = observer(({ setAgregationNew }) => {
       <View style={styles.containerAgregationFinished}>
         <GrayInfo text="Агрегирорание проверено. Завершить задание?" />
         <View style={styles.buttonContainerSerialization}>
-          <Button color={tasksGreen} title="Завершить" onPress={finished} />
-          <Button title="   Прервать   " onPress={finished} />
+          {/* <Button color={tasksGreen} title="Завершить" onPress={finished} /> */}
+          <BtnStyle
+            title="Завершить"
+            color={tasksGreen}
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={finished}
+          />
+          {/* <Button title="   Прервать   " onPress={finished} /> */}
+          <BtnStyle
+            title="Прервать"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={finished}
+          />
         </View>
       </View>
     );

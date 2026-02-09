@@ -7,6 +7,7 @@ import { GrayInfo } from '../UI/GrayInfo';
 import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import state from '../service/state/state';
 import auto_test_state from '../service/state/auto_test_state';
+import state_status from '../service/state/state_status';
 
 export const TaskStart = ({
   setAutoScanBuffer,
@@ -40,25 +41,16 @@ export const TaskStart = ({
         return;
       } else if (JSON.stringify(dm) === '{}' || dm === undefined) {
         state.setScanAllowed(true);
-        return state.visibleMessageServer(
-          true,
-          `КМ "${dm_id.dm}" - отсутствует в базе!`,
-        );
+        return state_status.writeErrorCode(5, dm_id.dm);
       } else if (dm.status >= 30) {
         state.setScanAllowed(true);
-        return state.visibleMessageServer(
-          true,
-          `КМ "${dm_id.dm}" уже сериализован`,
-        );
+        return state_status.writeErrorCode(11, dm_id.dm);
       } else {
         const task = await apiRequest.getTask(dm.taskid);
         if (task) {
           // Проверка на количество
           if (task.amount === task.count.verified && !task.use_printed_dm) {
-            return state.visibleMessageServer(
-              true,
-              `В задание сериализовано нужное количество КМ`,
-            );
+            return state_status.writeErrorCode(15, dm_id.dm);
           }
           // Проверка на статус
           if (
@@ -73,24 +65,15 @@ export const TaskStart = ({
               async_state.mode_scan_to_print_status)
           ) {
             state.setScanAllowed(true);
-            return state.visibleMessageServer(
-              true,
-              `Недопустимый статус задания для сериализации`,
-            );
-          } else {
+            return state_status.writeErrorCode(14, dm_id.dm);
+          }
+          if (!state_status.status_dm.error) {
             setTask(task);
             setAutoFlag(true);
             setAutoOpenTask(false);
             setSerialization(true);
           }
         }
-        // setTimeout(() => {
-        //   setTask(task);
-        //   setAutoFlag(true);
-        //   setAutoOpenTask(false);
-        //   setSerialization(true);
-        // }, 500);
-        console.log('debag task', task);
       }
     } catch (e) {
       state.setScanAllowed(true);

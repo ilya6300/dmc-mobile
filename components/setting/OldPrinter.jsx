@@ -18,7 +18,6 @@ export const OldPrinter = () => {
       }),
     );
     async_state.getStoreData('old_printer', e);
-    console.log(e);
   };
 
   useEffect(() => {

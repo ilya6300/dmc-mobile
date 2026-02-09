@@ -64,7 +64,7 @@ const DMInfo = observer(() => {
         barcode.code = dm.dm;
         barcode.gtin = dm.gtin;
         barcode.dateSer = dm.scandate;
-        const _dm_status = state_status.status_dm.find(
+        const _dm_status = state_status.status_dm_info.find(
           s => dm.status === s.status,
         );
         barcode.status = _dm_status.info;
@@ -123,12 +123,12 @@ const DMInfo = observer(() => {
           status_dm: '',
           crpt_status: undefined,
         };
+        state_aggregation.setParameters('type_aggretion', 'dm_info');
         const aggregatInfo = await apiRequest.getAggregationID(dm_id.dm);
         const aggregate = await state_aggregation.createListAgrehate(
           dm_id.dm,
           true,
         );
-        console.log('aggregateaggregateaggregate', aggregate);
         if (!aggregatInfo) {
           state.setParameters('scan_allowed', true);
           console.warn(`КМ "${dm_id.dm}" - отсутствует в базе!`);
@@ -139,7 +139,7 @@ const DMInfo = observer(() => {
         }
         if (aggregate !== null && aggregate) {
           barcode.code = dm_id.dm;
-          const _dm_status_task = state_status.status_dm.find(
+          const _dm_status_task = state_status.status_dm_info.find(
             s => aggregatInfo.status === s.status,
           );
           if (aggregatInfo.status >= 30 && aggregatInfo.status !== 50) {

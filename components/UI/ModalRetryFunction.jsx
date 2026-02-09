@@ -7,6 +7,7 @@ import PublicCss from '../../style/PublicCss';
 import { GrayInfo } from './GrayInfo';
 import { observer } from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
+import { BtnStyle } from './buttons/BtnStyle';
 
 export const ModalRetryFunction = observer(() => {
   const [closed, setClosed] = useState(false);
@@ -26,8 +27,18 @@ export const ModalRetryFunction = observer(() => {
         <GrayInfo text="Вы уверены что хотите закрыть данное окно? Операция не будет выполнена. Данные на сервере не изменятся" />
 
         <View style={PublicCss.styles.btnContainer}>
-          <Button title="     Отменить     " onPress={closedFunc} />
-          <Button title="Продолжить" onPress={() => setClosed(false)} />
+          {/* <Button title="     Отменить     " onPress={closedFunc} /> */}
+          <BtnStyle
+            title="Отменить"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={closedFunc}
+          />
+          {/* <Button title="Продолжить" onPress={() => setClosed(false)} /> */}
+          <BtnStyle
+            title="Продолжить"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={() => setClosed(false)}
+          />
         </View>
       </View>
     );
@@ -45,11 +56,21 @@ export const ModalRetryFunction = observer(() => {
         ))}
 
         <View style={PublicCss.styles.btnContainer}>
-          <Button
+          {/* <Button
             title="Отменить"
             onPress={() => state.setParamrtersRetry('modal', false)}
+          /> */}
+          <BtnStyle
+            title="Отменить"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={() => state.setParamrtersRetry('modal', false)}
           />
-          <Button title="Повторить" onPress={() => state.retry.function()} />
+          <BtnStyle
+            title="Повторить"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={() => state.retry.function()}
+          />
+          {/* <Button title="Повторить" onPress={() => state.retry.function()} /> */}
         </View>
       </View>
     );

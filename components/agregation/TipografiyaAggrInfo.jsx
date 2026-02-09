@@ -3,6 +3,8 @@ import { MyText } from '../UI/MyText';
 import PublicCss from '../../style/PublicCss';
 import async_state from '../service/state/async_state';
 import { GrayInfo } from '../UI/GrayInfo';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
+import state from '../service/state/state';
 
 export const TipografiyaAggrInfo = ({ setQueryAggrTypografiya }) => {
   const modeTipogragiyaOff = () => {
@@ -20,12 +22,21 @@ export const TipografiyaAggrInfo = ({ setQueryAggrTypografiya }) => {
       />
 
       <View style={PublicCss.styles.btnContainer_sb}>
-        <Button
+        {/* <Button
           onPress={() => setQueryAggrTypografiya(false)}
           title="Продолжить"
+        /> */}
+        <BtnStyle
+          title="Продолжить"
+          style={{ width: state.wDisplay * 0.4 }}
+          onPress={() => setQueryAggrTypografiya(false)}
         />
-
-        <Button onPress={modeTipogragiyaOff} title=" Отключить " />
+        <BtnStyle
+          title="Отключить"
+          style={{ width: state.wDisplay * 0.4 }}
+          onPress={modeTipogragiyaOff}
+        />
+        {/* <Button onPress={modeTipogragiyaOff} title=" Отключить " /> */}
       </View>
     </View>
   );
