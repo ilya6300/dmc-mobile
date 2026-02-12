@@ -4,6 +4,7 @@ import { Appearance } from 'react-native';
 import { makeAutoObservable, runInAction } from 'mobx';
 import state_debug from './state_debug';
 import state_template from './state_template';
+import apiRequest from '../api/api.request';
 
 class asyncState {
   constructor() {
@@ -83,7 +84,6 @@ class asyncState {
 
     await AsyncStorage.setItem(name, String(value));
     if (name === 'aggr_tipografiya' && value === true) {
-
       await AsyncStorage.setItem('control_print_aggregation', 'true');
       this.control_print_aggregation = true;
     }
@@ -201,6 +201,7 @@ class asyncState {
       await this.getStoreTheme();
       // await state_debug.getStoreLogs('list_debug');
       await state_template.getListTemplates();
+      await apiRequest.getWriteOffEvent();
     } catch (e) {
       console.error(e);
     } finally {

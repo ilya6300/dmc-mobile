@@ -38,10 +38,10 @@ class stateScanCode {
   };
 
   checkSsccOr = value => {
-    if (/^\d{18}$/.test(value)) {
+    if (state_aggregation.reg_x_sscc18.test(value)) {
       return `00${value}`;
     }
-    if (/^00\d{18}$/.test(value)) {
+    if (state_aggregation.reg_x_sscc18.test(value)) {
       return value.replace(/^00/g, '');
     }
   };
@@ -111,6 +111,7 @@ class stateScanCode {
     state_status.setParametersStatusCode(false);
     // Сбрасываем fnc1
     this.fnc1 = false;
+    this.leader_remove = false;
     let value;
     // Логика для ТСД
     if (data?.value !== undefined) {
@@ -130,7 +131,8 @@ class stateScanCode {
     state.setParameters('dm', value);
     this.checkFNC1(data);
     // Если есть лидирующий скрытый символ, то мы его срезаем
-    if (this.leader_remove) {
+    if (this.leader_remove && String(value.match(/^./)) !== '0') {
+      console.log('Срезан лидирующий символ', String(value.match(/^./)));
       dm_id_fnc1 = String(value).replace(/^./, '');
     } else {
       dm_id_fnc1 = String(value);

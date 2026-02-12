@@ -45,6 +45,8 @@ class stateAggregation {
     level: 0, // Всего уровней агрегации в сериализации
     activeLvl: 0, // Активный уровень агргеции. Необходимо чтобы понимать какой уровень отправлять на печать
   };
+  reg_x_sscc18 = /^\d{18}$/;
+  reg_x_sscc20 = /^\d{20}$/;
 
   // Обновление уровня агрегации для сериализации
   updateActiveLvlAggrSer = (name, lvl) => {
@@ -154,9 +156,8 @@ class stateAggregation {
     this.modal_printer_flag = boolean;
   };
 
-  setCompleteSizeAggregation = async level => {
-    this.structure_list_aggregation[level].verified =
-      this.structure_list_aggregation[level].verified + 1;
+  setCompleteSizeAggregation = async (level, verified) => {
+    this.structure_list_aggregation[level].verified = verified;
   };
 
   setcompleteSizeAggregat = count => {
@@ -889,19 +890,11 @@ class stateAggregation {
         this.aggregationCollection.aggr_dm.replace(state.reg_x_tail, ''),
         parent,
       );
-      // const verified =
-      //   parent === 1 && this.type_aggretion === 'serialization'
-      //     ? this.structure_list_aggregation[1].verified
-      //     : parent !== 1 && this.type_aggretion === 'serialization'
-      //     ? this.structure_list_aggregation[0].verified
-      //     : this.structure_list_aggregation[this.aggregationCollection.level]
-      //         .verified;
       const getCountAgg = await apiRequest.checkCountAggr(
         this.aggregationCollection.task,
         parent,
       );
       if (getCountAgg) {
-        this.setCompleteSizeAggregation(parent);
         const patchRes = await apiRequest.patchAggrCount(
           {
             verified: getCountAgg.verified + 1,
@@ -910,6 +903,7 @@ class stateAggregation {
         );
         apiRequest.patchAggrCount({ printed: getCountAgg.printed + 1 }, parent);
         if (patchRes) {
+          this.setCompleteSizeAggregation(parent, patchRes.data.data.verified);
           if (state_sets.type_sets === 'new') {
             state_sets.clearSet();
           }

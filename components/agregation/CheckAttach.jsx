@@ -44,8 +44,8 @@ export const CheckAttach = observer(() => {
     );
 
     const sscc =
-      /^\d{18}$/.test(listRender[0].data) ||
-      /^\d{20}$/.test(listRender[0].data);
+      state_aggregation.reg_x_sscc18.test(listRender[0].data) ||
+      state_aggregation.reg_x_sscc20.test(listRender[0].data);
     if (
       !sscc
         ? state_aggregation.parent_check_aggr_attach === listRender[0].data

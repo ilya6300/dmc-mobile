@@ -92,6 +92,11 @@ class routing {
       name: 'Диагностика сети',
       active: false,
     },
+    {
+      path: 'write_off',
+      name: 'Списание',
+      active: false,
+    },
   ];
 
   navigate = path => {

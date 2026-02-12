@@ -39,24 +39,24 @@ class stateDebug {
     // this.row_id = this.row_id + 1;
   };
 
-  // accumulatorPing = () => {
-  //   if (this.list_ping.length > 10) {
-  //     this.list_ping.length = 10;
-  //     this.list_debug.length = 10;
-  //   }
+  accumulatorPing = () => {
+    if (this.list_ping.length > 10) {
+      this.list_ping.length = 10;
+      this.list_debug.length = 10;
+    }
 
-  //   accumulator = this.list_ping.reduce((acc, curent) => acc + curent, 0);
+    accumulator = this.list_ping.reduce((acc, curent) => acc + curent, 0);
 
-  //   this.accumulator = Math.round(accumulator / this.list_ping.length);
-  //   if (async_state.debug_mode) {
-  //     console.log('Время последних десяти api-запросов в ms', this.list_ping);
-  //     console.log(
-  //       'Среднее время последних десяти api-запросов',
-  //       this.accumulator,
-  //       'ms',
-  //     );
-  //   }
-  // };
+    this.accumulator = Math.round(accumulator / this.list_ping.length);
+    if (async_state.debug_mode) {
+      console.log('Время последних десяти api-запросов в ms', this.list_ping);
+      console.log(
+        'Среднее время последних десяти api-запросов',
+        this.accumulator,
+        'ms',
+      );
+    }
+  };
 
   addRowDebugTime = async (name, startTime, limit) => {
     const endTime = new Date();
@@ -68,7 +68,7 @@ class stateDebug {
       console.log(name, `${executionTime} ms`);
     }
     this.list_ping.unshift(executionTime);
-    // this.accumulatorPing();
+    this.accumulatorPing();
     //
 
     // this.list_debug = [

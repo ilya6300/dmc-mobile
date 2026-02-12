@@ -27,6 +27,7 @@ import { LoadingPage } from './components/device/LoadingPage';
 // import KeepAwake from 'react-native-keep-awake';
 import { FileLogger, Logger, LogLevel } from 'react-native-file-logger';
 import { DiagnosticNet } from './components/device/DiagnosticNet';
+import { WriteOff } from './components/write_off/WriteOff';
 import routing from './components/service/routing/routing';
 import { Component1C } from './components/1c/Component1C';
 import apiRequest from './components/service/api/api.request';
@@ -39,19 +40,7 @@ const App = observer(() => {
   const [aggregateMenu, setAggregateMenu] = useState(false);
   const [setsMenu, setSetsMenu] = useState(false);
   const [location, setLocation] = useState('');
-  // const [settings, setSettings] = useState(false);
-  // const [infoDM, setInfoDM] = useState(false);
-  // const [tasksFlag, setTasksFlag] = useState(false);
-  // const [agregationFlag, setAgregationFlag] = useState(false);
-  // const [setsFlag, setSetsFlag] = useState(false);
-  // const [defectFlag, setDefectFlag] = useState(false);
-  // const [printing, setPrinting] = useState(false);
-  // const [debug, setDebug] = useState(false);
 
-  // const [diagNet, setDiagNet] = useState(false);
-  // const [page, setPage] = useState('');
-
-  // Логирование react-native-file-logger
   // Настройка кастомного формата с московским временем
   const moscowTimeFormatter = (level, message, context) => {
     const now = new Date();
@@ -97,7 +86,7 @@ const App = observer(() => {
   };
 
   useEffect(() => {
-    
+    console.log('!Внимание включен режим работы DEV');
     try {
       const subscription = AppState.addEventListener('change', nextAppState => {
         if (
@@ -132,7 +121,6 @@ const App = observer(() => {
     const deviceInfo = await DeviceInfo.getAndroidId();
     state.setParameters('device_id', deviceInfo);
     await apiRequest.getHandOverClientID();
-    
   };
 
   // const [loaded, setLoaded] = useState(false);
@@ -304,6 +292,12 @@ const App = observer(() => {
           {routing.pages.find(p => p.path === 'diag_net' && p.active) &&
           !menu ? (
             <DiagnosticNet />
+          ) : (
+            <></>
+          )}
+          {routing.pages.find(p => p.path === 'write_off' && p.active) &&
+          !menu ? (
+            <WriteOff />
           ) : (
             <></>
           )}

@@ -95,18 +95,20 @@ class stateVariable {
         const createStringDate = `${m}.${day}.${y}`;
         return createStringDate;
       };
+      //mandate_dot_mmdd
+      const convertorMandateDotMmDd = date => {
+        const d = new Date(date);
+        const m = (d.getMonth() + 1).toString().padStart(2, '0');
+        const day = d.getDate().toString().padStart(2, '0');
+        const createStringDate = `${m}.${day}`;
+        return createStringDate;
+      };
 
       //expdate_mm_dot_yyyy
       const convertorMountNameGG = date => {
         const d = new Date(date);
-
         const y = String(d.getFullYear()).slice(2);
         const m = state.list_months[d.getMonth()];
-        console.log(
-          '!expdate_mm_dot_yyyy',
-          d.getMonth(),
-          state.list_months[d.getMonth()],
-        );
         const createStringDate = `${m} ${y}`;
         return createStringDate;
       };
@@ -382,7 +384,9 @@ class stateVariable {
       if (this.checkLifeVariable('sscc')) {
         this.checkVariable(
           'sscc',
-          /\d{20}/.test(code) ? code.replace(/^00/, '') : code,
+          state_aggregation.reg_x_sscc20.test(code)
+            ? code.replace(/^00/, '')
+            : code,
         );
       }
       // pack_name
@@ -473,7 +477,15 @@ class stateVariable {
           convertorMMDDGG(state_aggregation.aggregationCollection.mandate),
         );
       }
-
+      //mandate_dot_mmdd
+      if (this.checkLifeVariable('mandate_dot_mmdd')) {
+        this.checkVariable(
+          'mandate_dot_mmdd',
+          convertorMountNameGG(
+            state_aggregation.aggregationCollection.mandate,
+          ),
+        );
+      }
       // assortment_number
       // if (this.checkLifeVariable('mandate_mmdd')) {}
       if (this.checkLifeVariable('serial')) {
@@ -718,7 +730,9 @@ class stateVariable {
           }
         }
         const checkSSCCBarcode = barcode => {
-          return barcode.match(/^\d{18}$/gm) ? `00${barcode}` : barcode;
+          return barcode.match(state_aggregation.reg_x_sscc18)
+            ? `00${barcode}`
+            : barcode;
         };
 
         if (!state_aggregation.reprint) {
@@ -741,7 +755,7 @@ class stateVariable {
         } else if (state_aggregation.reprint && state_scan_code.this_lvl) {
           this.checkVariable(
             'barcode',
-            /^\d{18}$/.test(barcode)
+            state_aggregation.reg_x_sscc18.test(barcode)
               ? checkSSCCBarcode(barcode)
               : state_scan_code.scan_dm.replace(/null$/, ''),
           );

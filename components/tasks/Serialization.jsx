@@ -55,6 +55,7 @@ export const Serialization = observer(
 
     useLayoutEffect(() => {
       state_aggregation.setModalPrinterFlag(false);
+      state_aggregation.setParameters('tasks', task);
       state_scan_code.type_tipografiya.type_code = '';
       setQueryAggrTypografiya(async_state.aggr_tipografiya); // Устанавливаем значение работы с типографскими кодами маркировки
       state.setScanAllowed(true);
@@ -86,12 +87,15 @@ export const Serialization = observer(
       // hideNavigationBar();
       state.setStatusBar(false);
       if (autoFlag) {
+        console.log(
+          "!state_aggregation.setParameters('tasks', task);",
+          state_aggregation.tasks,
+        );
         serialization(autoScanBuffer);
       }
       if (JSON.stringify(task.dimensions) === '{}') {
         setQuery(false);
         setLoadingPage(true);
-        state_aggregation.setParameters('tasks', task);
       }
       state_aggregation.aggregationCollection.task = task.taskid;
     }, []);
@@ -158,211 +162,178 @@ export const Serialization = observer(
       );
     };
 
-    const serialization = async (dm_id, dubleCam) => {
-      // Уведомление, что сканирование заперещено. Причина собирается агрегат
-      if (!state.scan_allowed) {
-        return state.visibleMessageServer(
-          true,
-          'Сканирование запрещено, выполняется операция сбора агрегата, пожалуйста, подождите...',
-        );
-      }
-      if (useDM.includes(dm_id.dm)) {
-        state_status.writeErrorCode(16, dm_id.dm);
-        return scanError();
-      }
-      if (state_aggregation.aggregationActive?.yes) {
-        if (
-          // state_aggregation.aggregation_counter ===
-          state_aggregation.aggregationCollection.group.length ===
-          state_aggregation.structure_list_aggregation[0].size
-        ) {
-          state.setScanAllowed(false);
+    const serialization = async dm_id => {
+      try {
+        // Уведомление, что сканирование заперещено. Причина собирается агрегат
+        if (!state.scan_allowed) {
+          return state.visibleMessageServer(
+            true,
+            'Сканирование запрещено, выполняется операция сбора агрегата, пожалуйста, подождите...',
+          );
         }
-      }
-      if (state_aggregation.modal_printer_flag) {
-        state.setScanAllowed(true);
-        return;
-      }
-
-      if (state.count_verification >= task.amount && !task.use_printed_dm) {
-        state.setScanAllowed(true);
-        return;
-      }
-      // setLvl(0);
-      let dmScan = null;
-      // Сценарий с типографскими КМ
-      if (task.use_printed_dm) {
-        const validateDM = String(dm_id.dm.match(/01\d{14}21.*/));
-        if (
-          validateDM !== null &&
-          validateDM !== 'null' &&
-          dm_id.tail !== 'null'
-        ) {
-          const numberTail91 = String(dm_id.tail.match(/91.*/));
-          const numberTail92 = String(dm_id.tail.match(/92.*/));
-          const numberTail93 = String(dm_id.tail.match(/93.*/));
-          // const checkDmBd = await apiRequest.dmInfo(dm_id.dm);
-          // if (checkDmBd && JSON.stringify(checkDmBd) !== '{}') {
-          //   if (checkDmBd.taskid === null || checkDmBd.taskid === '') {
-          //     return scanError(8, dm_id.dm);
-          //   } else if (checkDmBd.gtin !== task.product.gtin) {
-          //     return scanError(1, dm_id.dm);
-          //   } else if (checkDmBd.status >= 30 && checkDmBd.status !== 50) {
-          //     return scanError(11, dm_id.dm);
-          //   } else if (checkDmBd.status === 50) {
-          //     return scanError(7, dm_id.dm);
-          //   }
-          // }
-          await checkDm.checkResultCodeDM(dm_id.dm, true);
-          if (state_status.status_dm.error) {
-            return state_status.showMessageStatusCode();
-          }
-          dmScan = {
-            status: 30,
-            gtin: task.product.gtin,
-            insert_by: 'tsd',
-            crpt_state: 10,
-            dm_tail:
-              numberTail93 !== 'null' ? numberTail93.replace(/^/, '') : '',
-            task: task.taskid,
-            verification_device: 'T',
-            volume: 0,
-            weight: 0, // 3103 далее 6 знаков
-            dm_91:
-              numberTail91 && numberTail91 !== 'null'
-                ? `${numberTail91.replace(/^/, '').replace(/92.*/, '')}`
-                : null,
-            dm_92:
-              numberTail92 && numberTail92 !== 'null'
-                ? `${numberTail92.replace(/^/, '').replace(/93.*/, '')}`
-                : null,
-            dm_93:
-              numberTail93 && numberTail93 !== 'null'
-                ? `${numberTail93.replace(/^/, '').replace(/$/gm, '')}`
-                : null,
-            // dm_8005: 'string', сиги
-            crpt_template_idx: task.product.crpt_template_idx,
-            dm: dm_id.dm, // убрать хвост
-            aggregate: null,
-          };
-          await apiRequest.postDM(dmScan);
-        } else {
-          state_status.writeErrorCode(12, dm_id.dm);
+        if (useDM.includes(dm_id.dm)) {
+          state_status.writeErrorCode(16, dm_id.dm);
           return scanError();
         }
-      }
 
-      if (dmScan === null) {
-        dmScan = await apiRequest.dmInfo(dm_id.dm);
-      }
-      if (JSON.stringify(dmScan) !== '{}') {
-        useDM = [...useDM, dm_id.dm];
-      }
-      await checkDm.checkResultCodeDM(dm_id.dm, false, dmScan);
-      if (state_status.status_dm.error) {
-        return state_status.showMessageStatusCode();
-      }
-      // if (dmScan.status >= 30 && dmScan.status !== 50 && !task.use_printed_dm) {
-      //   state.setScanAllowed(true);
-      //   return scanError(11, dm_id.dm);
-      // }
-      // if (dmScan.status === 50) {
-      //   state.setScanAllowed(true);
-      //   return scanError(7, dm_id.dm);
-      // }
-      // if (dmScan.gtin !== task.product.gtin) {
-      //   state.setScanAllowed(true);
-      //   return scanError(1, dm_id.dm);
-      // }
-      // const taskCheck = dmScan.taskid ? dmScan.taskid : dmScan.task;
-      // if (taskCheck !== task.taskid && !task.use_printed_dm) {
-      //   state.setScanAllowed(true);
-      //   return scanError(8, dm_id.dm);
-      // }
-      if (dubleCam) {
-        // ????
-        state.setScanAllowed(true);
-        return;
-      }
-      const dateZ = new Date();
-      const dateString = JSON.stringify(dateZ);
-      const date = dateString.replace(/Z/g, '');
-      const updateDM = {
-        scandate: JSON.parse(date),
-        taskid: task.taskid,
-        status: 30,
-      };
-      //Сохраняем функцию на случай отвала интернета
-      async_state.url = `http://${async_state.server}:${async_state.port}/api/`;
-      const func = async () => {
-        try {
-          const patch_res = await apiRequest.patchDM(
-            dm_id.dm,
-            updateDM,
-            'verified',
-            task.taskid,
-          );
-          state.setScanAllowed(false);
-          if (patch_res === 200) {
-            scanSeccess(dm_id.dm);
-            const completeTasks = async () => {
-              if (
-                task.amount === state.count_verification &&
-                !task.use_printed_dm
-              ) {
-                if (
-                  async_state.auto_task_complite &&
-                  !state_aggregation.modal_printer_flag
-                ) {
-                  state.visibleMessageServer(
-                    true,
-                    'Задание завершено автоматически!',
-                  );
-                  await closedTasks();
-                }
-              }
+        if (state_aggregation.aggregationActive?.yes) {
+          if (
+            state_aggregation.aggregationCollection.group.length ===
+            state_aggregation.structure_list_aggregation[0].size
+          ) {
+            state.setScanAllowed(false);
+          }
+        }
+        if (state_aggregation.modal_printer_flag) {
+          state.setScanAllowed(true);
+          return;
+        }
+
+        if (state.count_verification >= task.amount && !task?.use_printed_dm) {
+          state.setScanAllowed(true);
+          return;
+        }
+        let dmScan = null;
+        // Сценарий с типографскими КМ
+        if (task?.use_printed_dm && task?.use_printed_dm !== null) {
+          const validateDM = String(dm_id.dm.match(/01\d{14}21.*/));
+          if (
+            validateDM !== null &&
+            validateDM !== 'null' &&
+            dm_id.tail !== 'null'
+          ) {
+            const numberTail91 = String(dm_id.tail.match(/91.*/));
+            const numberTail92 = String(dm_id.tail.match(/92.*/));
+            const numberTail93 = String(dm_id.tail.match(/93.*/));
+            await checkDm.checkResultCodeDM(dm_id.dm, true);
+            if (state_status.status_dm.error) {
+              return state_status.showMessageStatusCode();
+            }
+            dmScan = {
+              status: 30,
+              gtin: task.product.gtin,
+              insert_by: 'tsd',
+              crpt_state: 10,
+              dm_tail:
+                numberTail93 !== 'null' ? numberTail93.replace(/^/, '') : '',
+              task: task.taskid,
+              verification_device: 'T',
+              volume: 0,
+              weight: 0, // 3103 далее 6 знаков
+              dm_91:
+                numberTail91 && numberTail91 !== 'null'
+                  ? `${numberTail91.replace(/^/, '').replace(/92.*/, '')}`
+                  : null,
+              dm_92:
+                numberTail92 && numberTail92 !== 'null'
+                  ? `${numberTail92.replace(/^/, '').replace(/93.*/, '')}`
+                  : null,
+              dm_93:
+                numberTail93 && numberTail93 !== 'null'
+                  ? `${numberTail93.replace(/^/, '').replace(/$/gm, '')}`
+                  : null,
+              // dm_8005: 'string', сиги
+              crpt_template_idx: task.product.crpt_template_idx,
+              dm: dm_id.dm, // убрать хвост
+              aggregate: null,
             };
-            state.writeScanMessage(`КМ ${dm_id.dm} успешно отсканирован`);
-            await completeTasks();
-            if (state_aggregation.aggregationActive?.yes) {
-              if (dmScan.aggregate !== null) {
-                state_status.writeErrorCode(2, dm_id.dm);
-                return scanError();
-              } else {
-                state_aggregation.addDMGroup(
-                  { dm: dm_id.dm, check: true },
-                  dm_id.tail,
-                );
+            await apiRequest.postDM(dmScan);
+          } else {
+            state_status.writeErrorCode(12, dm_id.dm);
+            return scanError();
+          }
+        }
+        if (dmScan === null) {
+          dmScan = await apiRequest.dmInfo(dm_id.dm);
+        }
+        if (JSON.stringify(dmScan) !== '{}') {
+          useDM = [...useDM, dm_id.dm];
+        }
+        await checkDm.checkResultCodeDM(dm_id.dm, false, dmScan);
+        if (state_status.status_dm.error) {
+          return state_status.showMessageStatusCode();
+        }
+        const dateZ = new Date();
+        const dateString = JSON.stringify(dateZ);
+        const date = dateString.replace(/Z/g, '');
+        const updateDM = {
+          scandate: JSON.parse(date),
+          taskid: task.taskid,
+          status: 30,
+        };
+        //Сохраняем функцию на случай отвала интернета
+        async_state.url = `http://${async_state.server}:${async_state.port}/api/`;
+         const func = async () => {
+          try {
+            const patch_res = await apiRequest.patchDM(
+              dm_id.dm,
+              updateDM,
+              'verified',
+              task.taskid,
+            );
+            state.setScanAllowed(false);
+            if (patch_res === 200) {
+              scanSeccess(dm_id.dm);
+              const completeTasks = async () => {
                 if (
-                  // state_aggregation.aggregation_counter ===
-                  state_aggregation.aggregationCollection.group.length ===
-                  state_aggregation.structure_list_aggregation[0].size
+                  task.amount === state.count_verification &&
+                  !task?.use_printed_dm
                 ) {
-                  completeAggrigateNoComplect(undefined);
+                  if (
+                    async_state.auto_task_complite &&
+                    !state_aggregation.modal_printer_flag
+                  ) {
+                    state.visibleMessageServer(
+                      true,
+                      'Задание завершено автоматически!',
+                    );
+                    await closedTasks();
+                  }
                 }
+              };
+              state.writeScanMessage(`КМ ${dm_id.dm} успешно отсканирован`);
+              await completeTasks();
+              if (state_aggregation.aggregationActive?.yes) {
+                if (dmScan.aggregate !== null) {
+                  state_status.writeErrorCode(2, dm_id.dm);
+                  return scanError();
+                } else {
+                  state_aggregation.addDMGroup(
+                    { dm: dm_id.dm, check: true },
+                    dm_id.tail,
+                  );
+                  if (
+                    state_aggregation.aggregationCollection.group.length ===
+                    state_aggregation.structure_list_aggregation[0].size
+                  ) {
+                    completeAggrigateNoComplect(undefined);
+                  }
+                }
+              } else {
+                state.setScanAllowed(true);
+                await completeTasks();
+              }
+              if (
+                state_aggregation.aggregationCollection.group.length !==
+                state_aggregation.structure_list_aggregation[0].size
+              ) {
+                state.setScanAllowed(true);
               }
             } else {
               state.setScanAllowed(true);
-              await completeTasks();
             }
-            if (
-              state_aggregation.aggregationCollection.group.length !==
-              state_aggregation.structure_list_aggregation[0].size
-            ) {
-              state.setScanAllowed(true);
-            }
-          } else {
+          } catch (e) {
             state.setScanAllowed(true);
+            console.error(e);
+          } finally {
+            return true;
           }
-        } catch (e) {
-          state.setScanAllowed(true);
-          console.error(e);
-        } finally {
-          return true;
-        }
-      };
-      state.setParamrtersRetry('function', () => func());
-      await func();
+        };
+        state.setParamrtersRetry('function', () => func());
+        await func();
+      } catch (e) {
+        console.error('Ошибка во время сериализации кода', dm_id.dm, e);
+      }
     };
 
     const [queryNoComplete, setQueryNoComplete] = useState(false);
@@ -438,10 +409,6 @@ export const Serialization = observer(
 
     const nextAggregationFunc = async () => {
       try {
-        // setLvl(0);
-        // if (async_state.control_print_aggregation) {
-        // await state_aggregation.setCompleteSizeAggregation(lvl);
-        // }
         const res = await state_aggregation.nextAggregation(
           state_aggregation.aggregationActive.activeLvl,
         );
@@ -450,52 +417,49 @@ export const Serialization = observer(
           state_aggregation.aggregationCollection.aggr_dm.replace(/.*/gm, ''),
         );
         if (res) {
-          setTimeout(async () => {
+          // setTimeout(async () => {
+          if (
+            async_state.control_print_aggregation &&
+            state_aggregation.aggregationActive.activeLvl === 1
+          ) {
+            return state_aggregation.updateActiveLvlAggrSer('activeLvl', 0);
+          }
+          if (state_aggregation.aggregationActive.level === 1) {
             if (
-              async_state.control_print_aggregation &&
-              state_aggregation.aggregationActive.activeLvl === 1
+              state_aggregation.aggregation_counter_parent <
+                state_aggregation.structure_list_aggregation[1].size &&
+              state_aggregation.aggregationActive.activeLvl === 0
             ) {
-              return state_aggregation.updateActiveLvlAggrSer('activeLvl', 0);
-            }
-            if (state_aggregation.aggregationActive.level === 1) {
-              if (
-                state_aggregation.aggregation_counter_parent <
-                  state_aggregation.structure_list_aggregation[1].size &&
-                state_aggregation.aggregationActive.activeLvl === 0
-              ) {
-                if (aggrID) {
-                  const checkParent = state_aggregation.addDMGroupParent(
-                    state_aggregation.aggregationCollection.aggr_dm,
-                    state_aggregation.aggregationActive.activeLvl,
-                    aggrID.weight,
-                  );
+              if (aggrID) {
+                const checkParent = state_aggregation.addDMGroupParent(
+                  state_aggregation.aggregationCollection.aggr_dm,
+                  state_aggregation.aggregationActive.activeLvl,
+                  aggrID.weight,
+                );
 
-                  if (checkParent) {
-                    if (
-                      state_aggregation.aggregation_counter_parent ===
-                      state_aggregation.structure_list_aggregation[1].size
-                    ) {
-                      state_aggregation.updateActiveLvlAggrSer('activeLvl', 1);
-                      // Сохраняем функцию, на случай отвала интернета
-                      state.setParamrtersRetry('function', () =>
-                        state_aggregation.printCodeAggregation(
-                          state_aggregation.aggregationActive.activeLvl,
-                        ),
-                      );
-                      return await state_aggregation.printCodeAggregation(
+                if (checkParent) {
+                  if (
+                    state_aggregation.aggregation_counter_parent ===
+                    state_aggregation.structure_list_aggregation[1].size
+                  ) {
+                    state_aggregation.updateActiveLvlAggrSer('activeLvl', 1);
+                    // Сохраняем функцию, на случай отвала интернета
+                    state.setParamrtersRetry('function', () =>
+                      state_aggregation.printCodeAggregation(
                         state_aggregation.aggregationActive.activeLvl,
-                      );
-                      // }
-                    }
+                      ),
+                    );
+                    return await state_aggregation.printCodeAggregation(
+                      state_aggregation.aggregationActive.activeLvl,
+                    );
+                    // }
                   }
                 }
               }
             }
-            // await state_aggregation.setCompleteSizeAggregation(state_aggregation.aggregationCollection.level + 1);
-          }, 200);
+          }
+          // }, 200);
         }
-
-        // await state_aggregation.resetCountAggr();
       } catch (e) {
         console.error('nextAggregationFunc e', e);
       }
@@ -709,7 +673,6 @@ export const Serialization = observer(
                         <View>
                           <MyText>
                             <MyText style={styles.taskSerializationTextAmount}>
-                              {/* {state_aggregation.aggregation_counter_parent} */}
                               {
                                 state_aggregation.aggregationCollection
                                   ?.groupParent.length

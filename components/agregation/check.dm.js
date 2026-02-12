@@ -40,17 +40,14 @@ class checkDM {
     // dm_id - строка кода, по которому делаем запрос.
     // boolean - для агрегации, true - режим агрегации изменение агрегата. boolean для штучных кодов, true - запрос на проверку типографских кодов, которые ещё не имеют статус 30
     // data_code - принимает готовый объект, чтобы не делать лишний запрос на сервер
-
-    ////////////////////
     this.resetResultCheckDM();
-    if (!data_code) {
+    if (!data_code && data_code !== null) {
       this.result._dm = data_code;
     } else {
       this.result._dm = await apiRequest.dmInfo(dm_id);
     }
     const code = this.result._dm;
     // Сериализация ТИПОГРАФИЯ
-
     if (!code && JSON.stringify(code) === '{}')
       return state_status.writeErrorCode(5, dm_id);
 
@@ -80,6 +77,7 @@ class checkDM {
       }
 
       const taskCheck = code.taskid ? code.taskid : code.task;
+
       if (
         taskCheck !== state_aggregation.tasks.taskid &&
         !state_aggregation.tasks.use_printed_dm
@@ -90,22 +88,6 @@ class checkDM {
 
     // Не обработано
     // Для агрегации
-    // if (code.gtin !== state_aggregation.aggregationCollection.gtin) {
-    //   await this.updateResult(`GTIN ${dm_id} не соответствует заданию!`);
-    //   // return this.result;
-    // }
-    // if (
-    //   code.aggregate !== null &&
-    //   !this.checkPreaggr(code) &&
-    //   code.aggregate !== ''
-    // ) {
-    //   await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
-    //   // return this.result;
-    // }
-    // if (code.status < 30) {
-    //   await this.updateResult(`Неподходящий статус. Статус: ${code.status}`);
-    //   // return this.result;
-    // }
   };
 
   checkResultCodeAggregate = async (dm_id, boolean, data_code) => {
@@ -113,7 +95,6 @@ class checkDM {
     // boolean - для агрегации, true - режим агрегации изменение агрегата. boolean для штучных кодов, true - запрос на проверку типографских кодов, которые ещё не имеют статус 30
     // data_code - принимает готовый объект, чтобы не делать лишний запрос на сервер
 
-    ////////////////////
     try {
       if (data_code) {
         this.result._dm = data_code;
@@ -145,22 +126,6 @@ class checkDM {
       } else {
         code.parent_id = code.aggregate;
       }
-      //  if (code.gtin !== state_aggregation.aggregationCollection.gtin) {
-      //   await this.updateResult(`GTIN ${dm_id} не соответствует заданию!`);
-      //   // return this.result;
-      // }
-      // if (
-      //   code.aggregate !== null &&
-      //   !this.checkPreaggr(code) &&
-      //   code.aggregate !== ''
-      // ) {
-      //   await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
-      //   // return this.result;
-      // }
-      // if (code.status < 30) {
-      //   await this.updateResult(`Неподходящий статус. Статус: ${code.status}`);
-      //   // return this.result;
-      // }
 
       const downLvl =
         state_aggregation.aggregationCollection.level - 1 < 0
@@ -171,7 +136,6 @@ class checkDM {
         downLvl !== code.level &&
         code.level !== undefined &&
         state_aggregation.aggregationCollection.level > 0 &&
-        // !boolean &&
         state_aggregation.agregationLoading
       ) {
         return state_status.writeErrorCode(6, dm_id);
@@ -206,12 +170,6 @@ class checkDM {
         boolean &&
         code.parent_id !== ''
       ) {
-        console.log(
-          '!2cpde2333',
-          code.parent_id,
-          this.checkPreaggr(code),
-          boolean,
-        );
         return state_status.writeErrorCode(2, dm_id);
       }
       if (
@@ -230,37 +188,14 @@ class checkDM {
       ) {
         return state_status.writeErrorCode(10, dm_id);
       }
-      /////////////////////
-      // if (
-      //   (this.result._dm.parent_id !== null &&
-      //     this.checkPreaggr(this.result._dm) &&
-      //     boolean &&
-      //     this.result._dm.parent_id !== '') ||
-      //   (this.result._dm.parent_id !== null &&
-      //     !this.checkPreaggr(this.result._dm) &&
-      //     !boolean &&
-      //     this.result._dm.parent_id !== '')
-      // ) {
-      //   await this.updateResult(`КМ ${dm_id} находится в другом агрегате!`);
-      //   // return this.result;
-      // }
-      ///////////////////
       if (code.status < 30) {
         return state_status.writeErrorCode(3, code.status);
-        // await this.updateResult(
-        //   `Неподходящий статус. Статус: ${code.status}`,
-        // );
-        // return this.result;
       }
       if (code.status > 30 && !async_state.aggr_60_80 && !boolean) {
         return state_status.writeErrorCode(3, code.status);
-        // await this.updateResult(`Неподходящий статус. Статус: ${code.status}`);
-        // return this.result;
       }
       if (code.status === 50) {
         return state_status.writeErrorCode(7, code.status);
-        // await this.updateResult(`КМ ${dm_id} помечен как брак`);
-        // return this.result;
       }
       if (code.status > 30 && async_state.aggr_60_80) {
         return state.setParameters('modal_60_80', true);
@@ -270,8 +205,6 @@ class checkDM {
         !state_aggregation.ignor_tasks
       ) {
         return state_status.writeErrorCode(8, code.status);
-        // await this.updateResult(`КМ ${dm_id} несоответсвует заданию!`);
-        // return this.result;
       }
       if (
         state_aggregation.aggregationCollection.task !== code.taskid &&
@@ -284,14 +217,12 @@ class checkDM {
           tasksGreen,
         );
         this.result.alienTask = true;
-        // return this.result;
       } else {
         state_debug.addRowDebugAction(
           `Агрегация ${state_aggregation.aggregationCollection.task}`,
           `${dm_id} отсканирован в агрегат (пока не собран)`,
           tasksGreen,
         );
-        // return this.result;
       }
     } catch (e) {
       console.error(e);
@@ -299,81 +230,6 @@ class checkDM {
       return this.result;
     }
   };
-
-  // checkResultCode = async (dm_id, boolean, data_code) => {
-  //   // dm_id - строка кода, по которому делаем запрос.
-  //   // boolean - для агрегации, true - режим агрегации изменение агрегата. boolean для штучных кодов, true - запрос на проверку типографских кодов, которые ещё не имеют статус 30
-  //   // data_code - принимает готовый объект, чтобы не делать лишний запрос на сервер
-  //   try {
-  //     // this.resetResultCheckDM();
-  //     // if (!data_code) {
-  //     //   this.result._dm = data_code;
-  //     // } else {
-  //     //   this.result._dm = await apiRequest.dmInfo(dm_id);
-  //     // }
-  //     if (
-  //       state_aggregation.aggregationCollection.level === 0 &&
-  //       JSON.stringify(this.result._dm) !== '{}' &&
-  //       this.result._dm !== undefined
-  //     ) {
-  //       // Проверка штучного кода
-  //       await this.checkResultCodeDM(boolean);
-  //     } else {
-  //       await this.checkResultCodeAggregate(dm_id, boolean);
-  //     }
-
-  //     // if (this.result._dm.status < 30) {
-  //     //   await this.updateResult(
-  //     //     `Неподходящий статус. Статус: ${this.result._dm.status}`,
-  //     //   );
-  //     //   return this.result;
-  //     // }
-  //     // if (this.result._dm.status > 30 && !async_state.aggr_60_80 && !boolean) {
-  //     //   await this.updateResult(
-  //     //     `Неподходящий статус. Статус: ${this.result._dm.status}`,
-  //     //   );
-  //     //   return this.result;
-  //     // }
-  //     // if (this.result._dm.status === 50) {
-  //     //   await this.updateResult(`КМ ${dm_id} помечен как брак`);
-  //     //   return this.result;
-  //     // }
-  //     // if (this.result._dm.status > 30 && async_state.aggr_60_80) {
-  //     //   return state.setParameters('modal_60_80', true);
-  //     // }
-  //     // if (
-  //     //   state_aggregation.aggregationCollection.task !==
-  //     //     this.result._dm.taskid &&
-  //     //   !state_aggregation.ignor_tasks
-  //     // ) {
-  //     //   await this.updateResult(`КМ ${dm_id} несоответсвует заданию!`);
-  //     //   return this.result;
-  //     // }
-  //     // if (
-  //     //   state_aggregation.aggregationCollection.task !==
-  //     //     this.result._dm.taskid &&
-  //     //   state_aggregation.ignor_tasks
-  //     // ) {
-  //     //   state.setScanAllowed(true);
-  //     //   state_debug.addRowDebugAction(
-  //     //     `Агрегация ${state_aggregation.aggregationCollection.task}`,
-  //     //     `КМ ${dm_id} из другого задание. Добавление разрешено`,
-  //     //     tasksGreen,
-  //     //   );
-  //     //   this.result.alienTask = true;
-  //     //   return this.result;
-  //     // } else {
-  //     //   state_debug.addRowDebugAction(
-  //     //     `Агрегация ${state_aggregation.aggregationCollection.task}`,
-  //     //     `${dm_id} отсканирован в агрегат (пока не собран)`,
-  //     //     tasksGreen,
-  //     //   );
-  //     //   return this.result;
-  //     // }
-  //   } catch (e) {
-  //     console.error(e);
-  //   }
-  // };
 
   checkPreaggr = dm => {
     if (

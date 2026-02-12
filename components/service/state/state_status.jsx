@@ -219,7 +219,7 @@ class stateStatus {
     {
       name: 'FINISHED',
       status: 99,
-      info: 'абота с заданием завершена',
+      info: 'Работа с заданием завершена',
     },
     {
       name: 'DELETED',

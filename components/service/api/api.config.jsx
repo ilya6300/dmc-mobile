@@ -8,7 +8,6 @@ import { FileLogger, LogLevel } from 'react-native-file-logger';
 
 // обработка успешных ответов с сервера
 const writeResponse = res => {
-  const message = '!!Получен ответ с сервера';
   if (res?.data) {
     console.log(message);
     console.log(res?.data);
@@ -19,10 +18,8 @@ const writeResponse = res => {
 
 // обработка ошибок с сервера
 const writeErrorResponse = res => {
-  const message = '!!Сервер ответил ошибкой';
   const url = res?.config?.url;
   // Поиск на res.data.data = строка
-  // const resDataData = res?.data?.data;
   if (typeof res?.data?.data === 'string') {
     console.log(message, url);
     console.log(res?.data?.data);
@@ -187,6 +184,75 @@ reqPrinter.interceptors.response.use(
     if (async_state.debug_mode) {
       writeResponse(config.data);
     }
+    return config;
+  },
+  async e => {
+    writeErrorResponse(e.response);
+    state.serverPing(false);
+    if (axios.isAxiosError(e)) {
+      if (e.code === 'ERR_NETWORK') {
+        state.setPingIndicator(false);
+        state.setErrorPing(true);
+        state.setServerStatus(0);
+      }
+    }
+    return Promise.reject(e);
+  },
+);
+
+// Ютрейс
+// Основной класс для большенства запросов по api
+export const reqUtrace = axios.create({
+  // baseURL: async_state.url,
+  baseURL: 'http://10.76.10.145:8025/api/v2/',
+
+  timeout: 5000,
+});
+axiosRetry(reqUtrace, {
+  retries: 5,
+  // Повторять при любых сетевых ошибках (включая ERR_NETWORK)
+  retryCondition: error => {
+    return (
+      axiosRetry.isNetworkError(error) ||
+      axiosRetry.isRetryableError(error) ||
+      error.code === 'ERR_NETWORK' ||
+      error.code === 'ECONNABORTED'
+    );
+  },
+  retryDelay: () => {
+    return 300;
+  },
+  // Важно: обрабатываем мгновенные сетевые ошибки
+  shouldResetTimeout: true,
+});
+reqUtrace.interceptors.request.use(async config => {
+  const deviceId = await DeviceInfo.getAndroidId();
+  if (deviceId) {
+    config.headers['dmc-client-type'] = 'TSD';
+    config.headers['dmc-client-id'] = deviceId;
+  }
+  if (!config.__retryCount) {
+    state.serverPing(true);
+  }
+  console.log(
+    `Запрос по api - ${config.baseURL}${config.url}.`,
+    config.data ? `Переданные данные ${JSON.stringify(config.data)}` : '',
+  );
+
+  return config;
+});
+reqUtrace.interceptors.response.use(
+  config => {
+    state.setServerStatus(config.status);
+    state.serverPing(false);
+    state.setPingIndicator(true);
+    if (config.status === 200) {
+      state.setErrorPing(false);
+      if (async_state.debug_mode) {
+        writeResponse(config.data);
+      }
+    }
+
     return config;
   },
   async e => {

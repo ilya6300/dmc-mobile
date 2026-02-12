@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import state from '../components/service/state/state';
 import async_state from '../components/service/state/async_state';
-import { mastBlue, tasksGreen, whiteBack } from './var_style';
+import { error, mastBlue, tasksGreen, whiteBack } from './var_style';
 import { makeAutoObservable, computed } from 'mobx';
 
 class PublicCss {
@@ -116,6 +116,12 @@ class PublicCss {
       hd7: {
         height: state.hDisplay * 0.7,
       },
+      hd65: {
+        height: state.hDisplay * 0.65,
+      },
+      mb10: {
+        marginBottom: 10,
+      },
       taskContainer: {
         marginBottom: 8,
         backgroundColor: tasksGreen,
@@ -185,6 +191,17 @@ class PublicCss {
       },
       blueText: {
         color: mastBlue,
+      },
+      redRow: {
+        backgroundColor: '#df2727e0',
+        borderColor: error,
+        borderWidth: 1,
+        marginBottom: 2,
+        paddingTop: 5,
+        paddingBottom: 5,
+        paddingLeft: 4,
+        borderRadius: 3,
+        color: 'white',
       },
     });
   }

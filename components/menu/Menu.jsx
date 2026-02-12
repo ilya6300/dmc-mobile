@@ -47,12 +47,12 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
           event: 'printing',
         },
         {
-          id: 10,
+          id: 7,
           name: 'Печать вложений',
           event: 'attachments',
         },
         {
-          id: 7,
+          id: 8,
           name: 'Настройки',
           event: 'setting',
         },
@@ -66,6 +66,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
           name: 'Диагностика сети',
           event: 'diag_net',
         },
+        // {
+        //   id: 10,
+        //   name: 'Списание',
+        //   event: 'write_off',
+        // },
         {
           id: 19,
           name: '1С обмен',
@@ -105,21 +110,26 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
           event: 'printing',
         },
         {
-          id: 10,
+          id: 7,
           name: 'Печать вложений',
           event: 'attachments',
         },
         {
-          id: 7,
+          id: 8,
           name: 'Настройки',
           event: 'setting',
         },
 
         {
-          id: 8,
+          id: 9,
           name: 'Диагностика сети',
           event: 'diag_net',
         },
+        // {
+        //   id: 10,
+        //   name: 'Списание',
+        //   event: 'write_off',
+        // },
         {
           id: 19,
           name: '1С обмен',

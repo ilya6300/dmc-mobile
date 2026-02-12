@@ -9,7 +9,7 @@ import state_version from '../service/state/state_version';
 
 const Version = ({setListVisible, listVivible}) => {
   return (
-    <View style={[PublicCss.styles.hd7, {width: state.wDisplay * 0.9}]}>
+    <View style={[PublicCss.styles.hd65, {width: state.wDisplay * 0.9}]}>
       {/* <Pressable onPress={() => setListVisible(!listVivible)}>
         <Text style={styles.subMenu}>О версиях</Text>
       </Pressable>

@@ -1,7 +1,7 @@
 import axios from 'axios';
 import state from '../state/state';
 import state_aggregation from '../state/state_aggregation';
-import { req, reqAggr, reqPrinter } from './api.config';
+import { req, reqAggr, reqPrinter, reqUtrace } from './api.config';
 import async_state from '../state/async_state';
 import { error, tasksGreen } from '../../../style/var_style';
 import state_debug from '../state/state_debug';
@@ -11,6 +11,7 @@ import state_scan_code from '../state/state_scan_code';
 import auto_test_settings from '../state/auto_test_settings';
 import auto_test_state from '../state/auto_test_state';
 import { Alert } from 'react-native';
+import state_write_off from '../state/state_write_off';
 
 class apiRequest {
   testServer = async () => {
@@ -511,7 +512,7 @@ class apiRequest {
   };
 
   mutationSSCCCode = async (id, url, method) => {
-    if (/^\d{18}$/.test(id)) {
+    if (state_aggregation.reg_x_sscc18.test(id)) {
       const startTime = new Date();
       const resAggr = await req[method](`${url}=00${encodeURIComponent(id)}`);
       if (resAggr) {
@@ -525,7 +526,7 @@ class apiRequest {
         state_aggregation.setParameters('aggr_00', resAggr.data.data.unit_id);
         return resAggr.data.data;
       }
-    } else if (/^\d{20}$/.test(id)) {
+    } else if (state_aggregation.reg_x_sscc20.test(id)) {
       const startTime = new Date();
       const resAggr = await req(
         `${url}=${encodeURIComponent(id.replace(/^00/, ''))}`,
@@ -645,7 +646,10 @@ class apiRequest {
     try {
       let obj = _obj;
       const resID = await this.getAggregationID(id);
-      if (/\d{20}/.test(obj.parent_id) || /\d{18}/.test(obj.parent_id)) {
+      if (
+        state_aggregation.reg_x_sscc20.test(obj.parent_id) ||
+        state_aggregation.reg_x_sscc18.test(obj.parent_id)
+      ) {
         const parentID = await this.getAggregationID(obj.parent_id);
         if (parentID) {
           obj.parent_id = parentID.unit_id;
@@ -1488,6 +1492,19 @@ class apiRequest {
         if (res.status === 200) {
           return res.data.data.response;
         }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // Ютрейс
+  getWriteOffEvent = async () => {
+    try {
+      const res = await reqUtrace('utrace');
+      if (res.data.success) {
+        state_write_off.setParameters('list_action', res.data.data.action);
+        state_write_off.setParameters('list_docunets', null);
       }
     } catch (e) {
       console.error(e);
