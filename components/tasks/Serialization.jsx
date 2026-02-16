@@ -1,12 +1,5 @@
-import {
-  View,
-  Text,
-  Button,
-  StyleSheet,
-  ActivityIndicator,
-} from 'react-native';
-import React, { useEffect, useLayoutEffect, useState } from 'react';
-// import {hideNavigationBar} from 'react-native-navigation-bar-color';
+import { View, Text, StyleSheet } from 'react-native';
+import React, { useLayoutEffect, useState } from 'react';
 import { blackBack, error, tasksGreen, whiteBack } from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
@@ -20,14 +13,12 @@ import { QueryTaskAgregation } from '../scanning/QueryTaskAgregation';
 import state_aggregation from '../service/state/state_aggregation';
 import { ModalPrinting } from '../agregation/ModalPrinting';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
-import { ModalExitSerialization } from '../UI/ModalExitSerialization';
 import PublicCss from '../../style/PublicCss';
 import { GrayInfo } from '../UI/GrayInfo';
 import { ModeAggregatePrinter } from '../agregation/ModeAggregatePrinter';
 import state_debug from '../service/state/state_debug';
 import { NoCompectCheck } from '../agregation/NoCompectCheck';
 import state_scan_code from '../service/state/state_scan_code';
-import auto_test_state from '../service/state/auto_test_state';
 import { TipografiyaAggrInfo } from '../agregation/TipografiyaAggrInfo';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import { BtnTimer } from '../UI/buttons/BtnTimer';
@@ -38,7 +29,6 @@ export const Serialization = observer(
   ({
     task,
     setSerialization,
-    // setHeaderVisible,
     autoFlag,
     autoScanBuffer,
     setTaskDano,
@@ -49,7 +39,6 @@ export const Serialization = observer(
     const [queryAggrTypografiya, setQueryAggrTypografiya] = useState(false);
     const [queryClosed, setQueryClosed] = useState(false);
     const [closedModalFlag, setClosedModalFlag] = useState(false);
-    // const [lvl, setLvl] = useState(0);
     const [loadingPage, setLoadingPage] = useState(false);
     const [inWork, setInWork] = useState(false);
 
@@ -84,7 +73,6 @@ export const Serialization = observer(
       }
 
       state_aggregation.setTypeAggregation('serialization');
-      // hideNavigationBar();
       state.setStatusBar(false);
       if (autoFlag) {
         console.log(
@@ -116,7 +104,6 @@ export const Serialization = observer(
       setSerialization(false);
       state_aggregation.setModalPrinterFlag(false);
       state.setStatusBar(true);
-      // setHeaderVisible(true);
       if (!inWork) {
         console.log(
           'Задание',
@@ -147,8 +134,6 @@ export const Serialization = observer(
     const scanError = () => {
       audio_state.soundError();
       setClsBarcodeColor(error);
-      // state_status.writeErrorCode(message, code);
-      // console.error(`Сериализация задания ${task.taskid}`, message);
       state.setScanAllowed(true);
       state.writeScanMessage('');
       state_status.showMessageStatusCode();
@@ -179,7 +164,7 @@ export const Serialization = observer(
         if (state_aggregation.aggregationActive?.yes) {
           if (
             state_aggregation.aggregationCollection.group.length ===
-            state_aggregation.structure_list_aggregation[0].size
+            state_aggregation.structure_list_aggregation[0]?.size
           ) {
             state.setScanAllowed(false);
           }
@@ -263,7 +248,7 @@ export const Serialization = observer(
         };
         //Сохраняем функцию на случай отвала интернета
         async_state.url = `http://${async_state.server}:${async_state.port}/api/`;
-         const func = async () => {
+        const func = async () => {
           try {
             const patch_res = await apiRequest.patchDM(
               dm_id.dm,
@@ -293,7 +278,14 @@ export const Serialization = observer(
               };
               state.writeScanMessage(`КМ ${dm_id.dm} успешно отсканирован`);
               await completeTasks();
-              if (state_aggregation.aggregationActive?.yes) {
+              console.log(
+                '!state_aggregation.aggregationActive',
+                state_aggregation.aggregationActive,
+              );
+              if (
+                state_aggregation.aggregationActive?.yes === true &&
+                JSON.stringify(task.dimensions) !== '{}'
+              ) {
                 if (dmScan.aggregate !== null) {
                   state_status.writeErrorCode(2, dm_id.dm);
                   return scanError();
@@ -304,7 +296,7 @@ export const Serialization = observer(
                   );
                   if (
                     state_aggregation.aggregationCollection.group.length ===
-                    state_aggregation.structure_list_aggregation[0].size
+                    state_aggregation.structure_list_aggregation[0]?.size
                   ) {
                     completeAggrigateNoComplect(undefined);
                   }
@@ -315,7 +307,7 @@ export const Serialization = observer(
               }
               if (
                 state_aggregation.aggregationCollection.group.length !==
-                state_aggregation.structure_list_aggregation[0].size
+                state_aggregation.structure_list_aggregation[0]?.size
               ) {
                 state.setScanAllowed(true);
               }
@@ -384,7 +376,6 @@ export const Serialization = observer(
         }
         // если принудительно нажата кнопка сбора агрегата 1 уровня
         if (aggrParent) {
-          // setLvl(1);
           const res = await state_aggregation.printCodeAggregation(
             state_aggregation.aggregationActive.activeLvl,
           );
@@ -417,7 +408,6 @@ export const Serialization = observer(
           state_aggregation.aggregationCollection.aggr_dm.replace(/.*/gm, ''),
         );
         if (res) {
-          // setTimeout(async () => {
           if (
             async_state.control_print_aggregation &&
             state_aggregation.aggregationActive.activeLvl === 1
@@ -427,7 +417,7 @@ export const Serialization = observer(
           if (state_aggregation.aggregationActive.level === 1) {
             if (
               state_aggregation.aggregation_counter_parent <
-                state_aggregation.structure_list_aggregation[1].size &&
+                state_aggregation.structure_list_aggregation[1]?.size &&
               state_aggregation.aggregationActive.activeLvl === 0
             ) {
               if (aggrID) {
@@ -440,7 +430,7 @@ export const Serialization = observer(
                 if (checkParent) {
                   if (
                     state_aggregation.aggregation_counter_parent ===
-                    state_aggregation.structure_list_aggregation[1].size
+                    state_aggregation.structure_list_aggregation[1]?.size
                   ) {
                     state_aggregation.updateActiveLvlAggrSer('activeLvl', 1);
                     // Сохраняем функцию, на случай отвала интернета
@@ -458,7 +448,6 @@ export const Serialization = observer(
               }
             }
           }
-          // }, 200);
         }
       } catch (e) {
         console.error('nextAggregationFunc e', e);
@@ -470,10 +459,6 @@ export const Serialization = observer(
         <View style={styles.modalContainer}>
           <GrayInfo text="Вы уверены, что хотите прервать выполнение сериализации? Статус задания вернется на 'Готов к сериализации'" />
           <View style={PublicCss.styles.btnContainer_sb}>
-            {/* <Button
-              onPress={() => setQueryClosed(false)}
-              title="   Вернуться   "
-            /> */}
             <BtnStyle
               title="Вернуться"
               style={{ width: state.wDisplay * 0.4 }}
@@ -484,14 +469,12 @@ export const Serialization = observer(
               style={{ width: state.wDisplay * 0.4 }}
               onPress={interruptTask}
             />
-            {/* <Button onPress={interruptTask} title="        Прервать        " /> */}
           </View>
         </View>
       );
     };
 
     const closedParentNoComplete = () => {
-      // setLvl(0);
       setQueryNoCompleteParent(false);
       state_aggregation.updateActiveLvlAggrSer('activeLvl', 0);
     };
@@ -506,7 +489,6 @@ export const Serialization = observer(
           )}
 
           <View style={PublicCss.styles.btnContainer_sb}>
-            {/* <Button onPress={closedTasks} title="   Завершить   " /> */}
             <BtnStyle
               title="Завершить"
               style={{ width: state.wDisplay * 0.4 }}
@@ -517,10 +499,6 @@ export const Serialization = observer(
               style={{ width: state.wDisplay * 0.4 }}
               onPress={() => setClosedModalFlag(false)}
             />
-            {/* <Button
-              onPress={() => setClosedModalFlag(false)}
-              title="      Вернуться      "
-            /> */}
           </View>
         </View>
       );
@@ -740,7 +718,7 @@ export const Serialization = observer(
           completeAggrigate={() => completeAggrigateNoComplect(undefined)}
           continueAgregation={() => setQueryNoComplete(false)}
           info={`${state_aggregation.aggregation_counter} из 
-            ${state_aggregation.aggregationCollection.size}`}
+            ${state_aggregation.aggregationCollection?.size}`}
         />
       );
     }

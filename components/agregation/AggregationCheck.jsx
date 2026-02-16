@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Button } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import React, { useLayoutEffect, useState } from 'react';
 import { error, tasksGreen } from '../../style/var_style';
 import state_aggregation from '../service/state/state_aggregation';
@@ -76,7 +76,7 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
 
   const AgregateInfo = observer(() => {
     return (
-      <View style={styles.containerAgregateInfo}>
+      <View>
         <BackHandlerComponent />
         <ProgressBarSeccess
           counter={state_aggregation.aggregationCollection.group.length}
@@ -96,7 +96,6 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
   return (
     <View style={PublicCss.styles.containerAgregation}>
       <View style={styles.buttonContainerSerialization}>
-        {/* <Button title="   Выйти   " onPress={closedFinishedModal} /> */}
         <BtnStyle
           title="Выйти"
           style={{ width: state.wDisplay * 0.4 }}
@@ -131,8 +130,5 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'space-around',
-  },
-  containerAgregateInfo: {
-    // height: '100%',
   },
 });

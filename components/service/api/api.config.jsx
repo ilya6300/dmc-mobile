@@ -4,15 +4,14 @@ import state from '../state/state';
 import audio_state from '../state/audio_state';
 import DeviceInfo from 'react-native-device-info';
 import axiosRetry from 'axios-retry';
-import { FileLogger, LogLevel } from 'react-native-file-logger';
 
 // обработка успешных ответов с сервера
 const writeResponse = res => {
+  console.log('!writeResponse', res);
   if (res?.data) {
-    console.log(message);
     console.log(res?.data);
   } else {
-    console.log(message, res);
+    console.log(res);
   }
 };
 
@@ -21,10 +20,9 @@ const writeErrorResponse = res => {
   const url = res?.config?.url;
   // Поиск на res.data.data = строка
   if (typeof res?.data?.data === 'string') {
-    console.log(message, url);
-    console.log(res?.data?.data);
+    console.error('Ошибка по API-запросу - ', url, res?.data?.data);
   } else {
-    console.log(message, res);
+    console.error('Ошибка по API-запросу - ', url, res);
   }
 };
 
@@ -73,15 +71,15 @@ req.interceptors.response.use(
     state.setServerStatus(config.status);
     state.serverPing(false);
     state.setPingIndicator(true);
-    if (
-      config.status === 200 &&
-      config.config.url === 'dmc_db_version' &&
-      config.config.url === 'print_templates/?size=300'
-    ) {
+    if (config.status === 200) {
       state.setErrorPing(false);
-      if (async_state.debug_mode) {
-        writeResponse(config.data);
-      }
+    }
+    if (
+      async_state.debug_mode &&
+      config.config.url !== 'dmc_db_version' &&
+      config.config.url !== 'print_templates/?size=300'
+    ) {
+      writeResponse(config.data);
     }
 
     return config;

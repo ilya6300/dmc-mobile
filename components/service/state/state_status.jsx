@@ -296,7 +296,11 @@ class stateStatus {
   // Получить сообщение об ошибке у принтера
   showMessageStatusPrinter = () => {
     console.error(`${this.status_printer.message}`);
-    return state.visibleMessageServer(true, `${this.status_printer.message}`);
+    return state.visibleMessageServer(
+      true,
+      `${this.status_printer.message}`,
+      'error',
+    );
   };
 
   status_printer = {
@@ -357,7 +361,7 @@ class stateStatus {
   showMessageStatusCode = () => {
     state.setParameters('server_msg_modal', false);
     console.error(`${this.status_dm.message}`);
-    state.visibleMessageServer(true, `${this.status_dm.message}`);
+    state.visibleMessageServer(true, `${this.status_dm.message}`, 'error');
   };
 
   status_dm = {
@@ -412,6 +416,11 @@ class stateStatus {
         message:
           'Отсканированный код является штучным, отсканируйте код агрегата',
         event: 'aggregate',
+      },
+      {
+        status: 18,
+        message: 'Код уже находится в составе',
+        event: 'all',
       },
     ],
   };

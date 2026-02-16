@@ -66,11 +66,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
           name: 'Диагностика сети',
           event: 'diag_net',
         },
-        // {
-        //   id: 10,
-        //   name: 'Списание',
-        //   event: 'write_off',
-        // },
+        {
+          id: 10,
+          name: 'Списание',
+          event: 'write_off',
+        },
         {
           id: 19,
           name: '1С обмен',
@@ -125,11 +125,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
           name: 'Диагностика сети',
           event: 'diag_net',
         },
-        // {
-        //   id: 10,
-        //   name: 'Списание',
-        //   event: 'write_off',
-        // },
+        {
+          id: 10,
+          name: 'Списание',
+          event: 'write_off',
+        },
         {
           id: 19,
           name: '1С обмен',
@@ -221,10 +221,14 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
               </Text>
             </TouchableOpacity>
           ))
-        : collectionMenu.map(c =>
-            (async_state.debug_mode && c.event === 'debug') ||
-            (async_state._1с && c.event === '_1с') ||
-            (c.event !== 'debug' && c.event !== '_1с') ? (
+        : collectionMenu
+            .filter(
+              c =>
+                (async_state.debug_mode && c.event === 'debug') ||
+                (async_state._1с && c.event === '_1с') ||
+                (c.event !== 'debug' && c.event !== '_1с'),
+            )
+            .map(c => (
               <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
                 <Text
                   style={[
@@ -235,10 +239,7 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
                   {c.name}
                 </Text>
               </TouchableOpacity>
-            ) : (
-              <></>
-            ),
-          )}
+            ))}
     </ScrollView>
   );
 });

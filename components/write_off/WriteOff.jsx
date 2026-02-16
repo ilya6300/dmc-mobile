@@ -1,5 +1,5 @@
 import { View, Text, ScrollView } from 'react-native';
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useLayoutEffect } from 'react';
 import PublicCss from '../../style/PublicCss';
 import { GrayInfo } from '../UI/GrayInfo';
 import async_state from '../service/state/async_state';
@@ -9,7 +9,6 @@ import state_write_off from '../service/state/state_write_off';
 import apiRequest from '../service/api/api.request';
 import state_status from '../service/state/state_status';
 import { observer } from 'mobx-react-lite';
-import { SelectBlock_v1 } from '../UI/selects/SelectBlock_v1';
 import { ComponentInfoWriteOff } from './ComponentInfoWriteOff';
 
 export const WriteOff = observer(() => {
@@ -38,19 +37,30 @@ export const WriteOff = observer(() => {
 
   const checkTypeCode = async _code => {
     try {
+      const codeID = state_write_off.write_off.operationBody.products.find(
+        c => c === _code.dm,
+      );
+
+      if (codeID) {
+        return state_status.writeErrorCode(18, _code.dm);
+      }
+
       let type = ''; // a- aggregate, d - dm
 
       let code = await apiRequest.dmInfo(_code.dm); // Проверка на штучный КМ
 
-      if (!code || JSON.stringify(code.dm) === '{}') {
+      if (!code || JSON.stringify(code) === '{}') {
+        console.log('!code 1', code);
         // Если в БД не найден код как штучный КМ
         code = await apiRequest.getAggregationID(_code.dm); // Ищем код агрегата
-        if (!code || JSON.stringify(code.dm) === '{}') {
+        if (!code || JSON.stringify(code) === '{}') {
+          console.log('!code 2', code);
           // Если штучный код агрегета не найден
           return state_status.writeErrorCode(5, _code.dm);
         }
         type = 'a';
       } else {
+        console.log('!code3', code);
         type = 'd';
       }
       // Статус отбракова
@@ -64,27 +74,29 @@ export const WriteOff = observer(() => {
   };
 
   return (
-    <ScrollView style={PublicCss.styles.containerAgregation}>
-      {async_state.scan_camera ? (
-        <QRScan scanFunc={scanFunc}>
-          <ComponentInfoWriteOff />
-          {state_write_off.write_off.operationBody.products.length === 0 ? (
-            <GrayInfo text="Отсканируйте коды марикровки, для списания" />
-          ) : (
-            <ListCode />
-          )}
-        </QRScan>
-      ) : (
-        <>
-          <ComponentInfoWriteOff />
-          <BroadcastReceiverScaner scanFunc={scanFunc} />
-          {state_write_off.write_off.operationBody.products.length === 0 ? (
-            <GrayInfo text="Отсканируйте коды марикровки, для списания" />
-          ) : (
-            <ListCode />
-          )}
-        </>
-      )}
-    </ScrollView>
+    <View style={PublicCss.styles.containerScrollView}>
+      <ScrollView>
+        {async_state.scan_camera ? (
+          <QRScan scanFunc={scanFunc}>
+            <ComponentInfoWriteOff />
+            {state_write_off.write_off.operationBody.products.length === 0 ? (
+              <GrayInfo text="Отсканируйте коды марикровки, для списания" />
+            ) : (
+              <ListCode />
+            )}
+          </QRScan>
+        ) : (
+          <>
+            <ComponentInfoWriteOff />
+            <BroadcastReceiverScaner scanFunc={scanFunc} />
+            {state_write_off.write_off.operationBody.products.length === 0 ? (
+              <GrayInfo text="Отсканируйте коды марикровки, для списания" />
+            ) : (
+              <ListCode />
+            )}
+          </>
+        )}
+      </ScrollView>
+    </View>
   );
 });

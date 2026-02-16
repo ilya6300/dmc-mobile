@@ -10,7 +10,6 @@ import { createHash } from 'react-native-quick-crypto';
 import state_scan_code from '../state/state_scan_code';
 import auto_test_settings from '../state/auto_test_settings';
 import auto_test_state from '../state/auto_test_state';
-import { Alert } from 'react-native';
 import state_write_off from '../state/state_write_off';
 
 class apiRequest {
@@ -305,7 +304,7 @@ class apiRequest {
     const startTime = new Date();
     try {
       const res = await req.patch(
-        `/task_aggr_count_data/?taskid=${
+        `task_aggr_count_data/?taskid=${
           state_aggregation.aggregationCollection.task
         }&level=${
           parent !== 1 && state_aggregation.type_aggretion === 'serialization'
@@ -317,7 +316,7 @@ class apiRequest {
         }`,
         obj,
       );
-
+      console.log('!patchAggrCount', res);
       if (res) {
         await state_debug.addRowDebugTime(
           `patch-запрос /task_aggr_count_data/?taskid=${
@@ -1443,11 +1442,6 @@ class apiRequest {
       );
       if (res.status === 200) {
         this.checkLicensing();
-        // await state_debug.addRowDebugTime(
-        //   `patch-запрос clients/${state.device_id}`,
-        //   startTime,
-        //   300,
-        // );
       }
     } catch (e) {
       console.error(e);
@@ -1501,10 +1495,37 @@ class apiRequest {
   // Ютрейс
   getWriteOffEvent = async () => {
     try {
-      const res = await reqUtrace('utrace');
+      const res = await req('utrace');
       if (res.data.success) {
         state_write_off.setParameters('list_action', res.data.data.action);
+        state_write_off.setParameters(
+          'list_documents_all',
+          res.data.data.documentType,
+        );
         state_write_off.setParameters('list_docunets', null);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  writeOff = async () => {
+    try {
+      console.log('!state_write_off.write_off', state_write_off.write_off);
+      const res = await req.post(
+        'utrace/withdrawal',
+        state_write_off.write_off,
+      );
+      if (res.data.success) {
+        state.visibleMessageServer(
+          false,
+          'Документ отправлен на обработку. Просмотреть статус документа можете в DMC manager',
+          'ok',
+        );
+        console.log('Списание', res);
+        state_write_off.resetDataWriteOff();
+      } else {
+        console.log('Списание не удалось на уровне API DMC', res);
       }
     } catch (e) {
       console.error(e);

@@ -4,7 +4,6 @@ import apiRequest from '../api/api.request';
 import audio_state from './audio_state';
 import state_aggregation from './state_aggregation';
 import state from './state';
-import async_state from './async_state';
 
 class stateSets {
   constructor() {
@@ -54,6 +53,7 @@ class stateSets {
           state_aggregation.setcompleteSizeAggregat(
             obj.aggregates['0'].verified,
           );
+          
           state_aggregation.setTaskID(obj.taskid, 0);
         } else {
           return state.visibleMessageServer(

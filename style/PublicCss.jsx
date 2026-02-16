@@ -40,9 +40,7 @@ class PublicCss {
         alignItems: 'center',
       },
       heightContainerSb: {
-        // flex: 1,
         height: '70%',
-
         flexDirection: 'column',
         justifyContent: 'space-between',
       },
@@ -50,12 +48,9 @@ class PublicCss {
         flex: 1,
         flexDirection: 'column',
         gap: 0,
-
-        // justifyContent: 'space-between',
       },
       h100Sb: {
         flex: 1,
-        // flexDirection: 'column',
         gap: 0,
         justifyContent: 'space-between',
         padding: 10,
@@ -64,34 +59,30 @@ class PublicCss {
       containerAgregation: {
         flex: 1,
         width: state.wDisplay,
-        // height: state.hDisplay,
         padding: 5,
-        // alignItems: 'center',
-        // justifyContent: 'center',
         gap: state.hDisplay * 0.003,
         top: 25,
       },
-
+      containerScrollView: {
+        height: 'auto',
+        width: state.wDisplay,
+        padding: 5,
+        gap: state.hDisplay * 0.003,
+        // top: 25,
+      },
       containerAgregationTop: {
         flex: 1,
         width: state.wDisplay,
         padding: 10,
-        // alignItems: 'center',
         justifyContent: 'center',
         gap: 10,
       },
       containerPosiTop: {
         flex: 1,
         width: state.wDisplay,
-        // height: state.hDisplay * 0.7,
-        // height: '100%',
-
         padding: 10,
         alignItems: 'center',
-        // justifyContent: 'space-between',
         gap: 30,
-
-        // top: 30,
       },
       modalContainerTop: {
         position: 'absolute',
@@ -110,8 +101,6 @@ class PublicCss {
         flex: 1,
         width: state.wDisplay,
         gap: 5,
-        // justifyContent: 'flex-start',
-        // alignItems: 'flex-start',
       },
       hd7: {
         height: state.hDisplay * 0.7,
@@ -140,7 +129,6 @@ class PublicCss {
         borderBottomRightRadius: 15,
         padding: 10,
         justifyContent: 'space-between',
-        // alignItems: 'flex-start',
       },
       w100: {
         width: '100%',
@@ -152,14 +140,12 @@ class PublicCss {
       },
       backgroundText: {
         fontSize: 17,
-        // textAlign: 'center',
         backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
         padding: 5,
         borderRadius: 6,
       },
       backgroundTextMin: {
         fontSize: 17,
-        // textAlign: 'center',
         backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
         padding: 2,
         borderRadius: 6,
@@ -202,6 +188,10 @@ class PublicCss {
         paddingLeft: 4,
         borderRadius: 3,
         color: 'white',
+      },
+      icon32: {
+        width: 32,
+        height: 32,
       },
     });
   }

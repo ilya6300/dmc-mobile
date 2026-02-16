@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { req, reqAggr, reqPrinter } from '../api/api.config';
 import { Appearance } from 'react-native';
 import { makeAutoObservable, runInAction } from 'mobx';
-import state_debug from './state_debug';
 import state_template from './state_template';
 import apiRequest from '../api/api.request';
 
@@ -108,7 +107,6 @@ class asyncState {
 
   setUrlPrinter = async () => {
     this.url_printer = `http://${this.server}:${this.port_print_station}/api/v1/`;
-    // this.url_aggr = `http://${this.server}:${this.port_print_station}/api/v2/`;
     reqPrinter.defaults.baseURL = this.url_printer;
   };
 
@@ -134,7 +132,7 @@ class asyncState {
   // один код, чтобы её изъять. false - отсканировать список код и изъять остальные
   mode_scan_to_print_status = false; // Разрешает или запрещает верифицировать задание, если статус задания готов к печати, идёт печать
   aggr_60_80 = false; // Разрешить агрегаты 60 и 80 статуса
-  aggr_tipografiya = false; // Разрешить агрегаты 60 и 80 статуса
+  aggr_tipografiya = false; // Включить режим работы с типографскими кодами
   check_modal_speed_aggr = true; // Модальное окно подтверждения действий, при быстром изменении агрегации
   check_structure_dm = true; // Показывать результат сканирования структуры марки в "Информации по коду"
   allow_sleep = false; // Разрешить уходить приложению в сон
@@ -199,7 +197,6 @@ class asyncState {
       await this.setUrlPrinter();
 
       await this.getStoreTheme();
-      // await state_debug.getStoreLogs('list_debug');
       await state_template.getListTemplates();
       await apiRequest.getWriteOffEvent();
     } catch (e) {

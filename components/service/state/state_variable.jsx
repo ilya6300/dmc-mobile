@@ -104,7 +104,15 @@ class stateVariable {
         return createStringDate;
       };
 
-      //expdate_mm_dot_yyyy
+      const convertorDateDotMmGggg = date => {
+        const d = new Date(date);
+        const y = String(d.getFullYear());
+        const m = (d.getMonth() + 1).toString().padStart(2, '0');
+        const createStringDate = `${m}.${y}`;
+        return createStringDate;
+      };
+
+      //expdate_month_name_yyyy mandate_month_name_yyyy
       const convertorMountNameGG = date => {
         const d = new Date(date);
         const y = String(d.getFullYear()).slice(2);
@@ -459,7 +467,20 @@ class stateVariable {
       // expdate_mm_dot_yyyy
       if (this.checkLifeVariable('expdate_mm_dot_yyyy')) {
         const l_Time = lifeTime();
-        this.checkVariable('expdate_mm_dot_yyyy', convertorMountNameGG(l_Time));
+        this.checkVariable(
+          'expdate_mm_dot_yyyy',
+          convertorDateDotMmGggg(l_Time),
+        );
+      }
+
+      // mandate_mm_dot_yyyy
+      if (this.checkLifeVariable('mandate_mm_dot_yyyy')) {
+        this.checkVariable(
+          'mandate_mm_dot_yyyy',
+          convertorDateDotMmGggg(
+            state_aggregation.aggregationCollection.mandate,
+          ),
+        );
       }
 
       // mandate_mmdd
@@ -481,7 +502,7 @@ class stateVariable {
       if (this.checkLifeVariable('mandate_dot_mmdd')) {
         this.checkVariable(
           'mandate_dot_mmdd',
-          convertorMountNameGG(
+          convertorDateDotMmGggg(
             state_aggregation.aggregationCollection.mandate,
           ),
         );
@@ -494,7 +515,22 @@ class stateVariable {
           state_aggregation.aggregationCollection.assortment_number,
         );
       }
+      // expdate_month_name_yyyy
+      if (this.checkLifeVariable('expdate_month_name_yyyy')) {
+        const l_Time = lifeTime();
+        this.checkVariable(
+          'expdate_month_name_yyyy',
+          convertorMountNameGG(l_Time),
+        );
+      }
 
+      // mandate_month_name_yyyy
+      if (this.checkLifeVariable('mandate_month_name_yyyy')) {
+        this.checkVariable(
+          'mandate_month_name_yyyy',
+          convertorMountNameGG(state_aggregation.aggregationCollection.mandate),
+        );
+      }
       // shift
       if (this.checkLifeVariable('shift')) {
         this.checkVariable(

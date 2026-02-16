@@ -35,11 +35,12 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
 
   const checkConnection = async () => {
     if ((await apiRequest.testServer()) !== undefined) {
-      state.visibleMessageServer(true, 'Успешное подключение к серверу!');
+      state.visibleMessageServer(false, 'Успешное подключение к серверу!', 'ok');
     } else {
       state.visibleMessageServer(
         true,
         'Ошибка! Подключение к серверу отсутвует!',
+        'error',
       );
     }
   };
@@ -372,12 +373,12 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     {/* <Button title="Отменить" onPress={closedResetModal} /> */}
                     <BtnStyle
                       title="Отменить"
-                      style={{ width: state.wDisplay * 0.4 }}
+                      style={{ width: state.wDisplay * 0.35 }}
                       onPress={closedResetModal}
                     />
                     <BtnStyle
                       title="Сохранить"
-                      style={{ width: state.wDisplay * 0.4 }}
+                      style={{ width: state.wDisplay * 0.35 }}
                       onPress={closedSaveModal}
                     />
                     {/* <Button title="Сохранить" onPress={closedSaveModal} /> */}
@@ -416,7 +417,7 @@ const styles = StyleSheet.create({
     color: mastBlue,
   },
   inptContainer: {
-    width: state.wDisplay - 60,
+    // width: state.wDisplay - 60,
     paddingBottom: 35,
     paddingTop: 35,
     paddingLeft: 15,

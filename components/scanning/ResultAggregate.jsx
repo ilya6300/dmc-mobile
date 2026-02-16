@@ -83,7 +83,7 @@ export const ResultAggregate = observer(
         <MyText>Список КМ в агрегате: </MyText>
         <ScrollView style={styles.infoContainer}>
           {state_aggregation.aggregationCollection.group.map(a => (
-            <MyText>{a.dm}</MyText>
+            <MyText key={Date.now()}>{a.dm}</MyText>
           ))}
         </ScrollView>
         <Button onPress={closeResultContainer} title="Закрыть" />

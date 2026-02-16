@@ -13,7 +13,6 @@ class apiRequest1c {
     );
     if (res) {
       state_1c.setParameters('documents_1c', res.data);
-      // console.log('documents_1c', res.data);
     }
   };
 
@@ -21,7 +20,6 @@ class apiRequest1c {
     try {
       state.setParameters('scan_message', '');
       const res = await req1C(`DMC_Document?doc_uid_doc=${uuid}`);
-      // console.log('getDocumentUUID', res.status);
       if (res.status === 200) {
         state_1c.setParameters('document_1c', res.data);
       }
@@ -32,7 +30,6 @@ class apiRequest1c {
 
   postDocument1C = async data => {
     try {
-      // console.log('postDocument1C 1', data);
       const res = await req1C.patch(`DMC_Document`, data);
       if (res) {
         return res.data;
@@ -46,20 +43,15 @@ class apiRequest1c {
 
   getDM1CID = async (doc_uid, dm) => {
     try {
-      // console.log('getDM1CID 1', doc_uid, dm);
       const res = await req1C(`DMC_Mark?doc_uid=${doc_uid}&dm=${dm}`);
-      // console.log('getDM1CID 2', res);
       if (res?.status === 200) {
-        // console.log(res.data.mark_info);
         audio_state.soundSeccess();
         state.setParameters('scan_message', `${dm} добавлен в документ`);
         return res.data.mark_info;
       }
     } catch (error) {
-      // console.log('getDM1CID 3', error);
       audio_state.soundError();
       if (error?.response) {
-        // console.log('Error response data:', error.response?.data);
         state.setParameters('scan_message', error.response?.data.message);
       }
       return false;

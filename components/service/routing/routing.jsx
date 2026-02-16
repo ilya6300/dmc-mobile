@@ -1,15 +1,5 @@
-import { makeAutoObservable, runInAction } from 'mobx';
+import { makeAutoObservable } from 'mobx';
 import state_version from '../state/state_version';
-// import DMInfo from '../../scanning/DMInfo';
-// import { Setting } from '../../setting/Setting';
-// import { TaskStart } from '../../tasks/TaskStart';
-// import { DefectComponent } from '../../defect/DefectComponent';
-// import RePrinting from '../../printing/RePrinting';
-// import { AgregationStart } from '../../agregation/AgregationStart';
-// import { AggregationPatch } from '../../agregation/AggregationPatch';
-// import { DebugPage } from '../../debug/DebugPage';
-// import { SetsStart } from '../../sets/SetsStart';
-// import { DiagnosticNet } from '../../device/DiagnosticNet';
 
 class routing {
   constructor() {

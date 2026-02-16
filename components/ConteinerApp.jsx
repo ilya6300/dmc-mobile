@@ -53,8 +53,6 @@ export const ConteinerApp = observer(props => {
               ></View>
             ))}
           </TouchableOpacity>
-          {/* Старая версия роутинга */}
-          {/* <Text style={styles.title}>{props.name}</Text>*/}
           {/* Новая версия роутинга */}
           <Text style={styles.title}>
             {routing.pages.find(p => p.active).name}

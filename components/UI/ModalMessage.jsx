@@ -10,16 +10,19 @@ export const ModalMessage = observer(() => {
     await state.visibleMessageServer(false);
   };
   return (
-    <Pressable onPress={closedModal} style={styles.messageServer}>
+    <Pressable
+      onPress={closedModal}
+      style={[
+        styles.messageServer,
+        {
+          borderLeftColor: state.color_indicator_messages,
+        },
+      ]}
+    >
       <Text style={styles.messageServerText}>{state.server_message}</Text>
     </Pressable>
   );
 });
-
-//   border: 1px solid #3e97e6;
-
-//   border-radius: 10px;
-//   background: #ddd;
 
 const styles = StyleSheet.create({
   messageServer: {
@@ -32,13 +35,11 @@ const styles = StyleSheet.create({
     zIndex: 999,
     borderStyle: 'solid',
     borderWidth: 1,
-    borderColor: mastBlue,
     borderLeftWidth: 7,
-    borderLeftColor: error,
+    borderColor: mastBlue,
   },
   messageServerText: {
     color: mastBlue,
     fontSize: 17,
-    // textAlign: 'center',
   },
 });

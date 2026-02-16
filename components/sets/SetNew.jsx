@@ -148,9 +148,10 @@ const SetNew = observer(({ setNewSet }) => {
     );
     const res = await state_aggregation.nextAggregation(
       state_aggregation.aggregationCollection.level,
+      { type: 'sets' },
     );
     if (res) {
-      await state_aggregation.setCompleteSizeAggregation();
+      // await state_aggregation.setCompleteSizeAggregation();
       state_sets.clearSet();
     }
   };

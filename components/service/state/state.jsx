@@ -1,7 +1,7 @@
 import apiRequest from '../api/api.request';
 import { Dimensions } from 'react-native';
 import { makeAutoObservable, runInAction } from 'mobx';
-import { error, tasksGreen } from '../../../style/var_style';
+import { error, mastBlue, tasksGreen } from '../../../style/var_style';
 import state_debug from './state_debug';
 
 class State {
@@ -30,6 +30,27 @@ class State {
     dm: null,
     flag: false,
   };
+
+  color_indicator = [
+    // Цветовая индикация
+    {
+      status: 'error',
+      color: error,
+    },
+    {
+      status: 'ok',
+      color: tasksGreen,
+    },
+    {
+      status: 'info',
+      color: mastBlue,
+    },
+    {
+      status: 'neutral',
+      color: '#00000000',
+    },
+  ];
+  color_indicator_messages = '#00000000'; // Цвет левой линии в окне сообщения
 
   server_msg_modal = false; // отображать ошибку сервера
   server_message = ''; // модальное сообщение об ошибке
@@ -141,8 +162,24 @@ class State {
   setRePrinting = boolean => {
     this.re_printing = boolean;
   };
-  visibleMessageServer = async (boolean, message) => {
+
+  getColorStatus = (data, status) => {
+    const statusID = data.find(d => d.status === status);
+    if (statusID) {
+      return statusID.color;
+    }
+  };
+
+  visibleMessageServer = async (boolean, message, status) => {
     runInAction(() => {
+      this.color_indicator_messages = this.getColorStatus(
+        this.color_indicator,
+        status || 'info',
+      );
+      console.log(
+        '!this.color_indicator_messages',
+        this.color_indicator_messages,
+      );
       // Очищаем существующий таймер при любом новом вызове
       if (this.modal_timeout) {
         clearTimeout(this.modal_timeout);

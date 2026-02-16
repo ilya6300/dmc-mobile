@@ -883,25 +883,43 @@ class stateAggregation {
     }
   };
 
-  nextAggregation = async parent => {
+  nextAggregation = async (parent, propsObj) => {
     try {
       await apiRequest.postAggregation(parent);
       await apiRequest.buildAggregate(
         this.aggregationCollection.aggr_dm.replace(state.reg_x_tail, ''),
         parent,
       );
+
       const getCountAgg = await apiRequest.checkCountAggr(
         this.aggregationCollection.task,
         parent,
       );
+      console.log(
+        '!nextAggregation',
+        getCountAgg,
+        this.aggregationCollection.task,
+        parent,
+      );
       if (getCountAgg) {
+        if (propsObj && propsObj?.type === 'sets') {
+          await apiRequest.updateCountTask(this.aggregationCollection.task, {
+            verified: getCountAgg.verified + 1,
+          });
+        }
         const patchRes = await apiRequest.patchAggrCount(
           {
             verified: getCountAgg.verified + 1,
           },
           parent,
         );
-        apiRequest.patchAggrCount({ printed: getCountAgg.printed + 1 }, parent);
+        if (!async_state.aggr_tipografiya) {
+          apiRequest.patchAggrCount(
+            { printed: getCountAgg.printed + 1 },
+            parent,
+          );
+        }
+
         if (patchRes) {
           this.setCompleteSizeAggregation(parent, patchRes.data.data.verified);
           if (state_sets.type_sets === 'new') {

@@ -5,8 +5,9 @@ class stateWriteOff {
     makeAutoObservable(this);
   }
 
-  list_action = null;
-  list_documents = null;
+  list_action = null; // Все типы списания
+  list_documents_all = null; // Все причины списания
+  list_documents = null; // Список списаний у выбраного типа
 
   write_off = {
     operationBody: {
@@ -19,20 +20,46 @@ class stateWriteOff {
     },
   };
 
+    setParameters = (name, value) => {
+    this[name] = value;
+  };
+
+  resetDataWriteOff = () => {
+    this.write_off = {
+      operationBody: {
+        docNumber: '',
+        documentInfo: {
+          action: '',
+          documentType: '',
+        },
+        products: [],
+      },
+    };
+    this.list_documents = null;
+  };
+
   updateWriteOff = (name, value) => {
     this.write_off.operationBody[name] = value;
   };
 
   updateWriteOffDocumentInfo = (name, value) => {
-    delete this.write_off.operationBody.documentInfo.primaryDocumetCustomName;
-    delete this.write_off.operationBody.documentInfo.withdrawalTypeOther;
     this.write_off.operationBody.documentInfo[name] = value;
     if (name === 'action' && value === 'OTHER') {
       this.write_off.operationBody.documentInfo.withdrawalTypeOther = '';
     }
     if (name === 'documentType' && value === 'OTHER') {
-      this.write_off.operationBody.documentInfo.primaryDocumetCustomName = '';
+      this.write_off.operationBody.documentInfo.primaryDocumentCustomName = '';
     }
+
+    if (this.write_off.operationBody.documentInfo.action !== 'OTHER') {
+      delete this.write_off.operationBody.documentInfo.withdrawalTypeOther;
+    }
+
+    if (this.write_off.operationBody.documentInfo.documentType !== 'OTHER') {
+      delete this.write_off.operationBody.documentInfo.primaryDocumentCustomName;
+    }
+
+    console.log('!this.write_off.operationBody', this.write_off.operationBody);
   };
 
   addGroupWriteOff = code => {
@@ -42,8 +69,6 @@ class stateWriteOff {
     ];
   };
 
-  setParameters = (name, value) => {
-    this[name] = value;
-  };
+
 }
 export default new stateWriteOff();

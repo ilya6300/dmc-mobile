@@ -172,7 +172,7 @@ export const DiagnosticNet = observer(() => {
       <ScrollView ref={refScrollList} style={PublicCss.styles.listContainer}>
         {listPing.map(p =>
           p.status === 2 ? (
-            <View style={styles.pingContainer}>
+            <View key={Date.now()} style={styles.pingContainer}>
               <Text
                 style={{
                   color:
@@ -200,7 +200,7 @@ export const DiagnosticNet = observer(() => {
               </Text>
             </View>
           ) : (
-            <View>
+            <View key={Date.now()}>
               <Text style={{ color: error }}>Таймут соединения</Text>
             </View>
           ),

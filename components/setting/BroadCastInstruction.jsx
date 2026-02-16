@@ -5,8 +5,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
-import {MyText} from '../UI/MyText';
+import React, { useState } from 'react';
+import { MyText } from '../UI/MyText';
 import state_broadcast from '../service/state/state_broadcast';
 
 export const BroadCastInstruction = () => {
@@ -26,7 +26,8 @@ export const BroadCastInstruction = () => {
   return (
     <View style={styles.instructionContainer}>
       <TouchableOpacity
-        onPress={() => setVisibleInstruction(!visibleInstruction)}>
+        onPress={() => setVisibleInstruction(!visibleInstruction)}
+      >
         <MyText style={styles.titleTextCls}>Инструкция по настройке ТСД</MyText>
       </TouchableOpacity>
 
@@ -45,7 +46,7 @@ export const BroadCastInstruction = () => {
           {visibleList ? (
             <ScrollView>
               {state_broadcast.broadcast_data.map(b => (
-                <View style={styles.rowContainer}>
+                <View key={Date.now()} style={styles.rowContainer}>
                   <MyText>action: {b.action}</MyText>
                   <MyText>data или value: {b.datakey}</MyText>
                 </View>
