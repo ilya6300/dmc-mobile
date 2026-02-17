@@ -28,39 +28,42 @@ class stateSets {
     state_aggregation.clearGroupAggregation();
   };
 
+  incrementCounterSet = count => {
+    this.setCollection.counter = count;
+  };
+
   assemblyStructure = async obj => {
     // const startTime = new Date();
     try {
       this.resetCollection();
-      const res = await apiRequest.getSetCount(obj.product.gtin);
-      if (res) {
-        const set = res.map(s => ({
-          gtin: s.gtin,
-          amount: s.amount,
-          name: s.name,
-          data: [],
-          collected: false,
-        }));
-        this.setCollection = {
-          ...this.setCollection,
-          gtin: obj.product.gtin,
-          name: obj.product.name,
-          task: obj.taskid,
-          size: obj.amount,
-          set: set,
-        };
-        if (obj.aggregates.length !== 0) {
-          state_aggregation.setcompleteSizeAggregat(
-            obj.aggregates['0'].verified,
-          );
-          
-          state_aggregation.setTaskID(obj.taskid, 0);
-        } else {
-          return state.visibleMessageServer(
-            true,
-            'Некорректно создано задание! Не удалось получить состав набора! Проверьте правильность создание заказа.',
-          );
+      if (obj.aggregates.length !== 0) {
+        const res = await apiRequest.getSetCount(obj.product.gtin);
+        if (res) {
+          const set = res.map(s => ({
+            gtin: s.gtin,
+            amount: s.amount,
+            name: s.name,
+            data: [],
+            collected: false,
+          }));
+          this.setCollection = {
+            ...this.setCollection,
+            gtin: obj.product.gtin,
+            name: obj.product.name,
+            task: obj.taskid,
+            size: obj.amount,
+            set: set,
+            counter: obj.aggregates['0'].verified,
+          };
         }
+        // state_aggregation.setcompleteSizeAggregat(obj.aggregates['0'].verified);
+
+        state_aggregation.setTaskID(obj.taskid, 0);
+      } else {
+        return state.visibleMessageServer(
+          true,
+          'Некорректно создано задание! Не удалось получить состав набора! Проверьте правильность создание заказа.',
+        );
       }
     } catch (e) {
       console.error(e);

@@ -53,8 +53,13 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
       setAgregationSpeed(false);
       state.setScanAllowed(true);
       if (
-        state_task.task_status > 90 &&
-        state_aggregation.type_aggretion !== 'check'
+        (state_task.task_status > 90 &&
+          state_aggregation.type_aggretion !== 'check' &&
+          state_aggregation.aggregationCollection.marking_system !== 'UT') || 
+        (state_task.task_status > 90 &&
+          state_aggregation.aggregationCollection.marking_system === 'UT' &&
+          state_aggregation.type_aggretion !== 'patch' &&
+          state_aggregation.type_aggretion !== 'check')
       ) {
         return state.visibleMessageServer(
           true,
@@ -66,24 +71,6 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
         return state.setScanAllowed(false);
       } else if (state_aggregation.type_aggretion === 'new') {
         await checkDm.checkResultCodeAggregate(dm_id.dm, false);
-
-        // const parent =
-        //   res._dm.parent_id !== undefined
-        //     ? res._dm?.parent_id
-        //     : res._dm?.aggregate;
-        // if (parent !== null && parent !== '')
-        //   return state.visibleMessageServer(true, 'Код уже агрегирован');
-        // if (
-        //   state_aggregation.structure_list_aggregation.length - 1 ===
-        //     res._dm.level ||
-        //   state_aggregation.structure_list_aggregation.length === 0
-        // ) {
-        //   return state.visibleMessageServer(
-        //     true,
-        //     'Это последний уровень агрегации, последующая сборка невозможна.',
-        //   );
-        // }
-
         if (!state_status.status_dm.error) {
           state_aggregation.setParameters('agregationLoading', true);
           setAgregationNew(true);
@@ -97,13 +84,6 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
         }
       } else if (state_aggregation.type_aggretion === 'speed') {
         await checkDm.checkResultCodeAggregate(dm_id.dm, true);
-
-        // if (res._dm.aggregate === null || res._dm.aggregate === '') {
-        //   return state.visibleMessageServer(
-        //     true,
-        //     'Отсканированный код является штучным кодом, а не агрегатом.',
-        //   );
-        // }
         if (!state_status.status_dm.error) {
           state_aggregation.setParameters('agregationLoading', true);
           setAgregationSpeed(true);

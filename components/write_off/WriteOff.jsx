@@ -10,6 +10,7 @@ import apiRequest from '../service/api/api.request';
 import state_status from '../service/state/state_status';
 import { observer } from 'mobx-react-lite';
 import { ComponentInfoWriteOff } from './ComponentInfoWriteOff';
+import state from '../service/state/state';
 
 export const WriteOff = observer(() => {
   useLayoutEffect(() => {
@@ -48,23 +49,30 @@ export const WriteOff = observer(() => {
       let type = ''; // a- aggregate, d - dm
 
       let code = await apiRequest.dmInfo(_code.dm); // Проверка на штучный КМ
-
+      console.log('!code', code);
       if (!code || JSON.stringify(code) === '{}') {
-        console.log('!code 1', code);
         // Если в БД не найден код как штучный КМ
         code = await apiRequest.getAggregationID(_code.dm); // Ищем код агрегата
         if (!code || JSON.stringify(code) === '{}') {
-          console.log('!code 2', code);
           // Если штучный код агрегета не найден
           return state_status.writeErrorCode(5, _code.dm);
         }
         type = 'a';
       } else {
-        console.log('!code3', code);
         type = 'd';
       }
       // Статус отбракова
       if (code.status === 50) return state_status.writeErrorCode(7, _code.dm);
+      const resTask = await apiRequest.getTask(code.taskid);
+      console.log('!resTask', resTask, resTask.marking_system);
+      if (resTask) {
+        if (resTask.marking_system !== 'UT') {
+          return state.visibleMessageServer(
+            false,
+            'Вы отсканировали код, не относящийся к системе Ютрейс или некорректно создано задание. В текущей версии реализовано списание только с кодами из системы Ютрейс',
+          );
+        }
+      }
       // Возвращаем тип
       if (type === 'd') return code.dm;
       if (type === 'a') return code.unit_id;

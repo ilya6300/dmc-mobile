@@ -193,6 +193,13 @@ class PublicCss {
         width: 32,
         height: 32,
       },
+      indicatorOnline: {
+        width: 15,
+        height: 15,
+        // borderWidth: 2,
+        // borderStyle: 'solid',
+        borderRadius: 50,
+      },
     });
   }
 }

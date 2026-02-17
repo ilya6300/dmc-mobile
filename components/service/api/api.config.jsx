@@ -7,7 +7,6 @@ import axiosRetry from 'axios-retry';
 
 // обработка успешных ответов с сервера
 const writeResponse = res => {
-  console.log('!writeResponse', res);
   if (res?.data) {
     console.log(res?.data);
   } else {

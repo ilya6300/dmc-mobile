@@ -33,7 +33,7 @@ export const SetsInfo = observer(({message, clsMsg}) => {
         ))}
         <MyText style={{textAlign: 'center'}}>
           Наборов собрано{' '}
-          {state_aggregation.aggregationCollection.complete_size_aggregat} из{' '}
+          {state_sets.setCollection.counter} из{' '}
           {state_sets.setCollection.size}
         </MyText>
         <ScrollView>

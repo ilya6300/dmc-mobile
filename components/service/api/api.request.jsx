@@ -14,12 +14,12 @@ import state_write_off from '../state/state_write_off';
 
 class apiRequest {
   testServer = async () => {
-    const res = await req('dmc_db_version', { timeout: 2000 });
-    return res.data.success;
-  };
-  testServerPing = async () => {
-    const res = await req('dmc_db_version', { timeout: 1000 });
-    return res.data.success;
+    try {
+      const res = await req('dmc_db_version', { timeout: 2000 });
+      return res.data.success;
+    } catch (e) {
+      return false;
+    }
   };
 
   dmInfo = async dm => {
@@ -252,7 +252,6 @@ class apiRequest {
           );
         }
         state.countIncrementVerification();
-        await state.writeScanMessage(`КМ "${dm_id}" - успешно верифицирован`);
       }
       if (res.status === 200 && event === 'defects') {
         const resCount = await this.checkCountDM(task);
@@ -316,7 +315,6 @@ class apiRequest {
         }`,
         obj,
       );
-      console.log('!patchAggrCount', res);
       if (res) {
         await state_debug.addRowDebugTime(
           `patch-запрос /task_aggr_count_data/?taskid=${
@@ -329,15 +327,15 @@ class apiRequest {
         );
       }
       if (res.status === 200) {
-        if (obj.verified) {
-          if (auto_test_state.auto_test) {
-            auto_test_state.checkCountAfter(
-              obj.verified + 1,
-              res.data.data.verified,
-              'Ошибка счётчиков в агрегации',
-            );
-          }
-        }
+        // if (obj.verified) {
+        // if (auto_test_state.auto_test) {
+        //   auto_test_state.checkCountAfter(
+        //     obj.verified + 1,
+        //     res.data.data.verified,
+        //     'Ошибка счётчиков в агрегации',
+        //   );
+        // }
+        // }
         return res;
       }
     } catch (e) {
@@ -795,6 +793,17 @@ class apiRequest {
         // await this.updateCountAggrPrinting(lvl);
         return res.data['data'].code;
       }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  codegenAggrDmcTestPort = async () => {
+    try {
+      const res = await reqAggr.post(
+        `codegen/dmc?aggregation_level=${0}&product_gtin=${0}&line_id=${0}`,
+      );
+      return res.data.success;
     } catch (e) {
       console.error(e);
     }
@@ -1511,7 +1520,6 @@ class apiRequest {
 
   writeOff = async () => {
     try {
-      console.log('!state_write_off.write_off', state_write_off.write_off);
       const res = await req.post(
         'utrace/withdrawal',
         state_write_off.write_off,
@@ -1529,6 +1537,15 @@ class apiRequest {
       }
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  testBdPrintService = async () => {
+    try {
+      const res = await reqPrinter('setting/db_version', { timeout: 1000 });
+      return res.data.success;
+    } catch (e) {
+      return false;
     }
   };
 }

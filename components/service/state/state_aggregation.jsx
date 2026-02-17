@@ -112,6 +112,24 @@ class stateAggregation {
     complete_size_aggregat: 0,
     aggregation_components: null,
     printing_date: null,
+    //
+    mandate: '',
+    taskdate: '',
+    product_name: '',
+    lifetime: '',
+    expiration_date: '',
+    lifetime_unit: '',
+    assortment_number: 0,
+    shift_number: 0,
+    stock_number: 0,
+    boiler_number: 0,
+    factory: 0,
+    product: null,
+    additional_text: '',
+    ean13barcode: '',
+    type_product: '',
+    beer_volume_ml: '',
+    marking_system: '',
   };
 
   setTypeAggregation = type => {
@@ -340,6 +358,7 @@ class stateAggregation {
           beer_volume_ml: product.beer_volume_ml,
           complete_size_aggregat:
             resTask.aggregates[this.aggregationCollection.level]?.verified || 0,
+          marking_system: resTask.marking_system,
         };
         // Проверяем, есть ли данные в resSize
         if (resSize.length === 0) {
@@ -659,10 +678,17 @@ class stateAggregation {
           'настройки принтера для печати -',
           printer,
         );
-        if (printer === undefined) {
-          state_status.writeErrorPrinter(2);
+        if (
+          printer === undefined ||
+          (async_state.printer_free &&
+            JSON.parse(async_state.printer_reprinting).name === null)
+        ) {
+          if (async_state.printer_free &&
+            JSON.parse(async_state.printer_reprinting).name === null) {
+              console.error('У вас выбран режим свободного принтера, но при этом не выбран принтер. Печать невозможна!')
+            }
+          return state_status.writeErrorPrinter(2);
         }
-
         // Шаблон
         lang_printer = this.getTypePrinter(printer);
         const printTemplate = await this.getTemplate(
@@ -895,17 +921,14 @@ class stateAggregation {
         this.aggregationCollection.task,
         parent,
       );
-      console.log(
-        '!nextAggregation',
-        getCountAgg,
-        this.aggregationCollection.task,
-        parent,
-      );
+
       if (getCountAgg) {
         if (propsObj && propsObj?.type === 'sets') {
           await apiRequest.updateCountTask(this.aggregationCollection.task, {
             verified: getCountAgg.verified + 1,
+            printed: getCountAgg.printed + 1,
           });
+          state_sets.incrementCounterSet(getCountAgg.verified + 1);
         }
         const patchRes = await apiRequest.patchAggrCount(
           {

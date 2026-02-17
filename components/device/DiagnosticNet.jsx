@@ -1,22 +1,21 @@
 import {
   View,
   Text,
-  Button,
   ScrollView,
   StyleSheet,
   Pressable,
   TouchableOpacity,
 } from 'react-native';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import async_state from '../service/state/async_state';
 import PublicCss from '../../style/PublicCss';
 import { MyText } from '../UI/MyText';
-import apiRequest from '../service/api/api.request';
+import { PortDiagnostik } from './PortDiagnostik';
 import { error, mastBlue, tasksGreen } from '../../style/var_style';
-import state_debug from '../service/state/state_debug';
 import { observer } from 'mobx-react-lite';
 import { useICMP } from 'ping-react-native';
+import state_diagostik from '../service/state/state_diagostik';
 
 export const DiagnosticNet = observer(() => {
   const [ip, setIp] = useState('');
@@ -24,6 +23,7 @@ export const DiagnosticNet = observer(() => {
   const refScrollList = useRef(null);
   const [listPing, setListPing] = useState([]);
   const [count, setCount] = useState(0);
+
   const [packetSizeList, setPacketSizeList] = useState([
     { size: 32, active: true, background: '#2196F3' },
     { size: 64, active: false, background: 'rgb(33 150 243 / 0%)' },
@@ -61,13 +61,18 @@ export const DiagnosticNet = observer(() => {
     }
   }, [result]);
 
-  const httpPing = () => {
+  const httpPing = async () => {
     setBtnActive(!btnActive);
     if (isRunning) {
       stop();
     } else {
       start();
     }
+  };
+
+  const startDiagnostic = async () => {
+    await state_diagostik.portPing();
+    await httpPing();
   };
 
   useEffect(() => {
@@ -138,6 +143,7 @@ export const DiagnosticNet = observer(() => {
         <MyText>ip-адрес ТСД:</MyText>
         <MyText>{ip} </MyText>
       </View>
+      <PortDiagnostik />
       <View style={PublicCss.styles.btnContainer_sb}>
         {packetSizeList.map(b => (
           <TouchableOpacity
@@ -162,17 +168,16 @@ export const DiagnosticNet = observer(() => {
         ))}
       </View>
       <Pressable
-        // onPressOut={btnActive ? () => setBtnActive(false) : null}
-        onPress={httpPing}
+        onPress={startDiagnostic}
       >
         <Text style={styles.btnCheckPing}>
           {btnActive ? 'Проверка сети' : 'Остановить проверку'}
         </Text>
       </Pressable>
       <ScrollView ref={refScrollList} style={PublicCss.styles.listContainer}>
-        {listPing.map(p =>
+        {listPing.map((p, index) =>
           p.status === 2 ? (
-            <View key={Date.now()} style={styles.pingContainer}>
+            <View key={index} style={styles.pingContainer}>
               <Text
                 style={{
                   color:
@@ -200,7 +205,7 @@ export const DiagnosticNet = observer(() => {
               </Text>
             </View>
           ) : (
-            <View key={Date.now()}>
+            <View key={index}>
               <Text style={{ color: error }}>Таймут соединения</Text>
             </View>
           ),
