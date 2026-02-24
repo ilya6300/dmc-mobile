@@ -17,7 +17,7 @@ import checkDm from './check.dm';
 import state_task from '../service/state/state_task';
 import state_status from '../service/state/state_status';
 
-export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
+export const AgregationStart = observer(({ setLocation }) => {
   const [agregationNew, setAgregationNew] = useState(false);
   const [agregationPatch, setAgregationPatch] = useState(false);
   const [agregationCheck, setAgregationCheck] = useState(false);
@@ -39,7 +39,7 @@ export const AgregationStart = observer(({ setHeaderVisible, setLocation }) => {
       setTimeout(() => {
         _dm_id = '';
       }, 1000);
-      const res = await state_aggregation.createListAgrehate(
+       await state_aggregation.createListAgrehate(
         dm_id.dm,
         dm_id.tail,
       );

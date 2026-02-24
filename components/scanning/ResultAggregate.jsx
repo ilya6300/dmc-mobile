@@ -5,6 +5,8 @@ import state_aggregation from '../service/state/state_aggregation';
 import { observer } from 'mobx-react-lite';
 import { LoaderBlueRow } from '../UI/LoaderBlueRow';
 import { AggrResultStructura } from './AggrResultStructura';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
+import state from '../service/state/state';
 
 export const ResultAggregate = observer(
   ({ setModalInfo, setAggregateFlag, result }) => {
@@ -30,12 +32,6 @@ export const ResultAggregate = observer(
             {state_aggregation.aggregationCollection.level}
           </Text>
         </MyText>
-        {/* <MyText style={styles.textMargin}>
-          Агрегирован:{' '}
-          <Text style={styles.textResult}>
-            {result.aggregate !== null ? result.aggregate : 'Не в агрегате'}
-          </Text>
-        </MyText> */}
         <MyText style={styles.textMargin}>
           Упаковка:{' '}
           <Text style={styles.textResult}>
@@ -66,7 +62,9 @@ export const ResultAggregate = observer(
         <MyText style={styles.textMargin}>
           Дата задания:
           <Text style={styles.textResult}>
-            {new Date(state_aggregation.aggregationCollection.taskdate).toLocaleDateString()}
+            {new Date(
+              state_aggregation.aggregationCollection.taskdate,
+            ).toLocaleDateString()}
           </Text>
         </MyText>
         <MyText style={styles.textMargin}>
@@ -82,11 +80,15 @@ export const ResultAggregate = observer(
         </MyText>
         <MyText>Список КМ в агрегате: </MyText>
         <ScrollView style={styles.infoContainer}>
-          {state_aggregation.aggregationCollection.group.map(a => (
-            <MyText key={Date.now()}>{a.dm}</MyText>
+          {state_aggregation.aggregationCollection.group.map((a, index) => (
+            <MyText key={index}>{a.dm}</MyText>
           ))}
         </ScrollView>
-        <Button onPress={closeResultContainer} title="Закрыть" />
+        <BtnStyle
+          onPress={closeResultContainer}
+          title="Закрыть"
+          style={{ width: state.wDisplay * 0.55 }}
+        />
       </ScrollView>
     );
   },

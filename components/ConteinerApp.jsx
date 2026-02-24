@@ -126,24 +126,26 @@ const styles = StyleSheet.create({
     color: mastBlue,
   },
   footerApp: {
-    zIndex: 99,
-    margin: 0,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 30,
+    // zIndex: 99,
+    // margin: 0,
+    // display: 'flex',
+    // alignItems: 'center',
+    // justifyContent: 'center',
+    // height: state.hDisplay * 0.02,
     width: state.wDisplay,
   },
+
   childrenContainer: {
     flex: 1,
     width: '100%',
     position: 'relative',
     height: '100%',
+    // height: state.hDisplay * 0.3,
     padding: 2,
   },
-  exportLogAbsl: {
-    position: 'absolute',
-    zIndex: 999,
-    bottom: state.hDisplay * 0.05,
-  },
+  // exportLogAbsl: {
+  //   position: 'absolute',
+  //   zIndex: 999,
+  //   bottom: state.hDisplay * 0.05,
+  // },
 });

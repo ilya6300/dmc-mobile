@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 10,
     width: '100%',
-    zIndex: 999,
+    zIndex: 9999,
     borderStyle: 'solid',
     borderWidth: 1,
     borderLeftWidth: 7,

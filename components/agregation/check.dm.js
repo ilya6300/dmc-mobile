@@ -40,50 +40,63 @@ class checkDM {
     // dm_id - строка кода, по которому делаем запрос.
     // boolean - для агрегации, true - режим агрегации изменение агрегата. boolean для штучных кодов, true - запрос на проверку типографских кодов, которые ещё не имеют статус 30
     // data_code - принимает готовый объект, чтобы не делать лишний запрос на сервер
+    console.log(
+      '!типография 0',
+      data_code,
+      !data_code,
+      data_code !== null,
+      !data_code && data_code !== null,
+    );
     this.resetResultCheckDM();
-    if (!data_code && data_code !== null) {
+    if (data_code && data_code !== null) {
+      console.log('!типография data_code');
       this.result._dm = data_code;
     } else {
       this.result._dm = await apiRequest.dmInfo(dm_id);
     }
     const code = this.result._dm;
+    console.log('!типография 1', code, data_code);
     // Сериализация ТИПОГРАФИЯ
     if (!code && JSON.stringify(code) === '{}')
       return state_status.writeErrorCode(5, dm_id);
-
+    console.log('!типография 2');
     if (state_aggregation.tasks.use_printed_dm && boolean) {
-      if (code.taskid === null || code.taskid === '') {
-        return state_status.writeErrorCode(8, dm_id);
-      }
-      if (code.gtin !== state_aggregation.tasks.product.gtin) {
-        return state_status.writeErrorCode(1, dm_id);
-      }
-      if (code.status === 50) {
-        return state_status.writeErrorCode(7, dm_id);
-      }
-      if (code.status >= 30) {
-        return state_status.writeErrorCode(11, dm_id);
-      }
+      console.log('!типография 3');
+      // if (code.taskid === null || code.taskid === '') {
+      //   return state_status.writeErrorCode(8, dm_id);
+      // }
+      // if (code.gtin !== state_aggregation.tasks.product.gtin) {
+      //   return state_status.writeErrorCode(1, dm_id);
+      // }
+      // if (code.status === 50) {
+      //   return state_status.writeErrorCode(7, dm_id);
+      // }
+      // if (code.status >= 30) {
+      //   return state_status.writeErrorCode(11, dm_id);
+      // }
     } else {
       // Сериализация НЕ типография или типографский код уже имеет статус 30
+      console.log('!типография 4');
       if (code.gtin !== state_aggregation.tasks.product.gtin) {
         return state_status.writeErrorCode(1, dm_id);
       }
+      console.log('!типография 5', code, data_code);
       if (code.status === 50) {
         return state_status.writeErrorCode(7, dm_id);
       }
       if (code.status >= 30) {
         return state_status.writeErrorCode(11, dm_id);
       }
-
-      const taskCheck = code.taskid ? code.taskid : code.task;
-
+      console.log('!типография 5.5');
+      const taskCheck = code?.taskid ? code?.taskid : code?.task;
+      console.log('!типография 6', taskCheck, code);
       if (
         taskCheck !== state_aggregation.tasks.taskid &&
         !state_aggregation.tasks.use_printed_dm
       ) {
         return state_status.writeErrorCode(8, dm_id);
       }
+      console.log('!типография 7');
     }
 
     // Не обработано

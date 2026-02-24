@@ -20,7 +20,7 @@ class stateWriteOff {
     },
   };
 
-    setParameters = (name, value) => {
+  setParameters = (name, value) => {
     this[name] = value;
   };
 
@@ -56,10 +56,9 @@ class stateWriteOff {
     }
 
     if (this.write_off.operationBody.documentInfo.documentType !== 'OTHER') {
-      delete this.write_off.operationBody.documentInfo.primaryDocumentCustomName;
+      delete this.write_off.operationBody.documentInfo
+        .primaryDocumentCustomName;
     }
-
-    console.log('!this.write_off.operationBody', this.write_off.operationBody);
   };
 
   addGroupWriteOff = code => {
@@ -68,7 +67,5 @@ class stateWriteOff {
       code,
     ];
   };
-
-
 }
 export default new stateWriteOff();

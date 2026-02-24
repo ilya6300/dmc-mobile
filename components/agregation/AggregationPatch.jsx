@@ -101,6 +101,12 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
       await apiRequest.buildAggregate(value);
       state_aggregation.saveCollectionGroup(group);
       await ungroupDm();
+      if (
+        state_aggregation.aggregationCollection.marking_system === 'UT' &&
+        state_aggregation.aggregationCollection.aggregated
+      ) {
+        await apiRequest.updateutrace(value);
+      }
       setDiscrepancyFinished(false);
       closedFinishedModal();
       setConfirm(false);
@@ -332,8 +338,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
                 {async_state.mode_scan_unit
                   ? `изъять отсканированные марки из текущего агрегата и добавить новые
                   отсканированные`
-                  : `добавить новые отсканированные марки и автоматически изъять не
-                  отсканированные`}
+                  : `добавить новые отсканированные марки и автоматически изъять отсканированные`}
               </MyText>
             </View>
             <View style={styles.buttonContainerSerialization}>

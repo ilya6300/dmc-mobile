@@ -19,6 +19,7 @@ import { SetsInfo } from './SetInfo';
 import state_scan_code from '../service/state/state_scan_code';
 import { ModeAggregatePrinter } from '../agregation/ModeAggregatePrinter';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 
 const SetNew = observer(({ setNewSet }) => {
   const [message, setMessage] = useState('');
@@ -29,7 +30,7 @@ const SetNew = observer(({ setNewSet }) => {
       status: 61,
     });
     state_aggregation.setParameters('reprint', false);
-    state.setStatusBar(true);
+    state.setStatusBar(false);
     console.log(
       'Параметр модальное окно принтера: ',
       state_aggregation.modal_printer_flag ? 'включен' : 'отключен',
@@ -68,7 +69,7 @@ const SetNew = observer(({ setNewSet }) => {
       };
 
       const resDM = await apiRequest.dmInfo(dm_id);
-      if (resDM) {
+      if (resDM && JSON.stringify(resDM) !== '{}') {
         const checkGTIN = state_sets.setCollection.set.find(
           g => g.gtin === resDM.gtin,
         );
@@ -101,6 +102,11 @@ const SetNew = observer(({ setNewSet }) => {
           result.gtin = resDM.gtin;
           return result;
         }
+      } else {
+        resultError(
+          `Код не найден в базу данных или отсканирован не штучный код маркировки`,
+        );
+        return result;
       }
     } catch (e) {
       console.error(e);
@@ -112,6 +118,7 @@ const SetNew = observer(({ setNewSet }) => {
       status: 60,
     });
     state_aggregation.setParameters('modal_printer_flag', false);
+    state.setStatusBar(true);
     setNewSet(false);
   };
 
@@ -122,12 +129,6 @@ const SetNew = observer(({ setNewSet }) => {
       if (!result.isError) {
         const res = state_sets.addCountSet(result);
         if (res) {
-          // if (async_state.control_print_sets) {
-          //   state_aggregation.setParameters(
-          //     'modal_printer_flag',
-          //     true,
-          //   );
-          // }
           setMessage(`КМ ${dm_id.dm} успешно добавлен в набор`);
           setClsMsg(tasksGreen);
         } else {
@@ -161,6 +162,7 @@ const SetNew = observer(({ setNewSet }) => {
       status: 62,
     });
     state_aggregation.setParameters('modal_printer_flag', false);
+    state.setStatusBar(true);
     setNewSet(false);
   };
 
@@ -178,6 +180,7 @@ const SetNew = observer(({ setNewSet }) => {
 
   return (
     <View style={PublicCss.styles.containerAgregation}>
+      <BackHandlerComponent />
       {!state_aggregation.modal_printer_flag ? (
         <>
           <View style={PublicCss.styles.btnContainer_sb}>

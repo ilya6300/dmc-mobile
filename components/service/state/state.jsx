@@ -26,6 +26,26 @@ class State {
   licensing = true; // лицензия есть
   appActive = true; // приложение активно и не свёрнуто
 
+  ports_api = {
+    port_8025: {
+      start_time: null,
+    },
+    port_8026: {
+      start_time: null,
+    },
+    port_8033: {
+      start_time: null,
+    },
+  };
+
+  upDateportsApi = (name_port, name, value) => {
+    this.ports_api[name_port][name] = value;
+  };
+
+  startTime8025 = null;
+  startTime8026 = null;
+  startTime8033 = null;
+
   structureDm = {
     dm: null,
     flag: false,
@@ -124,11 +144,11 @@ class State {
     if (this.error_ping) {
       setTimeout(async () => {
         await apiRequest.testServer();
-      }, 5000);
+      }, 40000);
     } else {
       setTimeout(async () => {
         await apiRequest.testServer();
-      }, 60000);
+      }, 300000);
     }
   };
 
@@ -146,7 +166,6 @@ class State {
       this.pingBorder = color;
     } else {
       this.pingName = 'server error';
-      // this.pingBorder = color;
       this.pingIndicator = color;
     }
   };
@@ -176,11 +195,6 @@ class State {
         this.color_indicator,
         status || 'info',
       );
-      console.log(
-        '!this.color_indicator_messages',
-        this.color_indicator_messages,
-      );
-      // Очищаем существующий таймер при любом новом вызове
       if (this.modal_timeout) {
         clearTimeout(this.modal_timeout);
         this.modal_timeout = null;

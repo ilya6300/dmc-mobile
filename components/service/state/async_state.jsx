@@ -4,6 +4,7 @@ import { Appearance } from 'react-native';
 import { makeAutoObservable, runInAction } from 'mobx';
 import state_template from './state_template';
 import apiRequest from '../api/api.request';
+import state_diagostik from './state_diagostik';
 
 class asyncState {
   constructor() {
@@ -199,6 +200,7 @@ class asyncState {
       await this.getStoreTheme();
       await state_template.getListTemplates();
       await apiRequest.getWriteOffEvent();
+      state_diagostik.writePortList();
     } catch (e) {
       console.error(e);
     } finally {

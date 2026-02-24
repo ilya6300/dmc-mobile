@@ -35,7 +35,11 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
 
   const checkConnection = async () => {
     if ((await apiRequest.testServer()) !== undefined) {
-      state.visibleMessageServer(false, 'Успешное подключение к серверу!', 'ok');
+      state.visibleMessageServer(
+        false,
+        'Успешное подключение к серверу!',
+        'ok',
+      );
     } else {
       state.visibleMessageServer(
         true,
@@ -188,12 +192,11 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
 
   if (!listVivible) {
     return (
-      <View style={styles.containerSettings}>
-        <View style={styles.btnConnect}>
-          <Button onPress={checkConnection} title="Проверка связи" />
-        </View>
-
+      <View style={PublicCss.styles.containerAgregationTop}>
         <ScrollView style={styles.ScrollView}>
+          <View style={styles.btnConnect}>
+            <Button onPress={checkConnection} title="Проверка связи" />
+          </View>
           {/* <Pressable onPress={() => setListVisible(!listVivible)}> */}
           <View style={styles.btnConnect}>
             <Button
@@ -203,6 +206,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
           </View>
           {/* <Text style={styles.subMenu}>О версиях</Text> */}
           {/* </Pressable> */}
+          <MyText style={styles.mb}>ID устройства - {state.device_id}</MyText>
           <Pressable style={[PublicCss.styles.btnContainer_sb, styles.mb]}>
             <MyText>Версия приложения:</MyText>
             <MyText>{state_version.version_app}</MyText>
@@ -347,10 +351,10 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   async_name="big_font_my_text"
                   name="Увеличить шрифт"
                 />
-                <SwiftSettingComponent
+                {/* <SwiftSettingComponent
                   async_name="allow_sleep"
                   name="Разрешить уходить в сон"
-                />
+                /> */}
                 <BroadCastInstruction />
                 <MyText
                   style={styles.textSelectedTheme}
@@ -429,13 +433,13 @@ const styles = StyleSheet.create({
     borderColor: '#2196f3',
   },
   btnContainer: {
-    marginTop: 20,
+    marginTop: 15,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: 20,
+    gap: 15,
   },
   btnConnect: {
-    marginBottom: 25,
+    marginBottom: 15,
     borderRadius: 8,
     overflow: 'hidden',
   },
@@ -469,5 +473,5 @@ const styles = StyleSheet.create({
     width: '100%',
     marginBottom: 5,
   },
-  mb: { marginBottom: 25 },
+  mb: { marginBottom: 15 },
 });

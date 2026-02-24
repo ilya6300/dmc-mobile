@@ -8,8 +8,6 @@ import { error, tasksGreen } from '../../../style/var_style';
 import checkDm from '../../agregation/check.dm';
 import state_sets from './state_sets';
 import state_task from './state_task';
-import state_funcional from './state_funcional';
-import auto_test_state from './auto_test_state';
 import state_scan_code from './state_scan_code';
 import state_status from './state_status';
 
@@ -52,10 +50,6 @@ class stateAggregation {
   updateActiveLvlAggrSer = (name, lvl) => {
     this.aggregationActive[name] = lvl;
   };
-
-  // state_aggregation.updateActiveLvlAggrSer(1, 0)
-
-  // state_aggregation.aggregationActive.activeLvl
 
   aggr_status = ''; //запись статуса задания
   data_kigu = null; //
@@ -256,7 +250,6 @@ class stateAggregation {
   };
 
   addDMGroupParent = (dm, lvl, weight) => {
-    console.log('addDMGroupParent 2', dm, lvl, weight);
     if (lvl === 1 && async_state.control_print_aggregation) return;
     try {
       this.aggregation_counter_parent = this.aggregation_counter_parent + 1;
@@ -306,11 +299,6 @@ class stateAggregation {
         gtin: task.dimensions[key]?.gtin,
       });
     }
-    // console.log(
-    //   'getDimensionsgetDimensions2',
-    //   task,
-    //   this.structure_list_aggregation,
-    // );
     return true;
   };
 
@@ -392,7 +380,6 @@ class stateAggregation {
       console.error(e);
     } finally {
       state.setLoadingPage(true);
-      // return true;
     }
   };
 
@@ -420,11 +407,9 @@ class stateAggregation {
 
   createListAgrehate = async (agrid, info) => {
     // Сбрасываем значения
-
     this.weight = 0;
     this.request_is_resolved = true;
     this.resetCountAggr();
-    // this.agregationLoading = false;
     this.resetaggregationCollection();
     this.data_kigu = null;
 
@@ -448,11 +433,10 @@ class stateAggregation {
       if (
         (resLevel.status === 50 && this.type_aggretion === 'new') ||
         (resLevel.status === 50 && this.type_aggretion === 'serialization')
-        // && !info && typeof info !== 'string'
       ) {
-        // state.visibleMessageServer(true, 'Код отбракован');
         return null;
       }
+      this.aggregationCollection.aggregated = resLevel.aggregated;
       if (
         this.type_aggretion !== 'new' &&
         this.type_aggretion !== 'serialization'
@@ -471,7 +455,6 @@ class stateAggregation {
             !checkDm.checkPreaggr(resLevel) &&
             resLevel.aggregate !== ''
           ) {
-            // state.visibleMessageServer(true, 'КМ уже находится в агрегате.');
             return null;
           }
         } else {
@@ -577,6 +560,7 @@ class stateAggregation {
             JSON.parse(async_state.template_reprinting).name
           }`,
         );
+
         resTemplate = JSON.parse(async_state.template_reprinting).template;
       }
 
@@ -592,7 +576,6 @@ class stateAggregation {
       } else {
         template = resTemplate;
       }
-
       if (template) {
         return template;
       } else {
@@ -683,10 +666,14 @@ class stateAggregation {
           (async_state.printer_free &&
             JSON.parse(async_state.printer_reprinting).name === null)
         ) {
-          if (async_state.printer_free &&
-            JSON.parse(async_state.printer_reprinting).name === null) {
-              console.error('У вас выбран режим свободного принтера, но при этом не выбран принтер. Печать невозможна!')
-            }
+          if (
+            async_state.printer_free &&
+            JSON.parse(async_state.printer_reprinting).name === null
+          ) {
+            console.error(
+              'У вас выбран режим свободного принтера, но при этом не выбран принтер. Печать невозможна!',
+            );
+          }
           return state_status.writeErrorPrinter(2);
         }
         // Шаблон
@@ -697,7 +684,6 @@ class stateAggregation {
           lvl,
           l.line.aggregation_levels[lvl],
         );
-
         if (!printTemplate) {
           state_status.writeErrorPrinter(11);
         }
@@ -757,11 +743,13 @@ class stateAggregation {
       if (state_status.status_printer.error) {
         return state_status.showMessageStatusPrinter();
       }
+      console.log('!printCodeAggregation 1');
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,
         );
       } else if (line === 2) {
+        console.log('!printCodeAggregation 2');
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrSscc(
           lvl,
         );
@@ -837,7 +825,7 @@ class stateAggregation {
       }
     } catch (e) {
       state.setParamrtersRetry('messages', [
-        'Печать не удалась, проверьте настрйоки подключения и доступность принтера',
+        'Печать не удалась, проверьте настройки подключения и доступность принтера',
         `host принтера: ${
           this.aggregationCollection.printing_date !== null
             ? this.aggregationCollection.printing_date.setting_printer.host

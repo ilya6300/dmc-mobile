@@ -1,6 +1,7 @@
 import { makeAutoObservable } from 'mobx';
-import { error, tasksGreen } from '../../../style/var_style';
+import { error, mastYellow, tasksGreen } from '../../../style/var_style';
 import async_state from './async_state';
+import state_diagostik from './state_diagostik';
 
 class Log {
   constructor(id, name, message, color, date) {
@@ -39,17 +40,16 @@ class stateDebug {
     // this.row_id = this.row_id + 1;
   };
 
-  accumulatorPing = () => {
-    if (this.list_ping.length > 10) {
-      this.list_ping.length = 10;
-      this.list_debug.length = 10;
+  accumulatorPing = data => {
+    if (data.length > 10) {
+      data.length = 10;
     }
 
-    accumulator = this.list_ping.reduce((acc, curent) => acc + curent, 0);
+    accumulator = data.reduce((acc, curent) => acc + curent, 0);
 
-    this.accumulator = Math.round(accumulator / this.list_ping.length);
+    this.accumulator = Math.round(accumulator / data.length);
     if (async_state.debug_mode) {
-      console.log('Время последних десяти api-запросов в ms', this.list_ping);
+      console.log('Время последних десяти api-запросов в ms', data);
       console.log(
         'Среднее время последних десяти api-запросов',
         this.accumulator,
@@ -58,39 +58,35 @@ class stateDebug {
     }
   };
 
-  addRowDebugTime = async (name, startTime, limit) => {
-    const endTime = new Date();
-    const executionTime = endTime - startTime;
-    const date = new Date();
-    if (executionTime > limit) {
-      console.error(name, `${executionTime} ms`);
-    } else {
-      console.log(name, `${executionTime} ms`);
+  addRowDebugTime = async (message, port, portObj, startTime, endTime) => {
+    try {
+      if (startTime === false) {
+        state_diagostik.checkPortConnect(error, port, executionTime, message);
+        return console.error(message, 'Ошибка подключения!');
+      }
+      // const endTime = new Date();
+      const executionTime = endTime - startTime.start_time;
+      if (executionTime > 150) {
+        state_diagostik.checkPortConnect(
+          mastYellow,
+          port,
+          executionTime,
+          message,
+        );
+      } else {
+        state_diagostik.checkPortConnect(
+          tasksGreen,
+          port,
+          executionTime,
+          message,
+        );
+      }
+      this.list_ping.unshift(executionTime);
+      this.accumulatorPing(this.list_ping);
+      this.row_id = this.row_id + 1;
+    } catch (e) {
+      console.error(e);
     }
-    this.list_ping.unshift(executionTime);
-    this.accumulatorPing();
-    //
-
-    // this.list_debug = [
-    //   ...this.list_debug,
-    this.list_debug.unshift(
-      new Log(
-        this.row_id,
-        name,
-        `${executionTime} ms`,
-        executionTime < 150
-          ? tasksGreen
-          : executionTime > limit
-          ? error
-          : !async_state.black_theme
-          ? 'black'
-          : 'white',
-        date.toLocaleTimeString(),
-      ),
-    );
-    //   console.log(name, date.toLocaleTimeString()),
-    // ];
-    this.row_id = this.row_id + 1;
   };
 }
 

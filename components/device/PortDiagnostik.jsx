@@ -4,6 +4,7 @@ import state_diagostik from '../service/state/state_diagostik';
 import { MyText } from '../UI/MyText';
 import { observer } from 'mobx-react-lite';
 
+
 export const PortDiagnostik = observer(() => {
   return state_diagostik.port_list.map(port => (
     <View key={port.port} style={PublicCss.styles.btnContainer_sb}>
@@ -17,3 +18,5 @@ export const PortDiagnostik = observer(() => {
     </View>
   ));
 });
+
+

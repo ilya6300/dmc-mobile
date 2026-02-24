@@ -49,7 +49,6 @@ export const WriteOff = observer(() => {
       let type = ''; // a- aggregate, d - dm
 
       let code = await apiRequest.dmInfo(_code.dm); // Проверка на штучный КМ
-      console.log('!code', code);
       if (!code || JSON.stringify(code) === '{}') {
         // Если в БД не найден код как штучный КМ
         code = await apiRequest.getAggregationID(_code.dm); // Ищем код агрегата
@@ -64,7 +63,6 @@ export const WriteOff = observer(() => {
       // Статус отбракова
       if (code.status === 50) return state_status.writeErrorCode(7, _code.dm);
       const resTask = await apiRequest.getTask(code.taskid);
-      console.log('!resTask', resTask, resTask.marking_system);
       if (resTask) {
         if (resTask.marking_system !== 'UT') {
           return state.visibleMessageServer(

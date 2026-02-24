@@ -75,9 +75,7 @@ const App = observer(() => {
           p => p.start_active === true,
         );
         if (page) {
-          console.log('page', page);
           selectMenu(page);
-          // setPage(page.event);
         }
       }, 200);
     } catch (e) {
@@ -86,7 +84,7 @@ const App = observer(() => {
   };
 
   useEffect(() => {
-    console.log('!Внимание включен режим работы DEV');
+    // console.log('!Внимание включен режим работы DEV');
     try {
       const subscription = AppState.addEventListener('change', nextAppState => {
         if (

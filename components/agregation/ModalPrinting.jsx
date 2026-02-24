@@ -1,5 +1,5 @@
 import { View, StyleSheet, Button, Image } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
 import { MyText } from '../UI/MyText';
@@ -24,12 +24,32 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
     await completePrinting(scanAggr, lvl);
   };
 
+  useEffect(() => {
+    console.log(
+      '!!!',
+      state_status.status_printer.error,
+      state_status.status_printer.error,
+    );
+  }, []);
+
   const scanFuncTipografiya = async aggr_id => {
-    setScanAggr(aggr_id);
-    if (state_scan_code.type_tipografiya.type_code === '') {
-      setQueryTipografiya(true);
-    } else {
-      await completePrinting(aggr_id);
+    try {
+      console.log('!scanFuncTipografiya', state_scan_code.type_tipografiya);
+      setScanAggr(aggr_id);
+      if (
+        state_scan_code.type_tipografiya[lvl]?.type_code === '' ||
+        !state_scan_code.type_tipografiya[lvl]?.type_code
+      ) {
+        setQueryTipografiya(true);
+      } else {
+        await completePrinting(aggr_id);
+      }
+      console.log(
+        '!state_scan_code.type_tipografiya',
+        state_scan_code.type_tipografiya,
+      );
+    } catch (e) {
+      console.error('Ошибка при сканирование типографского кода', e);
     }
   };
 
@@ -44,11 +64,10 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
     return (
       <View style={styles.containerModalPrint}>
         {/* <ModeAggregatePrinter height={state.hDisplay * 0.5} /> */}
-
         {!state_status.status_printer.error ? (
           <>
             <MyText style={styles.infoTextHeader}>
-              Контрольное окно печати агрегата.
+              Контрольное окно печати агрегата
             </MyText>
             <MyText>
               host принтера:
@@ -65,15 +84,20 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
             </MyText>
             <MyText style={styles.infoText}>
               Шаблон печати:{' '}
-              {state_aggregation.aggregationCollection.printing_date?.template_str?.template.slice(
-                0,
-                50,
-              )}
+              {state_aggregation.aggregationCollection.printing_date
+                ?.template_str?.template
+                ? state_aggregation.aggregationCollection.printing_date?.template_str?.template.slice(
+                    0,
+                    50,
+                  )
+                : ''}
               ...
             </MyText>
           </>
         ) : (
-          <></>
+          <>
+            <MyText> 4444 {state_status.status_printer.error}</MyText>
+          </>
         )}
 
         <MyText style={styles.infoText}>
@@ -94,7 +118,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
         {/* <Timer time={15} func={setTimerFlag} /> */}
         {/* <ModeAggregatePrinter height={state.hDisplay * 0.6} /> */}
         <MyText style={styles.infoTextHeader}>
-          Контрольное окно проверки типографского агрегата.
+          Контрольное окно проверки типографского агрегата
         </MyText>
 
         <MyText style={styles.infoText}>
@@ -104,13 +128,12 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
       </View>
     );
   });
-
   if (!async_state.aggr_tipografiya) {
     return (
       <View style={styles.containerModalPrint}>
         {state.printing_in_progress ? (
           <>
-            <Image style={styles.imgPrinting} source={printingProgress} />
+            {/* <Image style={styles.imgPrinting} source={printingProgress} /> */}
             <MyText>
               host принтера:
               {state_aggregation.aggregationCollection.printing_date !== null
@@ -165,12 +188,12 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
         {async_state.scan_camera ? (
           <QRScan aggregat_check_print={true} scanFunc={scanFuncTipografiya}>
             <MyText style={styles.infoTextHeader}>
-              Контрольное окно проверки типографского агрегата.
+              Контрольное окно проверки типографского агрегата
             </MyText>
             <MyText style={styles.infoText}>
               Вы отсканировали {state_scan_code.scan_dm}. Подтвердите, чтобы
-              собрать агргеат и будет сохранен формат кода агрегата. Все
-              последующие коды должны соответствовать этому формату.
+              собрать агрегат и будет сохранен формат кода агрегата. Все
+              последующие коды должны соответствовать этому формату
             </MyText>
             <MyText style={styles.infoText}>
               Это сообщение будет показано единожды, до подтверждения формата
@@ -195,7 +218,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
             </View>
           </QRScan>
         ) : (
-          <View>
+          <>
             <BroadcastReceiverScaner
               aggregat_check_print={true}
               scanFunc={scanFuncTipografiya}
@@ -205,7 +228,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
             </MyText>
             <MyText style={styles.infoText}>
               Вы отсканировали {state_scan_code.scan_dm}. Подтвердите, чтобы
-              собрать агргеат и будет сохранен формат кода агрегата. Все
+              собрать агрегат и будет сохранен формат кода агрегата. Все
               последующие коды должны соответствовать этому формату.
             </MyText>
             <MyText style={styles.infoText}>
@@ -229,7 +252,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
                 onPress={() => setQueryTipografiya(false)}
               />
             </View>
-          </View>
+          </>
         )}
       </View>
     );
@@ -239,12 +262,15 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
 const styles = StyleSheet.create({
   containerModalPrint: {
     width: '100%',
-    height:
-      state_aggregation.type_aggretion === 'serialization'
-        ? state.hDisplay * 0.64
-        : state.hDisplay * 0.7,
+    // height:
+    //   state_aggregation.type_aggretion === 'serialization'
+    //     ? state.hDisplay * 0.4
+    //     : state.hDisplay * 0.6,
     justifyContent: 'space-between',
     zIndex: 199,
+    paddingLeft: 5,
+    paddingRight: 5,
+    gap: state.hDisplay * 0.02,
   },
   containerInfo: {
     position: 'absolute',

@@ -1,9 +1,9 @@
-import { View, Text, StyleSheet, Button, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import React, { useLayoutEffect, useState } from 'react';
 import { ListChecAgrDm } from './ListChecAgrDm';
 import state from '../service/state/state';
 import QRScan from '../scanning/QRScan';
-import { error, mastBlue, tasksGreen } from '../../style/var_style';
+import { tasksGreen } from '../../style/var_style';
 import { GrayInfo } from '../UI/GrayInfo';
 // import {
 //   hideNavigationBar,
@@ -45,19 +45,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const [aggregateUnit, setAggregateUnit] = useState(0);
   const [queryAggrTypografiya, setQueryAggrTypografiya] = useState(false);
 
-  // const [couting, setCouting] = useState(15);
-  // const timeCouting = () => {
-  //   let time = 15;
-  //   const intervalID = setInterval(() => {
-  //     setCouting(time);
-  //     time--;
-  //     if (time < 0) {
-  //       setCouting(0);
-  //       clearInterval(intervalID);
-  //     }
-  //   }, 1000);
-  // };
-
   const scanSeccess = messages => {
     audio_state.soundSeccess();
     setClsMsg(tasksGreen);
@@ -67,8 +54,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
 
   const scanError = () => {
     audio_state.soundError();
-    // setClsMsg(error);
-    // setMessage(messages);
     state.setScanAllowed(true);
   };
   const addOk = (dm_id, tail, res) => {
@@ -86,30 +71,10 @@ export const Agregation = observer(({ setAgregationNew }) => {
     }
     state.setParameters('modal_60_80', false);
   };
-  // const responsHandler = async (res, dm_id) => {
-  //   if (!res.isError) {
-  //     if (state_aggregation.ignor_tasks && state_aggregation.save_ignor_tasks) {
-  //       addOk(dm_id.dm, dm_id.tail, res);
-  //     } else if (
-  //       state_aggregation.ignor_tasks &&
-  //       !state_aggregation.save_ignor_tasks
-  //     ) {
-  //       setModalTadkCkeckFlag(true);
-  //     } else {
-  //       addOk(dm_id.dm, dm_id.tail, res);
-  //     }
-  //   } else {
-  //     state.setParameters('scan_allowed', true);
-  //     return scanError(`${res.error}`);
-  //   }
-  // };
 
   const nextAggregationFunc = async () => {
     try {
       setDiscrepancyFinished(false);
-      // await state_aggregation.setCompleteSizeAggregation(
-      //   state_aggregation.aggregationCollection.level,
-      // );
       await state_aggregation.nextAggregation(
         state_aggregation.aggregationCollection.level,
       );
@@ -126,7 +91,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
         return;
       }
       setValueDm(dm_id);
-      // const checkResutl = await checkDm.checkResultCodeAggregate(dm_id.dm);
       const dmID = state_aggregation.aggregationCollection.group.find(
         dm =>
           dm.dm === dm_id.dm ||
@@ -263,7 +227,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
   };
 
   useLayoutEffect(() => {
-    state_scan_code.type_tipografiya.type_code = '';
+    state_scan_code.type_tipografiya = {};
     state_aggregation.setModalPrinterFlag(false);
     state_aggregation.setParameters('reprint', false);
     if (!state_aggregation.aggregationCollection.inWork) {
@@ -271,14 +235,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
         status: 61,
       });
     }
-
-    // setHeaderVisible(false);
-    // hideNavigationBar();
     state.setStatusBar(false);
-    // if (state_aggregation.auto_flag_aggregation) {
-    // state_aggregation.incrementCountAggr();
-    // }
-    // timeCouting();
     checkAggregateUnit();
   }, []);
 
@@ -308,15 +265,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
       nextAggregationFunc();
       state_aggregation.setModalPrinterFlag(false);
     }
-
-    // if (aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm) {
-    //   return state.visibleMessageServer(
-    //     true,
-    //     'Отсканирован неверный код. Для продолжения отсканируйте КМ текущего агрегата. Если КМ не распечатан или потерян, распечатайте повторно',
-    //   );
-    // }
-    // nextAggregationFunc();
-    // state_aggregation.setModalPrinterFlag(false);
   };
 
   const AgregateInfo = observer(() => {
@@ -439,7 +387,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
         ) : (
           <ModalPrinting
             lvl={state_aggregation.aggregationCollection.level}
-            // nextAggregationFunc={nextAggregationFunc}
             completePrinting={completePrinting}
           />
         )}
@@ -451,14 +398,12 @@ export const Agregation = observer(({ setAgregationNew }) => {
       <View style={styles.containerAgregationFinished}>
         <GrayInfo text="Агрегирорание проверено. Завершить задание?" />
         <View style={styles.buttonContainerSerialization}>
-          {/* <Button color={tasksGreen} title="Завершить" onPress={finished} /> */}
           <BtnStyle
             title="Завершить"
             color={tasksGreen}
             style={{ width: state.wDisplay * 0.4 }}
             onPress={finished}
           />
-          {/* <Button title="   Прервать   " onPress={finished} /> */}
           <BtnStyle
             title="Прервать"
             style={{ width: state.wDisplay * 0.4 }}

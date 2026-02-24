@@ -5,6 +5,8 @@ import { observer } from 'mobx-react-lite';
 import { LoaderBlueRow } from '../UI/LoaderBlueRow';
 import auto_test_state from '../service/state/auto_test_state';
 import { AggrResultStructura } from './AggrResultStructura';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
+import state from '../service/state/state';
 
 export const ResultComponent = observer(
   ({ setModalInfo, result, setDMFlag }) => {
@@ -25,14 +27,10 @@ export const ResultComponent = observer(
         <ScrollView style={styles.infoContainer}>
           <MyText style={styles.textMargin}>
             <AggrResultStructura result={result} />
-            {/* Код маркировки: <Text style={styles.textResult}>{result.code}</Text> */}
           </MyText>
           <MyText style={styles.textMargin}>
             GTIN: <Text style={styles.textResult}>{result.gtin} </Text>
           </MyText>
-          {/* <MyText style={styles.textMargin}>
-            Агрегат: <Text style={styles.textResult}>{result.aggregate}</Text>
-          </MyText> */}
           <MyText style={styles.textMargin}>
             Продукция:{' '}
             <Text style={styles.textResult}>{result.production}</Text>
@@ -83,7 +81,11 @@ export const ResultComponent = observer(
             <Text style={styles.textResult}>{result.status_task}</Text>
           </MyText>
         </ScrollView>
-        <Button onPress={closeResultContainer} title="Закрыть" />
+        <BtnStyle
+          onPress={closeResultContainer}
+          title="Закрыть"
+          style={{ width: state.wDisplay * 0.55 }}
+        />
       </View>
     );
   },

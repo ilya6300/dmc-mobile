@@ -47,7 +47,7 @@ export const SetsStart = observer(() => {
       } else {
         return state.visibleMessageServer(
           true,
-          `Набор ${dm_id.dm} не нйден в БД`,
+          `Набор ${dm_id.dm} не найден в БД`,
         );
       }
     } catch (e) {

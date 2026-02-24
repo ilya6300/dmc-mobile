@@ -16,16 +16,22 @@ class stateScanCode {
   this_lvl = false;
   fnc1 = false;
   leader_remove = false;
-  type_tipografiya = {
-    type_code: '',
-  };
+  type_tipografiya = {};
 
   setParametrs = (name, value) => {
     this[name] = value;
   };
 
-  setParametrsTypeTipografiya = (name, value) => {
-    this.type_tipografiya[name] = value;
+  setParametrsTypeTipografiya = (lvl, value) => {
+    console.log('!setParametrsTypeTipografiya 1', lvl, value);
+    this.type_tipografiya[lvl] = {};
+    this.type_tipografiya[lvl].type_code = value;
+    console.log(
+      '!setParametrsTypeTipografiya 2',
+      this.type_tipografiya,
+      this.type_tipografiya[lvl],
+      this.type_tipografiya[lvl].type_code,
+    );
   };
 
   // Добавление лидирующих нулей для SSCC
@@ -41,7 +47,7 @@ class stateScanCode {
     if (state_aggregation.reg_x_sscc18.test(value)) {
       return `00${value}`;
     }
-    if (state_aggregation.reg_x_sscc18.test(value)) {
+    if (state_aggregation.reg_x_sscc20.test(value)) {
       return value.replace(/^00/g, '');
     }
   };
@@ -220,80 +226,86 @@ class stateScanCode {
     // const regDM = new RegExp(
     //   `01${state_aggregation.aggregationCollection.gtin}.*.*`,
     // );
-    const res = await apiRequest.getAggregationID(aggr_id.dm);
-    // есть в БД
+    try {
+      const res = await apiRequest.getAggregationID(aggr_id.dm);
+      // есть в БД
 
-    if (res) {
-      if (res.status > 20) {
-        state.visibleMessageServer(
-          false,
-          `Агрегат - ${res.unit_id} уже верифицирован.`,
-        );
-        return;
-      }
-      const l = await state_aggregation.getLineID(lvl);
-      if (l) {
-        const typeCodeAggregate = await state_aggregation.getTypeCodeAggregate(
-          l.lineID,
-          lvl,
-        );
-        state_aggregation.getDimensions(state_aggregation.tasks);
-        // return typeCodeAggregate;
-        if (typeCodeAggregate === 99) {
-          // кигу
-          const regKigu = new RegExp(
-            `${state_aggregation.structure_list_aggregation['0'].gtin}`,
+      if (res) {
+        if (res.status > 20) {
+          state.visibleMessageServer(
+            false,
+            `Агрегат - ${res.unit_id} уже верифицирован.`,
           );
-          if (!regKigu.test(aggr_id.dm)) {
-            console.error(
-              `Включен режим генерации кодов линии - генератор кигу, но в отсканированном коде отсутвтует gtin кигу`,
+          return;
+        }
+        const l = await state_aggregation.getLineID(lvl);
+        if (l) {
+          const typeCodeAggregate =
+            await state_aggregation.getTypeCodeAggregate(l.lineID, lvl);
+          state_aggregation.getDimensions(state_aggregation.tasks);
+          // return typeCodeAggregate;
+          if (typeCodeAggregate === 99) {
+            // кигу
+            const regKigu = new RegExp(
+              `${state_aggregation.structure_list_aggregation['0'].gtin}`,
             );
-            state.visibleMessageServer(
-              false,
-              `Включен режим генерации кодов линии - генератор кигу, но в отсканированном коде отсутвтует gtin кигу`,
-            );
-            return;
+            if (!regKigu.test(aggr_id.dm)) {
+              console.error(
+                `Включен режим генерации кодов линии - генератор кигу, но в отсканированном коде отсутвтует gtin кигу`,
+              );
+              state.visibleMessageServer(
+                false,
+                `Включен режим генерации кодов линии - генератор кигу, но в отсканированном коде отсутвтует gtin кигу`,
+              );
+              return;
+            }
+            // state_aggregation.tasks.dimensions[0]
           }
-          // state_aggregation.tasks.dimensions[0]
         }
       }
-    }
-    // if (regDM.test(aggr_id.dm) && aggr_id.dm.length < 18) {
-    if (aggr_id.dm.length < 18) {
-      console.error(
-        `Контрольное окно печати с типографскими кодами агрегата. Ошибка!`,
-        `Отсканированый код - ${aggr_id.dm}. Не соответствует формату кода агрегации.`,
-      );
-      state.visibleMessageServer(
-        false,
-        `Отсканированый код - ${aggr_id.dm}. Не соответствует формату кода агрегации.`,
-      );
-      return false;
-    }
+      // if (regDM.test(aggr_id.dm) && aggr_id.dm.length < 18) {
+      if (aggr_id.dm.length < 18) {
+        // console.error(
+        //   `Контрольное окно печати с типографскими кодами агрегата. Ошибка!`,
+        //   `Отсканированый код - ${aggr_id.dm}. Не соответствует формату кода агрегации.`,
+        // );
+        state.visibleMessageServer(
+          false,
+          `Отсканированый код - ${aggr_id.dm}. Не соответствует формату кода агрегации.`,
+        );
+        return false;
+      }
 
-    if (
-      this.type_tipografiya.type_code !== '' &&
-      this.type_tipografiya.type_code.length !== aggr_id.dm.length
-    ) {
-      console.error(
-        `Контрольное окно печати с типографскими кодами агрегата. Ошибка!`,
-        `Отсканированый код - ${aggr_id.dm}. Не соответствует формату ранее отсканированного кода - ${this.type_tipografiya.type_code}.`,
+      if (
+        this.type_tipografiya[lvl]?.type_code !== '' &&
+        this.type_tipografiya[lvl]?.type_code.length !== aggr_id.dm.length &&
+        this.type_tipografiya[lvl]?.type_code
+      ) {
+        console.error(
+          `Контрольное окно печати с типографскими кодами агрегата. Ошибка!`,
+          `Отсканированый код - ${aggr_id.dm}. Не соответствует формату ранее отсканированного кода - ${this.type_tipografiya[lvl]?.type_code}.`,
+        );
+        state.visibleMessageServer(
+          false,
+          `Отсканированый код - ${aggr_id.dm}. Не соответствует формату ранее отсканированного кода - ${this.type_tipografiya[lvl]?.type_code}.`,
+        );
+        return false;
+      }
+      console.log(
+        `Контрольное окно печати с типографскими кодами агрегата. Отсканированый код - ${aggr_id.dm}.`,
       );
-      state.visibleMessageServer(
-        false,
-        `Отсканированый код - ${aggr_id.dm}. Не соответствует формату ранее отсканированного кода - ${this.type_tipografiya.type_code}.`,
-      );
-      return false;
-    }
-    console.log(
-      `Контрольное окно печати с типографскими кодами агрегата. Отсканированый код - ${aggr_id.dm}.`,
-    );
-    if (this.type_tipografiya.type_code === '') {
-      this.setParametrsTypeTipografiya(
-        'type_code',
-        // this.scan_dm.replace(`.*`, ''),
-        aggr_id.dm,
-      );
+      if (
+        this.type_tipografiya[lvl]?.type_code === '' ||
+        !this.type_tipografiya[lvl]?.type_code
+      ) {
+        this.setParametrsTypeTipografiya(
+          lvl,
+          // this.scan_dm.replace(`.*`, ''),
+          aggr_id.dm,
+        );
+      }
+    } catch (e) {
+      console.error('Не удалось обработать типографский код агрегата', e);
     }
 
     return { status: 200 };

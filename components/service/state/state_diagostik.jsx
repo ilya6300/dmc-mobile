@@ -8,23 +8,33 @@ class stateDiagnostik {
     makeAutoObservable(this);
   }
 
-  port_list = [
-    {
-      port: async_state.port,
-      color: 'grey',
-      func: apiRequest.testServer,
-    },
-    {
-      port: Number(async_state.port) + 1,
-      color: 'grey',
-      func: apiRequest.codegenAggrDmcTestPort,
-    },
-    {
-      port: async_state.port_print_station,
-      color: 'grey',
-      func: apiRequest.testBdPrintService,
-    },
-  ];
+  port_list = null;
+
+  writePortList = () => {
+    this.port_list = [
+      {
+        port: async_state.port,
+        color: 'grey',
+        func: apiRequest?.testServer || null,
+        last_ping: '',
+        list_ping: [],
+      },
+      {
+        port: Number(async_state.port) + 1,
+        color: 'grey',
+        func: apiRequest?.codegenAggrDmcTestPort || null,
+        last_ping: '',
+        list_ping: [],
+      },
+      {
+        port: async_state.port_print_station,
+        color: 'grey',
+        func: apiRequest?.testBdPrintService || null,
+        last_ping: '',
+        list_ping: [],
+      },
+    ];
+  };
 
   portPing = async () => {
     try {
@@ -39,6 +49,22 @@ class stateDiagnostik {
       });
     } catch (e) {
       console.warn(e);
+    }
+  };
+
+  checkPortConnect = (_color, _port, executionTime, message) => {
+    if (this.port_list === null) return;
+    const portID = this.port_list.find(
+      port => Number(port.port) === Number(_port),
+    );
+    if (portID) {
+      portID.color = _color;
+      portID.last_ping = executionTime;
+
+      portID.list_ping.unshift({ ping: executionTime, message: message });
+      if (portID.list_ping.length > 10) {
+        portID.list_ping.length = 10;
+      }
     }
   };
 }

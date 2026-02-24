@@ -54,8 +54,10 @@ export const DiagnosticNet = observer(() => {
         },
       ]);
       setCount(count + 1);
-      if (count + 1 === 20) {
+      console.log('!count', count);
+      if (count >= 19) {
         setBtnActive(true);
+        setCount(0);
       }
       refScrollList.current.scrollToEnd({ animated: true });
     }
@@ -65,6 +67,7 @@ export const DiagnosticNet = observer(() => {
     setBtnActive(!btnActive);
     if (isRunning) {
       stop();
+      setCount(0);
     } else {
       start();
     }
@@ -167,9 +170,7 @@ export const DiagnosticNet = observer(() => {
           </TouchableOpacity>
         ))}
       </View>
-      <Pressable
-        onPress={startDiagnostic}
-      >
+      <Pressable onPress={startDiagnostic}>
         <Text style={styles.btnCheckPing}>
           {btnActive ? 'Проверка сети' : 'Остановить проверку'}
         </Text>
@@ -186,6 +187,7 @@ export const DiagnosticNet = observer(() => {
                       : p.ms >= 50 && p.ms < 200
                       ? 'orange'
                       : error,
+                  width: 100,
                 }}
               >
                 ping = {p.ms >= 1 ? Math.round(p.ms) : `<${Math.round(p.ms)}`}

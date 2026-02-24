@@ -1,7 +1,4 @@
-import {
-  View,
-  TextInput,
-} from 'react-native';
+import { View, TextInput } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { SelectBlock_v1 } from '../UI/selects/SelectBlock_v1';
@@ -41,7 +38,6 @@ export const ComponentInfoWriteOff = observer(() => {
         };
       }
     });
-    console.log('!createStructureDocs', _date);
     return _date;
   };
 
@@ -50,7 +46,6 @@ export const ComponentInfoWriteOff = observer(() => {
   }, [nameDocument]);
 
   useEffect(() => {
-    console.log('!checkActiveDocumentBtn');
     checkActiveDocumentBtn(true);
   }, [
     state_write_off.write_off.operationBody.docNumber,
