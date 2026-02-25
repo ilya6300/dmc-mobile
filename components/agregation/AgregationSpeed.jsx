@@ -24,6 +24,7 @@ import IgnorTasksModal from './IgnorTasksModal';
 import IgnoreTasks from './IgnoreTasks';
 import state_scan_code from '../service/state/state_scan_code';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
+import state_status from '../service/state/state_status';
 
 export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   const [dubleAgregate, setDubleAgregate] = useState(agrCode);
@@ -121,18 +122,15 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     }
   };
 
-  const responsHandler = async (res, dm_id) => {
+  const responsHandler = async () => {
     setFlagMessageModal(false);
-    if (!res.isError) {
-      return true;
-    } else {
-      state.setScanAllowed(true);
-      return scanError(`${res.error}`);
-    }
-  };
+    state.setScanAllowed(true);
+    };
   const checkNewDM = async dm_id => {
-    const res = await checkDm.checkResultCodeAggregate(dm_id, true);
-    return await responsHandler(res, dm_id);
+    await checkDm.checkResultCodeAggregate(dm_id, true);
+    if (!state_status.status_dm.error) {
+      responsHandler(dm_id);
+    }
   };
 
   const checkDM = async dm_id => {
@@ -172,19 +170,19 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
         return scanError('Текущий агрегат полон, добавить невозможно');
       }
 
-      const check = await checkNewDM(dm_id.dm);
-      if (check) {
-        if (async_state.check_modal_speed_aggr) {
-          setMessageModal(
-            `Вы уверены, что хотите добавить код ${dm_id.dm} в текущий агрегата`,
-          );
-          setTimeout(() => {
-            state.setScanAllowed(false);
-          }, 150);
-          setFlagMessageModal(true);
-        } else {
-          addOk(dm_id);
-        }
+      await checkNewDM(dm_id.dm);
+
+      if (state_status.status_dm.error) return;
+      if (async_state.check_modal_speed_aggr) {
+        setMessageModal(
+          `Вы уверены, что хотите добавить код ${dm_id.dm} в текущий агрегата`,
+        );
+        setTimeout(() => {
+          state.setScanAllowed(false);
+        }, 150);
+        setFlagMessageModal(true);
+      } else {
+        addOk(dm_id);
       }
     }
   };

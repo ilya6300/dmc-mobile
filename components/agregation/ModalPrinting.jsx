@@ -1,5 +1,5 @@
 import { View, StyleSheet, Button, Image } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, {  useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
 import { MyText } from '../UI/MyText';
@@ -8,10 +8,8 @@ import apiRequest from '../service/api/api.request';
 import state_aggregation from '../service/state/state_aggregation';
 import QRScan from '../scanning/QRScan';
 import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
-import printingProgress from '../images/printing_progress.gif';
 import state_scan_code from '../service/state/state_scan_code';
 import PublicCss from '../../style/PublicCss';
-// import { ModeAggregatePrinter } from './ModeAggregatePrinter';
 import state_status from '../service/state/state_status';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 
@@ -20,21 +18,12 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
   const [scanAggr, setScanAggr] = useState('');
 
   const completePrintingYes = async () => {
-    // setQueryTipografiya(true);
     await completePrinting(scanAggr, lvl);
   };
 
-  useEffect(() => {
-    console.log(
-      '!!!',
-      state_status.status_printer.error,
-      state_status.status_printer.error,
-    );
-  }, []);
 
   const scanFuncTipografiya = async aggr_id => {
     try {
-      console.log('!scanFuncTipografiya', state_scan_code.type_tipografiya);
       setScanAggr(aggr_id);
       if (
         state_scan_code.type_tipografiya[lvl]?.type_code === '' ||
@@ -44,10 +33,6 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
       } else {
         await completePrinting(aggr_id);
       }
-      console.log(
-        '!state_scan_code.type_tipografiya',
-        state_scan_code.type_tipografiya,
-      );
     } catch (e) {
       console.error('Ошибка при сканирование типографского кода', e);
     }

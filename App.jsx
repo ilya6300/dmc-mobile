@@ -41,6 +41,28 @@ const App = observer(() => {
   const [setsMenu, setSetsMenu] = useState(false);
   const [location, setLocation] = useState('');
 
+  useEffect(() => {
+    const loggerInit = async () => {
+      try {
+        if (state_version?.version_app) {
+          // await FileLogger.deleteLogFiles(); // Опционально, если нужно чистить
+          // Или просто убедитесь, что библиотека не инициализирована дважды без сброса
+          // Инициализация с кастомным форматером
+          await FileLogger.configure({
+            formatter: moscowTimeFormatter,
+            maximumFileSize: 1024 * 1024 * 10,
+            maximumNumberOfFiles: 10,
+            dailyRolling: true,
+            logsDirectory: `/storage/emulated/0/Download/dmc/logs_version_${state_version.version_app}`, // если логи не пишутся, изменить путь
+          });
+        }
+      } catch (e) {
+        console.error('Ошибка инициализации логирования', e);
+      }
+    };
+    loggerInit();
+  }, [state_version.version_app]);
+
   // Настройка кастомного формата с московским временем
   const moscowTimeFormatter = (level, message, context) => {
     const now = new Date();
@@ -53,15 +75,6 @@ const App = observer(() => {
 
     return `[${timestamp}] [${levelText}] ${message}`;
   };
-
-  // Инициализация с кастомным форматером
-  FileLogger.configure({
-    formatter: moscowTimeFormatter,
-    maximumFileSize: 1024 * 1024 * 10,
-    maximumNumberOfFiles: 10,
-    dailyRolling: true,
-    logsDirectory: `/sdcard/Download/dmc/logs_versuion_${state_version.version_app}`, // если логи не пишутся, изменить путь
-  });
 
   const [_1s, set1S] = useState(false);
 
@@ -84,6 +97,7 @@ const App = observer(() => {
   };
 
   useEffect(() => {
+    FileLogger.info('Приложение поехало');
     // console.log('!Внимание включен режим работы DEV');
     try {
       const subscription = AppState.addEventListener('change', nextAppState => {
@@ -121,14 +135,11 @@ const App = observer(() => {
     await apiRequest.getHandOverClientID();
   };
 
-  // const [loaded, setLoaded] = useState(false);
-
   const checkLoad = () => {
     try {
       const loadId = setInterval(() => {
         getStartPage();
         if (async_state._loaded === true) {
-          // setLoaded(true);
           clearInterval(loadId);
         }
       }, 250);

@@ -168,10 +168,13 @@ export const Serialization = observer(
           state.setScanAllowed(true);
           return;
         }
-        let dmScan = null;
-        console.log('!checkResultCodeDM 1', task.taskid);
+        let dmScan = await apiRequest.dmInfo(dm_id.dm);
         // Сценарий с типографскими КМ
-        if (task?.use_printed_dm && task?.use_printed_dm !== null) {
+        if (
+          task?.use_printed_dm &&
+          task?.use_printed_dm !== null &&
+          JSON.stringify(dmScan) === '{}'
+        ) {
           const validateDM = String(dm_id.dm.match(/01\d{14}21.*/));
           if (
             validateDM !== null &&
@@ -181,12 +184,10 @@ export const Serialization = observer(
             const numberTail91 = String(dm_id.tail.match(/91.*/));
             const numberTail92 = String(dm_id.tail.match(/92.*/));
             const numberTail93 = String(dm_id.tail.match(/93.*/));
-            console.log('!checkResultCodeDM 2');
             await checkDm.checkResultCodeDM(dm_id.dm, true);
             if (state_status.status_dm.error) {
               return state_status.showMessageStatusCode();
             }
-            console.log('!checkResultCodeDM 3');
             dmScan = {
               status: 20,
               gtin: task?.product?.gtin,
@@ -215,15 +216,12 @@ export const Serialization = observer(
               dm: dm_id.dm, // убрать хвост
               aggregate: null,
             };
-            console.log('!checkResultCodeDM 4', dmScan);
             await apiRequest.postDM(dmScan);
           } else {
-            console.log('!checkResultCodeDM 5');
             state_status.writeErrorCode(12, dm_id.dm);
             return scanError();
           }
         }
-        console.log('!checkResultCodeDM 6');
         if (dmScan === null) {
           dmScan = await apiRequest.dmInfo(dm_id.dm);
         }
@@ -237,18 +235,15 @@ export const Serialization = observer(
         const dateZ = new Date();
         const dateString = JSON.stringify(dateZ);
         const date = dateString.replace(/Z/g, '');
-        console.log('!checkResultCodeDM 7', dmScan);
         const updateDM = {
           scandate: JSON.parse(date),
           taskid: task.taskid,
           status: 30,
         };
-        console.log('!checkResultCodeDM 8', task.taskid);
         //Сохраняем функцию на случай отвала интернета
         async_state.url = `http://${async_state.server}:${async_state.port}/api/`;
         const func = async () => {
           try {
-            console.log('!checkResultCodeDM 8', updateDM, task.taskid);
             const patch_res = await apiRequest.patchDM(
               dm_id.dm,
               updateDM,
@@ -501,7 +496,6 @@ export const Serialization = observer(
     };
 
     const completePrinting = async aggr_id => {
-      console.log('!completePrinting');
       const print = await state_scan_code.completePrinting(
         aggr_id,
         state_aggregation.aggregationActive.activeLvl,
@@ -588,10 +582,10 @@ export const Serialization = observer(
                         <MyText style={styles.taskSerializationText}>
                           собрано{' '}
                           {state_aggregation.structure_list_aggregation[0]?.name
-                            ?.length > 18
+                            ?.length > 8
                             ? `${state_aggregation.structure_list_aggregation[0].name.slice(
                                 0,
-                                7,
+                                8,
                               )}...`
                             : state_aggregation.structure_list_aggregation[0]
                                 ?.name}{' '}
@@ -642,7 +636,7 @@ export const Serialization = observer(
                         <View>
                           <MyText style={styles.taskSerializationText}>
                             {state_aggregation.structure_list_aggregation[1]
-                              ?.name?.length > 8
+                              ?.name?.length > 14
                               ? `${state_aggregation.structure_list_aggregation[1].name.slice(
                                   0,
                                   14,

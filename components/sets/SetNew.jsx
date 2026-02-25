@@ -181,27 +181,29 @@ const SetNew = observer(({ setNewSet }) => {
   return (
     <View style={PublicCss.styles.containerAgregation}>
       <BackHandlerComponent />
-      {!state_aggregation.modal_printer_flag ? (
-        <>
-          <View style={PublicCss.styles.btnContainer_sb}>
-            {/* <Button title="Завершить" onPress={completeSet} /> */}
-            <BtnStyle
-              title="Завершить"
-              style={{ width: state.wDisplay * 0.4 }}
-              onPress={completeSet}
-            />
-            <BtnStyle
-              title="Выход"
-              style={{ width: state.wDisplay * 0.4 }}
-              onPress={exitSet}
-            />
-            {/* <Button title="        Выход        " onPress={exitSet} /> */}
-          </View>
-          <ModeAggregatePrinter height={state.hDisplay * 0.35} />
-          <MyText style={{ fontSize: 16 }}>
-            Задание: {state_sets.setCollection.task}
-          </MyText>
-          {async_state.scan_camera ? (
+
+      <>
+        <View style={PublicCss.styles.btnContainer_sb}>
+          {/* <Button title="Завершить" onPress={completeSet} /> */}
+          <BtnStyle
+            title="Завершить"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={completeSet}
+          />
+          <BtnStyle
+            title="Выход"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={exitSet}
+          />
+          {/* <Button title="        Выход        " onPress={exitSet} /> */}
+        </View>
+        <ModeAggregatePrinter height={state.hDisplay * 0.35} />
+        <MyText style={{ fontSize: 16 }}>
+          Задание: {state_sets.setCollection.task}
+        </MyText>
+
+        {!state_aggregation.modal_printer_flag ? (
+          async_state.scan_camera ? (
             <>
               <QRScan scanFunc={checkDM}>
                 <MyText>
@@ -219,15 +221,15 @@ const SetNew = observer(({ setNewSet }) => {
               </MyText>
               <SetsInfo message={message} clsMsg={clsMsg} />
             </>
-          )}
-        </>
-      ) : (
-        <ModalPrinting
-          lvl={state_aggregation.aggregationCollection.level}
-          completePrinting={completePrinting}
-          nextAggregationFunc={nextAggregationFunc}
-        />
-      )}
+          )
+        ) : (
+          <ModalPrinting
+            lvl={state_aggregation.aggregationCollection.level}
+            completePrinting={completePrinting}
+            nextAggregationFunc={nextAggregationFunc}
+          />
+        )}
+      </>
     </View>
   );
 });

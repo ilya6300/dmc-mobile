@@ -45,6 +45,7 @@ class stateAggregation {
   };
   reg_x_sscc18 = /^\d{18}$/;
   reg_x_sscc20 = /^\d{20}$/;
+  all_product = null; // Весь объект продукции
 
   // Обновление уровня агрегации для сериализации
   updateActiveLvlAggrSer = (name, lvl) => {
@@ -348,6 +349,7 @@ class stateAggregation {
             resTask.aggregates[this.aggregationCollection.level]?.verified || 0,
           marking_system: resTask.marking_system,
         };
+        this.all_product = product;
         // Проверяем, есть ли данные в resSize
         if (resSize.length === 0) {
           return null;
@@ -531,28 +533,42 @@ class stateAggregation {
       let resTemplate;
       let template;
 
+      //  Не свободный шаблон
       if (!async_state.template_free) {
-        const templateDimensionsID = this.structure_list_aggregation.find(
-          d => Number(d.level) === Number(lvl),
-        );
-        if (
-          templateDimensionsID.template.template ||
-          templateDimensionsID.template.template !== ''
-        ) {
-          resTemplate = templateDimensionsID.template.template;
-          state_debug.addRowDebugAction(
-            `Получен шаблон из уровня агрегации продукции`,
-            `${resTemplate}`,
-            tasksGreen,
+        // Агрегат
+        if (this.aggregationCollection.type_product !== 'BUNDLE') {
+          const templateDimensionsID = this.structure_list_aggregation.find(
+            d => Number(d.level) === Number(lvl),
           );
-        } else {
-          state_debug.addRowDebugAction(
-            `Получен шаблон из уровня агрегации линии`,
-            line.template.template,
-            tasksGreen,
-          );
+          if (
+            templateDimensionsID.template.template ||
+            templateDimensionsID.template.template !== ''
+          ) {
+            resTemplate = templateDimensionsID.template.template;
+            state_debug.addRowDebugAction(
+              `Получен шаблон из уровня агрегации продукции`,
+              `${resTemplate}`,
+              tasksGreen,
+            );
+            // Свободный шаблон
+          } else {
+            state_debug.addRowDebugAction(
+              `Получен шаблон из уровня агрегации линии`,
+              line.template.template,
+              tasksGreen,
+            );
 
-          resTemplate = line.template.template;
+            resTemplate = line.template.template;
+          }
+        }
+        // Набор
+        if (this.aggregationCollection.type_product === 'BUNDLE') {
+          const product_template = this.all_product.template.template;
+          if (product_template !== null && product_template !== '') {
+            resTemplate = product_template;
+          } else {
+            resTemplate = line.template.template;
+          }
         }
       } else {
         console.log(
@@ -743,13 +759,11 @@ class stateAggregation {
       if (state_status.status_printer.error) {
         return state_status.showMessageStatusPrinter();
       }
-      console.log('!printCodeAggregation 1');
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,
         );
       } else if (line === 2) {
-        console.log('!printCodeAggregation 2');
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrSscc(
           lvl,
         );
@@ -761,18 +775,6 @@ class stateAggregation {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrBelarus(lvl);
       }
-      // Запись в массив кода агрегата в автотестирование
-      // if (auto_test_state.auto_test) {
-      // auto_test_state.autoTestTasksArrayUpdater(
-      //   'dataAggrDM',
-      //   this.aggregationCollection.aggr_dm,
-      //   auto_test_state.indx + 1,
-      // );
-      // console.log(
-      //   'dataAggrDM',
-      //   auto_test_state.autoTestTasks[auto_test_state.indx + 1],
-      // );
-      // }
       if (this.aggregationCollection.aggr_dm?.status === 404)
         return state.visibleMessageServer(
           true,
@@ -829,10 +831,7 @@ class stateAggregation {
         `host принтера: ${
           this.aggregationCollection.printing_date !== null
             ? this.aggregationCollection.printing_date.setting_printer.host
-            : //  +
-              //   ' порт принтера ' +
-              //   async_state.port_print_station
-              ' не удалось получить принтер'
+            : ' не удалось получить принтер'
         }`,
         `Тип принтера: ${
           this.aggregationCollection.printing_date !== null
@@ -883,9 +882,6 @@ class stateAggregation {
                 this.aggregationCollection.printing_date,
               );
             }
-            // await apiRequest.tsdPrinting(
-            //   this.aggregationCollection.printing_date,
-            // );
           }
         }, 200);
       }

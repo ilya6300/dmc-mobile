@@ -2,6 +2,19 @@
   "name": "dmc_mobile",
   "version": "0.0.1",
   "private": true,
+  "description": "This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).",
+  "homepage": "https://github.com/ilya6300/dmc-mobile#readme",
+  "bugs": {
+    "url": "https://github.com/ilya6300/dmc-mobile/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ilya6300/dmc-mobile.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",

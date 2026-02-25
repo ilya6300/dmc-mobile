@@ -1,5 +1,5 @@
 import { makeAutoObservable } from 'mobx';
-import { error, tasksGreen } from '../../../style/var_style';
+import { error } from '../../../style/var_style';
 import apiRequest from '../api/api.request';
 import async_state from './async_state';
 import state from './state';
@@ -23,15 +23,8 @@ class stateScanCode {
   };
 
   setParametrsTypeTipografiya = (lvl, value) => {
-    console.log('!setParametrsTypeTipografiya 1', lvl, value);
     this.type_tipografiya[lvl] = {};
     this.type_tipografiya[lvl].type_code = value;
-    console.log(
-      '!setParametrsTypeTipografiya 2',
-      this.type_tipografiya,
-      this.type_tipografiya[lvl],
-      this.type_tipografiya[lvl].type_code,
-    );
   };
 
   // Добавление лидирующих нулей для SSCC

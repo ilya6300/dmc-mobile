@@ -25,7 +25,6 @@ export const PortStatisticsItem = observer(({ port, setMessage }) => {
       0,
     );
     const listBar = port.list_ping.map(bar => {
-      console.log('!bar', bar);
       if (bar.ping) {
         return {
           ping:

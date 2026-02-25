@@ -6,7 +6,7 @@ import {
   Pressable,
   TouchableOpacity,
 } from 'react-native';
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect,  useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import async_state from '../service/state/async_state';
 import PublicCss from '../../style/PublicCss';
@@ -54,7 +54,6 @@ export const DiagnosticNet = observer(() => {
         },
       ]);
       setCount(count + 1);
-      console.log('!count', count);
       if (count >= 19) {
         setBtnActive(true);
         setCount(0);

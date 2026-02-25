@@ -379,7 +379,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
             ) : (
               <View style={{ height: '85%' }}>
                 <BroadcastReceiverScaner scanFunc={checkNewDM} />
-
                 <AgregateInfo />
               </View>
             )}

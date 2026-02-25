@@ -1,10 +1,14 @@
-import {ScrollView, RefreshControl} from 'react-native';
-import React, {useEffect, useState} from 'react';
-import {observer} from 'mobx-react-lite';
+import {
+  ScrollView,
+  RefreshControl,
+} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { observer } from 'mobx-react-lite';
 import apiRequest from '../service/api/api.request';
-import {ItemSet} from './ItemSet';
+import { ItemSet } from './ItemSet';
+import { Loader_v1 } from '../UI/loader/Loader_v1';
 
-const ListSets = observer(({assemblySet}) => {
+const ListSets = observer(({ assemblySet }) => {
   const [tasks, setTasks] = useState(null);
   const [countPage, setCountPage] = useState(0);
 
@@ -30,7 +34,9 @@ const ListSets = observer(({assemblySet}) => {
   };
 
   useEffect(() => {
-    getTasks();
+    setTimeout(async () => {
+      await getTasks();
+    }, 300);
   }, []);
 
   if (tasks !== null) {
@@ -39,12 +45,15 @@ const ListSets = observer(({assemblySet}) => {
         onMomentumScrollEnd={getTasks}
         refreshControl={
           <RefreshControl refreshing={false} onRefresh={onRefresh} />
-        }>
+        }
+      >
         {tasks.map(t => (
           <ItemSet t={t} key={t.taskid} assemblySet={assemblySet} />
         ))}
       </ScrollView>
     );
+  } else {
+    return <Loader_v1 />;
   }
 });
 

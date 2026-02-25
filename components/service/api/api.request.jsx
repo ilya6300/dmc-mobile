@@ -97,7 +97,7 @@ class apiRequest {
   getAllTasksSets = async countPage => {
     try {
       const res = await req(
-        `tasks/unified_query?size=5&number=${countPage}&statuses=60&statuses=60`,
+        `tasks/unified_query?size=5&number=${countPage}&statuses=60&statuses=61`,
       );
       if (res) {
         return res.data['data']['response'];
