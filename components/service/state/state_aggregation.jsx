@@ -179,14 +179,6 @@ class stateAggregation {
     const itemID = this.structure_list_aggregation.find(
       item => Number(item.level) === lvl,
     );
-    console.log(
-      '!updateStructureItemAggr',
-      this.structure_list_aggregation,
-      itemID,
-      lvl,
-      name,
-      value,
-    );
     if (itemID) {
       itemID[name] = value;
     }
@@ -783,23 +775,14 @@ class stateAggregation {
       state.setPrintingInProgress(true);
       // рефактор lvl
       const line = await this.getLine(lvl);
-      console.log(
-        '!!!state_status.status_printer',
-        state_status.status_printer,
-      );
       if (state_status.status_printer.error) {
         if (
           state_status.status_printer.status_error !== 11 &&
           state_status.status_printer.status_error !== 2
         ) {
-          console.log('!status_printer', state_status.status_printer);
           return state_status.showMessageStatusPrinter();
         } else {
           this.modal_no_line_aggregate = true;
-          console.log(
-            '!!!modal_no_line_aggregate',
-            this.modal_no_line_aggregate,
-          );
           return;
         }
       }

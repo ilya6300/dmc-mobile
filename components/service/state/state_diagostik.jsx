@@ -40,7 +40,6 @@ class stateDiagnostik {
     try {
       this.port_list.map(async port => {
         const res = await port.func();
-        console.log('!portPing', res);
         if (res) {
           port.color = tasksGreen;
         } else {
@@ -54,7 +53,6 @@ class stateDiagnostik {
   };
 
   checkPortConnect = (_color, _port, executionTime, message) => {
-    console.log('!checkPortConnect 1', _color);
     if (this.port_list === null) return;
     const portID = this.port_list.find(
       port => Number(port.port) === Number(_port),
@@ -62,8 +60,6 @@ class stateDiagnostik {
     if (portID) {
       portID.color = _color;
       portID.last_ping = executionTime;
-      console.log('!checkPortConnect 2', portID.color);
-
       portID.list_ping.unshift({ ping: executionTime, message: message });
       if (portID.list_ping.length > 10) {
         portID.list_ping.length = 10;

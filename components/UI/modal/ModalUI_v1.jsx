@@ -27,7 +27,7 @@ export const ModalUI_v1 = observer(({ children, flag, setFlag, height }) => {
       }
     },
     onPanResponderRelease: (_, gestureState) => {
-      if (gestureState.dy > 50) {
+      if (gestureState.dy > height / 10) {
         // Если свайпнули вниз достаточно сильно — закрываем
         Animated.timing(transleteY, {
           toValue: state.hDisplay,

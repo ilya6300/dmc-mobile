@@ -24,7 +24,6 @@ export const PortStatisticsItem = observer(({ port, setMessage }) => {
       (max, item) => Math.max(max, item.ping),
       0,
     );
-    console.log('!port.list_ping', port.list_ping);
     const listBar = port.list_ping.map(bar => {
       if (bar.ping) {
         return {

@@ -36,7 +36,6 @@ export const AgregationStart = observer(({ setLocation }) => {
       state_aggregation.type_aggretion === type_aggretion &&
       state_aggregation.type_aggretion !== 'check'
     ) {
-      console.log('!check 1 new');
       await checkDm.checkResultCodeAggregate(code, boolean);
 
       if (!state_status.status_dm.error) {
@@ -45,11 +44,11 @@ export const AgregationStart = observer(({ setLocation }) => {
       }
     }
     if (state_aggregation.type_aggretion === 'check') {
-      console.log('!check 1');
+      if (state_aggregation.aggregationCollection.group.length === 0) {
+        return state.visibleMessageServer(true, 'У кода агрегата нет вложений');
+      }
       const check = await apiRequest.getAggregationID(code);
-      console.log('!check 2');
       if (JSON.stringify(check) !== '{}' && check !== undefined) {
-        console.log('!check 3');
         setAgregationCheck(true);
       } else {
         return state.visibleMessageServer(true, 'Код не является агрегатом.');
@@ -72,24 +71,16 @@ export const AgregationStart = observer(({ setLocation }) => {
       if (state.server_status !== 200) {
         return;
       }
+      // проверка на набор
+      if (state_aggregation.aggregationCollection.type_product === 'BUNDLE') {
+        return state.visibleMessageServer(true, 'Изменять наборы запрещено!');
+      }
       setAgrCode(dm_id.dm);
       setAgregationPatch(false);
       setAgregationNew(false);
       setAgregationCheck(false);
       setAgregationSpeed(false);
       state.setScanAllowed(true);
-
-      console.log(
-        '!state.modal_60_80',
-        state_aggregation.aggregationCollection.marking_system !== 'UT',
-        state_aggregation.type_aggretion === 'patch' ||
-          state_aggregation.type_aggretion === 'speed',
-        async_state.aggr_60_80,
-        state_aggregation.aggregationCollection.marking_system !== 'UT' &&
-          (state_aggregation.type_aggretion === 'patch' ||
-            state_aggregation.type_aggretion === 'speed') &&
-          async_state.aggr_60_80,
-      );
 
       if (
         (state_task.task_status > 90 &&

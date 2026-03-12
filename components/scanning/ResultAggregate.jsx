@@ -39,7 +39,7 @@ export const ResultAggregate = observer(
           </Text>
         </MyText>
         <MyText style={styles.textMargin}>
-          Статус агрегата:
+          Статус агрегата:{' '}
           <Text style={[{ color: result.status_dm_color }, styles.textResult]}>
             {result.status_dm}
           </Text>
@@ -52,7 +52,7 @@ export const ResultAggregate = observer(
           </Text>
         </MyText>
         <MyText style={styles.textMargin}>
-          Дата производства:
+          Дата производства:{' '}
           <Text style={styles.textResult}>
             {new Date(
               state_aggregation.aggregationCollection.mandate,
@@ -60,7 +60,7 @@ export const ResultAggregate = observer(
           </Text>
         </MyText>
         <MyText style={styles.textMargin}>
-          Дата задания:
+          Дата задания:{' '}
           <Text style={styles.textResult}>
             {new Date(
               state_aggregation.aggregationCollection.taskdate,

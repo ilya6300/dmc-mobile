@@ -21,9 +21,9 @@ export const CheckStructureDM = observer(() => {
     <ModalUI_v1
       flag={result !== null}
       setFlag={() => setResult(null)}
-      height={120}
+      height={80}
     >
-      <View style={[styles.containerModalVisible]}>
+      <View>
         {result.valid ? (
           <View>
             {result.fnc1 !== null ? (
@@ -46,7 +46,7 @@ export const CheckStructureDM = observer(() => {
                     },
                   ]}
                 >
-                  FNC1 {result.gtin} {result.tail}
+                  FNC1 {result.gtin} {result.tail.replace(//, ' GS ')}
                 </Text>
               </View>
             ) : (
@@ -174,7 +174,7 @@ export const CheckStructureDM = observer(() => {
 const styles = StyleSheet.create({
   textContainer: {
     // gap: 100,
-    width: state.wDisplay * 0.9
+    width: state.wDisplay * 0.9,
   },
   textStructure: {
     // flexShrink: 1,

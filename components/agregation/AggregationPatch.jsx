@@ -171,7 +171,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
               ? state_aggregation.aggregation_counter
               : state_aggregation.aggregationCollection.group.length -
                 calcMinusUnit()}{' '}
-            / из {state_aggregation.aggregationCollection.size}
+            из {state_aggregation.aggregationCollection.size}
           </MyText>
         </ProgressBarSeccess>
         <MyText style={{ color: clsMsg }}>{message}</MyText>
@@ -260,7 +260,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
       dm_id.tail,
     );
     state.setScanAllowed(true);
-    state.setParameters('modal_60_80', false);
+    // state.setParameters('modal_60_80', false);
   };
 
   const checkNewDM = async dm_id => {
@@ -301,7 +301,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
           </MyText>
         </View>
         <View style={styles.buttonContainerSerialization}>
-          <View style={styles.subContainerBtn}>
+          <View style={PublicCss.styles.btnContainer_sb}>
             <BtnStyle
               title="Пересобрать"
               color={tasksGreen}
@@ -309,7 +309,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
               onPress={() => writeNameAction('complete')}
             />
           </View>
-          <View style={styles.subContainerBtn}>
+          <View style={PublicCss.styles.btnContainer_sb}>
             <BtnStyle
               title="Продолжить"
               style={{ width: state.wDisplay * 0.4 }}
@@ -330,44 +330,41 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
     return (
       <View style={styles.containerAgregationFinished}>
         {confirmName === 'complete' ? (
-          <>
+          <View style={PublicCss.styles.w100}>
             <View style={styles.infoContainer}>
               <MyText style={styles.infoText}>
-                Вы уверены, что хотите?
-                <Text style={{ color: tasksGreen }}>пересобрать</Text> агрегат.
+                Вы уверены, что хотите
+                <Text style={{ color: tasksGreen }}> пересобрать</Text> агрегат
                 {async_state.mode_scan_unit
-                  ? `изъять отсканированные марки из текущего агрегата и добавить новые
-                  отсканированные`
-                  : `добавить новые отсканированные марки и автоматически изъять отсканированные`}
+                  ? ` изъять отсканированные марки из текущего агрегата и добавить новые отсканированные`
+                  : ` добавить новые отсканированные марки и автоматически изъять отсканированные`}
               </MyText>
             </View>
-            <View style={styles.buttonContainerSerialization}>
-              <View style={styles.subContainerBtn}>
-                <BtnStyle
-                  title="Пересобрать"
-                  color={tasksGreen}
-                  style={{ width: state.wDisplay * 0.4 }}
-                  onPress={completeAggrigate}
-                />
+            <View style={PublicCss.styles.btnContainer_sb}>
+              <BtnStyle
+                title="Пересобрать"
+                color={mastBlue}
+                style={{ width: state.wDisplay * 0.4 }}
+                onPress={completeAggrigate}
+              />
 
-                <BtnStyle
-                  title="Закрыть"
-                  color={tasksGreen}
-                  style={{ width: state.wDisplay * 0.4 }}
-                  onPress={continueAgregation}
-                />
-              </View>
+              <BtnStyle
+                title="Закрыть"
+                color={mastBlue}
+                style={{ width: state.wDisplay * 0.4 }}
+                onPress={continueAgregation}
+              />
             </View>
-          </>
+          </View>
         ) : (
           <></>
         )}
 
         {confirmName === 'ungroup' ? (
-          <>
+          <View style={PublicCss.styles.w100}>
             <View style={styles.infoContainer}>
               <MyText style={styles.infoText}>
-                Вы уверены, что хотите?
+                Вы уверены, что хотите
                 <Text style={{ color: tasksGreen }}>изъять</Text>
                 {async_state.mode_scan_unit
                   ? ` отсканированные коды из текущего агрегата`
@@ -375,7 +372,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
               </MyText>
             </View>
             <View style={styles.buttonContainerSerialization}>
-              <View style={styles.subContainerBtn}>
+              <View style={PublicCss.styles.btnContainer_sb}>
                 <BtnStyle
                   title="Изъять"
                   style={{ width: state.wDisplay * 0.4 }}
@@ -390,7 +387,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
                 />
               </View>
             </View>
-          </>
+          </View>
         ) : (
           <></>
         )}

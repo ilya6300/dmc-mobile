@@ -168,10 +168,6 @@ class stateVariable {
           `${state_aggregation.aggregationCollection.product}`,
           tasksGreen,
         );
-        console.log(
-          '!product',
-          state_aggregation.aggregationCollection.product,
-        );
         if (
           !state_aggregation.aggregationCollection.product &&
           state_aggregation.aggregationCollection.product === null &&
@@ -224,7 +220,7 @@ class stateVariable {
       // Вес 3103
       const getWeightLiderZero = async len => {
         lengthWeight = String(Number(getWeight()) * 1000).padStart(len, '0');
-        return lengthWeight;
+        return Math.round(lengthWeight);
       };
       // Вес в граммах
       const getWeightGramm = async () => {

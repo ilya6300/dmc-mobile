@@ -83,7 +83,7 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
           size={state_aggregation.aggregationCollection.size}
         >
           <MyText style={styles.agregateText}>
-            Проверено {state_aggregation.aggregation_counter} / из{' '}
+            Проверено {state_aggregation.aggregation_counter} из{' '}
             {state_aggregation.aggregationCollection.group.length}
           </MyText>
         </ProgressBarSeccess>

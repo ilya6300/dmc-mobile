@@ -260,7 +260,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                 />
                 <SwiftSettingComponent
                   async_name="check_modal_speed_aggr"
-                  name="Контроль изменений при быстрой агрегации"
+                  name="Контроль изменений при быстром изменении агрегата"
                 />
                 <SwiftSettingComponent
                   async_name="aggr_60_80"

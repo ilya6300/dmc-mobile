@@ -78,16 +78,15 @@ const RePrinting = observer(() => {
 
   const updateVisibleNameBtn = async dmState => {
     try {
-      console.log('!updateVisibleNameBtn 1', dmState);
       let visibleLvl = dmState.dm.level ? dmState.dm.level : 0;
       let parent = dmState.dm?.dm
         ? dmState.dm?.aggregate
         : dmState.dm?.parent_id;
       state_aggregation.updateStructureItemAggr(visibleLvl, 'visible', true);
-      console.log('!!!', state_aggregation.structure_list_aggregation);
+
       if (parent === null || parent === '') return;
       if (dmState.dm?.parent_id) {
-        console.log('!visibleLvl++');
+
         visibleLvl++;
       }
 
@@ -101,7 +100,6 @@ const RePrinting = observer(() => {
             parent = res.parent_id;
             visibleLvl++;
           }
-          console.log('!updateVisibleNameBtn 2', visibleLvl, res.parent_id);
         } else {
           clearInterval(intervalID);
         }
@@ -147,10 +145,6 @@ const RePrinting = observer(() => {
           'В рамках задания отсутвует отсканированный уровень агрегации, проверьте задание',
         );
       }
-      console.log(
-        '!state_aggregation.structure_list_aggregation',
-        state_aggregation.structure_list_aggregation,
-      );
       updateVisibleNameBtn(resDm);
       setDefineVisible(true);
     } catch (e) {

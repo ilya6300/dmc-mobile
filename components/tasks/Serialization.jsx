@@ -169,7 +169,6 @@ export const Serialization = observer(
           return;
         }
         let dmScan = await apiRequest.dmInfo(dm_id.dm);
-        console.log('!validateGTIN', dmScan, task.use_printed_dm);
         // Сценарий с типографскими КМ
         if (
           task.use_printed_dm &&
@@ -188,7 +187,6 @@ export const Serialization = observer(
               'error',
             );
           }
-          console.log('!validateGTIN', validateGTIN);
           if (
             validateDM !== null &&
             validateDM !== 'null' &&

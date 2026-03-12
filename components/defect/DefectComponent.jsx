@@ -89,7 +89,7 @@ export const DefectComponent = () => {
         );
       }
       await state_debug.addRowDebugAction(
-        `Начат процесс разогрегирования ${encodeURIComponent(
+        `Начат процесс разагрегирования ${encodeURIComponent(
           aggregate.unit_id,
         )}.`,
         `Уровень агрегата ${aggregate.level}, Процесс - ${
@@ -217,13 +217,12 @@ export const DefectComponent = () => {
     return (
       <View style={styles.infoContainer}>
         <MyText style={styles.infoText}>
-          Вы хотите разогрегировать/отбраковать текущий код -{' '}
+          Вы хотите разагрегировать/отбраковать текущий код -{' '}
           <Text style={styles.textDMValue}>{dmValue.dm}</Text> или его агрегат{' '}
           <Text style={styles.textDMValue}>{dmValue.parent}</Text>?
         </MyText>
 
         <View style={styles.buttonContainerSerialization}>
-          {/* <Button title="  Этот код  " onPress={updateThisCode} /> */}
           <BtnStyle
             title="Этот код"
             style={{ width: state.wDisplay * 0.4 }}
@@ -234,8 +233,12 @@ export const DefectComponent = () => {
             style={{ width: state.wDisplay * 0.4 }}
             onPress={updateParentCode}
           />
-          {/* <Button title="Его агрегат" onPress={updateParentCode} /> */}
         </View>
+        <BtnStyle
+          title="Отмена"
+          style={{ width: state.wDisplay * 0.97 }}
+          onPress={() => setQuery(false)}
+        />
       </View>
     );
   };

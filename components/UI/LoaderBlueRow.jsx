@@ -1,10 +1,10 @@
-import {View, StyleSheet, Text} from 'react-native';
-import React, {useEffect, useLayoutEffect, useState} from 'react';
-import {mastBlue} from '../../style/var_style';
-import {MyText} from './MyText';
+import { View, StyleSheet, Text } from 'react-native';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
+import { mastBlue } from '../../style/var_style';
+import { MyText } from './MyText';
 import crptApi from '../service/api/crpt.api';
 
-export const LoaderBlueRow = ({dm}) => {
+export const LoaderBlueRow = ({ dm }) => {
   let widthLine = 0;
 
   const getStatus = async () => {
@@ -54,7 +54,7 @@ export const LoaderBlueRow = ({dm}) => {
     <View style={styles.containerCRPT}>
       {crptApi.crpt_status !== '' ? (
         <MyText style={styles.textMargin}>
-          Статус ЦРПТ:
+          Статус ЦРПТ:{' '}
           <Text style={styles.textResult}>{crptApi.crpt_status}</Text>
         </MyText>
       ) : (

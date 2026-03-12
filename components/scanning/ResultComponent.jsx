@@ -46,14 +46,14 @@ export const ResultComponent = observer(
 
           <LoaderBlueRow dm={result.code} />
           <MyText style={styles.textMargin}>
-            Дата производства:
+            Дата производства:{' '}
             <Text style={styles.textResult}>
               {new Date(result.dateProduction).toLocaleDateString()}
             </Text>
           </MyText>
           {result.dateSer !== null ? (
             <MyText style={styles.textMargin}>
-              Дата сериализации:
+              Дата сериализации:{' '}
               <Text style={styles.textResult}>
                 {new Date(result.dateSer).toLocaleDateString()}
               </Text>
@@ -62,7 +62,7 @@ export const ResultComponent = observer(
             <></>
           )}
           <MyText style={styles.textMargin}>
-            Дата эмиссии:
+            Дата эмиссии:{' '}
             <Text style={styles.textResult}>
               {new Date(result.emission_date).toLocaleDateString()}
             </Text>
@@ -71,13 +71,13 @@ export const ResultComponent = observer(
             Номер задания: <Text style={styles.textResult}>{result.task}</Text>
           </MyText>
           <MyText style={styles.textMargin}>
-            Дата задания:
+            Дата задания:{' '}
             <Text style={styles.textResult}>
               {new Date(result.date_task).toLocaleDateString()}
             </Text>
           </MyText>
           <MyText style={styles.textMargin}>
-            Статус задания:
+            Статус задания:{' '}
             <Text style={styles.textResult}>{result.status_task}</Text>
           </MyText>
         </ScrollView>

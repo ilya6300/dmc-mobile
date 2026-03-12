@@ -301,7 +301,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
           size={state_aggregation.aggregationCollection.size}
         >
           <MyText style={styles.agregateText}>
-            Собрано {state_aggregation.aggregation_counter} / из{' '}
+            Собрано {state_aggregation.aggregation_counter} из{' '}
             {state_aggregation.aggregationCollection.size}
           </MyText>
         </ProgressBarSeccess>

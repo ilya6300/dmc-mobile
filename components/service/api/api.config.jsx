@@ -255,13 +255,7 @@ axiosRetry(reqPrinter, {
 });
 reqPrinter.interceptors.request.use(async request => {
   state.serverPing(true);
-  // state.setParameters('startTime8033', new Date());
   state.upDateportsApi('port_8033', 'start_time', new Date());
-  console.log('!request', request);
-  // console.log(
-  //   `Запрос по api - ${request.baseURL}${request.url}.`,
-  //   request.data ? `Переданные данные ${JSON.stringify(request.data)}` : '',
-  // );
   return request;
 });
 reqPrinter.interceptors.response.use(

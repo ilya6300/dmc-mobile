@@ -948,23 +948,6 @@ class apiRequest {
   // Получить юникодшаблона
   getCodeTemplate = async (id, printer, type) => {
     try {
-      console.log('!getCodeTemplate', id, printer, type, {
-        template: {
-          id_template: Number(id),
-          is_update: false,
-        },
-        setting_printer: {
-          host: printer.ip !== undefined ? printer.ip : printer.host,
-          port: printer.port,
-          type_printer: type,
-          number_labels: 1,
-          printer_resolution:
-            printer.dpi !== undefined
-              ? printer.dpi
-              : printer.printer_resolution,
-          //printer.ip !== undefined ? printer.ip : printer.host
-        },
-      });
       const res = await reqPrinter.post('printing/str_template', {
         template: {
           id_template: Number(id),

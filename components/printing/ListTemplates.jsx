@@ -52,26 +52,14 @@ const ListTemplates = observer(props => {
 
   const getListTemplate = async () => {
     const res = await apiRequest.getPrintTemplatesList();
-    console.log('!getListTemplate', res);
     if (res) {
       setListTemplates(res);
     }
-    // const templateStateID = res.find(
-    //   p => p.id === JSON.parse(async_state.template_reprinting).id,
-    // );
-    // if (!templateStateID) {
-    //   await async_state.getStoreData(
-    //     'template_reprinting',
-    //     JSON.stringify({ name: null }),
-    //   );
-    //   setListTemplatesFlag(true);
-    // }
   };
 
   useLayoutEffect(() => {
     getListTemplate();
     const asyncTemplate = JSON.parse(async_state.template_reprinting);
-    console.log('!lang', props.lang);
     if (asyncTemplate.name === null) {
       setListTemplatesFlag(true);
     }
@@ -105,7 +93,6 @@ const ListTemplates = observer(props => {
         );
     
         if (res) {
-          console.log('! выбран шаблон', res);
           dateTemplate = { ...dateTemplate, template: res, name: t.name };
         }
       } else {
@@ -117,7 +104,7 @@ const ListTemplates = observer(props => {
       );
       setListTemplatesFlag(false);
     } catch (e) {
-      console.error('!selectedTemplate err', e);
+      console.error('selectedTemplate err', e);
     }
   };
 

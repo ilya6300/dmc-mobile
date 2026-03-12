@@ -115,7 +115,6 @@ class checkDM {
           this.result._dm = await apiRequest.getAggregationID(dm_id);
         }
       }
-      console.log('!code 0', code);
       const code = this.result._dm;
       if (!code || JSON.stringify(code) === '{}') {
         return state_status.writeErrorCode(5, dm_id);
@@ -148,7 +147,6 @@ class checkDM {
       ) {
         return state_status.writeErrorCode(6, dm_id);
       }
-console.log('!code 1', code);
       if (
         code.level >= state_aggregation.aggregationCollection.level &&
         boolean &&
@@ -156,7 +154,6 @@ console.log('!code 1', code);
       ) {
         return state_status.writeErrorCode(6, dm_id);
       }
-      console.log('!code 2', code);
       if (
         state_aggregation.aggregationCollection.level > 0 &&
         code.level === undefined &&
@@ -172,7 +169,6 @@ console.log('!code 1', code);
       ) {
         return state_status.writeErrorCode(2, dm_id);
       }
-       console.log('!code 3', code);
       if (
         code.parent_id !== null &&
         !this.checkPreaggr(code) &&
@@ -189,7 +185,6 @@ console.log('!code 1', code);
       ) {
         return state_status.writeErrorCode(10, dm_id);
       }
-      console.log('!code 3', code);
       if (code.status < 30) {
         return state_status.writeErrorCode(3, code.status);
       }
@@ -203,7 +198,21 @@ console.log('!code 1', code);
       if (code.status === 50) {
         return state_status.writeErrorCode(7, code.status);
       }
-      if (code.status > 30 && async_state.aggr_60_80) {
+      console.log(
+        '!state_aggregation.agregationLoading 1',
+        state_aggregation.agregationLoading,
+        code.status > 30,
+        async_state.aggr_60_80,
+        '===>',
+        code.status > 30,
+      );
+
+      if (
+        code.status > 30 &&
+        async_state.aggr_60_80 &&
+        state_aggregation.agregationLoading
+      ) {
+        console.log('!state_aggregation.agregationLoading 2');
         return state.setParameters('modal_60_80', true);
       }
       if (

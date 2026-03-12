@@ -35,8 +35,25 @@ export const SetsStart = observer(() => {
       if (res) {
         const taskRes = await apiRequest.getTask(res.taskid);
         if (taskRes && taskRes.product.type === 'BUNDLE') {
+          let checkLenght = true;
           await state_sets.assemblyStructure(taskRes);
           await state_sets.assemblyGroup(dm_id.dm);
+          console.log(
+            '!state_sets.setCollection.set',
+            state_sets.setCollection.set,
+          );
+          state_sets.setCollection.set.forEach(gtin => {
+            if (gtin.data.length === 0) {
+              checkLenght = false;
+            }
+          });
+          
+          if (!checkLenght) {
+            return state.visibleMessageServer(
+              true,
+              'Код набора не имеет вложений или собран некорректно',
+            );
+          }
           setCheckSet(true);
         } else {
           return state.visibleMessageServer(
