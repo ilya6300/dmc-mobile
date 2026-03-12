@@ -7,7 +7,12 @@ import { PingServer } from '../service/service_components/PingServer';
 import state from '../service/state/state';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
-import { blackBack, mastBlue, tasksGreen, whiteBack } from '../../style/var_style';
+import {
+  blackBack,
+  mastBlue,
+  tasksGreen,
+  whiteBack,
+} from '../../style/var_style';
 import { ModalUI_v1 } from '../UI/modal/ModalUI_v1';
 import state_diagostik from '../service/state/state_diagostik';
 import { PortStatisticsItem } from './PortStatisticsItem';
@@ -59,7 +64,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   messageTextContainer: {
-    height: state.hDisplay * 0.05
+    height: state.hDisplay * 0.05,
   },
   messageText: {
     color: tasksGreen,

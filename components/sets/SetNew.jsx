@@ -123,6 +123,16 @@ const SetNew = observer(({ setNewSet }) => {
   };
 
   const checkDM = async dm_id => {
+    console.log(
+      state_sets.setCollection.counter,
+      state_sets.setCollection.size,
+      async_state.aggr_tipografiya,
+    );
+    if (
+      state_sets.setCollection.counter === state_sets.setCollection.size &&
+      !async_state.aggr_tipografiya
+    )
+      return;
     if (!state.scan_allowed || state_aggregation.modal_printer_flag) return;
     try {
       const result = await checkDmSet(dm_id.dm);
@@ -152,7 +162,6 @@ const SetNew = observer(({ setNewSet }) => {
       { type: 'sets' },
     );
     if (res) {
-      // await state_aggregation.setCompleteSizeAggregation();
       state_sets.clearSet();
     }
   };
@@ -184,7 +193,6 @@ const SetNew = observer(({ setNewSet }) => {
 
       <>
         <View style={PublicCss.styles.btnContainer_sb}>
-          {/* <Button title="Завершить" onPress={completeSet} /> */}
           <BtnStyle
             title="Завершить"
             style={{ width: state.wDisplay * 0.4 }}
@@ -195,7 +203,6 @@ const SetNew = observer(({ setNewSet }) => {
             style={{ width: state.wDisplay * 0.4 }}
             onPress={exitSet}
           />
-          {/* <Button title="        Выход        " onPress={exitSet} /> */}
         </View>
         <ModeAggregatePrinter height={state.hDisplay * 0.35} />
         <MyText style={{ fontSize: 16 }}>

@@ -16,17 +16,46 @@ import Modal6080on from '../UI/Modal6080on';
 import checkDm from './check.dm';
 import state_task from '../service/state/state_task';
 import state_status from '../service/state/state_status';
+import ModalUI_noAbs_v1 from '../UI/modal/ModalUI_noAbs_v1';
 
 export const AgregationStart = observer(({ setLocation }) => {
   const [agregationNew, setAgregationNew] = useState(false);
   const [agregationPatch, setAgregationPatch] = useState(false);
   const [agregationCheck, setAgregationCheck] = useState(false);
   const [_agregationSpeed, setAgregationSpeed] = useState(false);
+  const [allowedPatchClosedTaskFlag, setAllowedPatchClosedTaskFlag] =
+    useState(false);
   const [agrCode, setAgrCode] = useState('');
 
   useEffect(() => {
     state_aggregation.setParameters('agregationLoading', false);
   }, []);
+
+  const funcOpenAggregate = async (type_aggretion, code, boolean, setFunc) => {
+    if (
+      state_aggregation.type_aggretion === type_aggretion &&
+      state_aggregation.type_aggretion !== 'check'
+    ) {
+      console.log('!check 1 new');
+      await checkDm.checkResultCodeAggregate(code, boolean);
+
+      if (!state_status.status_dm.error) {
+        state_aggregation.setParameters('agregationLoading', true);
+        setFunc(true);
+      }
+    }
+    if (state_aggregation.type_aggretion === 'check') {
+      console.log('!check 1');
+      const check = await apiRequest.getAggregationID(code);
+      console.log('!check 2');
+      if (JSON.stringify(check) !== '{}' && check !== undefined) {
+        console.log('!check 3');
+        setAgregationCheck(true);
+      } else {
+        return state.visibleMessageServer(true, 'Код не является агрегатом.');
+      }
+    }
+  };
 
   const openAgregation = async dm_id => {
     state_aggregation.setParameters('ignor_tasks', false);
@@ -39,10 +68,7 @@ export const AgregationStart = observer(({ setLocation }) => {
       setTimeout(() => {
         _dm_id = '';
       }, 1000);
-       await state_aggregation.createListAgrehate(
-        dm_id.dm,
-        dm_id.tail,
-      );
+      await state_aggregation.createListAgrehate(dm_id.dm, dm_id.tail);
       if (state.server_status !== 200) {
         return;
       }
@@ -52,50 +78,69 @@ export const AgregationStart = observer(({ setLocation }) => {
       setAgregationCheck(false);
       setAgregationSpeed(false);
       state.setScanAllowed(true);
+
+      console.log(
+        '!state.modal_60_80',
+        state_aggregation.aggregationCollection.marking_system !== 'UT',
+        state_aggregation.type_aggretion === 'patch' ||
+          state_aggregation.type_aggretion === 'speed',
+        async_state.aggr_60_80,
+        state_aggregation.aggregationCollection.marking_system !== 'UT' &&
+          (state_aggregation.type_aggretion === 'patch' ||
+            state_aggregation.type_aggretion === 'speed') &&
+          async_state.aggr_60_80,
+      );
+
       if (
         (state_task.task_status > 90 &&
           state_aggregation.type_aggretion !== 'check' &&
-          state_aggregation.aggregationCollection.marking_system !== 'UT') || 
+          state_aggregation.aggregationCollection.marking_system !== 'UT') ||
         (state_task.task_status > 90 &&
           state_aggregation.aggregationCollection.marking_system === 'UT' &&
           state_aggregation.type_aggretion !== 'patch' &&
           state_aggregation.type_aggretion !== 'check')
       ) {
-        return state.visibleMessageServer(
-          true,
-          'Задание завершено, работа с агрегатом запрещёна',
-        );
+        if (
+          state_aggregation.aggregationCollection.marking_system !== 'UT' &&
+          state_aggregation.type_aggretion === 'patch' &&
+          async_state.aggr_60_80
+        ) {
+          return setAllowedPatchClosedTaskFlag(true);
+        } else {
+          return state.visibleMessageServer(
+            true,
+            'Задание завершено, работа с агрегатом запрещёна',
+          );
+        }
       }
 
       if (state_aggregation.aggr_dm_status === false) {
         return state.setScanAllowed(false);
-      } else if (state_aggregation.type_aggretion === 'new') {
-        await checkDm.checkResultCodeAggregate(dm_id.dm, false);
-        if (!state_status.status_dm.error) {
-          state_aggregation.setParameters('agregationLoading', true);
-          setAgregationNew(true);
-        }
-      } else if (state_aggregation.type_aggretion === 'patch') {
-        await checkDm.checkResultCodeAggregate(dm_id.dm, true);
-
-        if (!state_status.status_dm.error) {
-          state_aggregation.setParameters('agregationLoading', true);
-          setAgregationPatch(true);
-        }
-      } else if (state_aggregation.type_aggretion === 'speed') {
-        await checkDm.checkResultCodeAggregate(dm_id.dm, true);
-        if (!state_status.status_dm.error) {
-          state_aggregation.setParameters('agregationLoading', true);
-          setAgregationSpeed(true);
-        }
-      } else if (state_aggregation.type_aggretion === 'check') {
-        const check = await apiRequest.getAggregationID(dm_id.dm);
-        if (JSON.stringify(check) !== '{}' && check !== undefined) {
-          setAgregationCheck(true);
-        } else {
-          return state.visibleMessageServer(true, 'Код не является агрегатом.');
-        }
+      } else {
+        funcOpenAggregate('new', dm_id.dm, false, setAgregationNew);
+        funcOpenAggregate('patch', dm_id.dm, true, setAgregationPatch);
+        funcOpenAggregate('speed', dm_id.dm, true, setAgregationSpeed);
+        funcOpenAggregate('check', dm_id.dm, false, setAgregationCheck);
       }
+
+      //   if (state_aggregation.type_aggretion === 'new') {
+      //   await checkDm.checkResultCodeAggregate(dm_id.dm, false);
+      //   if (!state_status.status_dm.error) {
+      //     state_aggregation.setParameters('agregationLoading', true);
+      //     setAgregationNew(true);
+      //   }
+      // } else if (state_aggregation.type_aggretion === 'patch') {
+      //   await funcPatch();
+      // } else if (state_aggregation.type_aggretion === 'speed') {
+      //   await funcSpeed();
+      // } else if (state_aggregation.type_aggretion === 'check') {
+      // const check = await apiRequest.getAggregationID(dm_id.dm);
+      // if (JSON.stringify(check) !== '{}' && check !== undefined) {
+      //   setAgregationCheck(true);
+      // } else {
+      //   return state.visibleMessageServer(true, 'Код не является агрегатом.');
+      // }
+      // }
     } catch (e) {
       console.error('openAgregation error', e);
     }
@@ -135,6 +180,22 @@ export const AgregationStart = observer(({ setLocation }) => {
       setLocation('Быстрое изменение');
     }
   }, []);
+
+  const openFinishedTask = async () => {
+    funcOpenAggregate('patch', agrCode, true, setAgregationPatch);
+    funcOpenAggregate('speed', agrCode, true, setAgregationSpeed);
+    setAllowedPatchClosedTaskFlag(false);
+  };
+
+  if (allowedPatchClosedTaskFlag) {
+    return (
+      <ModalUI_noAbs_v1
+        text="Внимание! Задание завершено! Коды по нему введены в оборот (если закрытие было не принудительное). Изменяя состав агрегата, состав не изменится в честном знаке"
+        ok={openFinishedTask}
+        cancel={() => setAllowedPatchClosedTaskFlag(false)}
+      />
+    );
+  }
 
   if (
     !agregationNew &&

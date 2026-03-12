@@ -17,6 +17,7 @@ import { RadioBtn_v1 } from '../UI/buttons/RadioBtn_v1';
 export const PrintingAttachments = () => {
   useLayoutEffect(() => {
     state_scan_code.setParametrs('this_lvl', false);
+    console.log('!!state.langues_printer', state.langues_printer);
   }, []);
 
   const scanDM = async dm_id => {
@@ -118,6 +119,7 @@ export const PrintingAttachments = () => {
     setPrinters(printer =>
       printer.map(pr => {
         pr.active = e === pr.name;
+        console.log(pr);
         return pr;
       }),
     );
@@ -135,9 +137,19 @@ export const PrintingAttachments = () => {
 
   return (
     <View style={PublicCss.styles.containerAgregation}>
-      <ListPrinters height={state.hDisplay * 0.55} />
-      <ListTemplates height={state.hDisplay * 0.55} />
       <LanguePrinter />
+      {printers.find(lang => lang.active) ? (
+        <>
+          <ListPrinters height={state.hDisplay * 0.55} />
+          <ListTemplates
+            height={state.hDisplay * 0.55}
+            lang={printers.find(lang => lang.active)}
+          />
+        </>
+      ) : (
+        <></>
+      )}
+
       <View style={styles.containerRe}>
         {async_state.scan_camera ? (
           <QRScan scanFunc={scanDM}>

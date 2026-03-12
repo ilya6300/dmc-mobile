@@ -276,6 +276,7 @@ class stateStatus {
   // Изменение значений у объекта status_printer
   setParametersStatusPrinter = value => {
     this.status_printer.error = value;
+    this.status_printer.status_error = null;
   };
 
   // Получить ошибку печати
@@ -284,6 +285,7 @@ class stateStatus {
       const statusID = this.status_printer.data.find(s => s.status === status);
       if (statusID) {
         this.status_printer.message = statusID.message;
+        this.status_printer.status_error = status;
         return statusID.message;
       }
     }
@@ -307,6 +309,7 @@ class stateStatus {
     error: false,
     type_event: '',
     message: '',
+    status_error: null,
     data: [
       {
         status: 1,

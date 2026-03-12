@@ -53,12 +53,14 @@ const RePrinting = observer(() => {
   };
 
   useEffect(() => {
+    return;
     if (auto_test_state.auto_test) {
       auto_test_state.autoTesting(scanDM, setDefineVisible);
     }
   }, []);
 
   useEffect(() => {
+    return;
     if (auto_test_state.auto_test) {
       setTimeout(() => {
         selectRePrinting(
@@ -74,12 +76,54 @@ const RePrinting = observer(() => {
     }
   }, [auto_test_state.manual_start && defineVisible]);
 
+  const updateVisibleNameBtn = async dmState => {
+    try {
+      console.log('!updateVisibleNameBtn 1', dmState);
+      let visibleLvl = dmState.dm.level ? dmState.dm.level : 0;
+      let parent = dmState.dm?.dm
+        ? dmState.dm?.aggregate
+        : dmState.dm?.parent_id;
+      state_aggregation.updateStructureItemAggr(visibleLvl, 'visible', true);
+      console.log('!!!', state_aggregation.structure_list_aggregation);
+      if (parent === null || parent === '') return;
+      if (dmState.dm?.parent_id) {
+        console.log('!visibleLvl++');
+        visibleLvl++;
+      }
+
+      const intervalID = setInterval(async () => {
+        const res = await apiRequest.getAggregationID(parent);
+        if (res) {
+          state_aggregation.updateStructureItemAggr(res.level, 'visible', true);
+          if (res.parent_id === null || res.parent_id === '' || res.status === 50) {
+            clearInterval(intervalID);
+          } else {
+            parent = res.parent_id;
+            visibleLvl++;
+          }
+          console.log('!updateVisibleNameBtn 2', visibleLvl, res.parent_id);
+        } else {
+          clearInterval(intervalID);
+        }
+      }, 300);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   const scanDM = async dm_id => {
     state_scan_code.setParametrs('this_lvl', false);
     try {
       state_aggregation.resetStructurListAggr();
       const resDm = await defineDM(dm_id.dm);
+      console.log(resDm);
       if (!resDm) return state.visibleMessageServer(true, 'Код не найден в БД');
+
+      if (resDm.dm.status === 50)
+        return state.visibleMessageServer(
+          true,
+          'Печать невозможна. Код отбракован',
+        );
       const task_dimensions = await apiRequest.getTask(resDm.dm.taskid);
       if (task_dimensions === undefined) {
         return state.visibleMessageServer(
@@ -93,6 +137,7 @@ const RePrinting = observer(() => {
             level: key,
             name: task_dimensions.dimensions[key].name,
             template: task_dimensions.dimensions[key].template,
+            visible: false,
           });
         }
       }
@@ -102,6 +147,11 @@ const RePrinting = observer(() => {
           'В рамках задания отсутвует отсканированный уровень агрегации, проверьте задание',
         );
       }
+      console.log(
+        '!state_aggregation.structure_list_aggregation',
+        state_aggregation.structure_list_aggregation,
+      );
+      updateVisibleNameBtn(resDm);
       setDefineVisible(true);
     } catch (e) {
       state_debug.addRowDebugAction(`Cбор структуры упаковок`, `${e}`, error);
@@ -223,13 +273,15 @@ const RePrinting = observer(() => {
         <View style={styles.containerRe}>
           <GrayInfo text="Какой уровень агрегации вы хотите распечатать повторно" />
           <View style={styles.containerReList}>
-            {state_aggregation.structure_list_aggregation.map(item => (
-              <Button
-                onPress={() => selectRePrinting(item)}
-                key={item.level}
-                title={'    ' + item.name + '    '}
-              />
-            ))}
+            {state_aggregation.structure_list_aggregation
+              .filter(btn => btn.visible)
+              .map(item => (
+                <Button
+                  onPress={() => selectRePrinting(item)}
+                  key={item.level}
+                  title={'    ' + item.name + '    '}
+                />
+              ))}
             <Button
               onPress={() => setDefineVisible(false)}
               title={'   Закрыть    '}

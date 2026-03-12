@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { MyText } from '../UI/MyText';
 import async_state from '../service/state/async_state';
 import { blackBack, mastBlue, whiteBack } from '../../style/var_style';
@@ -45,11 +45,14 @@ const ListTemplates = observer(props => {
     },
   });
 
+  const [templatePrinter, setTemplatePrinter] = useState(null);
+
   const [listTemplatesFlag, setListTemplatesFlag] = useState(false);
   const [listTemplates, setListTemplates] = useState([]);
 
   const getListTemplate = async () => {
     const res = await apiRequest.getPrintTemplatesList();
+    console.log('!getListTemplate', res);
     if (res) {
       setListTemplates(res);
     }
@@ -68,28 +71,54 @@ const ListTemplates = observer(props => {
   useLayoutEffect(() => {
     getListTemplate();
     const asyncTemplate = JSON.parse(async_state.template_reprinting);
+    console.log('!lang', props.lang);
     if (asyncTemplate.name === null) {
       setListTemplatesFlag(true);
     }
   }, []);
 
+  useEffect(() => {
+    if (templatePrinter === null) return;
+    selectedTemplate(templatePrinter);
+  }, [props.lang, templatePrinter]);
+
   const selectedTemplate = async t => {
-    let dateTemplate = JSON.parse(async_state.template_reprinting);
-    if (t.template.includes('labeleditor_')) {
-      const templateID = t.template.replace(/labeleditor_/, '');
-      const res = await apiRequest.getPrintTemplates(templateID);
-      if (res) {
-        dateTemplate = { ...dateTemplate, template: res, name: t.name };
+    try {
+      console.log(t);
+      let dateTemplate = JSON.parse(async_state.template_reprinting);
+      if (t.template.includes('labeleditor_')) {
+        const templateID = t.template.replace(/labeleditor_/, '');
+        const res = await apiRequest.getCodeTemplate(
+          templateID,
+          {
+            host:
+              JSON.parse(async_state.printer_reprinting).ip !== undefined
+                ? JSON.parse(async_state.printer_reprinting).ip
+                : JSON.parse(async_state.printer_reprinting).host,
+            //printer.ip !== undefined ? printer.ip : printer.host
+            port: 9100,
+            type_printer: props.lang.name,
+            number_labels: 1,
+            printer_resolution: 300,
+          },
+          props.lang.name,
+        );
+    
+        if (res) {
+          console.log('! выбран шаблон', res);
+          dateTemplate = { ...dateTemplate, template: res, name: t.name };
+        }
+      } else {
+        dateTemplate = { ...dateTemplate, template: t.template, name: t.name };
       }
-    } else {
-      dateTemplate = { ...dateTemplate, template: t.template, name: t.name };
+      await async_state.getStoreData(
+        'template_reprinting',
+        JSON.stringify(dateTemplate),
+      );
+      setListTemplatesFlag(false);
+    } catch (e) {
+      console.error('!selectedTemplate err', e);
     }
-   
-    await async_state.getStoreData(
-      'template_reprinting',
-      JSON.stringify(dateTemplate),
-    );
-    setListTemplatesFlag(false);
   };
 
   if (async_state.printer_reprinting === '{"name":null}') return;
@@ -119,7 +148,7 @@ const ListTemplates = observer(props => {
         <ScrollView style={styles.listPrintersContainer}>
           {listTemplates.map(t => (
             <Pressable
-              onPress={() => selectedTemplate(t)}
+              onPress={() => setTemplatePrinter(t)}
               style={styles.listPrinterComponent}
               key={t.id}
             >

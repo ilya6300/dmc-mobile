@@ -53,7 +53,18 @@ class stateAggregation {
   };
 
   aggr_status = ''; //запись статуса задания
-  data_kigu = null; //
+  data_kigu = null; // Сохранённая кигушка
+  status_scan_dm = 0; // При проверке кодов для агрегата, записывается статус кода
+
+  modal_no_line_aggregate = false; // когда здесь true, появляется модальное окно которое предупреждает, что линия настроена некорректно и предложит начать работать с ранее напечтанными кодами агрегата
+
+  activatedtipografyMode = () => {
+    async_state.getStoreData('control_print_aggregation', true);
+    async_state.getStoreData('control_print_sets', true);
+    async_state.getStoreData('aggr_tipografiya', true);
+    this.setModalPrinterFlag(true);
+    this.setParameters('modal_no_line_aggregate', false);
+  };
 
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
@@ -163,6 +174,22 @@ class stateAggregation {
   updateStructureListAggr = obj => {
     console.log('updateStructureListAggr', this.structure_list_aggregation);
     this.structure_list_aggregation = [...this.structure_list_aggregation, obj];
+  };
+  updateStructureItemAggr = (lvl, name, value) => {
+    const itemID = this.structure_list_aggregation.find(
+      item => Number(item.level) === lvl,
+    );
+    console.log(
+      '!updateStructureItemAggr',
+      this.structure_list_aggregation,
+      itemID,
+      lvl,
+      name,
+      value,
+    );
+    if (itemID) {
+      itemID[name] = value;
+    }
   };
 
   setModalPrinterFlag = boolean => {
@@ -505,7 +532,7 @@ class stateAggregation {
 
   getTypePrinter = printer => {
     let print = printer.printers[0];
-    if (print.name === null) {
+    if (print.name === null || !print) {
       return state_status.writeErrorPrinter(2);
     }
     let lang_printer;
@@ -756,8 +783,25 @@ class stateAggregation {
       state.setPrintingInProgress(true);
       // рефактор lvl
       const line = await this.getLine(lvl);
+      console.log(
+        '!!!state_status.status_printer',
+        state_status.status_printer,
+      );
       if (state_status.status_printer.error) {
-        return state_status.showMessageStatusPrinter();
+        if (
+          state_status.status_printer.status_error !== 11 &&
+          state_status.status_printer.status_error !== 2
+        ) {
+          console.log('!status_printer', state_status.status_printer);
+          return state_status.showMessageStatusPrinter();
+        } else {
+          this.modal_no_line_aggregate = true;
+          console.log(
+            '!!!modal_no_line_aggregate',
+            this.modal_no_line_aggregate,
+          );
+          return;
+        }
       }
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(

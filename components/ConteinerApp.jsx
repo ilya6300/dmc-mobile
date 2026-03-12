@@ -17,6 +17,8 @@ import { CheckStructureDM } from './scanning/CheckStructureDM';
 import routing from './service/routing/routing';
 import { ModalRetryFunction } from './UI/ModalRetryFunction';
 import { HeaderInfoBar } from './UI/HeaderInfoBar';
+import state_aggregation from './service/state/state_aggregation';
+import ModalUI_noAbs_v1 from './UI/modal/ModalUI_noAbs_v1';
 
 export const ConteinerApp = observer(props => {
   return (
@@ -61,8 +63,22 @@ export const ConteinerApp = observer(props => {
       ) : (
         <></>
       )}
+      {/* Компонент оповещения модального окна */}
       {state.server_msg_modal ? <ModalMessage /> : <></>}
+      {/* Функция повтора */}
       {state.retry.modal ? <ModalRetryFunction /> : <></>}
+      {/* Модальное окно предупреждающая, что настройки линии некорректны и предлагаем включить работу с заранее напечатанными кодами */}
+      {state_aggregation.modal_no_line_aggregate ? (
+        <ModalUI_noAbs_v1
+          text="Не удалось получить корректные настройки линии. Убедитесь в корректности настройки линии или подтвердите включение типографских кодов агрегата"
+          ok={state_aggregation.activatedtipografyMode}
+          cancel={() =>
+            state_aggregation.setParameters('modal_no_line_aggregate', false)
+          }
+        />
+      ) : (
+        <></>
+      )}
       <View style={styles.childrenContainer}>{props.children}</View>
       {state.server_ping !== 0 ? <ModalserverPing /> : <></>}
       <View

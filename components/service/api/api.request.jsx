@@ -192,7 +192,6 @@ class apiRequest {
         state.setParamrtersRetry('modal', false);
       }
       if (res.status === 200 && event === 'verified') {
-      
         await this.updateCountTask(task, {
           verified: state.count_verification + 1,
         });
@@ -949,9 +948,9 @@ class apiRequest {
   // Получить юникодшаблона
   getCodeTemplate = async (id, printer, type) => {
     try {
-      const res = await reqPrinter.post('printing/str_template', {
+      console.log('!getCodeTemplate', id, printer, type, {
         template: {
-          id_template: id,
+          id_template: Number(id),
           is_update: false,
         },
         setting_printer: {
@@ -959,7 +958,28 @@ class apiRequest {
           port: printer.port,
           type_printer: type,
           number_labels: 1,
-          printer_resolution: printer.dpi,
+          printer_resolution:
+            printer.dpi !== undefined
+              ? printer.dpi
+              : printer.printer_resolution,
+          //printer.ip !== undefined ? printer.ip : printer.host
+        },
+      });
+      const res = await reqPrinter.post('printing/str_template', {
+        template: {
+          id_template: Number(id),
+          is_update: false,
+        },
+        setting_printer: {
+          host: printer.ip !== undefined ? printer.ip : printer.host,
+          port: printer.port,
+          type_printer: type,
+          number_labels: 1,
+          printer_resolution:
+            printer.dpi !== undefined
+              ? printer.dpi
+              : printer.printer_resolution,
+          //printer.ip !== undefined ? printer.ip : printer.host
         },
       });
       if (res.data.success) {
@@ -968,23 +988,23 @@ class apiRequest {
         return false;
       }
     } catch (e) {
-      console.error('getCodeTemplate errr', e.response);
+      console.error('getCodeTemplate errr', e);
       // state.serverPing(false);
-      if (axios.isAxiosError(e)) {
-        const err = e.toJSON();
-        console.error(JSON.stringify(err));
-        console.error('message', err.message);
-        state.visibleMessageServer(
-          false,
-          `Ошибка от от сервера: ${err.message}. Настройки принтера: ${err.config.data}`,
-        );
-        if (err.message === 'Network Error') {
-          state.visibleMessageServer(
-            false,
-            'Печать невозможна! Не установлен редактор этикеток DMC!',
-          );
-        }
-      }
+      // if (axios.isAxiosError(e)) {
+      //   const err = e.toJSON();
+      //   console.error(JSON.stringify(err));
+      //   console.error('message', err.message);
+      //   state.visibleMessageServer(
+      //     false,
+      //     `Ошибка от от сервера: ${err.message}. Настройки принтера: ${err.config.data}`,
+      //   );
+      //   if (err.message === 'Network Error') {
+      //     state.visibleMessageServer(
+      //       false,
+      //       'Печать невозможна! Не установлен редактор этикеток DMC!',
+      //     );
+      //   }
+      // }
     }
   };
 

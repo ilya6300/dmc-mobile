@@ -93,6 +93,7 @@ class checkDM {
     // data_code - принимает готовый объект, чтобы не делать лишний запрос на сервер
 
     try {
+      state_aggregation.setParameters('status_scan_dm', 0);
       if (data_code) {
         this.result._dm = data_code;
       } else {
@@ -114,6 +115,7 @@ class checkDM {
           this.result._dm = await apiRequest.getAggregationID(dm_id);
         }
       }
+      console.log('!code 0', code);
       const code = this.result._dm;
       if (!code || JSON.stringify(code) === '{}') {
         return state_status.writeErrorCode(5, dm_id);
@@ -123,7 +125,7 @@ class checkDM {
       } else {
         code.parent_id = code.aggregate;
       }
-
+      state_aggregation.setParameters('status_scan_dm', code.status);
       const downLvl =
         state_aggregation.aggregationCollection.level - 1 < 0
           ? 0
@@ -146,7 +148,7 @@ class checkDM {
       ) {
         return state_status.writeErrorCode(6, dm_id);
       }
-
+console.log('!code 1', code);
       if (
         code.level >= state_aggregation.aggregationCollection.level &&
         boolean &&
@@ -154,6 +156,7 @@ class checkDM {
       ) {
         return state_status.writeErrorCode(6, dm_id);
       }
+      console.log('!code 2', code);
       if (
         state_aggregation.aggregationCollection.level > 0 &&
         code.level === undefined &&
@@ -169,6 +172,7 @@ class checkDM {
       ) {
         return state_status.writeErrorCode(2, dm_id);
       }
+       console.log('!code 3', code);
       if (
         code.parent_id !== null &&
         !this.checkPreaggr(code) &&
@@ -185,10 +189,15 @@ class checkDM {
       ) {
         return state_status.writeErrorCode(10, dm_id);
       }
+      console.log('!code 3', code);
       if (code.status < 30) {
         return state_status.writeErrorCode(3, code.status);
       }
-      if (code.status > 30 && !async_state.aggr_60_80 && !boolean) {
+      if (code.status > 30 && !async_state.aggr_60_80) {
+        return state_status.writeErrorCode(3, code.status);
+      }
+      // code.status > 30 && !async_state.aggr_60_80 && !boolean
+      if (code.status > 30 && async_state.aggr_60_80 && !boolean) {
         return state_status.writeErrorCode(3, code.status);
       }
       if (code.status === 50) {

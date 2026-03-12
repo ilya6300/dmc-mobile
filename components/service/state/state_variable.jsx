@@ -168,11 +168,14 @@ class stateVariable {
           `${state_aggregation.aggregationCollection.product}`,
           tasksGreen,
         );
-
+        console.log(
+          '!product',
+          state_aggregation.aggregationCollection.product,
+        );
         if (
           !state_aggregation.aggregationCollection.product &&
           state_aggregation.aggregationCollection.product === null &&
-          state_aggregation.aggregationCollection.product.length === ''
+          state_aggregation.aggregationCollection.product === ''
         )
           return '';
         const array = [0, 1, 2, 3, 4, 5, 6];
@@ -183,12 +186,11 @@ class stateVariable {
             if (!bodyProducs[i]) return;
             this.checkVariable(`product${i}`, bodyProducs[i]);
           });
-        } else {
-          this.checkVariable(
-            'product',
-            state_aggregation.aggregationCollection.product,
-          );
         }
+        this.checkVariable(
+          'product',
+          state_aggregation.aggregationCollection.product,
+        );
       };
       // Вес
 

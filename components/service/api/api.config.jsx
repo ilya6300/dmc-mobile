@@ -61,18 +61,19 @@ const writeErrorResponse = res => {
   } else {
     console.error(
       'Ошибка по API-запросу - ',
-      `${res.baseURL}${res.url}. Метод: ${res.method}`,
+      `${res.config.baseURL}${res.config.url}. Метод: ${res.config.method}`,
     );
   }
 };
 
+const deviceId = DeviceInfo.getAndroidId();
 // Основной класс для большенства запросов по api
 export const req = axios.create({
   baseURL: async_state.url,
-  timeout: 5000,
+  timeout: 3000,
 });
 axiosRetry(req, {
-  retries: 5,
+  retries: 3,
   // Повторять при любых сетевых ошибках (включая ERR_NETWORK)
   retryCondition: error => {
     return (
@@ -83,18 +84,17 @@ axiosRetry(req, {
     );
   },
   retryDelay: () => {
-    return 600;
+    return 3200;
   },
   // Важно: обрабатываем мгновенные сетевые ошибки
   shouldResetTimeout: true,
 });
 req.interceptors.request.use(async request => {
-  const deviceId = await DeviceInfo.getAndroidId();
   if (deviceId) {
     request.headers['dmc-client-type'] = 'TSD';
     request.headers['dmc-client-id'] = deviceId;
   }
-  if (request.url !== 'dmc_db_version' && !request.__retryCount) {
+  if (!request.__retryCount && request.url !== 'dmc_db_version') {
     state.serverPing(true);
   }
   if (
@@ -161,6 +161,7 @@ req.interceptors.response.use(
 // Запрос на получение кода агрегата api 8026
 export const reqAggr = axios.create({
   baseURL: async_state.url_aggr,
+  timeout: 3000,
 });
 axiosRetry(reqAggr, {
   retries: 3,
@@ -173,12 +174,16 @@ axiosRetry(reqAggr, {
     );
   },
   retryDelay: () => {
-    return 600;
+    return 3200;
   },
   // Важно: обрабатываем мгновенные сетевые ошибки
   shouldResetTimeout: true,
 });
 reqAggr.interceptors.request.use(request => {
+  if (deviceId) {
+    request.headers['dmc-client-type'] = 'TSD';
+    request.headers['dmc-client-id'] = deviceId;
+  }
   state.serverPing(true);
   // state.setParameters('startTime8026', new Date());
   state.upDateportsApi('port_8026', 'start_time', new Date());
@@ -243,39 +248,40 @@ axiosRetry(reqPrinter, {
     );
   },
   retryDelay: () => {
-    return 600;
+    return 3200;
   },
   // Важно: обрабатываем мгновенные сетевые ошибки
   shouldResetTimeout: true,
 });
-reqPrinter.interceptors.request.use(async config => {
+reqPrinter.interceptors.request.use(async request => {
   state.serverPing(true);
   // state.setParameters('startTime8033', new Date());
   state.upDateportsApi('port_8033', 'start_time', new Date());
-  console.log(
-    `Запрос по api - ${config.baseURL}${config.url}.`,
-    config.data ? `Переданные данные ${JSON.stringify(config.data)}` : '',
-  );
-  return config;
+  console.log('!request', request);
+  // console.log(
+  //   `Запрос по api - ${request.baseURL}${request.url}.`,
+  //   request.data ? `Переданные данные ${JSON.stringify(request.data)}` : '',
+  // );
+  return request;
 });
 reqPrinter.interceptors.response.use(
-  config => {
+  response => {
     state_debug.addRowDebugTime(
-      `${config.config.method} - запрос ${config.config.url}`,
+      `${response.config.method} - запрос ${response.config.url}`,
       async_state.port_print_station,
       'port_8033',
       state.ports_api.port_8033,
       new Date(),
     );
-    state.setServerStatus(config.status);
+    state.setServerStatus(response.status);
     state.serverPing(false);
     // state.setPingIndicator(true, async_state.port_print_station);
     state.setErrorPing(false);
 
     if (async_state.debug_mode) {
-      writeResponse(config.data);
+      writeResponse(response.data);
     }
-    return config;
+    return response;
   },
   async e => {
     writeErrorResponse(e);

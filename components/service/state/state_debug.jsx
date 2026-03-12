@@ -60,27 +60,29 @@ class stateDebug {
 
   addRowDebugTime = async (message, port, portObj, startTime, endTime) => {
     try {
-      if (startTime === false) {
+      const executionTime = endTime - startTime.start_time;
+      if (!startTime) {
         state_diagostik.checkPortConnect(error, port, executionTime, message);
-        return console.error(message, 'Ошибка подключения!');
+        // return console.error(message, 'Ошибка подключения!');
+      } else {
+        if (executionTime > 150) {
+          state_diagostik.checkPortConnect(
+            mastYellow,
+            port,
+            executionTime,
+            message,
+          );
+        } else {
+          state_diagostik.checkPortConnect(
+            tasksGreen,
+            port,
+            executionTime,
+            message,
+          );
+        }
       }
       // const endTime = new Date();
-      const executionTime = endTime - startTime.start_time;
-      if (executionTime > 150) {
-        state_diagostik.checkPortConnect(
-          mastYellow,
-          port,
-          executionTime,
-          message,
-        );
-      } else {
-        state_diagostik.checkPortConnect(
-          tasksGreen,
-          port,
-          executionTime,
-          message,
-        );
-      }
+
       this.list_ping.unshift(executionTime);
       this.accumulatorPing(this.list_ping);
       this.row_id = this.row_id + 1;

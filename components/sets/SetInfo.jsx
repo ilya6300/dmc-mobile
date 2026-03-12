@@ -1,13 +1,14 @@
-import {View, Text, ScrollView, StyleSheet} from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import React from 'react';
-import {MyText} from '../UI/MyText';
-import {ProgressBarSeccess} from '../UI/ProgressBarSeccess';
+import { MyText } from '../UI/MyText';
+import { ProgressBarSeccess } from '../UI/ProgressBarSeccess';
 import state_sets from '../service/state/state_sets';
 import state_aggregation from '../service/state/state_aggregation';
-import {ItemCheckDm} from '../agregation/ItemCheckDm';
-import {observer} from 'mobx-react-lite';
+import { ItemCheckDm } from '../agregation/ItemCheckDm';
+import { observer } from 'mobx-react-lite';
+import async_state from '../service/state/async_state';
 
-export const SetsInfo = observer(({message, clsMsg}) => {
+export const SetsInfo = observer(({ message, clsMsg }) => {
   if (state_sets.setCollection.gtin !== null) {
     return (
       <View style={styles.containerListAgregate}>
@@ -16,24 +17,30 @@ export const SetsInfo = observer(({message, clsMsg}) => {
             fontSize: 19,
             marginTop: 5,
             textAlign: 'center',
-          }}>
+          }}
+        >
           {state_sets.setCollection.name}
         </MyText>
-        <Text style={{color: clsMsg}}>{message}</Text>
+        <Text style={{ color: clsMsg }}>{message}</Text>
+        {(state_sets.setCollection.counter !== state_sets.setCollection.size &&
+          !async_state.aggr_tipografiya) ||
+        async_state.aggr_tipografiya ? (
+          state_sets.setCollection.set.map(s => (
+            <View key={s.gtin}>
+              <Text>{s.name}</Text>
+              <ProgressBarSeccess size={s.amount} counter={s.data.length}>
+                <Text>
+                  собрано {s.data.length} из {s.amount}
+                </Text>
+              </ProgressBarSeccess>
+            </View>
+          ))
+        ) : (
+          <></>
+        )}
 
-        {state_sets.setCollection.set.map(s => (
-          <View key={s.gtin}>
-            <Text>{s.name}</Text>
-            <ProgressBarSeccess size={s.amount} counter={s.data.length}>
-              <Text>
-                собрано {s.data.length} из {s.amount}
-              </Text>
-            </ProgressBarSeccess>
-          </View>
-        ))}
-        <MyText style={{textAlign: 'center'}}>
-          Наборов собрано{' '}
-          {state_sets.setCollection.counter} из{' '}
+        <MyText style={{ textAlign: 'center' }}>
+          Наборов собрано {state_sets.setCollection.counter} из{' '}
           {state_sets.setCollection.size}
         </MyText>
         <ScrollView>

@@ -6,7 +6,7 @@ import {
   Pressable,
   TouchableOpacity,
 } from 'react-native';
-import React, { useEffect,  useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import async_state from '../service/state/async_state';
 import PublicCss from '../../style/PublicCss';
@@ -16,6 +16,7 @@ import { error, mastBlue, tasksGreen } from '../../style/var_style';
 import { observer } from 'mobx-react-lite';
 import { useICMP } from 'ping-react-native';
 import state_diagostik from '../service/state/state_diagostik';
+import state from '../service/state/state';
 
 export const DiagnosticNet = observer(() => {
   const [ip, setIp] = useState('');
@@ -33,6 +34,7 @@ export const DiagnosticNet = observer(() => {
     { size: 1024, active: false, background: 'rgb(33 150 243 / 0%)' },
   ]);
   const [packetSize, setPacketSize] = useState(32);
+  const [timeoutDisable, setTimeoutDisable] = useState(true);
 
   const { isRunning, result, start, stop } = useICMP({
     host: async_state.server,
@@ -41,6 +43,12 @@ export const DiagnosticNet = observer(() => {
     interval: 1000,
     count: 20,
   });
+
+  useEffect(() => {
+    setTimeout(() => {
+      setTimeoutDisable(true);
+    }, 3000);
+  }, [timeoutDisable === false]);
 
   useEffect(() => {
     if (result) {
@@ -57,18 +65,22 @@ export const DiagnosticNet = observer(() => {
       if (count >= 19) {
         setBtnActive(true);
         setCount(0);
+      } else {
+        setBtnActive(false);
       }
       refScrollList.current.scrollToEnd({ animated: true });
     }
   }, [result]);
 
   const httpPing = async () => {
-    setBtnActive(!btnActive);
+    setTimeoutDisable(false);
     if (isRunning) {
       stop();
       setCount(0);
+      setBtnActive(!btnActive);
     } else {
       start();
+      setBtnActive(!btnActive);
     }
   };
 
@@ -169,7 +181,17 @@ export const DiagnosticNet = observer(() => {
           </TouchableOpacity>
         ))}
       </View>
-      <Pressable onPress={startDiagnostic}>
+      <Pressable
+        onPress={
+          timeoutDisable
+            ? startDiagnostic
+            : () =>
+                state.visibleMessageServer(
+                  true,
+                  'Подождите... Задержка между нажатием 3 секунды',
+                )
+        }
+      >
         <Text style={styles.btnCheckPing}>
           {btnActive ? 'Проверка сети' : 'Остановить проверку'}
         </Text>

@@ -230,6 +230,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
     state_scan_code.type_tipografiya = {};
     state_aggregation.setModalPrinterFlag(false);
     state_aggregation.setParameters('reprint', false);
+    setQueryAggrTypografiya(async_state.aggr_tipografiya);
     if (!state_aggregation.aggregationCollection.inWork) {
       apiRequest.updateTask(state_aggregation.aggregationCollection.task, {
         status: 61,

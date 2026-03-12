@@ -169,13 +169,26 @@ export const Serialization = observer(
           return;
         }
         let dmScan = await apiRequest.dmInfo(dm_id.dm);
+        console.log('!validateGTIN', dmScan, task.use_printed_dm);
         // Сценарий с типографскими КМ
         if (
-          task?.use_printed_dm &&
-          task?.use_printed_dm !== null &&
+          task.use_printed_dm &&
+          task.use_printed_dm !== null &&
           JSON.stringify(dmScan) === '{}'
         ) {
-          const validateDM = String(dm_id.dm.match(/01\d{14}21.*/));
+          const validateDM = String(dm_id.dm.match(/^01\d{14}21.*/));
+          const validateGTIN = String(dm_id.dm.match(/^01\d{14}/)).replace(
+            /^\d\d/,
+            '',
+          );
+          if (validateGTIN !== task?.product?.gtin) {
+            return state.visibleMessageServer(
+              true,
+              'Отсканированный gtin не соответвтует gtin задания',
+              'error',
+            );
+          }
+          console.log('!validateGTIN', validateGTIN);
           if (
             validateDM !== null &&
             validateDM !== 'null' &&

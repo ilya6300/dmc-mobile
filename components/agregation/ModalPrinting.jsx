@@ -1,5 +1,5 @@
 import { View, StyleSheet, Button, Image } from 'react-native';
-import React, {  useState } from 'react';
+import React, { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
 import { MyText } from '../UI/MyText';
@@ -20,7 +20,6 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
   const completePrintingYes = async () => {
     await completePrinting(scanAggr, lvl);
   };
-
 
   const scanFuncTipografiya = async aggr_id => {
     try {
@@ -80,9 +79,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
             </MyText>
           </>
         ) : (
-          <>
-            <MyText> 4444 {state_status.status_printer.error}</MyText>
-          </>
+          <></>
         )}
 
         <MyText style={styles.infoText}>

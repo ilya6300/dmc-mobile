@@ -74,10 +74,10 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     },
     {
       id: 3,
-      name: 'Порт станции печати:',
+      name: 'Порт сервиса печати:',
       body: '8033',
       nameStorage: 'port_print_station',
-      placeholder: 'Введите порт станции печати',
+      placeholder: 'Введите порт сервиса печати',
     },
     {
       id: 4,
