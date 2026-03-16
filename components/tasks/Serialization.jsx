@@ -271,7 +271,8 @@ export const Serialization = observer(
                 ) {
                   if (
                     async_state.auto_task_complite &&
-                    !state_aggregation.modal_printer_flag
+                    !state_aggregation.modal_printer_flag &&
+                    !async_state.control_print_aggregation
                   ) {
                     state.visibleMessageServer(
                       true,

@@ -332,6 +332,7 @@ class stateAggregation {
       ]);
       state_task.setParameters('task_status', resTask.status);
       if (resTask) {
+        console.log('!resTask', resTask);
         // Обновляем состояние задачи
         this.tasks = resTask;
         if (this.tasks.status !== 60) {
@@ -367,6 +368,7 @@ class stateAggregation {
           complete_size_aggregat:
             resTask.aggregates[this.aggregationCollection.level]?.verified || 0,
           marking_system: resTask.marking_system,
+          crpt_inn: product.crpt_inn,
         };
         this.all_product = product;
         // Проверяем, есть ли данные в resSize
@@ -765,7 +767,6 @@ class stateAggregation {
     };
   };
 
-  // рефактор lvl
   printCodeAggregation = async lvl => {
     if (async_state.aggr_tipografiya) {
       return this.setModalPrinterFlag(true);
@@ -773,7 +774,6 @@ class stateAggregation {
 
     try {
       state.setPrintingInProgress(true);
-      // рефактор lvl
       const line = await this.getLine(lvl);
       if (state_status.status_printer.error) {
         if (
@@ -786,18 +786,18 @@ class stateAggregation {
           return;
         }
       }
+      console.log('!line 1', line);
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,
         );
-      } else if (line === 2) {
+      } else if (line === 2 || line === 5) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrSscc(
           lvl,
+          line,
         );
       } else if (line === 99) {
-        this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu(
-          lvl,
-        );
+        this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu();
       } else if (line === 3) {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrBelarus(lvl);
@@ -839,7 +839,13 @@ class stateAggregation {
       if (res) {
         state.setParamrtersRetry('modal', false);
         state.setParamrtersRetry('function', null);
-        if (async_state.control_print_aggregation) {
+        if (
+          (async_state.control_print_aggregation &&
+            this.type_aggretion === 'serialization') ||
+          (async_state.control_print_aggregation &&
+            this.type_aggretion === 'new') ||
+          (async_state.control_print_sets && state_sets.type_sets === 'new')
+        ) {
           this.setModalPrinterFlag(true);
         } else {
           if (

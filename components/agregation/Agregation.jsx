@@ -103,7 +103,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
       ) {
         state.setScanAllowed(true);
         state.visibleMessageServer(true, 'Агрегат полностью собран');
-        // return scanError(`Агрегат собран.`);
       }
       if (dmID) {
         if (dmID.check) {
@@ -129,10 +128,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
       } else {
         scanError();
       }
-      // if (res) {
-      //   setResultDm(res);
-      //   await responsHandler(res, dm_id);
-      // }
     } catch (e) {
       console.error(e);
     } finally {
@@ -152,11 +147,9 @@ export const Agregation = observer(({ setAgregationNew }) => {
     state_aggregation.setModalPrinterFlag(false);
     state_aggregation.resetCountAggr();
     setCollectionIsFinished(false);
-    // setHeaderVisible(true);
     setAgregationNew(false);
     state.setStatusBar(true);
     state_aggregation.setParameters('agregationLoading', false);
-    // showNavigationBar();
   };
 
   const FinishedProcess = () => {
@@ -164,24 +157,14 @@ export const Agregation = observer(({ setAgregationNew }) => {
       <View style={styles.containerAgregationFinished}>
         <GrayInfo text="Вы уверены, что хотите завершить сборку агрегата текущего задания?" />
         <View style={styles.buttonContainerSerialization}>
-          {/* <Button
-            color={tasksGreen}
-            title="Завершить"
-            onPress={() => closedFinishedModal(62)}
-          /> */}
           <BtnStyle
             title="Завершить"
             color={tasksGreen}
             style={{ width: state.wDisplay * 0.4 }}
             onPress={() => closedFinishedModal(62)}
           />
-          {/* <Button
-            title="   Продолжить   "
-            onPress={() => setFinishedProgreeFlag(false)}
-          /> */}
           <BtnStyle
             title="Продолжить"
-            // color={tasksGreen}
             style={{ width: state.wDisplay * 0.4 }}
             onPress={() => setFinishedProgreeFlag(false)}
           />

@@ -30,7 +30,8 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
               <Text>{s.name}</Text>
               <ProgressBarSeccess size={s.amount} counter={s.data.length}>
                 <Text>
-                  собрано {s.data.length} из {s.amount}
+                  {state_sets.type_sets === 'new' ? 'собрано' : 'проверено'}{' '}
+                  {s.data.length} из {s.amount}
                 </Text>
               </ProgressBarSeccess>
             </View>
@@ -40,8 +41,8 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
         )}
 
         <MyText style={{ textAlign: 'center' }}>
-          Наборов собрано {state_sets.setCollection.counter} из{' '}
-          {state_sets.setCollection.size}
+          Наборов {state_sets.type_sets === 'new' ? 'собрано' : 'проверено'}{' '}
+          {state_sets.setCollection.counter} из {state_sets.setCollection.size}
         </MyText>
         <ScrollView>
           {state_aggregation.aggregationCollection.group.map(agrdm => (

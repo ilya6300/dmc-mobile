@@ -94,6 +94,18 @@ export const CheckAttach = observer(() => {
     try {
       const resAggr = await apiRequest.getAggregationID(dm.dm);
       if (resAggr) {
+        if (resAggr.status < 30) {
+          state.visibleMessageServer(
+            true,
+            'Код не верифицирован, вложений у него быть не может',
+          );
+        }
+        if (resAggr.status === 50) {
+          state.visibleMessageServer(
+            true,
+            'Код отбракован, вложений у него быть не может',
+          );
+        }
         const resTask = await apiRequest.getTask(resAggr.taskid);
         if (resTask) {
           let dataDimensions = [];

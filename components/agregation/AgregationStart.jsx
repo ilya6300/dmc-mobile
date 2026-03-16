@@ -44,10 +44,13 @@ export const AgregationStart = observer(({ setLocation }) => {
       }
     }
     if (state_aggregation.type_aggretion === 'check') {
+      const check = await apiRequest.getAggregationID(code);
+      if (check.status === 50) {
+        return state.visibleMessageServer(true, 'Код отбракован');
+      }
       if (state_aggregation.aggregationCollection.group.length === 0) {
         return state.visibleMessageServer(true, 'У кода агрегата нет вложений');
       }
-      const check = await apiRequest.getAggregationID(code);
       if (JSON.stringify(check) !== '{}' && check !== undefined) {
         setAgregationCheck(true);
       } else {

@@ -191,52 +191,50 @@ const SetNew = observer(({ setNewSet }) => {
     <View style={PublicCss.styles.containerAgregation}>
       <BackHandlerComponent />
 
-      <>
-        <View style={PublicCss.styles.btnContainer_sb}>
-          <BtnStyle
-            title="Завершить"
-            style={{ width: state.wDisplay * 0.4 }}
-            onPress={completeSet}
-          />
-          <BtnStyle
-            title="Выход"
-            style={{ width: state.wDisplay * 0.4 }}
-            onPress={exitSet}
-          />
-        </View>
-        <ModeAggregatePrinter height={state.hDisplay * 0.35} />
-        <MyText style={{ fontSize: 16 }}>
-          Задание: {state_sets.setCollection.task}
-        </MyText>
+      <View style={PublicCss.styles.btnContainer_sb}>
+        <BtnStyle
+          title="Завершить"
+          style={{ width: state.wDisplay * 0.4 }}
+          onPress={completeSet}
+        />
+        <BtnStyle
+          title="Выход"
+          style={{ width: state.wDisplay * 0.4 }}
+          onPress={exitSet}
+        />
+      </View>
+      <ModeAggregatePrinter height={state.hDisplay * 0.35} />
+      <MyText style={{ fontSize: 16 }}>
+        Задание: {state_sets.setCollection.task}
+      </MyText>
 
-        {!state_aggregation.modal_printer_flag ? (
-          async_state.scan_camera ? (
-            <>
-              <QRScan scanFunc={checkDM}>
-                <MyText>
-                  Набор будет собран автоматически, после полной сборки
-                </MyText>
-                <SetsInfo message={message} clsMsg={clsMsg} />
-              </QRScan>
-            </>
-          ) : (
-            <>
-              <BroadcastReceiverScaner scanFunc={checkDM} />
-
+      {!state_aggregation.modal_printer_flag ? (
+        async_state.scan_camera ? (
+          <View style={PublicCss.styles.listContainer}>
+            <QRScan scanFunc={checkDM}>
               <MyText>
                 Набор будет собран автоматически, после полной сборки
               </MyText>
               <SetsInfo message={message} clsMsg={clsMsg} />
-            </>
-          )
+            </QRScan>
+          </View>
         ) : (
-          <ModalPrinting
-            lvl={state_aggregation.aggregationCollection.level}
-            completePrinting={completePrinting}
-            nextAggregationFunc={nextAggregationFunc}
-          />
-        )}
-      </>
+          <View style={PublicCss.styles.listContainer}>
+            <BroadcastReceiverScaner scanFunc={checkDM} />
+
+            <MyText>
+              Набор будет собран автоматически, после полной сборки
+            </MyText>
+            <SetsInfo message={message} clsMsg={clsMsg} />
+          </View>
+        )
+      ) : (
+        <ModalPrinting
+          lvl={state_aggregation.aggregationCollection.level}
+          completePrinting={completePrinting}
+          nextAggregationFunc={nextAggregationFunc}
+        />
+      )}
     </View>
   );
 });

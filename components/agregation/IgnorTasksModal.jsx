@@ -26,7 +26,7 @@ const IgnorTasksModal = observer(({ setModalTadkCkeckFlag, funcOk }) => {
         Вы собираетесь добавить в текущий агрегат код из другого задания. Вы
         уверены, что хотите это сделать?
       </MyText>
-      <View style={styles.rowQuery}>
+      <View style={PublicCss.styles.btnContainer_sb}>
         <MyText>Больше не спрашивать</MyText>
         <Switch
           thumbColor={
@@ -39,14 +39,12 @@ const IgnorTasksModal = observer(({ setModalTadkCkeckFlag, funcOk }) => {
           value={saValue}
         />
       </View>
-      <View style={styles.btnContainer}>
-        {/* <Button title="Добавить" onPress={ok} /> */}
+      <View style={PublicCss.styles.btnContainer_sb}>
         <BtnStyle
           title="Добавить"
           style={{ width: state.wDisplay * 0.4 }}
           onPress={ok}
         />
-        {/* <Button title="   Отмена   " onPress={cancel} /> */}
         <BtnStyle
           title="Отмена"
           style={{ width: state.wDisplay * 0.4 }}

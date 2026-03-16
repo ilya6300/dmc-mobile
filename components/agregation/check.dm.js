@@ -188,6 +188,9 @@ class checkDM {
       if (code.status < 30) {
         return state_status.writeErrorCode(3, code.status);
       }
+      if (code.status === 50) {
+        return state_status.writeErrorCode(7, '');
+      }
       if (code.status > 30 && !async_state.aggr_60_80) {
         return state_status.writeErrorCode(3, code.status);
       }
@@ -198,21 +201,12 @@ class checkDM {
       if (code.status === 50) {
         return state_status.writeErrorCode(7, code.status);
       }
-      console.log(
-        '!state_aggregation.agregationLoading 1',
-        state_aggregation.agregationLoading,
-        code.status > 30,
-        async_state.aggr_60_80,
-        '===>',
-        code.status > 30,
-      );
 
       if (
         code.status > 30 &&
         async_state.aggr_60_80 &&
         state_aggregation.agregationLoading
       ) {
-        console.log('!state_aggregation.agregationLoading 2');
         return state.setParameters('modal_60_80', true);
       }
       if (

@@ -50,16 +50,19 @@ class stateScanCode {
     try {
       // Логика для смартфона
       if (!state.device_tsd) {
-        const fnc1 = String(data).match(/^./);
+        const fnc1 = String(data.match(/^./));
         if (
-          /''/.test(fnc1) ||
-          /'ё'/.test(fnc1) ||
+          //.test(fnc1) ||
+          /ё/.test(fnc1) ||
+          /\x1D/.test(fnc1) ||
           String(fnc1).charCodeAt(0) === 29 ||
           String(fnc1).charCodeAt(0) === 232
         ) {
+          this.leader_remove = true;
           this.fnc1 = true;
           return true;
         } else {
+          this.leader_remove = false;
           return false;
         }
       }
@@ -76,6 +79,7 @@ class stateScanCode {
           if (
             /''/.test(symbol) ||
             /'ё'/.test(symbol) ||
+            /\x1D/.test(fnc1) ||
             String(symbol).charCodeAt(0) === 29 ||
             String(symbol).charCodeAt(0) === 232
           ) {

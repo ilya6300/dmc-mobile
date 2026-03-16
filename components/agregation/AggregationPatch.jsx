@@ -21,6 +21,8 @@ import state_scan_code from '../service/state/state_scan_code';
 import dataUtils from '../service/utils/data.utils';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state_status from '../service/state/state_status';
+import IgnorTasksModal from './IgnorTasksModal';
+import IgnoreTasks from './IgnoreTasks';
 
 export const AggregationPatch = observer(({ setAgregationPatch }) => {
   const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
@@ -30,6 +32,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   const [baseGroup, setBaseGroup] = useState([]);
 
   const [modalSwiftFlag, setModalSwiftFlag] = useState(false);
+  const [modalTadkCkeckFlag, setModalTadkCkeckFlag] = useState(false);
 
   const swiftModeAggr = () => {
     dataUtils.cloneStucture(baseGroup, state_aggregation.saveCollectionGroup);
@@ -161,6 +164,15 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
     return (
       <View style={styles.containerAgregateInfo}>
         <BackHandlerComponent />
+        {!state_aggregation.save_ignor_tasks && modalTadkCkeckFlag ? (
+          <IgnorTasksModal
+            funcOk={() => addOk(valueDM)}
+            setModalTadkCkeckFlag={setModalTadkCkeckFlag}
+          />
+        ) : (
+          <></>
+        )}
+        <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
         <ProgressBarSeccess
           counter={state_aggregation.aggregation_counter}
           size={state_aggregation.aggregationCollection.size}
@@ -202,20 +214,19 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
       if (state_aggregation.aggregationCollection.aggr_gtin === dm_id.dm) {
         return setMessage('Отсканирован код текущего агрегата');
       }
-      setValueDM(dm_id);
-      if (
-        state_aggregation.aggregationCollection.group.find(
-          dm =>
-            dm.dm === dm_id.dm ||
-            dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
-        )
-      ) {
-        const dmID = state_aggregation.aggregationCollection.group.find(
-          dm =>
-            dm.dm === dm_id.dm ||
-            dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
-        );
 
+      setValueDM(dm_id);
+
+      const dmID = state_aggregation.aggregationCollection.group.find(
+        dm =>
+          dm.dm === dm_id.dm || dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
+      );
+      console.log(
+        '!checkDM',
+        dmID,
+        state_aggregation.aggregationCollection.group,
+      );
+      if (dmID) {
         if (!dmID.check) {
           state_aggregation.editDMGroup(dmID);
           if (!async_state.mode_scan_unit) {
@@ -231,13 +242,29 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
           return scanError();
         }
       } else {
+        console.log(
+          'state_aggregation.aggregationCollection.group.length - ',
+          state_aggregation.aggregationCollection.group.length,
+          ';  calcMinusUnit() ',
+          calcMinusUnit(),
+          '; state_aggregation.aggregationCollection.size ',
+          state_aggregation.aggregationCollection.size,
+          '; async_state.mode_scan_unit',
+          async_state.mode_scan_unit,
+          state_aggregation.aggregationCollection.group.length -
+            calcMinusUnit() >=
+            state_aggregation.aggregationCollection.size &&
+            async_state.mode_scan_unit,
+          state_aggregation.aggregationCollection.group.length ===
+            state_aggregation.aggregationCollection.size &&
+            !async_state.mode_scan_unit,
+        );
         if (
           (state_aggregation.aggregationCollection.group.length -
             calcMinusUnit() >=
             state_aggregation.aggregationCollection.size &&
             async_state.mode_scan_unit) ||
-          (state_aggregation.aggregationCollection.group.length ===
-            state_aggregation.aggregationCollection.size &&
+          (calcMinusUnit() >= state_aggregation.aggregationCollection.size &&
             !async_state.mode_scan_unit)
         ) {
           state.visibleMessageServer(
@@ -300,29 +327,24 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             работу с агрегированием
           </MyText>
         </View>
-        <View style={styles.buttonContainerSerialization}>
-          <View style={PublicCss.styles.btnContainer_sb}>
-            <BtnStyle
-              title="Пересобрать"
-              color={tasksGreen}
-              style={{ width: state.wDisplay * 0.4 }}
-              onPress={() => writeNameAction('complete')}
-            />
-          </View>
-          <View style={PublicCss.styles.btnContainer_sb}>
-            <BtnStyle
-              title="Продолжить"
-              style={{ width: state.wDisplay * 0.4 }}
-              onPress={continueAgregation}
-            />
-
-            <BtnStyle
-              title="Изъять"
-              color={tasksGreen}
-              style={{ width: state.wDisplay * 0.4 }}
-              onPress={() => writeNameAction('ungroup')}
-            />
-          </View>
+        <View style={PublicCss.styles.btnContainerRow}>
+          <BtnStyle
+            title="Пересобрать"
+            color={tasksGreen}
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={() => writeNameAction('complete')}
+          />
+          <BtnStyle
+            title="Продолжить"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={continueAgregation}
+          />
+          <BtnStyle
+            title="Изъять"
+            color={tasksGreen}
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={() => writeNameAction('ungroup')}
+          />
         </View>
       </View>
     );

@@ -37,17 +37,23 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
     }
   };
 
-  const repetPrinting = async () => {
-    state.setPrintingInProgress(true);
-    await apiRequest.tsdPrinting(
-      state_aggregation.aggregationCollection.printing_date,
-    );
-  };
+  // const repetPrinting = async () => {
+  //   state.setPrintingInProgress(true);
+  //   await apiRequest.tsdPrinting(
+  //     state_aggregation.aggregationCollection.printing_date,
+  //   );
+  // };
+
 
   const CompleteInfo = observer(() => {
     return (
-      <View style={styles.containerModalPrint}>
-        {/* <ModeAggregatePrinter height={state.hDisplay * 0.5} /> */}
+      <View
+        style={
+          !async_state.scan_camera
+            ? PublicCss.styles.flex1
+            : PublicCss.styles.flex1Cam
+        }
+      >
         {!state_status.status_printer.error ? (
           <>
             <MyText style={styles.infoTextHeader}>
@@ -112,33 +118,48 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
   });
   if (!async_state.aggr_tipografiya) {
     return (
-      <View style={styles.containerModalPrint}>
-        {state.printing_in_progress ? (
-          <>
-            {/* <Image style={styles.imgPrinting} source={printingProgress} /> */}
-            <MyText>
-              host принтера:
-              {state_aggregation.aggregationCollection.printing_date !== null
-                ? `${state_aggregation.aggregationCollection.printing_date.setting_printer.host} порт принтера ${async_state.port_print_station}`
-                : 'не удалось получить принтер'}
-            </MyText>
-            <Button onPress={repetPrinting} title="Напечатать повторно" />
-          </>
+      // <View style={styles.containerModalPrint}>
+      //   {state.printing_in_progress ? (
+      //     <>
+      //       {/* <Image style={styles.imgPrinting} source={printingProgress} /> */}
+      //       <MyText>
+      //         host принтера:
+      //         {state_aggregation.aggregationCollection.printing_date !== null
+      //           ? `${state_aggregation.aggregationCollection.printing_date.setting_printer.host} порт принтера ${async_state.port_print_station}`
+      //           : 'не удалось получить принтер'}
+      //       </MyText>
+      //       <Button onPress={repetPrinting} title="Напечатать повторно" />
+      //     </>
+      //   ) : (
+      //     <>
+      //       {async_state.scan_camera ? (
+      //         <QRScan aggregat_check_print={true} scanFunc={completePrinting}>
+      //           <CompleteInfo />
+      //         </QRScan>
+      //       ) : (
+      //         <View>
+      //           <BroadcastReceiverScaner
+      //             aggregat_check_print={true}
+      //             scanFunc={completePrinting}
+      //           />
+      //           <CompleteInfo />
+      //         </View>
+      //       )}
+      //     </>
+      //   )}
+      // </View>
+      <View style={PublicCss.styles.flex1}>
+        {async_state.scan_camera ? (
+          <QRScan aggregat_check_print={true} scanFunc={completePrinting}>
+            <CompleteInfo />
+          </QRScan>
         ) : (
           <>
-            {async_state.scan_camera ? (
-              <QRScan aggregat_check_print={true} scanFunc={completePrinting}>
-                <CompleteInfo />
-              </QRScan>
-            ) : (
-              <View>
-                <BroadcastReceiverScaner
-                  aggregat_check_print={true}
-                  scanFunc={completePrinting}
-                />
-                <CompleteInfo />
-              </View>
-            )}
+            <BroadcastReceiverScaner
+              aggregat_check_print={true}
+              scanFunc={completePrinting}
+            />
+            <CompleteInfo />
           </>
         )}
       </View>
@@ -182,17 +203,12 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
               кода агрегата
             </MyText>
             <View style={PublicCss.styles.btnContainer_sb}>
-              {/* <Button onPress={completePrintingYes} title="Подтвердить" /> */}
               <BtnStyle
                 title="Подтвердить"
                 style={{ width: state.wDisplay * 0.4 }}
                 onPress={completePrintingYes}
               />
-              {/* <Button
-                  onPress={() => setQueryTipografiya(false)}
-                  title="Отменить"
-                /> */}
-              <BtnStyle
+               <BtnStyle
                 title="Отменить"
                 style={{ width: state.wDisplay * 0.4 }}
                 onPress={() => setQueryTipografiya(false)}
@@ -218,16 +234,11 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
               кода агрегата
             </MyText>
             <View style={PublicCss.styles.btnContainer_sb}>
-              {/* <Button onPress={completePrintingYes} title="Подтвердить" /> */}
               <BtnStyle
                 title="Подтвердить"
                 style={{ width: state.wDisplay * 0.4 }}
                 onPress={completePrintingYes}
               />
-              {/* <Button
-                  onPress={() => setQueryTipografiya(false)}
-                  title="Отменить"
-                /> */}
               <BtnStyle
                 title="Отменить"
                 style={{ width: state.wDisplay * 0.4 }}
@@ -248,10 +259,11 @@ const styles = StyleSheet.create({
     //   state_aggregation.type_aggretion === 'serialization'
     //     ? state.hDisplay * 0.4
     //     : state.hDisplay * 0.6,
+    flex: 1,
     justifyContent: 'space-between',
     zIndex: 199,
-    paddingLeft: 5,
-    paddingRight: 5,
+    paddingLeft: 2,
+    paddingRight: 2,
     gap: state.hDisplay * 0.02,
   },
   containerInfo: {
@@ -263,10 +275,10 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   imgPrinting: {
-    width: 120,
-    height: 130,
-    opacity: 0.3,
-    left: '100%',
+    // width: 120,
+    // height: 130,
+    // opacity: 0.3,
+    // left: '100%',
   },
   infoTextHeader: {
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
@@ -279,9 +291,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   imgPrintContainer: {
-    display: 'flex',
-    justifyContent: 'space-around',
-    flexDirection: 'row',
-    left: 0,
+    // display: 'flex',
+    // justifyContent: 'space-around',
+    // flexDirection: 'row',
+    // left: 0,
   },
 });

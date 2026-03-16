@@ -4,6 +4,7 @@ import apiRequest from '../api/api.request';
 import audio_state from './audio_state';
 import state_aggregation from './state_aggregation';
 import state from './state';
+import async_state from './async_state';
 
 class stateSets {
   constructor() {
@@ -138,7 +139,10 @@ class stateSets {
 
   printingSet = async () => {
     try {
-      state_aggregation.setParameters('modal_printer_flag', true);
+      if (async_state.control_print_sets && this.type_sets === 'new') {
+        state_aggregation.setParameters('modal_printer_flag', true);
+      }
+
       await state_aggregation.getInfoThisAggregate(this.setCollection.task);
       await state_aggregation.getLine(
         state_aggregation.aggregationCollection.level,
@@ -146,6 +150,15 @@ class stateSets {
       await state_aggregation.printCodeAggregation(
         state_aggregation.aggregationCollection.level,
       );
+      if (!async_state.control_print_sets && this.type_sets === 'new') {
+        const res = await state_aggregation.nextAggregation(
+          state_aggregation.aggregationCollection.level,
+          { type: 'sets' },
+        );
+        if (res) {
+          this.clearSet();
+        }
+      }
       return true;
     } catch (e) {
       console.error(e);

@@ -35,6 +35,11 @@ class PublicCss {
         justifyContent: 'space-between',
         alignItems: 'center',
       },
+      btnContainerRow: {
+        flexDirection: 'row',
+        gap: 10,
+        flexWrap: 'wrap',
+      },
       flxRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -61,14 +66,12 @@ class PublicCss {
         width: state.wDisplay,
         padding: 5,
         gap: state.hDisplay * 0.003,
-        // top: 10,
       },
       containerScrollView: {
         height: 'auto',
         width: state.wDisplay,
         padding: 5,
         gap: state.hDisplay * 0.003,
-        // top: 25,
       },
       containerAgregationTop: {
         flex: 1,
@@ -87,7 +90,6 @@ class PublicCss {
       modalContainerTop: {
         position: 'absolute',
         flex: 1,
-        // alignItems: 'center',
         justifyContent: 'center',
         gap: 35,
         zIndex: 99,
@@ -109,6 +111,14 @@ class PublicCss {
       },
       hd65: {
         height: state.hDisplay * 0.65,
+      },
+      flex1: {
+        flex: 1,
+        justifyContent: 'space-between',
+      },
+      flex1Cam: {
+        flex: 1,
+        gap: state.hDisplay * 0.01,
       },
       mb10: {
         marginBottom: 10,
@@ -198,8 +208,6 @@ class PublicCss {
       indicatorOnline: {
         width: 15,
         height: 15,
-        // borderWidth: 2,
-        // borderStyle: 'solid',
         borderRadius: 50,
       },
     });

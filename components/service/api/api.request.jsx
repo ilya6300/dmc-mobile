@@ -144,6 +144,20 @@ class apiRequest {
     }
   };
 
+  getCrptOrganization = async crpt_inn => {
+    try {
+      const res = await req(
+        `crpt_organizations/${encodeURIComponent(crpt_inn)}`,
+      );
+      if (res) {
+        console.log('!glnBooleangetCrptOrganization glnBoolean', res.data);
+        return res.data.data.thumbprint;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   checkCountDM = async task => {
     const res = await req(`task_count_data/${task}`);
     if (res) {
@@ -616,10 +630,30 @@ class apiRequest {
     }
   };
 
-  codegenAggrSscc = async lvl => {
+  codegenAggrSscc = async (lvl, glnBoolean) => {
     try {
-      const res = await reqAggr.post(`codegen/sscc?aggregation_level=${lvl}`);
+      let gln = '';
+      console.log('glnBoolean code', glnBoolean);
+      if (glnBoolean === 5) {
+        console.log('!glnBooleancodegenAggrSscc 1 glnBoolean = 5');
+        gln = await this.getCrptOrganization(
+          state_aggregation.aggregationCollection.crpt_inn,
+        );
+        console.log('glnBoolean gln ответ', gln);
+      }
+      console.log('glnBoolean gln', gln);
+      const res = await reqAggr.post(
+        `codegen/sscc?aggregation_level=${lvl}${
+          glnBoolean === 2 ? '' : '&gln=' + gln
+        }`,
+      );
       if (res) {
+        console.log(
+          `SSCC код ${
+            !glnBoolean === 5 ? 'общий (без GLN)' : 'по GLN организации'
+          }`,
+          gln,
+        );
         return state_scan_code.checkSSCC(res.data['data'].code);
       }
     } catch (e) {
@@ -627,7 +661,7 @@ class apiRequest {
     }
   };
 
-  codegenAggrKigu = async lvl => {
+  codegenAggrKigu = async () => {
     if (state_aggregation.data_kigu !== null) {
       return state_aggregation.data_kigu;
     }

@@ -1,4 +1,10 @@
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import React, { useEffect, useState } from 'react';
 import {
   Camera,
@@ -142,7 +148,6 @@ const QRScan = observer(props => {
         >
           <Image style={styles.rebootIcon} source={rebootCamIcon} />
         </Pressable>
-        {/* {state.appActive ? ( */}
         <>
           <View style={styles.cam}>
             {scanBorder.visible ? (
@@ -183,9 +188,6 @@ const QRScan = observer(props => {
             <></>
           )}
         </>
-        {/* // ) : (
-          // <></>
-        // )} */}
       </View>
     );
   }
@@ -193,12 +195,12 @@ const QRScan = observer(props => {
 
 const styles = StyleSheet.create({
   cam: {
-    width: '110%',
     position: 'absolute',
-    height: '100%',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#b8b8b800',
+    width: state.wDisplay * 1.05,
+    height: state.hDisplay,
+    // alignItems: 'center',
+    // borderWidth: 1, // ??
+    // borderColor: '#b8b8b800', // ??
   },
   cam1: { width: '100%', flex: 1 },
   modalContainerScanning: {
@@ -212,11 +214,12 @@ const styles = StyleSheet.create({
     width: state.wDisplay,
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: '#b8b8b800',
+    // borderWidth: 1, // ??
+    // borderColor: '#b8b8b800', // ??
   },
   childrenContainer: {
     width: '90%',
+    height: '100%',
   },
   rebootCam: {
     fontSize: 16,

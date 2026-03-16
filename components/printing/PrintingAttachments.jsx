@@ -17,7 +17,6 @@ import { RadioBtn_v1 } from '../UI/buttons/RadioBtn_v1';
 export const PrintingAttachments = () => {
   useLayoutEffect(() => {
     state_scan_code.setParametrs('this_lvl', false);
-    console.log('!!state.langues_printer', state.langues_printer);
   }, []);
 
   const scanDM = async dm_id => {

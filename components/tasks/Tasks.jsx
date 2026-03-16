@@ -67,7 +67,6 @@ const Tasks = () => {
   };
 
   const goTask = e => {
-    setTask(e);
     // Проверка на количество
     if (e.amount === e.count.verified && !e.use_printed_dm) {
       return state.visibleMessageServer(
@@ -75,6 +74,7 @@ const Tasks = () => {
         `В задание сериализовано нужное количество КМ`,
       );
     }
+    setTask(e);
     setSerialization(true);
   };
 
