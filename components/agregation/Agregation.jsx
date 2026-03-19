@@ -58,10 +58,10 @@ export const Agregation = observer(({ setAgregationNew }) => {
   };
   const addOk = (dm_id, tail, res) => {
     scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-    state_aggregation.addDMGroup(
-      { dm: dm_id, check: true, new: true, weight: res?._dm?.weight },
-      tail,
-    );
+    // state_aggregation.addDMGroup(
+    //   { dm: dm_id, check: true, new: true, weight: res?._dm?.weight },
+    //   tail,
+    // );
     state.setScanAllowed(true);
     if (
       state_aggregation.aggregation_counter ===
@@ -69,6 +69,11 @@ export const Agregation = observer(({ setAgregationNew }) => {
     ) {
       completeAggrigate();
     }
+    state.setParameters('modal_60_80', false);
+  };
+
+  const cancel6080 = () => {
+    closedFinishedModal();
     state.setParameters('modal_60_80', false);
   };
 
@@ -317,7 +322,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
         {state.modal_60_80 ? (
           <Modal6080on
             ok={() => addOk(valueDm.dm, undefined, resultDM?.weight)}
-            cancel={() => state.setParameters('modal_60_80', false)}
+            cancel={cancel6080}
           />
         ) : (
           <></>

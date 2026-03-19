@@ -150,7 +150,6 @@ class apiRequest {
         `crpt_organizations/${encodeURIComponent(crpt_inn)}`,
       );
       if (res) {
-        console.log('!glnBooleangetCrptOrganization glnBoolean', res.data);
         return res.data.data.thumbprint;
       }
     } catch (e) {
@@ -447,6 +446,7 @@ class apiRequest {
   };
 
   decrementWeigth = async resID => {
+    console.log('!decrementWeigth', resID);
     try {
       state_aggregation.aggregationCollection.task = resID.taskid;
       const resCount = await this.checkCountAggr(resID.taskid);
@@ -486,6 +486,7 @@ class apiRequest {
   upDateAggregationID = async (id, _obj, count) => {
     try {
       let obj = _obj;
+      console.log('!upDateAggregationID', id, _obj, count);
       const resID = await this.getAggregationID(id);
       if (
         state_aggregation.reg_x_sscc20.test(obj.parent_id) ||
@@ -539,6 +540,7 @@ class apiRequest {
 
   upDateAggregationList = async obj => {
     try {
+      console.log('!upDateAggregationList');
       let indexInterval = 0;
       const intervalID = setInterval(async () => {
         await this.upDateAggregationID(
@@ -635,7 +637,6 @@ class apiRequest {
       let gln = '';
       console.log('glnBoolean code', glnBoolean);
       if (glnBoolean === 5) {
-        console.log('!glnBooleancodegenAggrSscc 1 glnBoolean = 5');
         gln = await this.getCrptOrganization(
           state_aggregation.aggregationCollection.crpt_inn,
         );
@@ -813,8 +814,10 @@ class apiRequest {
       try {
         state_aggregation.aggregationCollection.aggr_dm =
           checkAggrIDinBD.unit_id;
+        console.log('!!!!!!!!!');
         await this.upDateAggregationID(checkAggrIDinBD.unit_id, {
           status: 30,
+          weight: state_aggregation.weight,
           number_in_task:
             parent === 1 && state_aggregation.type_aggretion === 'serialization'
               ? state_aggregation.structure_list_aggregation[1].verified
@@ -843,6 +846,8 @@ class apiRequest {
             emission_date: JSON.parse(date),
             status: 30,
             datetime: JSON.parse(date),
+            weight: state_aggregation.weight,
+
             number_in_task:
               parent === 1 &&
               state_aggregation.type_aggretion === 'serialization'
@@ -919,7 +924,7 @@ class apiRequest {
       if (content_dm.length !== 0) {
         if (res) {
           state_aggregation.setParameters('data_kigu', null);
-          await this.upDateAggregationID(aggregat, { status: 30 });
+          // await this.upDateAggregationID(aggregat, { status: 30 });
           if (
             parent === 1 &&
             state_aggregation.type_aggretion === 'serialization'

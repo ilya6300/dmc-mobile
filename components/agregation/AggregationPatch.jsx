@@ -299,11 +299,16 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
     }
   };
 
+  const cancel6080 = () => {
+    closedFinishedModal();
+    state.setParameters('modal_60_80', false);
+  };
+
   const moda6080Ok = async () => {
-    state_aggregation.addDMGroup(
-      { dm: valueDM.dm, check: true, new: true },
-      valueDM.tail,
-    );
+    // state_aggregation.addDMGroup(
+    //   { dm: valueDM.dm, check: true, new: true },
+    //   valueDM.tail,
+    // );
     state.setScanAllowed(true);
     state.setParameters('modal_60_80', false);
   };
@@ -419,10 +424,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
     return (
       <View style={PublicCss.styles.containerAgregation}>
         {state.modal_60_80 ? (
-          <Modal6080on
-            ok={moda6080Ok}
-            cancel={() => state.setParameters('modal_60_80', false)}
-          />
+          <Modal6080on ok={moda6080Ok} cancel={cancel6080} />
         ) : (
           <></>
         )}

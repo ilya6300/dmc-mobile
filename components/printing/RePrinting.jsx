@@ -253,19 +253,19 @@ const RePrinting = observer(() => {
           {async_state.scan_camera ? (
             <QRScan scanFunc={scanDM}>
               <Text style={styles.scanInfo}>
-                Отсканируйте, код агрегата для повторной печати этикетки
+                Отсканируйте код агрегата для повторной печати этикетки
               </Text>
             </QRScan>
           ) : (
             <View>
               <BroadcastReceiverScaner scanFunc={scanDM} />
-              <GrayInfo text="Отсканируйте, код агрегата для повторной печати этикетки" />
+              <GrayInfo text="Отсканируйте код агрегата для повторной печати этикетки" />
             </View>
           )}
         </View>
       ) : (
         <View style={styles.containerRe}>
-          <GrayInfo text="Какой уровень агрегации вы хотите распечатать повторно" />
+          <GrayInfo text="Какой уровень агрегации вы хотите распечатать повторно?" />
           <View style={styles.containerReList}>
             {state_aggregation.structure_list_aggregation
               .filter(btn => btn.visible)

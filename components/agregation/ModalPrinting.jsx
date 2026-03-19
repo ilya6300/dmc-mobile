@@ -1,4 +1,4 @@
-import { View, StyleSheet, Button, Image } from 'react-native';
+import { View, StyleSheet, Button, Image, Text } from 'react-native';
 import React, { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
@@ -43,7 +43,6 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
   //     state_aggregation.aggregationCollection.printing_date,
   //   );
   // };
-
 
   const CompleteInfo = observer(() => {
     return (
@@ -208,7 +207,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
                 style={{ width: state.wDisplay * 0.4 }}
                 onPress={completePrintingYes}
               />
-               <BtnStyle
+              <BtnStyle
                 title="Отменить"
                 style={{ width: state.wDisplay * 0.4 }}
                 onPress={() => setQueryTipografiya(false)}
@@ -259,7 +258,7 @@ const styles = StyleSheet.create({
     //   state_aggregation.type_aggretion === 'serialization'
     //     ? state.hDisplay * 0.4
     //     : state.hDisplay * 0.6,
-    flex: 1,
+    // flex: 1,
     justifyContent: 'space-between',
     zIndex: 199,
     paddingLeft: 2,

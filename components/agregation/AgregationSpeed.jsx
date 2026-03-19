@@ -179,11 +179,17 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
         );
         setFlagMessageModal(true);
       } else {
-        if (state_aggregation.status_scan_dm < 60) {
-          addOk(dm_id);
-        }
+        console.log('!ok');
+        // if (state_aggregation.status_scan_dm < 60) {
+        addOk(dm_id);
+        // }
       }
     }
+  };
+
+  const cancel6080 = () => {
+    closedFinishedModal();
+    state.setParameters('modal_60_80', false);
   };
 
   const removeParentControl = async (dm, value) => {
@@ -264,10 +270,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   return (
     <View style={PublicCss.styles.containerAgregation}>
       {state.modal_60_80 && state_aggregation.status_scan_dm >= 60 ? (
-        <Modal6080on
-          ok={moda6080Ok}
-          cancel={() => state.setParameters('modal_60_80', false)}
-        />
+        <Modal6080on ok={moda6080Ok} cancel={cancel6080} />
       ) : (
         <></>
       )}
@@ -276,12 +279,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
         style={{ width: state.wDisplay * 0.4 }}
         onPress={closedFinishedModal}
       />
-      {(flagMessageModal && state_aggregation.status_scan_dm < 60) ||
-      removeFlagModal ? (
-        <ModalCheck />
-      ) : (
-        <></>
-      )}
+      {flagMessageModal || removeFlagModal ? <ModalCheck /> : <></>}
       <Text style={{ color: !async_state.black_theme ? 'black' : 'white' }}>
         Агрегация {state_aggregation.aggregationCollection.aggr_gtin}. Задание
         {state_aggregation.aggregationCollection.task}

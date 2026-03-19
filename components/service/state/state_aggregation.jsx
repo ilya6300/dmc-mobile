@@ -66,6 +66,10 @@ class stateAggregation {
     this.setParameters('modal_no_line_aggregate', false);
   };
 
+  closedtypografyMode = () => {
+    this.setParameters('modal_no_line_aggregate', false);
+  };
+
   setParameters = (parametr, value) => {
     this[`${parametr}`] = value;
   };
@@ -229,15 +233,21 @@ class stateAggregation {
   };
 
   checkWeight = async tail => {
+    console.log('!checkWeight 1');
     const checkTail = String(tail.match(/3103\d{6}/));
     if (checkTail !== 'null') {
       const weight_tail = String(checkTail.match(/\d{6}$/));
-      const _weight = Number(weight_tail) / 1000;
+      const _weight = Number(weight_tail);
       // const calc_weight = this.weight + _weight;
-      this.setParameters(
-        'weight',
-        (Number(this.weight) + Number(_weight)).toFixed(3),
+      console.log(
+        '!checkWeight 1',
+        this.weight,
+        _weight,
+        weight_tail,
+        Number(weight_tail),
       );
+      this.setParameters('weight', Number(this.weight) + Number(_weight));
+      console.log('!this.weight', this.weight);
     }
   };
 
@@ -332,7 +342,6 @@ class stateAggregation {
       ]);
       state_task.setParameters('task_status', resTask.status);
       if (resTask) {
-        console.log('!resTask', resTask);
         // Обновляем состояние задачи
         this.tasks = resTask;
         if (this.tasks.status !== 60) {
@@ -365,6 +374,7 @@ class stateAggregation {
           dimensions: dimensions,
           type_product: product.type,
           beer_volume_ml: product.beer_volume_ml,
+          // weight:
           complete_size_aggregat:
             resTask.aggregates[this.aggregationCollection.level]?.verified || 0,
           marking_system: resTask.marking_system,
@@ -375,6 +385,7 @@ class stateAggregation {
         if (resSize.length === 0) {
           return null;
         }
+        console.log(resTask, resSize, product, line, dimensions);
         const currentLevel = this.aggregationCollection.level;
         const currentDimension = resSize[0].dimensions[currentLevel];
         if (!currentDimension) return null;
@@ -526,6 +537,9 @@ class stateAggregation {
 
   getTypePrinter = printer => {
     let print = printer.printers[0];
+    if (!print) {
+      return this.setParameters(true);
+    }
     if (print.name === null || !print) {
       return state_status.writeErrorPrinter(2);
     }
@@ -711,10 +725,13 @@ class stateAggregation {
               'У вас выбран режим свободного принтера, но при этом не выбран принтер. Печать невозможна!',
             );
           }
+
           return state_status.writeErrorPrinter(2);
         }
+
         // Шаблон
         lang_printer = this.getTypePrinter(printer);
+
         const printTemplate = await this.getTemplate(
           lang_printer,
           printer,
@@ -786,7 +803,6 @@ class stateAggregation {
           return;
         }
       }
-      console.log('!line 1', line);
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,

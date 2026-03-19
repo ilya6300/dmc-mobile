@@ -93,8 +93,7 @@ export const ListPrinters = props => {
               style={styles.namePrinter}
               onPress={() => setlistPrintersFlag(!listPrintersFlag)}
             >
-              Принтер:
-              {JSON.parse(async_state.printer_reprinting).name}
+              Принтер: {JSON.parse(async_state.printer_reprinting).name}
             </MyText>
             <MyText style={styles.namePrinter} onPress={testPrint}>
               ТЕСТ

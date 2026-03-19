@@ -4,15 +4,20 @@ import { GrayInfo } from './GrayInfo';
 import { error, tasksGreen } from '../../style/var_style';
 import state from '../service/state/state';
 import { BtnStyle } from './buttons/BtnStyle';
+import state_aggregation from '../service/state/state_aggregation';
 
 const Modal6080on = props => {
   return (
     <View style={styles.modalContainer}>
-      <GrayInfo text="Вы пытаетесь добавить в агрегат код, который уже имеет статус нанесён или введён в оборот" />
+      {state_aggregation.type_aggretion === 'new' ? (
+        <GrayInfo text="Вы пытаетесь добавить агрегат, который уже имеет статус нанесён или введён в оборот" />
+      ) : (
+        <GrayInfo text="Вы пытаетесь изменить агрегат, который уже имеет статус нанесён или введён в оборот" />
+      )}
       <View style={styles.btnContainer}>
         {/* <Button title="Добавить" color={tasksGreen} onPress={props.ok} /> */}
         <BtnStyle
-          title="Добавить"
+          title="Продолжить"
           style={{ width: state.wDisplay * 0.4 }}
           onPress={props.ok}
           color={tasksGreen}

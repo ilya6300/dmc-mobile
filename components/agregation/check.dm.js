@@ -99,7 +99,7 @@ class checkDM {
       } else {
         this.result._dm = await apiRequest.dmInfo(dm_id);
         if (
-          boolean &&
+          state_aggregation.type_aggretion !== 'new' &&
           this.result._dm !== undefined &&
           this.result._dm !== null &&
           JSON.stringify(this.result._dm) !== '{}' &&
@@ -163,15 +163,24 @@ class checkDM {
       }
       if (
         code.parent_id !== null &&
+        !this.checkPreaggr(code) &&
         state_aggregation.agregationLoading &&
         boolean &&
         code.parent_id !== ''
       ) {
+        console.log(
+          '!preaggr',
+          code,
+          code.parent_id !== null,
+          !this.checkPreaggr(code),
+          !boolean,
+          code.parent_id !== '',
+        );
         return state_status.writeErrorCode(2, dm_id);
       }
       if (
         code.parent_id !== null &&
-        !this.checkPreaggr(code) &&
+        !this.checkPreaggr(code.parent_id) &&
         !boolean &&
         code.parent_id !== ''
       ) {
@@ -181,7 +190,7 @@ class checkDM {
         (state_aggregation.structure_list_aggregation.length - 1 ===
           code.level ||
           state_aggregation.structure_list_aggregation.length === 0) &&
-        !boolean
+        state_aggregation.type_aggretion === 'new'
       ) {
         return state_status.writeErrorCode(10, dm_id);
       }
@@ -191,11 +200,22 @@ class checkDM {
       if (code.status === 50) {
         return state_status.writeErrorCode(7, '');
       }
-      if (code.status > 30 && !async_state.aggr_60_80) {
+      if (
+        code.status > 30 &&
+        code.status !== 70 &&
+        !async_state.aggr_60_80 &&
+        !state_aggregation.agregationLoading
+      ) {
         return state_status.writeErrorCode(3, code.status);
       }
-      // code.status > 30 && !async_state.aggr_60_80 && !boolean
-      if (code.status > 30 && async_state.aggr_60_80 && !boolean) {
+      // (code.status > 30 && code.status !== 70) && !async_state.aggr_60_80 && !boolean
+      if (
+        code.status > 30 &&
+        code.status !== 70 &&
+        // async_state.aggr_60_80 &&
+        !boolean &&
+        !state_aggregation.agregationLoading
+      ) {
         return state_status.writeErrorCode(3, code.status);
       }
       if (code.status === 50) {
@@ -204,8 +224,9 @@ class checkDM {
 
       if (
         code.status > 30 &&
+        code.status !== 70 &&
         async_state.aggr_60_80 &&
-        state_aggregation.agregationLoading
+        !state_aggregation.agregationLoading
       ) {
         return state.setParameters('modal_60_80', true);
       }

@@ -153,14 +153,14 @@ export const PrintingAttachments = () => {
         {async_state.scan_camera ? (
           <QRScan scanFunc={scanDM}>
             <Text style={styles.scanInfo}>
-              Отсканируйте, код агрегата-упаковки для печати вложений. Печать
+              Отсканируйте код агрегата-упаковки для печати вложений. Печать
               произойдёт автоматически
             </Text>
           </QRScan>
         ) : (
           <View>
             <BroadcastReceiverScaner scanFunc={scanDM} />
-            <GrayInfo text="Отсканируйте, код агрегата для повторной печати этикетки" />
+            <GrayInfo text="Отсканируйте код агрегата для повторной печати этикетки" />
           </View>
         )}
       </View>

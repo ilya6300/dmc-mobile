@@ -190,28 +190,36 @@ class stateVariable {
       };
       // Вес
 
-      const getWeight = () => {
+      const getWeight = async () => {
         try {
-          if (state_aggregation.aggregationCollection.level === 0) {
-            return state_aggregation.weight;
-          } else if (
-            state_aggregation.aggregationCollection.level !== 0 &&
-            this.type_aggretion !== 'serialization'
-          ) {
-            const result = state_aggregation.aggregationCollection.group
-              .map(w => {
-                return w?.weight;
-              })
-              .reduce((acc, value) => acc + value, 0);
-            return result / 1000;
-          } else {
-            const result = state_aggregation.aggregationCollection.groupParent
-              .map(w => {
-                return w?.weight;
-              })
-              .reduce((acc, value) => acc + value, 0);
-            return result / 1000;
-          }
+          const _code = await apiRequest.getAggregationID(code);
+          let weight = 0;
+   
+            console.log(_code);
+            if (state_aggregation.aggregationCollection.level === 0) {
+              weight = _code.weight;
+            } else if (
+              state_aggregation.aggregationCollection.level !== 0 &&
+              this.type_aggretion !== 'serialization'
+            ) {
+              const result = state_aggregation.aggregationCollection.group
+                .map(w => {
+                  weight = w?.weight;
+                })
+                .reduce((acc, value) => acc + value, 0);
+              weight = result;
+              // return result / 1000;
+            } else {
+              const result = state_aggregation.aggregationCollection.groupParent
+                .map(w => {
+                  weight = w?.weight;
+                })
+                .reduce((acc, value) => acc + value, 0);
+              weight = result;
+              // return result / 1000;
+            }
+            return weight / 1000;
+    
         } catch (e) {
           console.error('getWeight', e);
           return 0;
@@ -219,12 +227,14 @@ class stateVariable {
       };
       // Вес 3103
       const getWeightLiderZero = async len => {
-        lengthWeight = String(Number(getWeight()) * 1000).padStart(len, '0');
-        return Math.round(lengthWeight);
+        const weight = String((await getWeight()) * 1000);
+        lengthWeight = weight.padStart(len, '0');
+        console.log('!getWeightLiderZero', lengthWeight);
+        return lengthWeight;
       };
       // Вес в граммах
       const getWeightGramm = async () => {
-        const gramm = Number(getWeight()) * 1000;
+        const gramm = Number(await getWeight()) * 1000;
         return gramm;
       };
       // EAN 13
@@ -584,7 +594,7 @@ class stateVariable {
 
       // weight
       if (this.checkLifeVariable('weight')) {
-        this.checkVariable('weight', getWeight());
+        this.checkVariable('weight', await getWeight());
       }
 
       //gramm

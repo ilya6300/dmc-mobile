@@ -72,9 +72,7 @@ export const ConteinerApp = observer(props => {
         <ModalUI_noAbs_v1
           text="Не удалось получить корректные настройки линии. Убедитесь в корректности настройки линии или подтвердите включение типографских кодов агрегата"
           ok={state_aggregation.activatedtipografyMode}
-          cancel={() =>
-            state_aggregation.setParameters('modal_no_line_aggregate', false)
-          }
+          cancel={state_aggregation.closedtypografyMode}
         />
       ) : (
         <></>

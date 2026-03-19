@@ -34,7 +34,9 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
   const [listVivible, setListVisible] = useState(false);
 
   const checkConnection = async () => {
-    if ((await apiRequest.testServer()) !== undefined) {
+    const test = await apiRequest.testServer();
+    console.log('!test', test);
+    if (test) {
       state.visibleMessageServer(
         false,
         'Успешное подключение к серверу!',
@@ -264,7 +266,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                 />
                 <SwiftSettingComponent
                   async_name="aggr_60_80"
-                  name="Разрешить агрегацию введённых в оборот и нанесённых"
+                  name="Разрешить изменять агрегат введённых в оборот и нанесённых (не для быстрого)"
                 />
                 <SwiftSettingComponent
                   async_name="aggr_tipografiya"

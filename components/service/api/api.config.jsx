@@ -46,7 +46,8 @@ import state_debug from '../state/state_debug';
 // }
 
 // обработка успешных ответов с сервера
-const writeResponse = res => {
+const writeResponse = (res, response) => {
+  console.log('!response', response);
   if (res?.data) {
     console.log(res?.data);
   } else {
@@ -56,12 +57,13 @@ const writeResponse = res => {
 
 // обработка ошибок с сервера
 const writeErrorResponse = res => {
+  console.log('!res error', res);
   if (typeof res.code === 'ERR_NETWORK') {
     console.error('Ошибка обмена с сервером.');
   } else {
     console.error(
       'Ошибка по API-запросу - ',
-      `${res.config.baseURL}${res.config.url}. Метод: ${res.config.method}`,
+      `${res?.config?.baseURL}${res?.config?.url}. Метод: ${res?.config.method}`,
     );
   }
 };
@@ -255,6 +257,10 @@ axiosRetry(reqPrinter, {
 });
 reqPrinter.interceptors.request.use(async request => {
   state.serverPing(true);
+  console.log(
+    `Запрос по api - ${request.baseURL}${request.url}. Метод - ${request.method}`,
+    request.data ? `Переданные данные ${JSON.stringify(request.data)}` : '',
+  );
   state.upDateportsApi('port_8033', 'start_time', new Date());
   return request;
 });
@@ -267,13 +273,14 @@ reqPrinter.interceptors.response.use(
       state.ports_api.port_8033,
       new Date(),
     );
+
     state.setServerStatus(response.status);
     state.serverPing(false);
     // state.setPingIndicator(true, async_state.port_print_station);
     state.setErrorPing(false);
 
     if (async_state.debug_mode) {
-      writeResponse(response.data);
+      writeResponse(response.data, response);
     }
     return response;
   },

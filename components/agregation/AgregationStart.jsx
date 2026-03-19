@@ -92,7 +92,8 @@ export const AgregationStart = observer(({ setLocation }) => {
         (state_task.task_status > 90 &&
           state_aggregation.aggregationCollection.marking_system === 'UT' &&
           state_aggregation.type_aggretion !== 'patch' &&
-          state_aggregation.type_aggretion !== 'check')
+          state_aggregation.type_aggretion !== 'check' &&
+          !async_state.aggr_60_80)
       ) {
         if (
           state_aggregation.aggregationCollection.marking_system !== 'UT' &&
@@ -113,7 +114,7 @@ export const AgregationStart = observer(({ setLocation }) => {
       } else {
         funcOpenAggregate('new', dm_id.dm, false, setAgregationNew);
         funcOpenAggregate('patch', dm_id.dm, true, setAgregationPatch);
-        funcOpenAggregate('speed', dm_id.dm, true, setAgregationSpeed);
+        funcOpenAggregate('speed', dm_id.dm, false, setAgregationSpeed);
         funcOpenAggregate('check', dm_id.dm, false, setAgregationCheck);
       }
 
@@ -159,6 +160,11 @@ export const AgregationStart = observer(({ setLocation }) => {
     }
   };
 
+  const cancel6080 = () => {
+    state_aggregation.setParameters('agregationLoading', false);
+    state.setParameters('modal_60_80', false);
+  };
+
   useEffect(() => {
     state_aggregation.resetCountAggr();
     if (state_aggregation.type_aggretion === 'new') {
@@ -200,10 +206,7 @@ export const AgregationStart = observer(({ setLocation }) => {
     return (
       <View style={styles.containerAgregation}>
         {state.modal_60_80 ? (
-          <Modal6080on
-            ok={allow6080}
-            cancel={() => state.setParameters('modal_60_80', false)}
-          />
+          <Modal6080on ok={allow6080} cancel={cancel6080} />
         ) : (
           <></>
         )}

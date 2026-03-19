@@ -130,6 +130,7 @@ export const DefectComponent = () => {
         );
         const listDM = await apiRequest.getAllAggregates(dmValue.dm);
         await listDM.map(async dm => {
+          console.log('!defectedAggr 111')
           const res = await apiRequest.upDateAggregationID(
             dm.unit_id,
             obj_aggr,
