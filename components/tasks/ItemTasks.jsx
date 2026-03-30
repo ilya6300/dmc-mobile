@@ -14,7 +14,7 @@ export const ItemTasks = props => {
       onPress={() => props.goTask(props.task)}>
       <View style={styles.taskItemHeader}>
         <View style={styles.taskItemHeaderID}>
-          <Text style={styles.taskItemText}>#</Text>
+          <Text style={styles.taskItemText}></Text>
           <Text style={styles.taskItemText}>{props.task.taskid}</Text>
         </View>
         {props.task.status === 6 ? (

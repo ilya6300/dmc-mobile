@@ -3,7 +3,7 @@ import React, { useLayoutEffect, useState } from 'react';
 import { ListChecAgrDm } from './ListChecAgrDm';
 import state from '../service/state/state';
 import QRScan from '../scanning/QRScan';
-import { tasksGreen } from '../../style/var_style';
+import { error, my_lite_grey, tasksGreen } from '../../style/var_style';
 import { GrayInfo } from '../UI/GrayInfo';
 // import {
 //   hideNavigationBar,
@@ -54,14 +54,16 @@ export const Agregation = observer(({ setAgregationNew }) => {
 
   const scanError = () => {
     audio_state.soundError();
+    setClsMsg(error);
+    setMessage(state_status.status_dm.message);
     state.setScanAllowed(true);
   };
   const addOk = (dm_id, tail, res) => {
     scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-    // state_aggregation.addDMGroup(
-    //   { dm: dm_id, check: true, new: true, weight: res?._dm?.weight },
-    //   tail,
-    // );
+    state_aggregation.addDMGroup(
+      { dm: dm_id, check: true, new: true, weight: res?._dm?.weight },
+      tail,
+    );
     state.setScanAllowed(true);
     if (
       state_aggregation.aggregation_counter ===
@@ -90,6 +92,31 @@ export const Agregation = observer(({ setAgregationNew }) => {
     }
   };
 
+  const addDmAlienTask = dm_id => {
+    setModalTadkCkeckFlag(true);
+    addOk(dm_id.dm, dm_id.tail, resultDM);
+  };
+
+  const checkDMnextAdd = async dm_id => {
+    const res = await checkDm.checkResultCodeAggregate(dm_id.dm);
+    setResultDm(res);
+    if (!state_status.status_dm.error) {
+      if (state_aggregation.ignor_tasks && state_aggregation.save_ignor_tasks) {
+        addOk(dm_id.dm, dm_id.tail, res);
+      } else if (
+        state_aggregation.ignor_tasks &&
+        !state_aggregation.save_ignor_tasks &&
+        res.alienTask
+      ) {
+        setModalTadkCkeckFlag(true);
+      } else {
+        addOk(dm_id.dm, dm_id.tail, res);
+      }
+    } else {
+      scanError();
+    }
+  };
+
   const checkNewDM = async dm_id => {
     try {
       if (!state.scan_allowed) {
@@ -107,32 +134,37 @@ export const Agregation = observer(({ setAgregationNew }) => {
         state_aggregation.aggregationCollection.size
       ) {
         state.setScanAllowed(true);
-        state.visibleMessageServer(true, 'Агрегат полностью собран');
+        scanError('Агрегат полностью собран');
+        // state.visibleMessageServer(true, 'Агрегат полностью собран');
       }
       if (dmID) {
         if (dmID.check) {
+          audio_state.soundError();
+          setClsMsg(my_lite_grey);
           state.setScanAllowed(true);
-          return scanError(`КМ ${dm_id.dm} уже в списке!`);
+          return setMessage(`КМ ${dmID.dm} уже в списке!`);
+          // return scanSeccess(`КМ ${dmID.dm} уже в списке!`);
         }
       }
-      const res = await checkDm.checkResultCodeAggregate(dm_id.dm);
-      if (!state_status.status_dm.error) {
-        if (
-          state_aggregation.ignor_tasks &&
-          state_aggregation.save_ignor_tasks
-        ) {
-          addOk(dm_id.dm, dm_id.tail, res);
-        } else if (
-          state_aggregation.ignor_tasks &&
-          !state_aggregation.save_ignor_tasks
-        ) {
-          setModalTadkCkeckFlag(true);
-        } else {
-          addOk(dm_id.dm, dm_id.tail, res);
-        }
-      } else {
-        scanError();
-      }
+      checkDMnextAdd(dm_id);
+      // const res = await checkDm.checkResultCodeAggregate(dm_id.dm);
+      // if (!state_status.status_dm.error) {
+      //   if (
+      //     state_aggregation.ignor_tasks &&
+      //     state_aggregation.save_ignor_tasks
+      //   ) {
+      //     addOk(dm_id.dm, dm_id.tail, res);
+      //   } else if (
+      //     state_aggregation.ignor_tasks &&
+      //     !state_aggregation.save_ignor_tasks
+      //   ) {
+      //     setModalTadkCkeckFlag(true);
+      //   } else {
+      //     addOk(dm_id.dm, dm_id.tail, res);
+      //   }
+      // } else {
+      //   scanError();
+      // }
     } catch (e) {
       console.error(e);
     } finally {
@@ -229,19 +261,19 @@ export const Agregation = observer(({ setAgregationNew }) => {
   }, []);
 
   const completeAggrigate = async () => {
-    const func = async () => {
-      try {
-        state_aggregation.printCodeAggregation(
-          state_aggregation.aggregationCollection.level,
-        );
+    // const func = async () => {
+    try {
+      state_aggregation.printCodeAggregation(
+        state_aggregation.aggregationCollection.level,
+      );
 
-        setDiscrepancyFinished(false);
-      } catch (e) {
-        console.error(e);
-      }
-    };
-    state.setParamrtersRetry('function', () => func());
-    func();
+      setDiscrepancyFinished(false);
+    } catch (e) {
+      console.error(e);
+    }
+    // };
+    // state.setParamrtersRetry('function', () => func());
+    // func();
   };
 
   const completePrinting = async aggr_id => {
@@ -262,17 +294,19 @@ export const Agregation = observer(({ setAgregationNew }) => {
         <BackHandlerComponent />
         {!state_aggregation.save_ignor_tasks && modalTadkCkeckFlag ? (
           <IgnorTasksModal
-            funcOk={() => addOk(valueDm.dm, undefined, resultDM?.weight)}
+            funcOk={() => addDmAlienTask(valueDm)}
             setModalTadkCkeckFlag={setModalTadkCkeckFlag}
           />
         ) : (
           <></>
         )}
-        <ModeAggregatePrinter height={state.hDisplay * 0.56} />
+
         <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
         {state_aggregation?.weight !== 0 ? (
           <View>
-            <MyText>Вес: {state_aggregation?.weight} кг.</MyText>
+            <MyText>
+              Вес: {state_aggregation?.weight.toLocaleString('ru-RU')} г.
+            </MyText>
           </View>
         ) : (
           <></>
@@ -359,6 +393,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
         ) : (
           <BtnTimer title="Вернуться" onPress={closedModalControl} time={15} />
         )}
+        <ModeAggregatePrinter height={state.hDisplay * 0.56} />
         {!state_aggregation.modal_printer_flag ? (
           <>
             {async_state.scan_camera ? (

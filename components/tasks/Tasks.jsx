@@ -5,6 +5,7 @@ import { Serialization } from './Serialization';
 import { TaskStart } from './TaskStart';
 import { Button, StyleSheet, View } from 'react-native';
 import state from '../service/state/state';
+import filter from '../service/utils/filter';
 import { useNavigation } from '@react-navigation/native';
 // import {showNavigationBar} from 'react-native-navigation-bar-color';
 
@@ -28,7 +29,7 @@ const Tasks = () => {
       if (res.length === 0) {
         return;
       }
-      setTasks(oldTasks.concat(res));
+      setTasks(filter.sortBA(oldTasks.concat(res), 'taskid'));
       setCountPage(countPage + 1);
     } catch (e) {
       console.error(e);
@@ -39,18 +40,21 @@ const Tasks = () => {
 
   const onRefresh = async () => {
     try {
+      setTask([]);
       setLoadingTasks(true);
       setCountPage(0);
-      getStartTasks();
+      getStartTasks(0);
     } catch (e) {
       console.error(e);
     }
   };
 
-  const getStartTasks = async () => {
+  const getStartTasks = async count => {
     try {
-      const res = await apiRequest.getAllTasks(countPage);
-      setTasks(res);
+      console.log('!getStartTasks', count);
+      const res = await apiRequest.getAllTasks(count);
+      console.log('!', res, filter.sortBA(res, 'taskid'));
+      setTasks(filter.sortBA(res, 'taskid'));
     } catch (e) {
       console.error(e);
     }
@@ -58,7 +62,7 @@ const Tasks = () => {
   useEffect(() => {
     // showNavigationBar();
     state.setStatusBar(true);
-    setTaskDano(false);
+    // setTaskDano(false);
   }, []);
 
   const tasksPaginations = async () => {
@@ -79,18 +83,20 @@ const Tasks = () => {
   };
 
   const openListTasks = async () => {
+    setCountPage(0);
     const testServer = await apiRequest.testServer();
     if (testServer) {
       setAutoOpenTask(false);
     }
   };
 
-  const openTaskStart = () => {
+  const openTaskStart = async () => {
+    await onRefresh();
     setSerialization(false);
     setAutoOpenTask(true);
   };
 
-  const [tasksDano, setTaskDano] = useState(false);
+  // const [tasksDano, setTaskDano] = useState(false);
 
   if (!serialization && !autoOpenTask) {
     return (
@@ -133,7 +139,7 @@ const Tasks = () => {
         autoScanBuffer={autoScanBuffer}
         autoFlag={autoFlag}
         setCountPage={setCountPage}
-        setTaskDano={setTaskDano}
+        // setTaskDano={setTaskDano}
         setAutoFlag={setAutoFlag}
         setAutoOpenTask={setAutoOpenTask}
       />

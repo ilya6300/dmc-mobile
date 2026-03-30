@@ -7,8 +7,8 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import React from 'react';
-import {observer} from 'mobx-react-lite';
-import {error} from '../../style/var_style';
+import { observer } from 'mobx-react-lite';
+import { error } from '../../style/var_style';
 import async_state from '../service/state/async_state';
 import state_aggregation from '../service/state/state_aggregation';
 import state_sets from '../service/state/state_sets';
@@ -49,8 +49,9 @@ export const ItemCheckDm = observer(props => {
       <Animated.View
         style={{
           flex: 1,
-          transform: [{translateX: transleteX}],
-        }}>
+          transform: [{ translateX: transleteX }],
+        }}
+      >
         <Text
           {...panResponder.panHandlers}
           style={
@@ -64,20 +65,24 @@ export const ItemCheckDm = observer(props => {
               !props.agrdm.check) ||
             (!props.agrdm.check && state_sets.type_sets === 'check')
               ? styles.containerItemAgrDm
-              : !async_state.mode_scan_unit && props.agrdm.check
+              : !async_state.mode_scan_unit &&
+                props.agrdm.check &&
+                props.agrdm.new
               ? styles.containerItemAgrDmCheck
-              : async_state.mode_scan_unit &&
+              : !async_state.mode_scan_unit &&
                 props.agrdm.check &&
                 !props.agrdm.new &&
                 state_aggregation.type_aggretion === 'patch'
               ? styles.containerItemAgrDmErrorColor
               : styles.containerItemAgrDmCheck
-          }>
+          }
+        >
           {props.agrdm.dm}
         </Text>
         <TouchableOpacity
           onPress={() => state_aggregation.removeDMGroup(props.agrdm.dm)}
-          style={styles.btnDelete}>
+          style={styles.btnDelete}
+        >
           <Text style={styles.btnDeleteText}>Удалить</Text>
         </TouchableOpacity>
       </Animated.View>

@@ -130,7 +130,6 @@ export const DefectComponent = () => {
         );
         const listDM = await apiRequest.getAllAggregates(dmValue.dm);
         await listDM.map(async dm => {
-          console.log('!defectedAggr 111')
           const res = await apiRequest.upDateAggregationID(
             dm.unit_id,
             obj_aggr,
@@ -302,7 +301,7 @@ export const DefectComponent = () => {
         <Button
           title="Без отбраковки"
           color={error}
-          onPress={() => defectedAggr({ aggregate: null }, { parent_id: null })}
+          onPress={() => defectedAggr({ aggregate: null })}
         />
         <MyText style={styles.infoText}>
           Разагрегировать и отбракововать только код агрегата?

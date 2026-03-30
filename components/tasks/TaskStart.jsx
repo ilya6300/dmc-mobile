@@ -1,5 +1,5 @@
 import { View, StyleSheet, Button, Text } from 'react-native';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
 import QRScan from '../scanning/QRScan';
@@ -8,6 +8,8 @@ import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import state from '../service/state/state';
 import auto_test_state from '../service/state/auto_test_state';
 import state_status from '../service/state/state_status';
+import state_aggregation from '../service/state/state_aggregation';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
 
 export const TaskStart = ({
   setAutoScanBuffer,
@@ -19,8 +21,11 @@ export const TaskStart = ({
   openListTasks,
   dmHistory,
 }) => {
+  const [countPage, setCountPage] = useState(0);
   // Автотестирование
   useEffect(() => {
+    state_aggregation.setParameters('agregationLoading', false);
+    return;
     if (auto_test_state.auto_test && auto_test_state.auto_scan_tasks) {
       auto_test_state.autoTesting(beginAutoSerialization);
     }
@@ -107,7 +112,13 @@ export const TaskStart = ({
           />
         </View>
       )}
-      <Button onPress={openListTasks} title="Выбрать задание из списка" />
+      <BtnStyle
+        title="Выбрать задание из списка"
+        style={{ width: state.wDisplay * 0.8 }}
+        onPress={openListTasks}
+        // color="#c9c0c0"
+      />
+      {/* <Button onPress={openListTasks} title="Выбрать задание из списка" /> */}
     </View>
   );
 };

@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, Modal, Pressable } from 'react-native';
 import React, { useLayoutEffect, useState } from 'react';
-import { mastBlue, tasksGreen } from '../../style/var_style';
+import { error, mastBlue, tasksGreen } from '../../style/var_style';
 import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import async_state from '../service/state/async_state';
@@ -57,6 +57,12 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
 
   useLayoutEffect(() => {
     state.setStatusBar(false);
+    if (async_state.mode_scan_unit) {
+      state_aggregation.aggregationCollection.group.map(code => {
+        code.check = false;
+        return code;
+      });
+    }
     dataUtils.cloneStucture(
       state_aggregation.aggregationCollection.group,
       setBaseGroup,
@@ -64,18 +70,18 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   }, []);
 
   const finished = () => {
-    const newDM = state_aggregation.aggregationCollection.group.find(
-      dm => dm.new === true,
-    );
-    if (
-      state_aggregation.aggregation_counter !==
-        state_aggregation.aggregationCollection.size ||
-      newDM
-    ) {
-      setDiscrepancyFinished(true);
-    } else {
-      closedFinishedModal();
-    }
+    // const newDM = state_aggregation.aggregationCollection.group.find(
+    //   dm => dm.new === true,
+    // );
+    // if (
+    // state_aggregation.aggregation_counter !==
+    // state_aggregation.aggregationCollection.size ||
+    // newDM
+    // ) {
+    setDiscrepancyFinished(true);
+    // } else {
+    // closedFinishedModal();
+    // }
   };
 
   const continueAgregation = async () => {
@@ -101,6 +107,10 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
           value = res.unit_id;
         }
       }
+      state_aggregation.saveCollectionGroup(
+        state_aggregation.aggregationCollection.group.filter(code => code.new),
+      );
+
       await apiRequest.buildAggregate(value);
       state_aggregation.saveCollectionGroup(group);
       await ungroupDm();
@@ -122,7 +132,8 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   const ungroupDm = async () => {
     try {
       state_aggregation.aggregationCollection.group.forEach(async a => {
-        if (!async_state.mode_scan_unit) {
+        if (a.new) return;
+        if (async_state.mode_scan_unit) {
           if (!a.check) {
             if (state_aggregation.aggregationCollection.level === 0) {
               apiRequest.patchDM(
@@ -136,7 +147,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             }
           }
         } else {
-          if (a.check && !a.new) {
+          if (a.check) {
             if (state_aggregation.aggregationCollection.level === 0) {
               apiRequest.patchDM(
                 a.dm,
@@ -195,24 +206,38 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   const scanSeccess = messages => {
     audio_state.soundSeccess();
     setClsMsg(tasksGreen);
-    setMessage(messages);
+    setMessage(
+      messages && messages !== null && messages !== 'null'
+        ? messages
+        : 'Код не найден в базе данных',
+    );
   };
 
-  const scanError = () => {
+  const scanError = messages => {
+    console.log(typeof message, messages);
     audio_state.soundError();
+    setClsMsg(error);
+    setMessage(
+      messages && messages !== null && messages !== 'null'
+        ? messages
+        : state_status.status_dm.message,
+    );
   };
 
   const calcMinusUnit = () => {
     const unitCollection = state_aggregation.aggregationCollection.group.filter(
-      dm => dm.check && !dm.new,
+      dm => dm.check,
     );
     return unitCollection.length;
   };
 
   const checkDM = async dm_id => {
     try {
-      if (state_aggregation.aggregationCollection.aggr_gtin === dm_id.dm) {
-        return setMessage('Отсканирован код текущего агрегата');
+      if (
+        state_aggregation.aggregationCollection.aggr_gtin === dm_id.dm ||
+        state_aggregation.aggregationCollection.aggr_gtin === `${dm_id.dm}`
+      ) {
+        return scanError('Отсканирован код текущего агрегата');
       }
 
       setValueDM(dm_id);
@@ -221,13 +246,14 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
         dm =>
           dm.dm === dm_id.dm || dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
       );
-      console.log(
-        '!checkDM',
-        dmID,
-        state_aggregation.aggregationCollection.group,
-      );
       if (dmID) {
         if (!dmID.check) {
+          if (
+            calcMinusUnit() >= state_aggregation.aggregationCollection.size &&
+            !async_state.mode_scan_unit
+          ) {
+            return scanError('Текущий агрегат полон, добавить невозможно');
+          }
           state_aggregation.editDMGroup(dmID);
           if (!async_state.mode_scan_unit) {
             scanSeccess(`КМ ${dm_id.dm} проверен`);
@@ -235,30 +261,10 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             scanSeccess(`КМ ${dm_id.dm} помечен на изъятие`);
           }
         } else if (dmID.check) {
-          state.visibleMessageServer(
-            true,
-            `Код уже был отсканирован ${dm_id.dm}`,
-          );
-          return scanError();
+          return scanError(`Код уже был отсканирован ${dm_id.dm}`);
+          // return scanError();
         }
       } else {
-        console.log(
-          'state_aggregation.aggregationCollection.group.length - ',
-          state_aggregation.aggregationCollection.group.length,
-          ';  calcMinusUnit() ',
-          calcMinusUnit(),
-          '; state_aggregation.aggregationCollection.size ',
-          state_aggregation.aggregationCollection.size,
-          '; async_state.mode_scan_unit',
-          async_state.mode_scan_unit,
-          state_aggregation.aggregationCollection.group.length -
-            calcMinusUnit() >=
-            state_aggregation.aggregationCollection.size &&
-            async_state.mode_scan_unit,
-          state_aggregation.aggregationCollection.group.length ===
-            state_aggregation.aggregationCollection.size &&
-            !async_state.mode_scan_unit,
-        );
         if (
           (state_aggregation.aggregationCollection.group.length -
             calcMinusUnit() >=
@@ -267,11 +273,8 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
           (calcMinusUnit() >= state_aggregation.aggregationCollection.size &&
             !async_state.mode_scan_unit)
         ) {
-          state.visibleMessageServer(
-            true,
-            'Текущий агрегат полон, добавить невозможно',
-          );
-          return scanError();
+          return scanError('Текущий агрегат полон, добавить невозможно');
+          // return scanError();
         } else {
           await checkNewDM(dm_id);
         }
@@ -283,7 +286,11 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   const responsHandler = async dm_id => {
     scanSeccess(`КМ ${dm_id.dm} добавлен в агрегат`);
     state_aggregation.addDMGroup(
-      { dm: dm_id.dm, check: true, new: true },
+      {
+        dm: dm_id.dm,
+        check: !async_state.mode_scan_unit ? true : false,
+        new: true,
+      },
       dm_id.tail,
     );
     state.setScanAllowed(true);

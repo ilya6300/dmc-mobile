@@ -80,13 +80,15 @@ class apiRequest {
         'response'
       ];
       let lines = '';
-      resManualLine.forEach(line => {
+      resManualLine.map(line => {
         lines += `lines=${line.lineid}&`;
       });
+      console.log('!lines', lines);
       const res = await req(
         `tasks/unified_query?size=5&number=${countPage}&${lines}statuses=6&statuses=7`,
       );
       if (res) {
+        console.log(res.data['data']['response']);
         return res.data['data']['response'];
       }
     } catch (e) {
@@ -394,23 +396,27 @@ class apiRequest {
   };
 
   mutationSSCCCode = async (id, url, method) => {
-    if (state_aggregation.reg_x_sscc18.test(id)) {
-      const resAggr = await req[method](`${url}=00${encodeURIComponent(id)}`);
-      if (resAggr) {
-        state_aggregation.setParameters('aggr_00', resAggr.data.data.unit_id);
-        return resAggr.data.data;
-      }
-    } else if (state_aggregation.reg_x_sscc20.test(id)) {
-      const resAggr = await req(
-        `${url}=${encodeURIComponent(id.replace(/^00/, ''))}`,
-      );
+    try {
+      if (state_aggregation.reg_x_sscc18.test(id)) {
+        const resAggr = await req[method](`${url}=00${encodeURIComponent(id)}`);
+        if (resAggr) {
+          state_aggregation.setParameters('aggr_00', resAggr.data.data.unit_id);
+          return resAggr.data.data;
+        }
+      } else if (state_aggregation.reg_x_sscc20.test(id)) {
+        const resAggr = await req(
+          `${url}=${encodeURIComponent(id.replace(/^00/, ''))}`,
+        );
 
-      if (resAggr) {
-        state_aggregation.setParameters('aggr_00', resAggr.data.data.unit_id);
+        if (resAggr) {
+          state_aggregation.setParameters('aggr_00', resAggr.data.data.unit_id);
 
-        return resAggr.data.data;
-      }
-    } else return undefined;
+          return resAggr.data.data;
+        }
+      } else return undefined;
+    } catch (e) {
+      console.log('Проверка на разные варианты SSCC', e);
+    }
   };
 
   getAggregationID = async id => {
@@ -425,28 +431,29 @@ class apiRequest {
         return undefined;
       }
     } catch (e) {
-      if (
-        state_aggregation.type_aggretion !== 'new' &&
-        state_aggregation.type_aggretion !== 'serialization' &&
-        state_aggregation.type_aggretion !== 'dm_info'
-      ) {
-        if (e?.status === 404) {
-          return await this.mutationSSCCCode(
-            id,
-            'aggregate/unit_id?unit_id',
-            'get',
-          );
-        }
-        console.error(
-          'getAggregationID ошибка получения информации по агрегату',
-          e,
+      // if (
+      //   state_aggregation.type_aggretion !== 'new' &&
+      //   state_aggregation.type_aggretion !== 'serialization' &&
+      //   state_aggregation.type_aggretion !== 'dm_info'
+      // ) {
+      if (e?.status === 404) {
+        const result = await this.mutationSSCCCode(
+          id,
+          'aggregate/unit_id?unit_id',
+          'get',
         );
+
+        return result;
       }
+      console.error(
+        'getAggregationID ошибка получения информации по агрегату',
+        e,
+      );
+      // }
     }
   };
 
   decrementWeigth = async resID => {
-    console.log('!decrementWeigth', resID);
     try {
       state_aggregation.aggregationCollection.task = resID.taskid;
       const resCount = await this.checkCountAggr(resID.taskid);
@@ -486,7 +493,6 @@ class apiRequest {
   upDateAggregationID = async (id, _obj, count) => {
     try {
       let obj = _obj;
-      console.log('!upDateAggregationID', id, _obj, count);
       const resID = await this.getAggregationID(id);
       if (
         state_aggregation.reg_x_sscc20.test(obj.parent_id) ||
@@ -540,7 +546,6 @@ class apiRequest {
 
   upDateAggregationList = async obj => {
     try {
-      console.log('!upDateAggregationList');
       let indexInterval = 0;
       const intervalID = setInterval(async () => {
         await this.upDateAggregationID(
@@ -560,7 +565,7 @@ class apiRequest {
   };
 
   getAggregateLevel = async agrid => {
-    if (!state_aggregation.request_is_resolved) {
+    if (!state_aggregation.request_is_resolved || !agrid) {
       return;
     }
     state_aggregation.setParameters('request_is_resolved', false);
@@ -810,23 +815,49 @@ class apiRequest {
       state_aggregation.aggregationCollection.aggr_dm.match(/93.*/),
     );
     const checkAggrIDinBD = await this.getAggregationID(aggr);
+    const typeAggregate =
+      parent === 1 && state_aggregation.type_aggretion === 'serialization'
+        ? 'ser1'
+        : parent !== 1 && state_aggregation.type_aggretion === 'serialization'
+        ? 'ser0'
+        : 'aggr';
     if (checkAggrIDinBD) {
+      const dm_91 =
+        checkAggrIDinBD.dm_91.length === 6
+          ? checkAggrIDinBD.dm_91
+          : `91${checkAggrIDinBD.dm_91}`;
+      const dm_92 =
+        checkAggrIDinBD.dm_92.length === 6
+          ? checkAggrIDinBD.dm_92
+          : `92${checkAggrIDinBD.dm_92}`;
       try {
         state_aggregation.aggregationCollection.aggr_dm =
           checkAggrIDinBD.unit_id;
-        console.log('!!!!!!!!!');
+
+        const typeAggregate =
+          parent === 1 && state_aggregation.type_aggretion === 'serialization'
+            ? 'ser1'
+            : parent !== 1 &&
+              state_aggregation.type_aggretion === 'serialization'
+            ? 'ser0'
+            : 'aggr';
+
         await this.upDateAggregationID(checkAggrIDinBD.unit_id, {
           status: 30,
-          weight: state_aggregation.weight,
-          number_in_task:
+          weight:
             parent === 1 && state_aggregation.type_aggretion === 'serialization'
+              ? state_aggregation.weight_parent
+              : state_aggregation.weight,
+          number_in_task:
+            typeAggregate === 'ser1'
               ? state_aggregation.structure_list_aggregation[1].verified
-              : parent !== 1 &&
-                state_aggregation.type_aggretion === 'serialization'
+              : typeAggregate === 'ser0'
               ? state_aggregation.structure_list_aggregation[0].verified
               : state_aggregation.structure_list_aggregation[
                   state_aggregation.aggregationCollection.level
                 ].verified,
+          dm_91: dm_91,
+          dm_92: dm_92,
         });
       } catch (e) {
         console.error('postAggregation 4', e, e.response.data);
@@ -846,14 +877,15 @@ class apiRequest {
             emission_date: JSON.parse(date),
             status: 30,
             datetime: JSON.parse(date),
-            weight: state_aggregation.weight,
-
-            number_in_task:
+            weight:
               parent === 1 &&
               state_aggregation.type_aggretion === 'serialization'
+                ? state_aggregation.weight_parent
+                : state_aggregation.weight,
+            number_in_task:
+              typeAggregate === 'ser1'
                 ? state_aggregation.structure_list_aggregation[1].verified
-                : parent !== 1 &&
-                  state_aggregation.type_aggretion === 'serialization'
+                : typeAggregate === 'ser0'
                 ? state_aggregation.structure_list_aggregation[0].verified
                 : state_aggregation.structure_list_aggregation[
                     state_aggregation.aggregationCollection.level
@@ -1037,7 +1069,7 @@ class apiRequest {
         return res.data.data[`${id}`][0];
       }
     } catch (e) {
-      state.visibleMessageServer(false, 'Не удалось получить статус из ЦРПТ');
+      // state.visibleMessageServer(false, 'Не удалось получить статус из ЦРПТ');
       return 'Не удалось получить статус из ЦРПТ';
     }
   };
@@ -1217,6 +1249,7 @@ class apiRequest {
 
   // Получить DM по заданию (для тестов)
   getDmInTask = async () => {
+    return;
     try {
       const res = await req(
         `dm/?size=${auto_test_settings.settings.size_req}&taskid=${auto_test_settings.settings.task.taskid}`,

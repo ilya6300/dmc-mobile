@@ -144,7 +144,7 @@ const DMInfo = observer(() => {
             );
           }
           if (aggregate !== null && aggregate) {
-            barcode.code = dm_id.dm;
+            barcode.code = aggregatInfo.unit_id;
             const _dm_status_task = state_status.status_dm_info.find(
               s => aggregatInfo.status === s.status,
             );

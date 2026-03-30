@@ -64,7 +64,7 @@ export const PortStatisticsItem = observer(({ port, setMessage }) => {
           {' '}
           {port.last_ping !== undefined
             ? port.last_ping !== ''
-              ? `${port.last_ping} мс`
+              ? `${typeof port.last_ping === 'number' ? port.last_ping : ''} мс`
               : 'Нет запросов'
             : 'Ошибка подключения'}
         </Text>

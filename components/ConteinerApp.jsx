@@ -88,11 +88,12 @@ export const ConteinerApp = observer(props => {
           },
         ]}
       >
-        {state.structureDm.flag && state.structureDm.dm !== null ? (
+        {/* проверка структуры кода */}
+        {/* {state.structureDm.flag && state.structureDm.dm !== null ? (
           <CheckStructureDM />
         ) : (
           <></>
-        )}
+        )} */}
         <DeviceInfoComponent />
       </View>
     </View>
@@ -153,8 +154,9 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     position: 'relative',
-    height: '100%',
-    // height: state.hDisplay * 0.3,
+    // height: '100%',
+    height: state.hDisplay * 0.95,
+    // top: state.hDisplay * 0.05,
     padding: 2,
   },
   // exportLogAbsl: {

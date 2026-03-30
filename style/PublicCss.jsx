@@ -3,6 +3,7 @@ import state from '../components/service/state/state';
 import async_state from '../components/service/state/async_state';
 import { error, mastBlue, tasksGreen, whiteBack } from './var_style';
 import { makeAutoObservable, computed } from 'mobx';
+import state_aggregation from '../components/service/state/state_aggregation';
 
 class PublicCss {
   constructor() {
@@ -66,6 +67,7 @@ class PublicCss {
         width: state.wDisplay,
         padding: 5,
         gap: state.hDisplay * 0.003,
+        top: state.hDisplay * 0.05,
       },
       containerScrollView: {
         height: 'auto',
@@ -113,7 +115,7 @@ class PublicCss {
         height: state.hDisplay * 0.65,
       },
       flex1: {
-        flex: 1,
+        height: state_aggregation.type_aggretion !== 'serialization' ? state.hDisplay * 0.78 : state.hDisplay * 0.724,
         justifyContent: 'space-between',
       },
       flex1Cam: {

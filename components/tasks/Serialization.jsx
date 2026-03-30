@@ -31,7 +31,7 @@ export const Serialization = observer(
     setSerialization,
     autoFlag,
     autoScanBuffer,
-    setTaskDano,
+    // setTaskDano,
     setAutoFlag,
     setAutoOpenTask,
   }) => {
@@ -43,8 +43,10 @@ export const Serialization = observer(
     const [inWork, setInWork] = useState(false);
 
     useLayoutEffect(() => {
+      state_aggregation.setParameters('agregationLoading', true);
       state_aggregation.setModalPrinterFlag(false);
       state_aggregation.setParameters('tasks', task);
+      console.log('!task', task);
       state_scan_code.type_tipografiya = {};
       setQueryAggrTypografiya(async_state.aggr_tipografiya); // Устанавливаем значение работы с типографскими кодами маркировки
       state.setScanAllowed(true);
@@ -125,8 +127,7 @@ export const Serialization = observer(
       audio_state.soundError();
       setClsBarcodeColor(error);
       state.setScanAllowed(true);
-      state.writeScanMessage('');
-      state_status.showMessageStatusCode();
+      state.writeScanMessage(state_status.status_dm.message);
     };
     let useDM = [];
 
@@ -197,6 +198,7 @@ export const Serialization = observer(
             const numberTail93 = String(dm_id.tail.match(/93.*/));
             await checkDm.checkResultCodeDM(dm_id.dm, true);
             if (state_status.status_dm.error) {
+              return scanError();
               return state_status.showMessageStatusCode();
             }
             dmScan = {
@@ -241,6 +243,7 @@ export const Serialization = observer(
         }
         await checkDm.checkResultCodeDM(dm_id.dm, false, dmScan);
         if (state_status.status_dm.error) {
+          return scanError();
           return state_status.showMessageStatusCode();
         }
         const dateZ = new Date();
@@ -397,7 +400,7 @@ export const Serialization = observer(
 
     const closedTasks = async () => {
       await updateClosedTask(8);
-      setTaskDano(true);
+      // setTaskDano(true);
     };
 
     const nextAggregationFunc = async () => {

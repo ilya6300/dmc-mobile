@@ -7,6 +7,7 @@ import state_aggregation from '../service/state/state_aggregation';
 import { ItemCheckDm } from '../agregation/ItemCheckDm';
 import { observer } from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
+import PublicCss from '../../style/PublicCss';
 
 export const SetsInfo = observer(({ message, clsMsg }) => {
   if (state_sets.setCollection.gtin !== null) {
@@ -39,11 +40,16 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
         ) : (
           <></>
         )}
+        {state_sets.type_sets === 'new' ? (
+          <MyText style={{ textAlign: 'center' }}>
+            Наборов {state_sets.type_sets === 'new' ? 'собрано' : 'проверено'}{' '}
+            {state_sets.setCollection.counter} из{' '}
+            {state_sets.setCollection.size}
+          </MyText>
+        ) : (
+          <View style={PublicCss.styles.mb10}></View>
+        )}
 
-        <MyText style={{ textAlign: 'center' }}>
-          Наборов {state_sets.type_sets === 'new' ? 'собрано' : 'проверено'}{' '}
-          {state_sets.setCollection.counter} из {state_sets.setCollection.size}
-        </MyText>
         <ScrollView>
           {state_aggregation.aggregationCollection.group.map(agrdm => (
             <ItemCheckDm key={agrdm.dm} agrdm={agrdm} />

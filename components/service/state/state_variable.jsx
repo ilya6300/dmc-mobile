@@ -192,34 +192,40 @@ class stateVariable {
 
       const getWeight = async () => {
         try {
-          const _code = await apiRequest.getAggregationID(code);
           let weight = 0;
-   
-            console.log(_code);
-            if (state_aggregation.aggregationCollection.level === 0) {
+          // для повтора печати
+          if (
+            state_aggregation.type_aggretion !== 'serialization' &&
+            state_aggregation.type_aggretion !== 'new'
+          ) {
+            if (state_aggregation?.weight === 0) {
+              const _code = await apiRequest.getAggregationID(code);
               weight = _code.weight;
-            } else if (
-              state_aggregation.aggregationCollection.level !== 0 &&
-              this.type_aggretion !== 'serialization'
-            ) {
-              const result = state_aggregation.aggregationCollection.group
-                .map(w => {
-                  weight = w?.weight;
-                })
-                .reduce((acc, value) => acc + value, 0);
-              weight = result;
-              // return result / 1000;
+            } else {
+              weight = state_aggregation.weight;
+            }
+          }
+          // сериализация
+          if (state_aggregation.type_aggretion === 'serialization') {
+            if (lvl === 0) {
+              weight = state_aggregation.weight;
             } else {
               const result = state_aggregation.aggregationCollection.groupParent
                 .map(w => {
-                  weight = w?.weight;
+                  return w?.weight;
                 })
                 .reduce((acc, value) => acc + value, 0);
               weight = result;
-              // return result / 1000;
             }
-            return weight / 1000;
-    
+          }
+
+          // сбор агрегата
+          // сериализация
+          if (state_aggregation.type_aggretion === 'new') {
+            weight = state_aggregation.weight;
+          }
+
+          return weight / 1000;
         } catch (e) {
           console.error('getWeight', e);
           return 0;
@@ -228,8 +234,11 @@ class stateVariable {
       // Вес 3103
       const getWeightLiderZero = async len => {
         const weight = String((await getWeight()) * 1000);
+        if (weight === 0) {
+          return 0;
+        }
+        // lengthWeight = Math.round(weight).padStart(len, '0');
         lengthWeight = weight.padStart(len, '0');
-        console.log('!getWeightLiderZero', lengthWeight);
         return lengthWeight;
       };
       // Вес в граммах
@@ -778,7 +787,6 @@ class stateVariable {
             ? `00${barcode}`
             : barcode;
         };
-
         if (!state_aggregation.reprint) {
           if (!state_aggregation.kigu) {
             this.checkVariable('barcode', checkSSCCBarcode(barcode));

@@ -5,6 +5,7 @@ import { makeAutoObservable, runInAction } from 'mobx';
 import state_template from './state_template';
 import apiRequest from '../api/api.request';
 import state_diagostik from './state_diagostik';
+import routing from '../routing/routing';
 
 class asyncState {
   constructor() {
@@ -115,7 +116,7 @@ class asyncState {
   url_aggr = '';
   url_printer = '';
   _loaded = false;
-  server = '10.76.10.102';
+  server = '';
   port = '8025';
   port_print_station = '8033';
   printer_reprinting = JSON.stringify({ name: null });
@@ -155,7 +156,7 @@ class asyncState {
   checkSettings = async () => {
     try {
       null;
-      await this.getStoreDataStart('server', '10.76.10.102');
+      await this.getStoreDataStart('server', '0.0.0.0');
       await this.getStoreDataStart('port', '8025');
       await this.getStoreDataStart('port_print_station', '8033');
       await this.getStoreDataStart(
@@ -196,23 +197,14 @@ class asyncState {
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.setUrlPrinter();
-
       await this.getStoreTheme();
       await state_template.getListTemplates();
       await apiRequest.getWriteOffEvent();
       state_diagostik.writePortList();
+      this._loaded = true;
+      
     } catch (e) {
       console.error(e);
-    } finally {
-      runInAction(() => {
-        setTimeout(() => {
-          console.log('Настройки подключения:');
-          console.log(
-            `Адрес сервера ${this.server}, порт сервера ${this.port}, порт сервера печати ${this.port_print_station}`,
-          );
-          this._loaded = true;
-        }, 10);
-      });
     }
   };
 }

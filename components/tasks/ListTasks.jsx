@@ -1,7 +1,7 @@
-import {ScrollView, RefreshControl, ActivityIndicator} from 'react-native';
-import React, {useEffect} from 'react';
-import {ItemTasks} from './ItemTasks';
-import {observer} from 'mobx-react-lite';
+import { ScrollView, RefreshControl, ActivityIndicator } from 'react-native';
+import React, { useEffect } from 'react';
+import { ItemTasks } from './ItemTasks';
+import { observer } from 'mobx-react-lite';
 
 const ListTasks = observer(
   ({
@@ -14,7 +14,7 @@ const ListTasks = observer(
     countPage,
   }) => {
     useEffect(() => {
-      getStartTasks();
+      getStartTasks(countPage);
     }, []);
 
     return (
@@ -22,7 +22,8 @@ const ListTasks = observer(
         onMomentumScrollEnd={tasksPaginations}
         refreshControl={
           <RefreshControl refreshing={false} onRefresh={onRefresh} />
-        }>
+        }
+      >
         {tasks.map(task => (
           <ItemTasks task={task} key={task.taskid} goTask={goTask} />
         ))}

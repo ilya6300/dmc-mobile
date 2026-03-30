@@ -1,5 +1,6 @@
 import { makeAutoObservable } from 'mobx';
 import state from './state';
+import state_aggregation from './state_aggregation';
 
 class stateStatus {
   constructor() {
@@ -364,6 +365,18 @@ class stateStatus {
   showMessageStatusCode = () => {
     state.setParameters('server_msg_modal', false);
     console.error(`${this.status_dm.message}`);
+    if (
+      (state_aggregation.type_aggretion === 'new' &&
+        state_aggregation.agregationLoading) ||
+      (state_aggregation.type_aggretion === 'serialization' &&
+        state_aggregation.agregationLoading) ||
+      (state_aggregation.type_aggretion === 'patch' &&
+        state_aggregation.agregationLoading) ||
+      (state_aggregation.type_aggretion === 'speed' &&
+        state_aggregation.agregationLoading)
+    ) {
+      return;
+    }
     state.visibleMessageServer(true, `${this.status_dm.message}`, 'error');
   };
 

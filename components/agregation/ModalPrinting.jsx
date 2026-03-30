@@ -91,10 +91,15 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
           Этикетка агрегата отправлена на печать. Проверьте, пожалуйста, принтер
           и подтвердите, что этикетка успешно распечатана.
         </MyText>
-        <Button
+        <BtnStyle
           onPress={() => state_aggregation.printCodeAggregation(lvl)}
           title="Распечатать повторно"
+          style={{ width: state.wDisplay * 0.6 }}
         />
+        {/* <Button
+          onPress={() => state_aggregation.printCodeAggregation(lvl)}
+          title="Распечатать повторно"
+        /> */}
       </View>
     );
   });
@@ -271,7 +276,8 @@ const styles = StyleSheet.create({
     gap: 1,
     display: 'flex',
     justifyContent: 'space-around',
-    height: '100%',
+    // height: '100%',
+    // height: state.hDisplay * 0.9
   },
   imgPrinting: {
     // width: 120,

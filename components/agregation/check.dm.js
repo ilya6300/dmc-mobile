@@ -11,6 +11,7 @@ class checkDM {
     _dm: null,
     error: null,
     isError: false,
+    alienTask: false,
   };
   updateResult = async message => {
     state.setScanAllowed(true);
@@ -75,6 +76,18 @@ class checkDM {
         return state_status.writeErrorCode(11, dm_id);
       }
       const taskCheck = code?.taskid ? code?.taskid : code?.task;
+      console.log(
+        '!taskCheck',
+        taskCheck,
+        code,
+        state_aggregation.tasks,
+        state_aggregation.tasks.use_printed_dm,
+        taskCheck !== state_aggregation.tasks,
+        taskCheck !== state_aggregation.tasks &&
+          !state_aggregation.tasks.use_printed_dm,
+        taskCheck,
+        state_aggregation.tasks,
+      );
       if (
         taskCheck !== state_aggregation.tasks.taskid &&
         !state_aggregation.tasks.use_printed_dm
@@ -113,12 +126,13 @@ class checkDM {
           JSON.stringify(this.result._dm) === '{}'
         ) {
           this.result._dm = await apiRequest.getAggregationID(dm_id);
+          if (!this.result._dm || JSON.stringify(this.result._dm) === '{}') {
+            return state_status.writeErrorCode(5, dm_id);
+          }
         }
       }
       const code = this.result._dm;
-      if (!code || JSON.stringify(code) === '{}') {
-        return state_status.writeErrorCode(5, dm_id);
-      }
+
       if (code?.unit_id) {
         code.dm = code.unit_id;
       } else {
@@ -168,20 +182,12 @@ class checkDM {
         boolean &&
         code.parent_id !== ''
       ) {
-        console.log(
-          '!preaggr',
-          code,
-          code.parent_id !== null,
-          !this.checkPreaggr(code),
-          !boolean,
-          code.parent_id !== '',
-        );
         return state_status.writeErrorCode(2, dm_id);
       }
       if (
         code.parent_id !== null &&
         !this.checkPreaggr(code.parent_id) &&
-        !boolean &&
+        state_aggregation.type_aggretion === 'new' &&
         code.parent_id !== ''
       ) {
         return state_status.writeErrorCode(2, dm_id);
@@ -190,7 +196,8 @@ class checkDM {
         (state_aggregation.structure_list_aggregation.length - 1 ===
           code.level ||
           state_aggregation.structure_list_aggregation.length === 0) &&
-        state_aggregation.type_aggretion === 'new'
+        state_aggregation.type_aggretion === 'new' &&
+        !state_aggregation.aggregationCollection.currentDimension
       ) {
         return state_status.writeErrorCode(10, dm_id);
       }
@@ -234,6 +241,11 @@ class checkDM {
         state_aggregation.aggregationCollection.task !== code.taskid &&
         !state_aggregation.ignor_tasks
       ) {
+        console.log(
+          '!writeErrorCode(8',
+          code.taskid,
+          state_aggregation.aggregationCollection.task,
+        );
         return state_status.writeErrorCode(8, code.status);
       }
       if (

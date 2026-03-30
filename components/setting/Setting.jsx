@@ -35,7 +35,6 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
 
   const checkConnection = async () => {
     const test = await apiRequest.testServer();
-    console.log('!test', test);
     if (test) {
       state.visibleMessageServer(
         false,
@@ -129,7 +128,6 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     },
   ]);
   useEffect(() => {
-    checkConnection();
     connectionParameters.map(async p => {
       p.body = await checkStoreData(p.nameStorage);
       setConnectionParameters(connectionParameters);

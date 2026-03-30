@@ -47,7 +47,6 @@ import state_debug from '../state/state_debug';
 
 // обработка успешных ответов с сервера
 const writeResponse = (res, response) => {
-  console.log('!response', response);
   if (res?.data) {
     console.log(res?.data);
   } else {
@@ -57,8 +56,7 @@ const writeResponse = (res, response) => {
 
 // обработка ошибок с сервера
 const writeErrorResponse = res => {
-  console.log('!res error', res);
-  if (typeof res.code === 'ERR_NETWORK') {
+  if (res.code === 'ERR_NETWORK') {
     console.error('Ошибка обмена с сервером.');
   } else {
     console.error(
@@ -78,6 +76,14 @@ axiosRetry(req, {
   retries: 3,
   // Повторять при любых сетевых ошибках (включая ERR_NETWORK)
   retryCondition: error => {
+    if (
+      error.config.url &&
+      (error.config.url.includes('print_templates') ||
+        error.config.url.includes('dmc_db_version') ||
+        error.config.url.includes('utrace'))
+    ) {
+      return false; // Сразу выходим, никаких повторов для этого URL
+    }
     return (
       axiosRetry.isNetworkError(error) ||
       axiosRetry.isRetryableError(error) ||
@@ -85,18 +91,30 @@ axiosRetry(req, {
       error.code === 'ECONNABORTED'
     );
   },
-  retryDelay: () => {
-    return 3200;
+
+  // Увеличиваем паузу с каждой попыткой: 1с, 2с, 3с...
+  retryDelay: retryCount => {
+    console.log(`Повторная попытка связи с сервером ${retryCount}...`);
+    return retryCount * 1000;
   },
   // Важно: обрабатываем мгновенные сетевые ошибки
   shouldResetTimeout: true,
 });
-req.interceptors.request.use(async request => {
+!req.interceptors.request.use(async request => {
   if (deviceId) {
     request.headers['dmc-client-type'] = 'TSD';
     request.headers['dmc-client-id'] = deviceId;
   }
-  if (!request.__retryCount && request.url !== 'dmc_db_version') {
+  // 1. Проверяем, не является ли это ПОВТОРНЫМ запросом внутри axios-retry
+  // axios-retry хранит состояние в request['axios-retry']
+  const retryConfig = request['axios-retry'] || {};
+  const isRetry = retryConfig.retryCount < retryConfig.retries;
+
+  // 2. Увеличиваем счетчик ТОЛЬКО при первом запуске
+  if (!isRetry) {
+    // Сохраняем флаг в самом объекте запроса, что МЫ увеличили счетчик
+    // Это гарантирует, что мы уменьшим его ровно один раз для ЭТОГО запроса
+    request._incremented = true;
     state.serverPing(true);
   }
   if (
@@ -112,10 +130,13 @@ req.interceptors.request.use(async request => {
 
   return request;
 });
-req.interceptors.response.use(
+!req.interceptors.response.use(
   response => {
     state.setServerStatus(response.status);
-    state.serverPing(false);
+    // Уменьшаем счетчик, только если этот запрос его увеличивал
+    if (response.config._incremented) {
+      state.serverPing(false);
+    }
     if (response.status === 200) {
       state.setErrorPing(false);
     }
@@ -127,7 +148,6 @@ req.interceptors.response.use(
       writeResponse(response.data);
     }
     if (
-      response.config.url !== 'dmc_db_version' &&
       response.config.url !== 'print_templates/?size=300'
     ) {
       const endTime = new Date();
@@ -143,11 +163,17 @@ req.interceptors.response.use(
   },
   async e => {
     writeErrorResponse(e);
-    state.serverPing(false);
+    const config = e.config || {}; // Защита от пустого объекта
+
+    // Уменьшаем счетчик, только если этот конкретный упавший запрос его увеличивал
+    // и если это ОКОНЧАТЕЛЬНАЯ ошибка (ретраев больше не будет)
+    if (config._incremented) {
+      state.serverPing(false);
+    }
+
     if (e.code === 'ERR_NETWORK') {
-      // state.setPingIndicator(false, async_state.port);
       state_debug.addRowDebugTime(
-        `${e.method} - запрос ${e.baseURL}${e.url}`,
+        `${config.method} - запрос ${config.url}`,
         async_state.port,
         'port_8025',
         false,
@@ -176,7 +202,7 @@ axiosRetry(reqAggr, {
     );
   },
   retryDelay: () => {
-    return 3200;
+    return 600;
   },
   // Важно: обрабатываем мгновенные сетевые ошибки
   shouldResetTimeout: true,
@@ -186,7 +212,12 @@ reqAggr.interceptors.request.use(request => {
     request.headers['dmc-client-type'] = 'TSD';
     request.headers['dmc-client-id'] = deviceId;
   }
-  state.serverPing(true);
+  const isRetry =
+    request['__retryCount'] !== undefined && request['__retryCount'] > 0;
+  if (!isRetry) {
+    state.serverPing(true);
+  }
+
   // state.setParameters('startTime8026', new Date());
   state.upDateportsApi('port_8026', 'start_time', new Date());
   console.log(
@@ -216,10 +247,11 @@ reqAggr.interceptors.response.use(
     writeErrorResponse(e);
     state.serverPing(false);
     if (axios.isAxiosError(e)) {
+      const config = e.config || {}; // Защита от пустого объекта
       if (e.code === 'ERR_NETWORK') {
         // state.setPingIndicator(false, Number(async_state.port) + 1);
         state_debug.addRowDebugTime(
-          `${e.method} - запрос ${e.baseURL}${e.url}`,
+          `${config.method} - запрос ${config.url}`,
           Number(async_state.port) + 1,
           'port_8026',
           false,
@@ -239,7 +271,7 @@ export const reqPrinter = axios.create({
   timeout: 3000,
 });
 axiosRetry(reqPrinter, {
-  retries: 5,
+  retries: 3,
   // Повторять при любых сетевых ошибках (включая ERR_NETWORK)
   retryCondition: error => {
     return (
@@ -250,13 +282,17 @@ axiosRetry(reqPrinter, {
     );
   },
   retryDelay: () => {
-    return 3200;
+    return 600;
   },
   // Важно: обрабатываем мгновенные сетевые ошибки
   shouldResetTimeout: true,
 });
 reqPrinter.interceptors.request.use(async request => {
-  state.serverPing(true);
+  const isRetry =
+    request['__retryCount'] !== undefined && request['__retryCount'] > 0;
+  if (!isRetry) {
+    state.serverPing(true);
+  }
   console.log(
     `Запрос по api - ${request.baseURL}${request.url}. Метод - ${request.method}`,
     request.data ? `Переданные данные ${JSON.stringify(request.data)}` : '',
@@ -288,9 +324,10 @@ reqPrinter.interceptors.response.use(
     writeErrorResponse(e);
     state.serverPing(false);
     if (axios.isAxiosError(e)) {
+      const config = e.config || {}; // Защита от пустого объекта
       if (e.code === 'ERR_NETWORK') {
         state_debug.addRowDebugTime(
-          `${e.response.config.method}-запрос ${e.response.config.url}`,
+          `${config.method}-запрос ${config.url}`,
           async_state.port_print_station,
           'port_8033',
           false,
@@ -303,72 +340,3 @@ reqPrinter.interceptors.response.use(
     return Promise.reject(e);
   },
 );
-
-// Ютрейс
-// Основной класс для большенства запросов по api
-// export const reqUtrace = axios.create({
-//   // baseURL: async_state.url,
-//   baseURL: 'http://10.76.10.145:8025/api/v2/',
-
-//   timeout: 5000,
-// });
-// axiosRetry(reqUtrace, {
-//   retries: 5,
-//   // Повторять при любых сетевых ошибках (включая ERR_NETWORK)
-//   retryCondition: error => {
-//     return (
-//       axiosRetry.isNetworkError(error) ||
-//       axiosRetry.isRetryableError(error) ||
-//       error.code === 'ERR_NETWORK' ||
-//       error.code === 'ECONNABORTED'
-//     );
-//   },
-//   retryDelay: () => {
-//     return 300;
-//   },
-//   // Важно: обрабатываем мгновенные сетевые ошибки
-//   shouldResetTimeout: true,
-// });
-// reqUtrace.interceptors.request.use(async config => {
-//   const deviceId = await DeviceInfo.getAndroidId();
-//   if (deviceId) {
-//     config.headers['dmc-client-type'] = 'TSD';
-//     config.headers['dmc-client-id'] = deviceId;
-//   }
-//   if (!config.__retryCount) {
-//     state.serverPing(true);
-//   }
-//   console.log(
-//     `Запрос по api - ${config.baseURL}${config.url}.`,
-//     config.data ? `Переданные данные ${JSON.stringify(config.data)}` : '',
-//   );
-
-//   return config;
-// });
-// reqUtrace.interceptors.response.use(
-//   config => {
-//     state.setServerStatus(config.status);
-//     state.serverPing(false);
-//     state.setPingIndicator(true);
-//     if (config.status === 200) {
-//       state.setErrorPing(false);
-//       if (async_state.debug_mode) {
-//         writeResponse(config.data);
-//       }
-//     }
-
-//     return config;
-//   },
-//   async e => {
-//     writeErrorResponse(e.response);
-//     state.serverPing(false);
-//     if (axios.isAxiosError(e)) {
-//       if (e.code === 'ERR_NETWORK') {
-//         state.setPingIndicator(false);
-//         state.setErrorPing(true);
-//         state.setServerStatus(0);
-//       }
-//     }
-//     return Promise.reject(e);
-//   },
-// );

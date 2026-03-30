@@ -61,7 +61,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
         <BackHandlerComponent />
         {!state_aggregation.save_ignor_tasks && modalTadkCkeckFlag ? (
           <IgnorTasksModal
-            funcOk={() => addOk(valueDM)}
+            funcOk={() => checkDMnextAdd(valueDM)}
             setModalTadkCkeckFlag={setModalTadkCkeckFlag}
           />
         ) : (
@@ -73,12 +73,8 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
           size={state_aggregation.aggregationCollection.size}
         >
           <MyText style={styles.agregateText}>
-            Собрано{' '}
-            {!async_state.mode_scan_unit
-              ? state_aggregation.aggregationCollection.group.length
-              : state_aggregation.aggregationCollection.group.length -
-                calcMinusUnit()}{' '}
-            из {state_aggregation.aggregationCollection.size}
+            Собрано {state_aggregation.aggregationCollection.group.length} из{' '}
+            {state_aggregation.aggregationCollection.size}
           </MyText>
         </ProgressBarSeccess>
         <MyText style={{ color: clsMsg }}>{message}</MyText>
@@ -89,7 +85,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
 
   const calcMinusUnit = () => {
     const unitCollection = state_aggregation.aggregationCollection.group.filter(
-      dm => dm.check && !dm.new,
+      dm => dm.check,
     );
     return unitCollection.length;
   };
@@ -130,6 +126,8 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     await checkDm.checkResultCodeAggregate(dm_id, true);
     if (!state_status.status_dm.error) {
       responsHandler(dm_id);
+    } else {
+      scanError(state_status.status_dm.message);
     }
   };
 
@@ -179,10 +177,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
         );
         setFlagMessageModal(true);
       } else {
-        console.log('!ok');
-        // if (state_aggregation.status_scan_dm < 60) {
         addOk(dm_id);
-        // }
       }
     }
   };
@@ -220,22 +215,44 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     audio_state.soundSeccess();
     setClsMsg(tasksGreen);
     setMessage(messages);
+    state.setScanAllowed(true);
   };
 
   const scanError = messages => {
     audio_state.soundError();
     setClsMsg(error);
     setMessage(messages);
+    state.setScanAllowed(true);
   };
 
   const noModalFunc = async () => {
     state.setScanAllowed(true);
     setFlagMessageModal(false);
+
+    setRemoveFlagModal(false);
+  };
+
+  const checkDMnextAdd = async dm_id => {
+    const res = await checkDm.checkResultCodeAggregate(dm_id.dm);
+    if (!state_status.status_dm.error) {
+      if (state_aggregation.ignor_tasks && state_aggregation.save_ignor_tasks) {
+        addOk(dm_id.dm, dm_id.tail, res);
+      } else if (
+        state_aggregation.ignor_tasks &&
+        !state_aggregation.save_ignor_tasks
+      ) {
+        setModalTadkCkeckFlag(true);
+      } else {
+        addOk(dm_id.dm, dm_id.tail, res);
+      }
+    } else {
+      scanError();
+    }
   };
 
   const moda6080Ok = async () => {
     try {
-      addOk(valueDM);
+      checkDMnextAdd(valueDM);
       state.setParameters('modal_60_80', false);
     } catch (e) {
       console.error('moda6080Ok');

@@ -96,6 +96,9 @@ class State {
     messages: '',
   };
 
+  isChecking = false; // для корректного счётчика запросов
+  pingTimer = null; // для корректного счётчика запросов
+
   langues_printer = [
     { name: 'ezpl', active: false },
     { name: 'tspl', active: false },
@@ -139,17 +142,34 @@ class State {
     this.scan_allowed = boolean;
   };
 
-  setErrorPing = async boolean => {
-    this.error_ping = boolean;
-    if (this.error_ping) {
-      setTimeout(async () => {
-        await apiRequest.testServer();
-      }, 40000);
-    } else {
-      setTimeout(async () => {
-        await apiRequest.testServer();
-      }, 300000);
+  setErrorPing = async isError => {
+    // Если мы перешли в статус "ОК", просто сбрасываем всё
+    if (!isError) {
+      if (this.pingTimer) clearTimeout(this.pingTimer);
+      this.error_ping = false;
+      return;
     }
+
+    // Если уже есть ошибка и МЫ УЖЕ ЖДЕМ проверки — ничего не делаем
+    // Это предотвратит наслоение таймеров от 3-х разных инстансов axios
+    if (this.error_ping && this.isChecking) return;
+
+    this.error_ping = true;
+    this.isChecking = true;
+
+    if (this.pingTimer) clearTimeout(this.pingTimer);
+
+    this.pingTimer = setTimeout(async () => {
+      try {
+        await apiRequest.testServer();
+      } finally {
+        // Когда запрос завершился (удачно или нет), разрешаем следующую проверку
+        this.isChecking = false;
+        if (this.error_ping) {
+          this.setErrorPing(true);
+        }
+      }
+    }, 30000);
   };
 
   setPingIndicator = async ok => {
