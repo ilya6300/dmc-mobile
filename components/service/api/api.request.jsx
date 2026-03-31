@@ -83,7 +83,6 @@ class apiRequest {
       resManualLine.map(line => {
         lines += `lines=${line.lineid}&`;
       });
-      console.log('!lines', lines);
       const res = await req(
         `tasks/unified_query?size=5&number=${countPage}&${lines}statuses=6&statuses=7`,
       );

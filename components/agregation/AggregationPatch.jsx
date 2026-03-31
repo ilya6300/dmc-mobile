@@ -134,7 +134,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
       state_aggregation.aggregationCollection.group.forEach(async a => {
         if (a.new) return;
         if (async_state.mode_scan_unit) {
-          if (!a.check) {
+          if (a.check) {
             if (state_aggregation.aggregationCollection.level === 0) {
               apiRequest.patchDM(
                 a.dm,
@@ -147,7 +147,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             }
           }
         } else {
-          if (a.check) {
+          if (!a.check) {
             if (state_aggregation.aggregationCollection.level === 0) {
               apiRequest.patchDM(
                 a.dm,
@@ -166,6 +166,9 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
     } catch (e) {
       console.error(e);
     } finally {
+      closedFinishedModal();
+      setConfirm(false);
+      state_aggregation.filterActiveGroupAggregation();
       setDiscrepancyFinished(false);
       return true;
     }
@@ -232,6 +235,13 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   };
 
   const checkDM = async dm_id => {
+    console.log(
+      '!Изменение агрегаита',
+      'флаг не/от -',
+      async_state.mode_scan_unit,
+      'группа - ',
+      state_aggregation.aggregationCollection.group,
+    );
     try {
       if (
         state_aggregation.aggregationCollection.aggr_gtin === dm_id.dm ||
@@ -247,6 +257,15 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
           dm.dm === dm_id.dm || dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
       );
       if (dmID) {
+        if (dmID.new) return scanError(`Код уже был отсканирован ${dm_id.dm}`);
+
+        console.log(
+          '!Изменение агрегаита 2 найден dmID',
+          'флаг не/от -',
+          async_state.mode_scan_unit,
+          'dmID - ',
+          dmID,
+        );
         if (!dmID.check) {
           if (
             calcMinusUnit() >= state_aggregation.aggregationCollection.size &&

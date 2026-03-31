@@ -228,13 +228,30 @@ class stateAggregation {
     const dmID = this.aggregationCollection.group.find(
       dm => dm.dm === dm_id.dm,
     );
-    if (dmID && async_state.mode_scan_unit) {
-      console.log('!dmID', dmID, async_state.mode_scan_unit);
-      this.aggregation_counter = this.aggregation_counter + 1;
-      dmID.check = true;
-    } else {
-      dmID.check = true;
+    // Режим НЕ для проверки агрегата
+    if (this.type_aggretion !== 'check') {
+      if (dmID && !async_state.mode_scan_unit) {
+        this.aggregation_counter = this.aggregation_counter + 1;
+        dmID.check = true;
+      } else {
+        dmID.check = true;
+      }
     }
+    // Режим ДЛЯ ПРОВЕРКИ агрегата
+    if (this.type_aggretion === 'check') {
+      if (dmID) {
+        this.aggregation_counter = this.aggregation_counter + 1;
+        dmID.check = true;
+      }
+    }
+
+    console.log(
+      '!Изменение агрегаита 3 editDMGroup',
+      'счётчик - ',
+      this.aggregation_counter,
+      ' группа',
+      this.aggregationCollection.group,
+    );
   };
 
   checkWeight = async tail => {
@@ -547,7 +564,6 @@ class stateAggregation {
     //   return this.setParameters(true);
     // }
     if (print?.name === null || !print) {
-      console.log('!getTypePrinter', print);
       return state_status.writeErrorPrinter(2);
     }
     let lang_printer;
@@ -738,7 +754,6 @@ class stateAggregation {
 
         // Шаблон
         lang_printer = this.getTypePrinter(printer);
-        console.log('!lang_printer', lang_printer);
         const printTemplate = await this.getTemplate(
           lang_printer,
           printer,
@@ -799,14 +814,12 @@ class stateAggregation {
     try {
       state.setPrintingInProgress(true);
       const line = await this.getLine(lvl);
-      console.log('!line', line);
       if (state_status.status_printer.error) {
         if (
           state_status.status_printer.status_error === 11 ||
           state_status.status_printer.status_error === 2
         ) {
           this.modal_no_line_aggregate = true;
-          console.log('!modal_no_line_aggregate', this.modal_no_line_aggregate);
         }
         return state_status.showMessageStatusPrinter();
       }

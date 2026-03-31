@@ -51,9 +51,7 @@ const Tasks = () => {
 
   const getStartTasks = async count => {
     try {
-      console.log('!getStartTasks', count);
       const res = await apiRequest.getAllTasks(count);
-      console.log('!', res, filter.sortBA(res, 'taskid'));
       setTasks(filter.sortBA(res, 'taskid'));
     } catch (e) {
       console.error(e);

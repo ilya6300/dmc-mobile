@@ -46,7 +46,6 @@ export const Serialization = observer(
       state_aggregation.setParameters('agregationLoading', true);
       state_aggregation.setModalPrinterFlag(false);
       state_aggregation.setParameters('tasks', task);
-      console.log('!task', task);
       state_scan_code.type_tipografiya = {};
       setQueryAggrTypografiya(async_state.aggr_tipografiya); // Устанавливаем значение работы с типографскими кодами маркировки
       state.setScanAllowed(true);

@@ -159,9 +159,21 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
       }
     } else {
       setRemoveFlagModal(false);
-      if (
+      console.log(
+        '! быстрое изменение',
+        ' длина группы - ',
+        state_aggregation.aggregationCollection.group.length,
+        'calcMinusUnit - ',
+        calcMinusUnit,
+        'общий размер - ',
+        state_aggregation.aggregationCollection.size,
+        'итого - ',
         state_aggregation.aggregationCollection.group.length -
           calcMinusUnit() >=
+          state_aggregation.aggregationCollection.size,
+      );
+      if (
+        state_aggregation.aggregationCollection.group.length  >=
         state_aggregation.aggregationCollection.size
       ) {
         state.setScanAllowed(true);

@@ -69,7 +69,7 @@ export const ItemCheckDm = observer(props => {
                 props.agrdm.check &&
                 props.agrdm.new
               ? styles.containerItemAgrDmCheck
-              : !async_state.mode_scan_unit &&
+              : async_state.mode_scan_unit &&
                 props.agrdm.check &&
                 !props.agrdm.new &&
                 state_aggregation.type_aggretion === 'patch'

@@ -99,12 +99,14 @@ export const CheckAttach = observer(() => {
             true,
             'Код не верифицирован, вложений у него быть не может',
           );
+          return;
         }
         if (resAggr.status === 50) {
           state.visibleMessageServer(
             true,
             'Код отбракован, вложений у него быть не может',
           );
+          return;
         }
         const resTask = await apiRequest.getTask(resAggr.taskid);
         if (resTask) {

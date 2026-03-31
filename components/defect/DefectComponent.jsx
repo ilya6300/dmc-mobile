@@ -74,20 +74,21 @@ export const DefectComponent = () => {
             state.visibleMessageServer(true, 'Ошибка отбраковки!');
           }
         }
-      } else {
-        await apiRequest.upDateAggregationID(
-          dmValue.dm,
-          {
-            parent_id: null,
-          },
-          'defect',
-        );
-        await state_debug.addRowDebugAction(
-          `Изъятие ${encodeURIComponent(dmValue.dm)}.`,
-          ``,
-          tasksGreen,
-        );
       }
+      // else {
+      //   await apiRequest.upDateAggregationID(
+      //     dmValue.dm,
+      //     {
+      //       parent_id: null,
+      //     },
+      //     'defect',
+      //   );
+      //   await state_debug.addRowDebugAction(
+      //     `Изъятие ${encodeURIComponent(dmValue.dm)}.`,
+      //     ``,
+      //     tasksGreen,
+      //   );
+      // }
       await state_debug.addRowDebugAction(
         `Начат процесс разагрегирования ${encodeURIComponent(
           aggregate.unit_id,
@@ -301,7 +302,7 @@ export const DefectComponent = () => {
         <Button
           title="Без отбраковки"
           color={error}
-          onPress={() => defectedAggr({ aggregate: null })}
+          onPress={() => defectedAggr({ aggregate: null }, { parent_id: null })}
         />
         <MyText style={styles.infoText}>
           Разагрегировать и отбракововать только код агрегата?

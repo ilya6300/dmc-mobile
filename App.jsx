@@ -85,16 +85,13 @@ const App = observer(() => {
       if (!async_state._loaded) return;
       // первая установка адрес сервера - 0.0.0.0
       if (async_state.server === '0.0.0.0') {
-        console.log('!getStartPage  0 0.0.0.0', async_state.server);
         state.visibleMessageServer(
           false,
           'Введите адрес сервера, для продложения работы',
         );
         routing.navigate('setting');
       } else {
-        console.log('!getStartPage  1', async_state._loaded);
         const pingServer = await apiRequest.testServer();
-        console.log('!getStartPage  2', pingServer);
         if (pingServer) {
           state_funcional.getStartPageList();
           setTimeout(() => {
@@ -106,7 +103,6 @@ const App = observer(() => {
             }
           }, 200);
         } else {
-          console.log('!getStartPage', 3);
           state.visibleMessageServer(
             false,
             'Внимание! Не удалось подключиться к серверу!',
@@ -121,7 +117,6 @@ const App = observer(() => {
   };
 
   useEffect(() => {
-    console.log('!Внимание включен режим работы DEV');
     try {
       const subscription = AppState.addEventListener('change', nextAppState => {
         if (
@@ -158,26 +153,6 @@ const App = observer(() => {
     await apiRequest.getHandOverClientID();
   };
 
-  // const checkLoad = () => {
-  //   try {
-  //     const loadId = setInterval(() => {
-  //       getStartPage();
-  //       if (async_state._loaded === true) {
-  //         console.log('Настройки подключения:');
-  //         console.log(
-  //           `Адрес сервера ${async_state.server}, порт сервера ${async_state.port}, порт сервера печати ${async_state.port_print_station}`,
-  //         );
-  //         clearInterval(loadId);
-  //       }
-  //     }, 250);
-  //   } catch (e) {
-  //     console.error(e);
-  //   }
-  // };
-  // useEffect(() => {
-  //   const taimer = checkLoad();
-  //   return () => taimer;
-  // }, []);
 
   useEffect(() => {
     getStartPage();
