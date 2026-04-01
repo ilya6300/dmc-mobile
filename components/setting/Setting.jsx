@@ -7,6 +7,7 @@ import {
   Modal,
   Text,
   Pressable,
+  Linking,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import SubMenuSetting from './SubMenuSetting';
@@ -204,6 +205,12 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
               title="Список исправлений по версиям"
             />
           </View>
+          <View style={styles.btnConnect}>
+            <Button
+              title="Изменить стартовую страницу"
+              onPress={() => state_funcional.setVisibleSelectFlag(true)}
+            />
+          </View>
           {/* <Text style={styles.subMenu}>О версиях</Text> */}
           {/* </Pressable> */}
           <MyText style={styles.mb}>ID устройства - {state.device_id}</MyText>
@@ -291,10 +298,11 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                 />
                 <View style={styles.btnConnect}>
                   <Button
-                    title="Изменить стартовую страницу"
-                    onPress={() => state_funcional.setVisibleSelectFlag(true)}
+                    title="Скачать файловый менеджер"
+                    onPress={() => Linking.openURL(state.urlApkFileManager)}
                   />
                 </View>
+
                 <Modal
                   onRequestClose={() => {
                     setModalTheme(!modalTheme);

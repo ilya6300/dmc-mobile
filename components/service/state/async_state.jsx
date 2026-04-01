@@ -12,6 +12,10 @@ class asyncState {
     makeAutoObservable(this);
   }
 
+  setParameters = (name, value) => {
+    this[name] = value;
+  };
+
   getStoreDataStart = async (name, value) => {
     try {
       console.log(
@@ -155,7 +159,6 @@ class asyncState {
 
   checkSettings = async () => {
     try {
-      null;
       await this.getStoreDataStart('server', '0.0.0.0');
       await this.getStoreDataStart('port', '8025');
       await this.getStoreDataStart('port_print_station', '8033');
@@ -201,8 +204,7 @@ class asyncState {
       await state_template.getListTemplates();
       await apiRequest.getWriteOffEvent();
       state_diagostik.writePortList();
-      this._loaded = true;
-      
+      this.setParameters('_loaded', true);
     } catch (e) {
       console.error(e);
     }

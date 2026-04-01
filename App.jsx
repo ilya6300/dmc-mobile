@@ -25,7 +25,7 @@ import { SetsStart } from './components/sets/SetsStart';
 import state_sets from './components/service/state/state_sets';
 import { LoadingPage } from './components/device/LoadingPage';
 // import KeepAwake from 'react-native-keep-awake';
-import { FileLogger, Logger, LogLevel } from 'react-native-file-logger';
+import { FileLogger, FileLoggerDir } from 'react-native-file-logger';
 import { DiagnosticNet } from './components/device/DiagnosticNet';
 import { WriteOff } from './components/write_off/WriteOff';
 import routing from './components/service/routing/routing';
@@ -53,7 +53,11 @@ const App = observer(() => {
             maximumFileSize: 1024 * 1024 * 10,
             maximumNumberOfFiles: 10,
             dailyRolling: true,
-            logsDirectory: `/storage/emulated/0/Download/dmc/logs_version_${state_version.version_app}`, // если логи не пишутся, изменить путь
+            logsDirectory: `/storage/emulated/0/Download/dmc/log_ver_${state_version.version_app}_${state_version.version_log}`, // если логи не пишутся, изменить путь
+
+            // logsDirectory: `${
+            //   FileLoggerDir.Document
+            // }/log_ver_${state_version.version_app}`, // если логи не пишутся, изменить путь
           });
         }
       } catch (e) {
@@ -152,7 +156,6 @@ const App = observer(() => {
     state.setParameters('device_id', deviceInfo);
     await apiRequest.getHandOverClientID();
   };
-
 
   useEffect(() => {
     getStartPage();

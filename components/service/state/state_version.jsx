@@ -1,5 +1,6 @@
 class stateVersion {
   version_app = '1.4.23';
+  version_log = 0;
   version = [
     {
       id: 1,
