@@ -6,6 +6,7 @@ import state_template from './state_template';
 import apiRequest from '../api/api.request';
 import state_diagostik from './state_diagostik';
 import routing from '../routing/routing';
+import { loggerInit } from '../../../App';
 
 class asyncState {
   constructor() {
@@ -149,6 +150,7 @@ class asyncState {
   old_printer = ''; // Язык принтера, если выбран тип олд принтер ezpl или tspl
   package_weight_controll = false; // Флаг включающий видимость package_weight
   package_weight = 0; // Переменная для переменных печати brutto_weight_g и brutto_weight_kg.
+  log_ID = 0; // добавляется к имени созданию логов
 
   _1с = false; // Работа с 1С
   _1с_login = '';
@@ -197,6 +199,7 @@ class asyncState {
       await this.getStoreDataStart('_1с_url', '');
       await this.getStoreDataStart('_1с_port', '80');
       await this.getStoreDataStart('_1с_name_bd', 'ut11');
+      await this.getStoreDataStart('log_ID', 0);
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.setUrlPrinter();

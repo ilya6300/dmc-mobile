@@ -9,7 +9,7 @@ import { AgregationStart } from './components/agregation/AgregationStart';
 import { CheckAttach } from './components/agregation/CheckAttach';
 import state from './components/service/state/state';
 import { AppState, Image, StyleSheet, View } from 'react-native';
-
+import RNFS from 'react-native-fs';
 import RePrinting from './components/printing/RePrinting';
 import { PrintingAttachments } from './components/printing/PrintingAttachments';
 import state_aggregation from './components/service/state/state_aggregation';
@@ -40,45 +40,6 @@ const App = observer(() => {
   const [aggregateMenu, setAggregateMenu] = useState(false);
   const [setsMenu, setSetsMenu] = useState(false);
   const [location, setLocation] = useState('');
-
-  useEffect(() => {
-    const loggerInit = async () => {
-      try {
-        if (state_version?.version_app) {
-          // await FileLogger.deleteLogFiles(); // Опционально, если нужно чистить
-          // Или просто убедитесь, что библиотека не инициализирована дважды без сброса
-          // Инициализация с кастомным форматером
-          await FileLogger.configure({
-            formatter: moscowTimeFormatter,
-            maximumFileSize: 1024 * 1024 * 10,
-            maximumNumberOfFiles: 10,
-            dailyRolling: true,
-            logsDirectory: `/storage/emulated/0/Download/dmc/log_ver_${state_version.version_app}_${state_version.version_log}`, // если логи не пишутся, изменить путь
-
-            // logsDirectory: `${
-            //   FileLoggerDir.Document
-            // }/log_ver_${state_version.version_app}`, // если логи не пишутся, изменить путь
-          });
-        }
-      } catch (e) {
-        console.error('Ошибка инициализации логирования', e);
-      }
-    };
-    loggerInit();
-  }, []);
-
-  // Настройка кастомного формата с московским временем
-  const moscowTimeFormatter = (level, message, context) => {
-    const now = new Date();
-    const moscowTime = new Date(now.getTime() + 3 * 60 * 60 * 1000);
-    const timestamp = moscowTime
-      .toISOString()
-      .replace('T', ' ')
-      .substring(0, 19);
-    const levelText = ['INFO', 'WARN', 'ERROR'][level - 1] || 'DEBUG';
-
-    return `[${timestamp}] [${levelText}] ${message}`;
-  };
 
   const [_1s, set1S] = useState(false);
 
@@ -120,6 +81,65 @@ const App = observer(() => {
     }
   };
 
+  // Настройка кастомного формата с московским временем
+  const moscowTimeFormatter = (level, message) => {
+    const now = new Date();
+    const moscowTime = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+    const timestamp = moscowTime
+      .toISOString()
+      .replace('T', ' ')
+      .substring(0, 19);
+    const levelText = ['INFO', 'WARN', 'ERROR'][level - 1] || 'DEBUG';
+
+    return `[${timestamp}] [${levelText}] ${message}`;
+  };
+
+  const loggerInit = async () => {
+    let intervalSearchFileLog = setInterval(async () => {
+      console.log('async_state.log_ID', async_state.log_ID);
+      const logID = async_state.log_ID;
+      let logPath = `/storage/emulated/0/Download/dmc/log_ver_${logID}_${state_version.version_app}`;
+
+      try {
+        // Проверка существования
+        const isExist = await RNFS.exists(logPath);
+        if (isExist) {
+          const files = await RNFS.readDir(logPath).catch(() => []);
+
+          if (files.length !== 0) {
+            console.log(
+              `Папка c логами найдена, файл найден папка - Download/dmc/log_ver_${logID}_${state_version.version_app}`,
+            );
+            clearInterval(intervalSearchFileLog);
+          } else {
+            console.log(
+              `Папка c логами найдена, но файл НЕ найден. пересоздание папки с логами. Новая папка - Download/dmc/log_ver_${logID}_${state_version.version_app}`,
+            );
+
+            async_state.getStoreData('log_ID', Number(logID) + 1);
+          }
+        } else {
+          const newID = Number(logID) + 1;
+          async_state.getStoreData('log_ID', newID);
+          console.log(
+            `Папки с логами не найдена, создана папка /log_ver_${newID}_${state_version.version_app}`,
+          );
+          logPath = `/storage/emulated/0/Download/dmc/log_ver_${newID}_${state_version.version_app}`;
+        }
+
+        await FileLogger.configure({
+          formatter: moscowTimeFormatter,
+          maximumFileSize: 1024 * 1024 * 10,
+          maximumNumberOfFiles: 10,
+          dailyRolling: true,
+          logsDirectory: logPath,
+        });
+      } catch (e) {
+        console.error('Ошибка инициализации логирования', e);
+      }
+    }, 50);
+  };
+
   useEffect(() => {
     try {
       const subscription = AppState.addEventListener('change', nextAppState => {
@@ -147,9 +167,29 @@ const App = observer(() => {
   }, []);
 
   useEffect(() => {
-    getStore();
-    getDevice();
+    const init = async () => {
+      // 1. Сначала загружаем настройки из памяти (там появится log_ID)
+      await async_state.checkSettings();
+
+      // 2. Получаем ID устройства
+      await getDevice();
+
+      // 3. Инициализируем логи (теперь log_ID точно загружен)
+      await loggerInit();
+
+      // 4. Только теперь проверяем сервер и переходим на страницы
+      await getStartPage();
+    };
+    init();
   }, []);
+
+  // useEffect(() => {
+  //   const init = async () => {
+  //     await async_state.checkSettings();
+  //     await getDevice();
+  //   };
+  //   init();
+  // }, [logFileCreate]);
 
   const getDevice = async () => {
     const deviceInfo = await DeviceInfo.getAndroidId();
@@ -167,9 +207,9 @@ const App = observer(() => {
     }
   }, [async_state._loaded]);
 
-  const getStore = async () => {
-    await async_state.checkSettings();
-  };
+  // const getStore = async () => {
+  //   await async_state.checkSettings();
+  // };
 
   // Новое переключение между страницами
   const selectMenu = e => {
