@@ -10,8 +10,6 @@ import { blackBack, whiteBack } from '../../style/var_style';
 import state from '../service/state/state';
 import async_state from '../service/state/async_state';
 import { observer } from 'mobx-react-lite';
-import { MyText } from '../UI/MyText';
-import PublicCss from '../../style/PublicCss';
 
 export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
   const collectionMenu = async_state.debug_mode
@@ -130,11 +128,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
         //   name: 'Списание',
         //   event: 'write_off',
         // },
-        // {
-        //   id: 19,
-        //   name: '1С обмен',
-        //   event: '_1с',
-        // },
+        {
+          id: 19,
+          name: '1С обмен',
+          event: '_1с',
+        },
       ];
 
   const collectionMenuAggregation = [

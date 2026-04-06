@@ -194,11 +194,11 @@ class asyncState {
       await this.getStoreDataStart('allow_sleep', false);
       await this.getStoreDataStart('big_font_my_text', false);
       await this.getStoreDataStart('_1с', false);
-      await this.getStoreDataStart('_1с_login', '');
-      await this.getStoreDataStart('_1с_password', '');
+      await this.getStoreDataStart('_1с_login', 'DMC');
+      await this.getStoreDataStart('_1с_password', '504dybeL');
       await this.getStoreDataStart('_1с_url', '');
       await this.getStoreDataStart('_1с_port', '80');
-      await this.getStoreDataStart('_1с_name_bd', 'ut11');
+      await this.getStoreDataStart('_1с_name_bd', 'ut11_mobile');
       await this.getStoreDataStart('log_ID', 0);
       await this.setUrlServer();
       await this.setUrlAggregation();

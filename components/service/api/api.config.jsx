@@ -79,7 +79,7 @@ axiosRetry(req, {
     if (
       error.config.url &&
       (error.config.url.includes('print_templates') ||
-        error.config.url.includes('dmc_db_version') ||
+        // error.config.url.includes('dmc_db_version') ||
         error.config.url.includes('utrace'))
     ) {
       return false; // Сразу выходим, никаких повторов для этого URL
@@ -118,7 +118,7 @@ axiosRetry(req, {
     state.serverPing(true);
   }
   if (
-    request.url !== 'dmc_db_version' &&
+    // request.url !== 'dmc_db_version' &&
     request.url !== 'print_templates/?size=300'
   ) {
     state.upDateportsApi('port_8025', 'start_time', new Date());
@@ -142,14 +142,12 @@ axiosRetry(req, {
     }
     if (
       async_state.debug_mode &&
-      response.config.url !== 'dmc_db_version' &&
+      // response.config.url !== 'dmc_db_version' &&
       response.config.url !== 'print_templates/?size=300'
     ) {
       writeResponse(response.data);
     }
-    if (
-      response.config.url !== 'print_templates/?size=300'
-    ) {
+    if (response.config.url !== 'print_templates/?size=300') {
       const endTime = new Date();
       state_debug.addRowDebugTime(
         `${response.config.method} - запрос ${response.config.url}`,

@@ -96,7 +96,6 @@ const App = observer(() => {
 
   const loggerInit = async () => {
     let intervalSearchFileLog = setInterval(async () => {
-      console.log('async_state.log_ID', async_state.log_ID);
       const logID = async_state.log_ID;
       let logPath = `/storage/emulated/0/Download/dmc/log_ver_${logID}_${state_version.version_app}`;
 
@@ -112,18 +111,11 @@ const App = observer(() => {
             );
             clearInterval(intervalSearchFileLog);
           } else {
-            console.log(
-              `Папка c логами найдена, но файл НЕ найден. пересоздание папки с логами. Новая папка - Download/dmc/log_ver_${logID}_${state_version.version_app}`,
-            );
-
             async_state.getStoreData('log_ID', Number(logID) + 1);
           }
         } else {
           const newID = Number(logID) + 1;
           async_state.getStoreData('log_ID', newID);
-          console.log(
-            `Папки с логами не найдена, создана папка /log_ver_${newID}_${state_version.version_app}`,
-          );
           logPath = `/storage/emulated/0/Download/dmc/log_ver_${newID}_${state_version.version_app}`;
         }
 
