@@ -3,6 +3,8 @@ import { Dimensions } from 'react-native';
 import { makeAutoObservable, runInAction } from 'mobx';
 import { error, mastBlue, tasksGreen } from '../../../style/var_style';
 import state_debug from './state_debug';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FileLogger, LogLevel } from 'react-native-file-logger';
 
 class State {
   constructor() {
@@ -24,10 +26,9 @@ class State {
   pingBorder = '#6c6c6ce6';
   dm = '';
   licensing = true; // лицензия есть
-  
+  isLoggerReady = false; // проверка на загружен ли модуль логирования
+
   appActive = true; // приложение активно и не свёрнуто
-
-
 
   ports_api = {
     port_8025: {
@@ -107,6 +108,215 @@ class State {
     { name: 'tspl', active: false },
     { name: 'zpl', active: false },
   ];
+
+  // Описание настроек при инициализации
+
+  collectionAsyncSetting = [
+    {
+      name: 'scan_camera',
+      nameRu: 'Встроенная камера андроида',
+      description:
+        'Включает встроенную камеру в андроиде, отключает сканирование через кнопку сканирования в ТСД',
+    },
+    {
+      name: 'server',
+      nameRu: 'ip-адрес сервера базы данных',
+      description:
+        'ip-адрес сервера, с которым будет взаимодействовать DMC mobile',
+    },
+    {
+      name: 'port',
+      nameRu: 'Порт API',
+      description: 'Порт основных запросов по API',
+    },
+    {
+      name: 'port_print_station',
+      nameRu: 'Порт print service',
+      description:
+        'Порт print service, для взаимодействия с сервером редактора этикеток',
+    },
+    {
+      name: 'printer_reprinting',
+      nameRu: 'Настройки свободного принтера',
+      description: 'Ранее сохраненный принтер для печати этикеток',
+    },
+    {
+      name: 'template_reprinting',
+      nameRu: 'Свободный шаблон',
+      description:
+        'Ранее сохраненный свободный(индивидуальный) шаблон для печати',
+    },
+    {
+      name: 'auto_camera',
+      nameRu: 'Автосканирование через камеру',
+      description:
+        'Если включена настройка "Автосканирование через камеру" камера андроида будет считывать коды мгновенно, если обнаружит код. Если данная настройка отключена, то сканирование происходит по кнопке на экране',
+    },
+    {
+      name: 'auto_task_complite',
+      nameRu: 'Автоматически завершать задание',
+      description:
+        'Автоматически завершает задание в сериализации, если верифицированно нужное количество кодов из задания',
+    },
+    {
+      name: 'control_print_aggregation',
+      nameRu: 'Контролировать печать агрегата',
+      description:
+        'Контрольная проверка при агрегации. Необходимо отсканировать напечатанный код',
+    },
+    {
+      name: 'control_print_sets',
+      nameRu: 'Контролировать печать наборов',
+      description:
+        'Контрольная проверка при сборке наборов. Необходимо отсканировать напечатанный код',
+    },
+    {
+      name: 'mode_scan_unit',
+      nameRu: 'Изменение агрегата. Режим работы с отсканированными кодами',
+      description:
+        'Изменение агрегата. Если включена данная настройка, то при изменение агрегата будет произведена работа с отсканированными кодами. Если выключена, то работа производится с не отсканированными',
+    },
+    {
+      name: 'mode_scan_to_print_status',
+      nameRu:
+        'Разрешить сериализацию, если статус задания "Готов к печати" или "Идёт печать"',
+      description:
+        'Если текущая настройка отключена, то запрещено брать задание в сериализацию, если задание имеет статус "Готов к печати" или "Идёт печать"',
+    },
+    {
+      name: 'black_theme',
+      nameRu: 'Тёмная тема',
+      description: 'Режим тёмной или светлой темы',
+    },
+    {
+      name: 'printer_free',
+      nameRu: 'Свободный принтер',
+      description: 'Включает или отключает работу с свободным принтером',
+    },
+    {
+      name: 'old_printer',
+      nameRu: 'Язык принетра для old printer',
+      description:
+        'Если на линии выбран old printer, DMC mobile будет подставлять в язык для печати указанную настройку',
+    },
+    {
+      name: 'template_free',
+      nameRu: 'Свободный шаблон',
+      description: 'Включает или отключает работу со свободным шаблоном',
+    },
+    {
+      name: 'check_modal_speed_aggr',
+      nameRu: 'Окно подтверждения при быстром изменение',
+      description:
+        'Если данная настройка включена, то при быстром изменение агрегата будет появляется окно для подтверждения действий изъять или добавить код',
+    },
+    {
+      name: 'debug_mode',
+      nameRu: 'Режим отладки',
+      description: 'Включает ответ от сервера в логи',
+    },
+    {
+      name: 'aggr_60_80',
+      nameRu: 'Разрешить работу с кодами нанесённые или введёнными в оборот',
+      description:
+        'Разрешает работать с кодами агрегата, если код агрегата имеет статус нанесён или введён в оборот',
+    },
+    {
+      name: 'package_weight_controll',
+      nameRu: 'Включает вес тары в агрегат (брутто)',
+      description:
+        'Если включена эта опция, то при сборе агрегата можно задать вес тары, который будет учитываться при сборе агрегата',
+    },
+    {
+      name: 'package_weight',
+      nameRu: 'Вес брутто тары',
+      description:
+        'Если включена настройка "Включает вес тары в агрегат (брутто)", то этот вес будет прибавляться к весу агрегата',
+    },
+    {
+      name: 'aggr_tipografiya',
+      nameRu: 'Включает работы с типографскими кодами агрегатами',
+      description:
+        'При включение этой настройки, при сборе агрегатов или наборов не будет направлена на печать этикетка, а контрольное окно будет ожидать отсканировать ранее заготовленный типографский код',
+    },
+    {
+      name: 'check_structure_dm',
+      nameRu: 'Проверка структуры кода',
+      description:
+        'Проверяет структуру и валидность кода в инфо по коду (отключено в текущей версии)',
+    },
+    {
+      name: 'allow_sleep',
+      nameRu: 'Разрешить уходить в сон',
+      description:
+        'Если данная настройка выключена, то устройству запрещено уходить в сон, пока активно приложение (отключено в текущей версии)',
+    },
+    {
+      name: 'big_font_my_text',
+      nameRu: 'Увеличенный текст',
+      description: 'Увеличивает текст (в текущей версии частично)',
+    },
+    {
+      name: '_1с',
+      nameRu: 'Включена работа с 1С',
+      description: 'Включает работу с 1С, отгрузку через расширение в 1С',
+    },
+    {
+      name: '_1с_login',
+      nameRu: 'Логин обмена 1С DMC mobile',
+      description: 'Логин пользователя для обмена расширения 1С и DMC mobile',
+    },
+    {
+      name: '_1с_password',
+      nameRu: 'Пароль обмена 1С DMC mobile',
+      description: 'Пароль пользователя для обмена расширения 1С и DMC mobile',
+    },
+    {
+      name: '_1с_url',
+      nameRu: 'Адрес базы 1С',
+      description: 'ip-адрес сервера 1С',
+    },
+    {
+      name: '_1с_port',
+      nameRu: 'Порт базы 1С',
+      description: 'порт сервера 1С',
+    },
+    {
+      name: '_1с_name_bd',
+      nameRu: 'Имя базы данных 1С',
+      description: 'Имя базы данных 1С',
+    },
+    {
+      name: 'log_ID',
+      nameRu: 'Идентификатор для папки логов',
+      description:
+        'Если файл с логами не создался, то идентификатор увеличивается на один и пытается создать новый файл',
+    },
+  ];
+
+  initAsyncSetting = async name => {
+    try {
+      const _value = await AsyncStorage.getItem(name);
+      const nameID = this.collectionAsyncSetting.find(el => name === el.name);
+      if (nameID) {
+        let value = '';
+        if (_value === 'true') {
+          value = 'Включено';
+        } else if (_value === 'false') {
+          value = 'Выключено';
+        } else {
+          value = _value || 'нет значения';
+        }
+        const logMsg = `Инициализация настроек: ${nameID.nameRu}. Значение: ${value}. Описание настройки: ${nameID.description}`;
+
+        // Используем FileLogger
+        FileLogger.write(LogLevel.Info, logMsg);
+      }
+    } catch (e) {
+      // Исправлено: catch должен принимать (e) или быть пустым catch {}
+      console.error('Ошибка в логирование инициализации настроек:', e);
+    }
+  };
 
   list_months = [
     'январь',

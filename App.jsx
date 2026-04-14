@@ -8,7 +8,7 @@ import async_state from './components/service/state/async_state';
 import { AgregationStart } from './components/agregation/AgregationStart';
 import { CheckAttach } from './components/agregation/CheckAttach';
 import state from './components/service/state/state';
-import { AppState, Image, StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 import RNFS from 'react-native-fs';
 import RePrinting from './components/printing/RePrinting';
 import { PrintingAttachments } from './components/printing/PrintingAttachments';
@@ -19,13 +19,12 @@ import { observer } from 'mobx-react-lite';
 import { SelectStartPage } from './components/setting/SelectStartPage';
 import { DefectComponent } from './components/defect/DefectComponent';
 import { DebugPage } from './components/debug/DebugPage';
-import { TestComponent } from './components/service/autoTest/TestComponent';
 import { NotFoundLicenging } from './components/error/NotFoundLicenging';
 import { SetsStart } from './components/sets/SetsStart';
 import state_sets from './components/service/state/state_sets';
 import { LoadingPage } from './components/device/LoadingPage';
 // import KeepAwake from 'react-native-keep-awake';
-import { FileLogger, FileLoggerDir } from 'react-native-file-logger';
+import { FileLogger } from 'react-native-file-logger';
 import { DiagnosticNet } from './components/device/DiagnosticNet';
 import { WriteOff } from './components/write_off/WriteOff';
 import routing from './components/service/routing/routing';
@@ -109,6 +108,14 @@ const App = observer(() => {
             console.log(
               `Папка c логами найдена, файл найден папка - Download/dmc/log_ver_${logID}_${state_version.version_app}`,
             );
+            await FileLogger.configure({
+              formatter: moscowTimeFormatter,
+              maximumFileSize: 1024 * 1024 * 10,
+              maximumNumberOfFiles: 10,
+              dailyRolling: true,
+              logsDirectory: logPath,
+            });
+            state.setParameters('setLoggerReady', true);
             clearInterval(intervalSearchFileLog);
           } else {
             async_state.getStoreData('log_ID', Number(logID) + 1);
@@ -118,14 +125,6 @@ const App = observer(() => {
           async_state.getStoreData('log_ID', newID);
           logPath = `/storage/emulated/0/Download/dmc/log_ver_${newID}_${state_version.version_app}`;
         }
-
-        await FileLogger.configure({
-          formatter: moscowTimeFormatter,
-          maximumFileSize: 1024 * 1024 * 10,
-          maximumNumberOfFiles: 10,
-          dailyRolling: true,
-          logsDirectory: logPath,
-        });
       } catch (e) {
         console.error('Ошибка инициализации логирования', e);
       }
@@ -161,15 +160,17 @@ const App = observer(() => {
   useEffect(() => {
     const init = async () => {
       // 1. Сначала загружаем настройки из памяти (там появится log_ID)
-      await async_state.checkSettings();
+      await async_state.getStoreDataStart('log_ID', 0);
 
       // 2. Получаем ID устройства
       await getDevice();
 
       // 3. Инициализируем логи (теперь log_ID точно загружен)
       await loggerInit();
-
-      // 4. Только теперь проверяем сервер и переходим на страницы
+      // 4
+      await async_state.checkSettings();
+      // await new Promise(resolve => setTimeout(resolve, 500)); // Костыль для проверки
+      // 5. Только теперь проверяем сервер и переходим на страницы
       await getStartPage();
     };
     init();
