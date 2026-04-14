@@ -76,18 +76,6 @@ class checkDM {
         return state_status.writeErrorCode(11, dm_id);
       }
       const taskCheck = code?.taskid ? code?.taskid : code?.task;
-      console.log(
-        '!taskCheck',
-        taskCheck,
-        code,
-        state_aggregation.tasks,
-        state_aggregation.tasks.use_printed_dm,
-        taskCheck !== state_aggregation.tasks,
-        taskCheck !== state_aggregation.tasks &&
-          !state_aggregation.tasks.use_printed_dm,
-        taskCheck,
-        state_aggregation.tasks,
-      );
       if (
         taskCheck !== state_aggregation.tasks.taskid &&
         !state_aggregation.tasks.use_printed_dm
@@ -241,11 +229,6 @@ class checkDM {
         state_aggregation.aggregationCollection.task !== code.taskid &&
         !state_aggregation.ignor_tasks
       ) {
-        console.log(
-          '!writeErrorCode(8',
-          code.taskid,
-          state_aggregation.aggregationCollection.task,
-        );
         return state_status.writeErrorCode(8, code.status);
       }
       if (

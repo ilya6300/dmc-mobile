@@ -1,24 +1,68 @@
-import {View, Text, Button, ScrollView, StyleSheet} from 'react-native';
-import React, {useLayoutEffect, useState} from 'react';
+import { View, Text, Button, ScrollView, StyleSheet } from 'react-native';
+import React, { useLayoutEffect, useState } from 'react';
 import PublicCss from '../../style/PublicCss';
-import {MyText} from '../UI/MyText';
+import { MyText } from '../UI/MyText';
 import state_1c from '../service/state/state_1c';
-import {error, tasksGreen} from '../../style/var_style';
-import {observer} from 'mobx-react-lite';
-import {ListCardDocument} from './ListCardDocument';
-import {BackHandlerComponent} from '../UI/BackHandlerComponent';
+import { error, tasksGreen } from '../../style/var_style';
+import { observer } from 'mobx-react-lite';
+import { ListCardDocument } from './ListCardDocument';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 import async_state from '../service/state/async_state';
 import QRScan from '../scanning/QRScan';
-import {BroadcastReceiverScaner} from '../scanning/BroadcastReceiverScaner';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import apiRequest1c from '../service/api/api.request.1c';
 import state from '../service/state/state';
+import { CountCodeBar1C } from './CountCodeBar1C';
 // import {hideNavigationBar} from 'react-native-navigation-bar-color';
 
-export const Document1C = observer(({setHeaderVisible}) => {
+
+export const Document1C = observer(() => {
+  const styles = StyleSheet.create({
+    scrollContainerComment: {
+      maxHeight: state.hDisplay * 0.11,
+      borderWidth: state_1c.document_1c_comment.length > 50 ? 1 : 0,
+      borderColor: tasksGreen,
+      borderRadius: 8,
+      paddingTop: 3,
+      paddingLeft: 5,
+      paddingRight: 5,
+      marginBottom: 5,
+    },
+    scrollContainerError: {
+      maxHeight: state.hDisplay * 0.15,
+      borderWidth: state.scan_message.length > 70 ? 1 : 0,
+      borderColor: error,
+      borderRadius: 8,
+      paddingTop: 3,
+      paddingLeft: 5,
+      paddingRight: 5,
+      marginBottom: 5,
+    },
+    MyPadding: {
+      height: 12,
+    },
+    deleteListContainer: {
+      marginTop: 10,
+      height: state.hDisplay * 0.4,
+    },
+    deleteRow: {
+      color: 'white',
+      borderWidth: 1,
+      borderColor: error,
+      borderStyle: 'solid',
+      backgroundColor: '#df272766',
+      paddingTop: 2,
+      paddingBottom: 2,
+      paddingLeft: 8,
+      borderRadius: 4,
+      marginBottom: 2,
+    },
+  });
+
   const updateStatusDocument = async status => {
     await apiRequest1c.postDocument1C({
-      doc_uid_doc: state_1c.document_1c.doc_uid,
-      doc_uuid_tsd: state.device_id,
+      doc_uid: state_1c.document_1c.doc_uid,
+      tsd_uid: state.device_id,
       doc_status: status,
     });
   };
@@ -28,7 +72,7 @@ export const Document1C = observer(({setHeaderVisible}) => {
   const [deleteData, setDeleteData] = useState([]);
 
   useLayoutEffect(() => {
-    setHeaderVisible(false);
+    state_1c.resetGroupList1C()
     updateStatusDocument(30);
   }, []);
   const closedDocument1C = () => {
@@ -64,7 +108,11 @@ export const Document1C = observer(({setHeaderVisible}) => {
 
         {!visibleModalDelete ? (
           <>
-            <Text style={{color: clsMsg}}>{state.scan_message}</Text>
+            <ScrollView style={styles.scrollContainerError}>
+              <Text style={{ color: clsMsg }}>{state.scan_message}</Text>
+              <View style={styles.MyPadding}></View>
+            </ScrollView>
+            {/* <Text style={{ color: clsMsg }}>{state.scan_message}</Text> */}
             <ListCardDocument />
           </>
         ) : (
@@ -79,10 +127,26 @@ export const Document1C = observer(({setHeaderVisible}) => {
       state_1c.document_1c.doc_uid,
       dm_id.dm,
     );
-    if (res) {
-      state_1c.updateCountDocument1C(res);
+    if (res.result) {
+      state_1c.updateCountDocument1C(res.mark_info);
+      state_1c.updateGroupList1C({
+        code: dm_id.dm,
+        name: 'secuccesse', //secuccesse, padding, confirm
+      });
       setClsMsg(tasksGreen);
-    } else {
+    }
+    // Временное решение нет в бд 1С
+    const codeNotFound = res.message.includes('не найден в базе 1с');
+    //
+    if (codeNotFound) {
+      state_1c.updateGroupList1C({
+        code: dm_id.dm,
+        name: 'pending', //secuccesse, pending, confirm
+      });
+      console.log('!codeNotFound');
+    }
+    if (!res.result && !codeNotFound) {
+      console.log('!уже есть');
       setClsMsg(error);
     }
   };
@@ -122,37 +186,9 @@ export const Document1C = observer(({setHeaderVisible}) => {
           <InfoComponentRender />
         </View>
       )}
+      <CountCodeBar1C
+
+      />
     </View>
   );
-});
-
-const styles = StyleSheet.create({
-  scrollContainerComment: {
-    maxHeight: 80,
-    borderWidth: state_1c.document_1c_comment.length > 130 ? 1 : 0,
-    borderColor: tasksGreen,
-    borderRadius: 8,
-    paddingTop: 3,
-    paddingLeft: 5,
-    paddingRight: 5,
-  },
-  MyPadding: {
-    height: 12,
-  },
-  deleteListContainer: {
-    marginTop: 10,
-    height: state.hDisplay * 0.4,
-  },
-  deleteRow: {
-    color: 'white',
-    borderWidth: 1,
-    borderColor: error,
-    borderStyle: 'solid',
-    backgroundColor: '#df272766',
-    paddingTop: 2,
-    paddingBottom: 2,
-    paddingLeft: 8,
-    borderRadius: 4,
-    marginBottom: 2,
-  },
 });

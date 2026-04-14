@@ -1,26 +1,27 @@
 import audio_state from '../state/audio_state';
 import state from '../state/state';
 import state_1c from '../state/state_1c';
-import {req1C} from './api.config1C';
+import { req1C } from './api.config1C';
 
 class apiRequest1c {
   getAllDocunets = async () => {
     state_1c.setParameters('documents_1c', []);
     const res = await req1C(
-      `DMC_Document?doc_startdate=${state_1c.transformDate(
+      `doc?doc_startdate=${state_1c.transformDate(
         state_1c.dateStart,
       )}&doc_enddate=${state_1c.transformDate(state_1c.dateEnd)}`,
     );
     if (res) {
-      state_1c.setParameters('documents_1c', res.data);
+      state_1c.setParameters('documents_1c', res.data.docs);
     }
   };
 
   getDocumentUUID = async uuid => {
     try {
       state.setParameters('scan_message', '');
-      const res = await req1C(`DMC_Document?doc_uid_doc=${uuid}`);
+      const res = await req1C(`doc?doc_uid=${uuid}`);
       if (res.status === 200) {
+        console.log('!res', res);
         state_1c.setParameters('document_1c', res.data);
       }
     } catch (e) {
@@ -30,7 +31,7 @@ class apiRequest1c {
 
   postDocument1C = async data => {
     try {
-      const res = await req1C.patch(`DMC_Document`, data);
+      const res = await req1C.patch(`doc`, data);
       if (res) {
         return res.data;
       } else {
@@ -43,24 +44,27 @@ class apiRequest1c {
 
   getDM1CID = async (doc_uid, dm) => {
     try {
-      const res = await req1C(`DMC_Mark?doc_uid=${doc_uid}&dm=${dm}`);
+      console.log('!getDM1CID 1');
+      const res = await req1C(`mark?doc_uid=${doc_uid}&dm=${dm}`);
+      console.log('!getDM1CID 2', res);
       if (res?.status === 200) {
         audio_state.soundSeccess();
         state.setParameters('scan_message', `${dm} добавлен в документ`);
-        return res.data.mark_info;
+        return res.data;
       }
-    } catch (error) {
+    } catch (e) {
+      console.error(e.response?.data);
       audio_state.soundError();
-      if (error?.response) {
-        state.setParameters('scan_message', error.response?.data.message);
+      if (e?.response) {
+        state.setParameters('scan_message', e.response?.data.message);
       }
-      return false;
+      return e.response?.data;
     }
   };
 
-  deleteDM1CID = async (dm) => {
+  deleteDM1CID = async dm => {
     const res = await req1C.delete(
-      `DMC_Mark?doc_uid=${state_1c.documents_1c.doc_uid}&dm=${dm}`,
+      `mark?doc_uid=${state_1c.documents_1c.doc_uid}&dm=${dm}`,
     );
     if (res?.status === 200) {
       console.log(res);

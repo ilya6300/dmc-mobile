@@ -278,6 +278,7 @@ class stateStatus {
   setParametersStatusPrinter = value => {
     this.status_printer.error = value;
     this.status_printer.status_error = null;
+
   };
 
   // Получить ошибку печати

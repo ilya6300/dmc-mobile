@@ -185,7 +185,7 @@ class asyncState {
       await this.getStoreDataStart('old_printer', 'ezpl');
       await this.getStoreDataStart('template_free', false);
       await this.getStoreDataStart('check_modal_speed_aggr', true);
-      await this.getStoreDataStart('debug_mode', false);
+      await this.getStoreDataStart('debug_mode', true);
       await this.getStoreDataStart('aggr_60_80', false);
       await this.getStoreDataStart('package_weight', 0);
       await this.getStoreDataStart('package_weight_controll', false);

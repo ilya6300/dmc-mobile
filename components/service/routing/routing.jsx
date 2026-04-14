@@ -87,6 +87,11 @@ class routing {
       name: 'Списание',
       active: false,
     },
+    {
+      path: '_1с',
+      name: '1С обмен',
+      active: false,
+    },
   ];
 
   navigate = path => {

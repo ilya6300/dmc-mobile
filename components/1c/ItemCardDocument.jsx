@@ -26,8 +26,8 @@ export const ItemCardDocument = observer(props => {
 
 const styles = StyleSheet.create({
   ItemContaimer: {
-    gap: 2,
-    marginBottom: 20,
+    // gap: 1,
+    marginBottom: 10,
   },
   ItemInfo: {
     width: '100%',

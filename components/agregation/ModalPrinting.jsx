@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     zIndex: 199,
     paddingLeft: 2,
     paddingRight: 2,
-    gap: state.hDisplay * 0.02,
+    gap: state.hDisplay * 0.01,
   },
   containerInfo: {
     position: 'absolute',

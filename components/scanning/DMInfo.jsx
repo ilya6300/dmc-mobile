@@ -188,7 +188,7 @@ const DMInfo = observer(() => {
   };
   if (!modalInfo) {
     return (
-      <View style={styles.ContainerInfo}>
+      <View style={PublicCss.styles.containerAgregation}>
         {async_state.scan_camera ? (
           <QRScan scanFunc={requestDm} color={clsBarcodeColor}>
             <Text style={styles.scanInfo}>

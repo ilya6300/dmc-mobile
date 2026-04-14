@@ -50,6 +50,7 @@ class stateVariable {
           /"{.*}"/gm,
         );
       if (variables === null) return;
+      console.log('!variables', variables);
       variables.forEach(v => {
         this.checkVariable(v.replace(/["\{\}']/gm, ''), '');
       });
@@ -182,11 +183,20 @@ class stateVariable {
             if (!bodyProducs[i]) return;
             this.checkVariable(`product${i}`, bodyProducs[i]);
           });
+        } else {
+          if (this.checkLifeVariable('product0')) {
+            this.checkVariable(
+              `product0`,
+              state_aggregation.aggregationCollection.product,
+            );
+          }
         }
-        this.checkVariable(
-          'product',
-          state_aggregation.aggregationCollection.product,
-        );
+        if (this.checkLifeVariable('product')) {
+          this.checkVariable(
+            'product',
+            state_aggregation.aggregationCollection.product,
+          );
+        }
       };
       // Вес
 

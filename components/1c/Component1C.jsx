@@ -1,17 +1,17 @@
-import {View, Text} from 'react-native';
-import React, {useEffect, useLayoutEffect} from 'react';
+import { View, Text } from 'react-native';
+import React, { useEffect, useLayoutEffect } from 'react';
 import PublicCss from '../../style/PublicCss';
 import apiRequest1c from '../service/api/api.request.1c';
-import {observer} from 'mobx-react-lite';
+import { observer } from 'mobx-react-lite';
 import state_1c from '../service/state/state_1c';
 import ListDocument1c from './ListDocument1c';
-import {DateInputUI} from '../UI/input/DateInputUI';
+import { DateInputUI } from '../UI/input/DateInputUI';
 import async_state from '../service/state/async_state';
-import {MyText} from '../UI/MyText';
-import {Document1C} from './Document1C';
-import {GrayInfo} from '../UI/GrayInfo';
+import { MyText } from '../UI/MyText';
+import { Document1C } from './Document1C';
+import { GrayInfo } from '../UI/GrayInfo';
 
-export const Component1C = observer(({setHeaderVisible}) => {
+export const Component1C = observer(() => {
   const getDate = async () => {
     try {
       if (state_1c.dateStart === null || state_1c.dateEnd === null) {
@@ -33,15 +33,14 @@ export const Component1C = observer(({setHeaderVisible}) => {
   };
 
   const getDocumets = async () => {
-    setHeaderVisible(true);
     const resDate = await getDate();
     if (resDate) {
-      console.log('getDocumets', state_1c.dateStart, state_1c.dateEnd);
-      await apiRequest1c.getAllDocunets();
+      setTimeout(async () => {
+        await apiRequest1c.getAllDocunets();
+      }, 200);
     }
   };
 
-  setHeaderVisible(true);
   useEffect(() => {
     getDocumets();
   }, []);
@@ -62,7 +61,7 @@ export const Component1C = observer(({setHeaderVisible}) => {
         </View>
       );
     } else {
-      return <Document1C setHeaderVisible={setHeaderVisible} />;
+      return <Document1C />;
     }
   }
 });

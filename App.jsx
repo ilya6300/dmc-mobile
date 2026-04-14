@@ -358,8 +358,14 @@ const App = observer(() => {
             <></>
           )}
 
-          {_1s && !menu ? (
+          {/* {_1c && !menu ? (
             <Component1C setHeaderVisible={setHeaderVisible} />
+          ) : (
+            <></>
+          )} */}
+
+          {routing.pages.find(p => p.path === '_1с' && p.active) && !menu ? (
+            <Component1C />
           ) : (
             <></>
           )}

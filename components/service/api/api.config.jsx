@@ -46,11 +46,11 @@ import state_debug from '../state/state_debug';
 // }
 
 // обработка успешных ответов с сервера
-const writeResponse = (res, response) => {
-  if (res?.data) {
-    console.log(res?.data);
+const writeResponse = response => {
+  if (response?.data) {
+    console.log('Ответ от сервера', response?.data);
   } else {
-    console.log(res);
+    console.log('Ответ от сервера', response);
   }
 };
 
@@ -66,7 +66,7 @@ const writeErrorResponse = res => {
   }
 };
 
-const deviceId = DeviceInfo.getAndroidId();
+export const deviceId = DeviceInfo.getAndroidId();
 // Основной класс для большенства запросов по api
 export const req = axios.create({
   baseURL: async_state.url,

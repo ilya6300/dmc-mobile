@@ -73,8 +73,8 @@ const SetNew = observer(({ setNewSet }) => {
         const checkGTIN = state_sets.setCollection.set.find(
           g => g.gtin === resDM.gtin,
         );
-        if (resDM.status !== 30 && resDM.status !== 60 && resDM.status !== 80) {
-          resultError(`Неподходящий статус. Статус КМ ${resDM.status}`);
+        if (resDM.status !== 60 && resDM.status !== 80) {
+          resultError(`Неподходящий статус. Статус КМ ${resDM.status}. Коды должны быть нанесены или введены в оборот`);
           return result;
         }
         if (resDM.aggregate !== null && resDM.aggregate !== '') {

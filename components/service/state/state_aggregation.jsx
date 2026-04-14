@@ -178,7 +178,6 @@ class stateAggregation {
   };
 
   updateStructureListAggr = obj => {
-    console.log('updateStructureListAggr', this.structure_list_aggregation);
     this.structure_list_aggregation = [...this.structure_list_aggregation, obj];
   };
   updateStructureItemAggr = (lvl, name, value) => {
@@ -244,14 +243,6 @@ class stateAggregation {
         dmID.check = true;
       }
     }
-
-    console.log(
-      '!Изменение агрегаита 3 editDMGroup',
-      'счётчик - ',
-      this.aggregation_counter,
-      ' группа',
-      this.aggregationCollection.group,
-    );
   };
 
   checkWeight = async tail => {
@@ -358,7 +349,25 @@ class stateAggregation {
       ]);
       state_task.setParameters('task_status', resTask.status);
       if (resTask) {
+        console.log('!resTask', resTask);
         // Обновляем состояние задачи
+        console.log('Счётчики кода задания -', resTask.taskid, resTask.count);
+        if (
+          resTask?.aggregates &&
+          resTask?.aggregates !== null &&
+          JSON.stringify(resTask?.aggregates) !== '{}'
+        ) {
+          console.log(
+            'Счётчики агрегатов задания -',
+            resTask.taskid,
+            resTask.aggregates,
+          );
+        } else {
+          console.log(
+            `Счётчики агрегатов задания - ${resTask.taskid}, не найдены.`,
+          );
+        }
+
         this.tasks = resTask;
         if (this.tasks.status !== 60) {
           this.aggregationCollection.inWork = true;
@@ -405,16 +414,11 @@ class stateAggregation {
 
         const currentLevel = this.aggregationCollection.level;
         const currentDimension = resSize[0].dimensions[currentLevel];
-        console.log(
-          '!!! currentDimension',
-          this.type_aggretion,
-          currentDimension,
-        );
         if (!currentDimension) return null;
-        // this.aggregationCollection.pack_ean13barcode =
-        //   currentDimension?.gtin !== null && currentDimension?.gtin
-        //     ? currentDimension?.gtin.replace(/^0/, '')
-        //     : '';
+        this.aggregationCollection.pack_ean13barcode =
+          currentDimension?.gtin !== null && currentDimension?.gtin
+            ? currentDimension?.gtin.replace(/^0/, '')
+            : '';
         this.aggregationCollection.template =
           currentDimension.template.template;
 
@@ -882,6 +886,7 @@ class stateAggregation {
             this.type_aggretion === 'new') ||
           (async_state.control_print_sets && state_sets.type_sets === 'new')
         ) {
+          console.log('! async_state.control_print_sets');
           this.setModalPrinterFlag(true);
         } else {
           if (
@@ -997,6 +1002,7 @@ class stateAggregation {
         }
 
         if (patchRes) {
+          console.log('!patchRes', patchRes.data);
           this.setCompleteSizeAggregation(parent, patchRes.data.data.verified);
           if (state_sets.type_sets === 'new') {
             state_sets.clearSet();

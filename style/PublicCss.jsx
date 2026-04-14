@@ -44,6 +44,7 @@ class PublicCss {
       flxRow: {
         flexDirection: 'row',
         alignItems: 'center',
+         gap: 4,
       },
       heightContainerSb: {
         height: '70%',
@@ -87,7 +88,7 @@ class PublicCss {
         width: state.wDisplay,
         padding: 10,
         alignItems: 'center',
-        gap: 30,
+        gap: 20,
       },
       modalContainerTop: {
         position: 'absolute',
@@ -115,7 +116,7 @@ class PublicCss {
         height: state.hDisplay * 0.65,
       },
       flex1: {
-        height: state_aggregation.type_aggretion !== 'serialization' ? state.hDisplay * 0.78 : state.hDisplay * 0.724,
+        height: state_aggregation.type_aggretion !== 'serialization' ? state.hDisplay * 0.74 : state.hDisplay * 0.724,
         justifyContent: 'space-between',
       },
       flex1Cam: {

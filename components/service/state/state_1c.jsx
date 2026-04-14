@@ -1,4 +1,5 @@
-import {makeAutoObservable, toJS} from 'mobx';
+import { makeAutoObservable, toJS } from 'mobx';
+import state_assets from './state_assets';
 
 class state1C {
   constructor() {
@@ -15,21 +16,36 @@ class state1C {
     this[`${parametr}`] = value;
   };
 
-  // buildStructureDocument = data => {
-  // this.document_1c = data;
-  // this.document_1c.doc_products.map(p => {
-  //   const product = p;
-  //   product.scan_code = 0;
-  //   return product;
-  // });
+  groupList1C = null //secuccesse, pending, confirm
 
-  // console.log(
-  //   'this.document_1c buildStructureDocument',
-  //   this.document_1c.doc_products,
-  // );
-  // };
+  updateGroupList1C = obj => {
+    const nameID = this.groupList1C.find(g => g.name === obj.name);
+    if (nameID) {
+      nameID.list = [...nameID.list, obj.code];
+    }
+    // this.groupList1C = [...this.groupList1C, obj];
+    console.log('!groupList1C', this.groupList1C);
+  };
 
-  //product_scan_count
+  resetGroupList1C = () => {
+    this.groupList1C = [
+      {
+        name: 'secuccesse',
+        list: [],
+        icon: state_assets.iconSecuccesse,
+      },
+      {
+        name: 'pending',
+        list: [],
+        icon: state_assets.iconPendingYellow,
+      },
+      {
+        name: 'confirm',
+        list: [],
+        icon: state_assets.iconDatamatrixYellow,
+      },
+    ];
+  };
 
   updateCountDocument1C = prod => {
     const productID = this.document_1c.doc_products.find(

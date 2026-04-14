@@ -7,7 +7,6 @@ import {
   Modal,
   Text,
   Pressable,
-  Linking,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import SubMenuSetting from './SubMenuSetting';
@@ -296,14 +295,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   async_name="printer_free"
                   name="Использовать свободный принтер при агрегирование"
                 />
-                <View style={styles.btnConnect}>
-                  <Button
-                    title="Скачать файловый менеджер"
-                    onPress={() => Linking.openURL(state.urlApkFileManager)}
-                  />
-                </View>
-
-                <Modal
+                 <Modal
                   onRequestClose={() => {
                     setModalTheme(!modalTheme);
                   }}

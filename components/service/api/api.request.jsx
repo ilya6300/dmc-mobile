@@ -11,6 +11,7 @@ import state_scan_code from '../state/state_scan_code';
 import auto_test_settings from '../state/auto_test_settings';
 import auto_test_state from '../state/auto_test_state';
 import state_write_off from '../state/state_write_off';
+import state_version from '../state/state_version';
 
 class apiRequest {
   testServer = async () => {
@@ -849,12 +850,12 @@ class apiRequest {
               : state_aggregation.weight,
           number_in_task:
             typeAggregate === 'ser1'
-              ? state_aggregation.structure_list_aggregation[1].verified
+              ? state_aggregation.structure_list_aggregation[1].verified + 1
               : typeAggregate === 'ser0'
-              ? state_aggregation.structure_list_aggregation[0].verified
+              ? state_aggregation.structure_list_aggregation[0].verified + 1
               : state_aggregation.structure_list_aggregation[
                   state_aggregation.aggregationCollection.level
-                ].verified,
+                ].verified + 1,
           dm_91: dm_91,
           dm_92: dm_92,
         });
@@ -863,6 +864,18 @@ class apiRequest {
       }
     } else {
       try {
+        console.log(
+          '!number in task',
+          typeAggregate === 'ser1'
+            ? state_aggregation.structure_list_aggregation[1].verified
+            : typeAggregate === 'ser0'
+            ? state_aggregation.structure_list_aggregation[0].verified
+            : state_aggregation.structure_list_aggregation[
+                state_aggregation.aggregationCollection.level
+              ].verified,
+          typeAggregate,
+          state_aggregation.structure_list_aggregation,
+        );
         const dateZ = new Date();
         const dateString = JSON.stringify(dateZ);
         const date = dateString.replace(/.d*Z/g, '');
@@ -883,12 +896,12 @@ class apiRequest {
                 : state_aggregation.weight,
             number_in_task:
               typeAggregate === 'ser1'
-                ? state_aggregation.structure_list_aggregation[1].verified
+                ? state_aggregation.structure_list_aggregation[1].verified + 1
                 : typeAggregate === 'ser0'
-                ? state_aggregation.structure_list_aggregation[0].verified
+                ? state_aggregation.structure_list_aggregation[0].verified + 1
                 : state_aggregation.structure_list_aggregation[
                     state_aggregation.aggregationCollection.level
-                  ].verified,
+                  ].verified + 1,
             serial:
               numberTail93 !== 'null' ? numberTail93.replace(/^93/, '') : '',
             dm_91:
@@ -1164,7 +1177,7 @@ class apiRequest {
 
   getHandOverClientID = async () => {
     try {
-      return;
+      // return;
       const res = await req(`clients/${state.device_id}`);
       if (res) {
         console.log('есть данные');
@@ -1190,7 +1203,7 @@ class apiRequest {
       const res = await req.post('clients', {
         name: 'DMC Mobile',
         type: 'TSD',
-        version: 'DMC Mobile 1.0.4.5.20.7.12',
+        version: state_version.version_app,
         last_session: date.toJSON().replace(/.{5}$/, ''),
         pc_data: state.device_id,
         pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
@@ -1215,7 +1228,7 @@ class apiRequest {
         {
           name: 'DMC Mobile',
           type: 'TSD',
-          version: 'DMC Mobile 1.0.4.5.20.7.12',
+          version: state_version.version_app,
           last_session: date.toJSON().replace(/.{5}$/, ''),
           pc_data: state.device_id,
           pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),

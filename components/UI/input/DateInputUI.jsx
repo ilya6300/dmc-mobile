@@ -1,9 +1,9 @@
-import {View, Text, StyleSheet} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import { View, Text, StyleSheet, Button } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import DatePicker from 'react-native-date-picker';
 import PublicCss from '../../../style/PublicCss';
 // import {Button} from '@rneui/themed';
-import {tasksGreen} from '../../../style/var_style';
+import { tasksGreen } from '../../../style/var_style';
 import state_1c from '../../service/state/state_1c';
 import apiRequest1c from '../../service/api/api.request.1c';
 
@@ -65,7 +65,7 @@ export const DateInputUI = props => {
       /> */}
 
       <View style={PublicCss.styles.btnContainer_sb}>
-        <Button
+        {/* <Button
           buttonStyle={{
             backgroundColor: tasksGreen,
           }}
@@ -85,7 +85,9 @@ export const DateInputUI = props => {
           }}
           title={`по ${dateEnd}`}
           onPress={() => setOpenEnd(true)}
-        />
+        /> */}
+        <Button title={`с ${dateStart}`} onPress={() => setOpenStart(true)} />
+        <Button title={`по ${dateEnd}`} onPress={() => setOpenEnd(true)} />
       </View>
       <DatePicker
         modal

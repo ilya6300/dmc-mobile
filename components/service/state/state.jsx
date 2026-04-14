@@ -9,8 +9,6 @@ class State {
     makeAutoObservable(this);
   }
 
-  urlApkFileManager =
-    'https://downloader.disk.yandex.ru/disk/0b96208142b1767757dad7aafb4af24024e764950066ae850a063cb74d11ddd1/69cd22b1/qqwbX3ohbMlD42umm_UyR8yGJXbuk37XVV-xlR6P0rb8tehJNNBbSIRIaveNxqplNygfATDtVZaCd8zSf04hUg%3D%3D?uid=0&filename=rs-provodnik.apk&disposition=attachment&hash=PXn%2B1Gi3xze21afjRYlio/xeh7/UPAykSktiixGHsML6G2Lp7wpSuVHSfF1qXJIyq/J6bpmRyOJonT3VoXnDag%3D%3D&limit=0&content_type=application%apk&owner_uid=332756964&fsize=31169122&hid=a08f684b9a2a6707453d903f72f5db7a&media_type=compressed&tknv=v3';
   device_id = ''; // id устройства
   device_tsd = true; // true - устройство ТСД, false - смартфон
   size_response = 500; // размер запросов
@@ -26,7 +24,10 @@ class State {
   pingBorder = '#6c6c6ce6';
   dm = '';
   licensing = true; // лицензия есть
+  
   appActive = true; // приложение активно и не свёрнуто
+
+
 
   ports_api = {
     port_8025: {

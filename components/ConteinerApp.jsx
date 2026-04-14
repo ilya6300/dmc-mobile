@@ -19,6 +19,7 @@ import { ModalRetryFunction } from './UI/ModalRetryFunction';
 import { HeaderInfoBar } from './UI/HeaderInfoBar';
 import state_aggregation from './service/state/state_aggregation';
 import ModalUI_noAbs_v1 from './UI/modal/ModalUI_noAbs_v1';
+import { AutoScan } from './test/componentsTest/AutoScan';
 
 export const ConteinerApp = observer(props => {
   return (
@@ -30,6 +31,7 @@ export const ConteinerApp = observer(props => {
     >
       {!props.active ? <HeaderInfoBar /> : <></>}
 
+      {/* Изменяет полоску бар вверху андроида */}
       <StatusBar hidden={!state.status_bar.visible} />
       {state.status_bar.visible ? (
         <View style={styles.titleContainer}>
