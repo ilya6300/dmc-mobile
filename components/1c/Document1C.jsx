@@ -1,5 +1,5 @@
 import { View, Text, Button, ScrollView, StyleSheet } from 'react-native';
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import PublicCss from '../../style/PublicCss';
 import { MyText } from '../UI/MyText';
 import state_1c from '../service/state/state_1c';
@@ -14,7 +14,6 @@ import apiRequest1c from '../service/api/api.request.1c';
 import state from '../service/state/state';
 import { CountCodeBar1C } from './CountCodeBar1C';
 // import {hideNavigationBar} from 'react-native-navigation-bar-color';
-
 
 export const Document1C = observer(() => {
   const styles = StyleSheet.create({
@@ -72,9 +71,46 @@ export const Document1C = observer(() => {
   const [deleteData, setDeleteData] = useState([]);
 
   useLayoutEffect(() => {
-    state_1c.resetGroupList1C()
+    state_1c.resetGroupList1C();
     updateStatusDocument(30);
   }, []);
+
+  const checkStatusCodeFunc = async () => {
+    try {
+      const arrayPending = state_1c.groupList1C.find(
+        el => el.name === 'pending',
+      );
+      console.log('!checkStatusCodeFunc', arrayPending);
+      const reqInterval = setInterval(async () => {
+        if (arrayPending.length === 0) return clearInterval(reqInterval);
+        if (arrayPending) {
+          if (arrayPending.list.length !== 0) {
+            arrayPending.list.forEach(async el => {
+              console.log('!checkStatusCodeFunc foreach', el);
+              await apiRequest1c.checkStatusCode(el);
+            });
+          }
+        }
+      }, 3000);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  useEffect(() => {
+    console.log(
+      '! Сработал useEffect state_1c.groupList1C.find(el => el.name === pending).list 1',
+    );
+    if (
+      state_1c.groupList1C.find(el => el.name === 'pending').list.length !== 0
+    ) {
+      console.log(
+        '! Сработал useEffect state_1c.groupList1C.find(el => el.name === pending).list 2',
+      );
+      checkStatusCodeFunc();
+    }
+  }, [state_1c.groupList1C.find(el => el.name === 'pending').list]);
+
   const closedDocument1C = () => {
     updateStatusDocument(20);
     state_1c.setParameters('document_1c', null);
@@ -186,9 +222,7 @@ export const Document1C = observer(() => {
           <InfoComponentRender />
         </View>
       )}
-      <CountCodeBar1C
-
-      />
+      <CountCodeBar1C />
     </View>
   );
 });

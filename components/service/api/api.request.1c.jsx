@@ -1,3 +1,4 @@
+import async_state from '../state/async_state';
 import audio_state from '../state/audio_state';
 import state from '../state/state';
 import state_1c from '../state/state_1c';
@@ -44,12 +45,73 @@ class apiRequest1c {
 
   getDM1CID = async (doc_uid, dm) => {
     try {
-      console.log('!getDM1CID 1');
-      const res = await req1C(`mark?doc_uid=${doc_uid}&dm=${dm}`);
-      console.log('!getDM1CID 2', res);
+      console.log('!getDM1CID 1', doc_uid, dm);
+      const res = await req1C(
+        `mark?doc_uid=${doc_uid}&dm=${encodeURIComponent(dm)}`,
+      );
+      console.log('! getDM1CID res', res);
       if (res?.status === 200) {
         audio_state.soundSeccess();
         state.setParameters('scan_message', `${dm} добавлен в документ`);
+        return res.data;
+      } else {
+        console.log('!getDM1CID else', res);
+      }
+    } catch (e) {
+      try {
+        const res = e.response?.data;
+        console.error('Ответ от базы 1С', res.message);
+        audio_state.soundError();
+        if (e?.response) {
+          state.setParameters('scan_message', res.message);
+        }
+        const checkMDinArray = dm => {
+          return state_1c.groupList1C.some(group => group.list.includes(dm));
+        };
+        console.log(
+          '! Коды не найдены в 1С точка',
+          !res.result,
+          !checkMDinArray(),
+        );
+        if (!res.result && !checkMDinArray()) {
+          console.log('! Коды не найдены в 1С отправляю на загрузку');
+          const _res = await this.getDM1CIDHeader(doc_uid, dm, {
+            dmcsrv: `${async_state.server}:${async_state.port}`,
+          });
+          if (_res) {
+            state_1c.updateGroupList1C({ name: 'pending', code: dm });
+            console.log('!_res принял', _res);
+          } else {
+            console.error('! _res не принял', _res);
+          }
+        }
+        return res;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  };
+
+  getDM1CIDHeader = async (doc_uid, dm, _headers) => {
+    try {
+      const res = await req1C.get('mark', {
+        // Передаем параметры отдельно, Axios их заэкранирует
+        params: {
+          doc_uid: doc_uid,
+          dm: encodeURIComponent(dm), // Здесь будет 010341100245881721543rX7.u!9112
+        },
+        headers: {
+          ..._headers,
+          // 'Content-Type': 'application/json',
+        },
+      });
+      // const res = await req1C(
+      //   `mark?doc_uid=${doc_uid}&dm=${encodeURIComponent(dm)}`,
+      //   {
+      //     headers: _headers,
+      //   },
+      // );
+      if (res?.status === 200) {
         return res.data;
       }
     } catch (e) {
@@ -59,6 +121,37 @@ class apiRequest1c {
         state.setParameters('scan_message', e.response?.data.message);
       }
       return e.response?.data;
+    }
+  };
+
+  checkStatusCode = async code => {
+    try {
+      console.log('!checkStatusCode');
+      const res = await req1C(`mark_status?dm=${encodeURIComponent(code)}`);
+      if (res) {
+        const pendingGroup = state_1c.groupList1C.find(g => g.name === 'pending');
+        const confirmGroup = state_1c.groupList1C.find(g => g.name === 'confirm');
+        const archiveGroup = state_1c.groupList1C.find(g => g.name === 'arhive');
+        console.log('!res.status 1', res);
+        if (res.data.status === 'not_found' || res.data.status === 'error') {
+          console.log('!res.status 2', res.data.status);
+          const index = pendingGroup.list.indexOf(code);
+          if (index !== -1) {
+            console.log('!res.status 3', res.data.status);
+            pendingGroup.list.splice(index, 1);
+            archiveGroup.list.push(code);
+          }
+        }
+        if (res.data.status === 'done') {
+          const index = pendingGroup.list.indexOf(code);
+          if (index !== -1) {
+            pendingGroup.list.splice(index, 1);
+            confirmGroup.list.push(code);
+          }
+        }
+      }
+    } catch (e) {
+      console.error('Не удалось проверить статус кода', code, e);
     }
   };
 

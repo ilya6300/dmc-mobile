@@ -44,7 +44,7 @@ class PublicCss {
       flxRow: {
         flexDirection: 'row',
         alignItems: 'center',
-         gap: 4,
+        gap: 4,
       },
       heightContainerSb: {
         height: '70%',
@@ -116,7 +116,10 @@ class PublicCss {
         height: state.hDisplay * 0.65,
       },
       flex1: {
-        height: state_aggregation.type_aggretion !== 'serialization' ? state.hDisplay * 0.74 : state.hDisplay * 0.724,
+        height:
+          state_aggregation.type_aggretion !== 'serialization'
+            ? state.hDisplay * 0.74
+            : state.hDisplay * 0.724,
         justifyContent: 'space-between',
       },
       flex1Cam: {
@@ -212,6 +215,12 @@ class PublicCss {
         width: 15,
         height: 15,
         borderRadius: 50,
+      },
+      posiRelative: {
+        position: 'relative',
+      },
+      posiAbsolute: {
+        position: 'absolute',
       },
     });
   }

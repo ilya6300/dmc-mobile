@@ -16,7 +16,28 @@ class state1C {
     this[`${parametr}`] = value;
   };
 
-  groupList1C = null //secuccesse, pending, confirm
+  groupList1C = [
+    {
+      name: 'secuccesse',
+      list: [],
+      icon: state_assets.iconSecuccesse,
+    },
+    {
+      name: 'pending',
+      list: [],
+      icon: state_assets.iconPendingYellow,
+    },
+    {
+      name: 'confirm',
+      list: [],
+      icon: state_assets.iconDatamatrixYellow,
+    },
+    {
+      name: 'arhive',
+      list: [],
+      icon: state_assets.iconArhive,
+    },
+  ]; //secuccesse, pending, confirm
 
   updateGroupList1C = obj => {
     const nameID = this.groupList1C.find(g => g.name === obj.name);
@@ -43,6 +64,11 @@ class state1C {
         name: 'confirm',
         list: [],
         icon: state_assets.iconDatamatrixYellow,
+      },
+      {
+        name: 'arhive',
+        list: [],
+        icon: state_assets.iconArhive,
       },
     ];
   };

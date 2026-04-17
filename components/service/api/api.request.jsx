@@ -12,6 +12,7 @@ import auto_test_settings from '../state/auto_test_settings';
 import auto_test_state from '../state/auto_test_state';
 import state_write_off from '../state/state_write_off';
 import state_version from '../state/state_version';
+import stateDebug from '../../test/state.debug';
 
 class apiRequest {
   testServer = async () => {
@@ -20,6 +21,19 @@ class apiRequest {
       return res.data.success;
     } catch (e) {
       return false;
+    }
+  };
+
+  allDMinTask = async () => {
+    try {
+      const res = await req(
+        `dm/?size=${state.size_response}&number=0&taskid=${stateDebug.test_taskid}`,
+      );
+      if (res.status === 200) {
+        return res.data.data.response;
+      }
+    } catch (e) {
+      console.error(e);
     }
   };
 
@@ -337,7 +351,7 @@ class apiRequest {
       console.error(e);
     }
   };
-
+  // Получить список штучных кодов в агрегате
   getAggregateList = async agrid => {
     try {
       let res = await req(
@@ -371,6 +385,7 @@ class apiRequest {
     }
   };
 
+  // Получить агрегаты внутри агрегатов
   getAllAggregates = async agrid => {
     try {
       const res = await req(
@@ -378,8 +393,8 @@ class apiRequest {
           state.size_response
         }&number=0&parent_id=${encodeURIComponent(agrid)}`,
       );
-      if (res) {
-      }
+      // if (res) {
+      // }
       if (res.data.data.response.length !== 0) {
         return res.data.data?.response;
       } else {
@@ -389,6 +404,19 @@ class apiRequest {
           'get',
         );
         return mutation?.response;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  getAllAggregatesInTask = async taskid => {
+    try {
+      const res = await req(
+        `aggregate/?size=${state.size_response}&taskid=${taskid}`,
+      );
+      if (res.status === 200) {
+        return res.data.data.response;
       }
     } catch (e) {
       console.error(e);

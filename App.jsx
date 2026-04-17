@@ -108,23 +108,26 @@ const App = observer(() => {
             console.log(
               `Папка c логами найдена, файл найден папка - Download/dmc/log_ver_${logID}_${state_version.version_app}`,
             );
-            await FileLogger.configure({
-              formatter: moscowTimeFormatter,
-              maximumFileSize: 1024 * 1024 * 10,
-              maximumNumberOfFiles: 10,
-              dailyRolling: true,
-              logsDirectory: logPath,
-            });
+
             state.setParameters('setLoggerReady', true);
             clearInterval(intervalSearchFileLog);
           } else {
+            console.log('!Путь нашли но прибавили');
             async_state.getStoreData('log_ID', Number(logID) + 1);
           }
         } else {
-          const newID = Number(logID) + 1;
+          console.log('!Путь не нашли');
+          const newID = Number(logID + 1);
           async_state.getStoreData('log_ID', newID);
           logPath = `/storage/emulated/0/Download/dmc/log_ver_${newID}_${state_version.version_app}`;
         }
+        await FileLogger.configure({
+          formatter: moscowTimeFormatter,
+          maximumFileSize: 1024 * 1024 * 10,
+          maximumNumberOfFiles: 10,
+          dailyRolling: true,
+          logsDirectory: logPath,
+        });
       } catch (e) {
         console.error('Ошибка инициализации логирования', e);
       }
