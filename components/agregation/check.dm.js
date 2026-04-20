@@ -228,7 +228,7 @@ class checkDM {
 
         // console.log('!lenghtAggr 1', lenghtAggr);
         if (lenghtAggr.length === 0) {
-          return state_status.writeErrorCode(19);
+          return state_status.writeErrorCode(19, dm_id);
         }
       }
       if (code.status === 50) {

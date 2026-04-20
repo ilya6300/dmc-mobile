@@ -691,6 +691,20 @@ class apiRequest {
     }
   };
 
+  codegenAggrKitu = async lvl => {
+    try {
+      return console.log('!kitu', state_aggregation.aggregationCollection);
+      const res = await reqAggr.post(
+        `codegen/kitu?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=0&number=0`,
+      );
+      if (res) {
+        return res.data['data'].code;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   getInitialCode = async () => {
     try {
       const res = await req(

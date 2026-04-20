@@ -1,12 +1,16 @@
 import { makeAutoObservable } from 'mobx';
+import apiRequest from '../service/api/api.request';
 class stateDebug {
   constructor() {
     makeAutoObservable(this);
   }
 
   auto_scan_debug = true; // dev режим который перехватывает сканирование и берёт коды из массивов
+  typeBD = 'arrayDebugBDDMC'; // arrayDebugBDDMC - база сервера DMC, arrayDebug1C - фейковая бд 1с
+  test_taskid = '';
   lvl_auto_scan = 0; //
-  type_code_auto_scan = 'd';
+  type_code_auto_scan = 'd'; // d - штучные коды, a - коды агрегатов
+  number_scan_code = 0;
 
   setParameter = (name, value) => {
     this[name] = value;
@@ -19,6 +23,50 @@ class stateDebug {
     if (codeID) {
       codeID.active = false;
       return codeID.code;
+    }
+  };
+
+  arrayDebugBDDMC = {
+    d: null, // массив кодов штучных
+    a: null, // массив кодов агрегатов
+  };
+
+  getListTestDM = async () => {
+    const codeList = await apiRequest.allDMinTask(this.test_taskid);
+    if (codeList) {
+      this.arrayDebugBDDMC.d = codeList;
+    }
+  };
+
+  getListTestDMAggr = async () => {
+    const codeList = await apiRequest.getAllAggregatesInTask(this.test_taskid);
+    if (codeList) {
+      this.arrayDebugBDDMC.a = codeList;
+    }
+  };
+
+  getCodeInBD = async isAggregate => {
+    console.log('!getCodeInBD', this.arrayDebugBDDMC);
+    if (!isAggregate) {
+      if (this.arrayDebugBDDMC.d === null) {
+        await this.getListTestDM();
+      }
+      
+      const codeID = this.arrayDebugBDDMC.d[this.number_scan_code];
+      this.number_scan_code++;
+      if (codeID?.dm) {
+        return codeID.dm;
+      }
+    }
+    if (isAggregate) {
+      if (this.arrayDebugBDDMC.a === null) {
+        await this.getListTestDMAggr();
+      }
+      const codeID = this.arrayDebugBDDMC.a[this.number_scan_code];
+      this.number_scan_code++;
+      if (codeID?.unit_id) {
+        return codeID.unit_id;
+      }
     }
   };
 
@@ -158,89 +206,95 @@ class stateDebug {
     },
     { code: '00074185296300333011', level: 0, active: true, aggregate: true },
     {
-      code: '010341100245881721543rX7.u!9000',
+      code: '010341100245881721543rX7.u!9113',
       level: 0,
       active: true,
       aggregate: false,
     },
-    {
-      code: '010341100245881721543rX7.u!9fT=',
-      level: 0,
-      active: true,
-      aggregate: false,
-    },
-    {
-      code: '010341100245881721544:JIWZU_BHb',
-      level: 0,
-      active: true,
-      aggregate: false,
-    },
-    {
-      code: '010341100245881721546ZI)9eOqAze',
-      level: 0,
-      active: true,
-      aggregate: false,
-    },
-    {
-      code: '010341100245881721541Wqv<MLMmJT',
-      level: 0,
-      active: true,
-      aggregate: false,
-    },
-    {
-      code: '0103411002458817215;TBdAaRNjY:A',
-      level: 0,
-      active: true,
-      aggregate: false,
-    },
-    {
-      code: '0103411002458817215;VgRwqmiJ37%',
-      level: 0,
-      active: true,
-      aggregate: false,
-    },
-    {
-      code: '0103411002458817215;ZumCqEsFW%K',
-      level: 0,
-      active: true,
-      aggregate: false,
-    },
-    {
-      code: '0103411002458817215?I?9BYBWrFK*',
-      level: 0,
-      active: true,
-      aggregate: false,
-    },
-    {
-      code: '0103411002458817215?NtYculBfhRs',
-      level: 0,
-      active: true,
-      aggregate: false,
-    },
-    {
-      code: '0103411002458817215?OBR=CEChR(0',
-      level: 0,
-      active: true,
-      aggregate: false,
-    },
-    {
-      code: '0103411002458817215?Wm(RI,.Y-!,',
-      level: 0,
-      active: true,
-      aggregate: false,
-    },
-    {
-      code: '0103411002458817215?yBSYrrnZjiW',
-      level: 0,
-      active: true,
-      aggregate: false,
-    },
-    {
-      code: "0103411002458817215;O.B!DbGS>'C",
-      level: 0,
-      active: true,
-      aggregate: false,
-    },
+    // {
+    //   code: '010341100245881721543rX7.u!9000',
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
+    // {
+    //   code: '010341100245881721543rX7.u!9fT=',
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
+    // {
+    //   code: '010341100245881721544:JIWZU_BHb',
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
+    // {
+    //   code: '010341100245881721546ZI)9eOqAze',
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
+    // {
+    //   code: '010341100245881721541Wqv<MLMmJT',
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
+    // {
+    //   code: '0103411002458817215;TBdAaRNjY:A',
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
+    // {
+    //   code: '0103411002458817215;VgRwqmiJ37%',
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
+    // {
+    //   code: '0103411002458817215;ZumCqEsFW%K',
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
+    // {
+    //   code: '0103411002458817215?I?9BYBWrFK*',
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
+    // {
+    //   code: '0103411002458817215?NtYculBfhRs',
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
+    // {
+    //   code: '0103411002458817215?OBR=CEChR(0',
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
+    // {
+    //   code: '0103411002458817215?Wm(RI,.Y-!,',
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
+    // {
+    //   code: '0103411002458817215?yBSYrrnZjiW',
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
+    // {
+    //   code: "0103411002458817215;O.B!DbGS>'C",
+    //   level: 0,
+    //   active: true,
+    //   aggregate: false,
+    // },
   ];
 }
 
