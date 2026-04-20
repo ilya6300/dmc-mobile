@@ -278,7 +278,6 @@ class stateStatus {
   setParametersStatusPrinter = value => {
     this.status_printer.error = value;
     this.status_printer.status_error = null;
-
   };
 
   // Получить ошибку печати
@@ -438,6 +437,11 @@ class stateStatus {
         status: 18,
         message: 'Код уже находится в составе',
         event: 'all',
+      },
+      {
+        status: 19,
+        message: 'В состав запрещено добавлять агрегаты с нулевым вложением',
+        event: 'aggregate',
       },
     ],
   };

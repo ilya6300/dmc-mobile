@@ -203,15 +203,33 @@ class checkDM {
       ) {
         return state_status.writeErrorCode(3, code.status);
       }
-      // (code.status > 30 && code.status !== 70) && !async_state.aggr_60_80 && !boolean
       if (
         code.status > 30 &&
         code.status !== 70 &&
-        // async_state.aggr_60_80 &&
         !boolean &&
         !state_aggregation.agregationLoading
       ) {
         return state_status.writeErrorCode(3, code.status);
+      }
+      // console.log(
+      //   '!state_aggregation.aggregationCollection.leve',
+      //   state_aggregation.aggregationCollection.level,
+      // );
+      // проверка на 0 вложенность у агрегатов которые мы добавляем в стостав
+      if (state_aggregation.aggregationCollection.level > 0) {
+        // state.setParameters('size_response', 1);
+        // console.log('!lenghtAggr 0', dm_id);
+        let lenghtAggr = null;
+        if (state_aggregation.aggregationCollection.level === 1) {
+          lenghtAggr = await apiRequest.getAggregateList(dm_id);
+        } else {
+          lenghtAggr = await apiRequest.getAllAggregates(dm_id);
+        }
+
+        // console.log('!lenghtAggr 1', lenghtAggr);
+        if (lenghtAggr.length === 0) {
+          return state_status.writeErrorCode(19);
+        }
       }
       if (code.status === 50) {
         return state_status.writeErrorCode(7, code.status);

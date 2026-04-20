@@ -378,9 +378,9 @@ class apiRequest {
           state.size_response
         }&number=0&parent_id=${encodeURIComponent(agrid)}`,
       );
+      console.log('! res getAllAggregates', res);
+      // if (res.data.data.response.length !== 0) {
       if (res) {
-      }
-      if (res.data.data.response.length !== 0) {
         return res.data.data?.response;
       } else {
         const mutation = await this.mutationSSCCCode(
@@ -388,6 +388,7 @@ class apiRequest {
           `aggregate/?size=${state.size_response}&number=0&parent_id`,
           'get',
         );
+        state.setParameters('size_response', 500);
         return mutation?.response;
       }
     } catch (e) {

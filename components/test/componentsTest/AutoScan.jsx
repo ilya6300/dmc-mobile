@@ -49,7 +49,7 @@ export const AutoScan = ({ onScan }) => {
       onScan(codeID);
     }
   };
-
+  // return;
   if (!stateDebug.auto_scan_debug) return;
   return (
     <View style={styles.container}>
