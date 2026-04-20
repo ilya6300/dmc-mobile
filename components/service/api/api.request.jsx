@@ -396,6 +396,19 @@ class apiRequest {
     }
   };
 
+    getAllAggregatesInTask = async taskid => {
+    try {
+      const res = await req(
+        `aggregate/?size=${state.size_response}&taskid=${taskid}`,
+      );
+      if (res.status === 200) {
+        return res.data.data.response;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   mutationSSCCCode = async (id, url, method) => {
     try {
       if (state_aggregation.reg_x_sscc18.test(id)) {
