@@ -415,6 +415,20 @@ class stateVariable {
         }
       };
 
+      // ai21
+      const ai21 = async () => {
+        try {
+          if (/01\d{14}21/.test(code) && //.test(code)) {
+            const _ai21 = code.replace(/01\d{14}21/, '').replace(/.*/, '');
+            return _ai21;
+          } else {
+            return '';
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      };
+
       // sscc
       if (this.checkLifeVariable('sscc')) {
         this.checkVariable(
@@ -755,6 +769,10 @@ class stateVariable {
       }
       if (this.checkLifeVariable('gs')) {
         this.checkVariable('gs', ``);
+      }
+      // cell
+      if (this.checkLifeVariable('ai21')) {
+        this.checkVariable('ai21', await ai21()); // ai21
       }
       // barcode
       if (this.checkLifeVariable('barcode')) {

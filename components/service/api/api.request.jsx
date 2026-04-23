@@ -12,6 +12,7 @@ import auto_test_settings from '../state/auto_test_settings';
 import auto_test_state from '../state/auto_test_state';
 import state_write_off from '../state/state_write_off';
 import state_version from '../state/state_version';
+import stateDebug from '../../test/state.debug';
 
 class apiRequest {
   testServer = async () => {
@@ -20,6 +21,19 @@ class apiRequest {
       return res.data.success;
     } catch (e) {
       return false;
+    }
+  };
+
+  allDMinTask = async () => {
+    try {
+      const res = await req(
+        `dm/?size=${state.size_response}&number=0&taskid=${stateDebug.test_taskid}`,
+      );
+      if (res.status === 200) {
+        return res.data.data.response;
+      }
+    } catch (e) {
+      console.error(e);
     }
   };
 
@@ -273,9 +287,8 @@ class apiRequest {
         }`,
         obj,
       );
-      if (res) {
-      }
       if (res.status === 200) {
+        console.log('!====patchAggrCountpatchAggrCount', res);
         return res;
       }
     } catch (e) {
@@ -396,7 +409,7 @@ class apiRequest {
     }
   };
 
-    getAllAggregatesInTask = async taskid => {
+  getAllAggregatesInTask = async taskid => {
     try {
       const res = await req(
         `aggregate/?size=${state.size_response}&taskid=${taskid}`,
@@ -578,6 +591,25 @@ class apiRequest {
     }
   };
 
+  // отбраковка всей цепочки
+  deffectedAggregate = async (code, discard_dm) => {
+    try {
+      const res = await req.delete(
+        `aggregate/unit_id?unit_id=${encodeURIComponent(
+          code,
+        )}&discard_dm=${discard_dm}`,
+      );
+      console.log('!deffectedAggregate', res);
+      if (res.status === 200) {
+        return res.data.data;
+      } else {
+        return false;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   getAggregateLevel = async agrid => {
     if (!state_aggregation.request_is_resolved || !agrid) {
       return;
@@ -704,11 +736,44 @@ class apiRequest {
     }
   };
 
-  codegenAggrKitu = async lvl => {
+  codegenAggrKitu = async () => {
     try {
-      return console.log('!kitu', state_aggregation.aggregationCollection);
+      const gtin = state_aggregation.getAggrGTIN();
+      const countCode = await this.checkCountAggr(
+        state_aggregation.aggregationCollection.task,
+        state_aggregation.aggregationCollection.level,
+      );
       const res = await reqAggr.post(
-        `codegen/kitu?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=0&number=0`,
+        `codegen/kitu?gtin=${gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&number=${countCode.verified}`,
+      );
+      if (res) {
+        return res.data['data'].code;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  codegenAggrKituAlt1 = async () => {
+    try {
+      const gtin = state_aggregation.getAggrGTIN();
+      const res = await reqAggr.post(
+        `codegen/kitu_alt1?gtin=${gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&expdate=${state_aggregation.aggregationCollection.expiration_date}`,
+      );
+      if (res) {
+        return res.data['data'].code;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  codegenAggrKituAlt2 = async () => {
+    try {
+      const gtin = state_aggregation.getAggrGTIN();
+      console.log('!gtin', gtin);
+      const res = await reqAggr.post(
+        `codegen/kitu_alt2?gtin=${gtin}&mandate=${state_aggregation.aggregationCollection.mandate}`,
       );
       if (res) {
         return res.data['data'].code;

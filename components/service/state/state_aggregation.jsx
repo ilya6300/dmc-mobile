@@ -147,6 +147,10 @@ class stateAggregation {
     this.type_aggretion = type;
   };
 
+  updateItemAggregationCollection = (name, value) => {
+    this.aggregationCollection[name] = value;
+  };
+
   resetaggregationCollection = () => {
     this.structure_list_aggregation = [];
     this.aggregationCollection = {
@@ -665,6 +669,7 @@ class stateAggregation {
   };
 
   getTypeCodeAggregate = async (lineID, lvl) => {
+    console.log('!lineID.generator_type', lineID.generator_type);
     const gtin0Line = this.tasks.dimensions['0'].gtin;
     const regGtin = /^0\d{13}/;
     const kigu = regGtin.test(gtin0Line);
@@ -797,6 +802,24 @@ class stateAggregation {
     }
   };
 
+  getAggrGTIN = () => {
+    const aggtGTIN =
+      this.aggregationCollection.dimensions[this.aggregationCollection.level]
+        .gtin;
+    console.log(
+      '!getAggrGTIN',
+      aggtGTIN,
+      this.aggregationCollection,
+      this.aggregationCollection.dimensions,
+      this.aggregationCollection.dimensions[this.aggregationCollection.level],
+    );
+    if (aggtGTIN || aggtGTIN !== null) {
+      return aggtGTIN.padStart(14, '0');
+    } else {
+      return this.aggregationCollection.gtin;
+    }
+  };
+
   // не используется?????
   refreshPrinterData = async printer => {
     this.aggregationCollection.printing_date = {
@@ -827,6 +850,7 @@ class stateAggregation {
         }
         return state_status.showMessageStatusPrinter();
       }
+      console.log('!line', line);
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,
@@ -836,11 +860,20 @@ class stateAggregation {
           lvl,
           line,
         );
-      } else if (line === 99) {
-        this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu();
       } else if (line === 3) {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrBelarus(lvl);
+      } else if (line === 6) {
+        this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKitu();
+      } else if (line === 7) {
+        this.aggregationCollection.aggr_dm =
+          await apiRequest.codegenAggrKituAlt1();
+      } else if (line === 99) {
+        this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu();
+      }
+      if (line === 8) {
+        this.aggregationCollection.aggr_dm =
+          await apiRequest.codegenAggrKituAlt2();
       }
       if (this.aggregationCollection.aggr_dm?.status === 404)
         return state.visibleMessageServer(

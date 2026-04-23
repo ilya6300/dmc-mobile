@@ -10,7 +10,8 @@ class stateDebug {
   test_taskid = '';
   lvl_auto_scan = 0; //
   type_code_auto_scan = 'd'; // d - штучные коды, a - коды агрегатов
-  number_scan_code = 0;
+  number_scan_code = 0; // index кода в массиве
+  count_auto_click = 1 // сколько раз срабатывает авто клик
 
   setParameter = (name, value) => {
     this[name] = value;
@@ -33,6 +34,7 @@ class stateDebug {
 
   getListTestDM = async () => {
     const codeList = await apiRequest.allDMinTask(this.test_taskid);
+    console.log('!codeList', codeList);
     if (codeList) {
       this.arrayDebugBDDMC.d = codeList;
     }
@@ -51,7 +53,7 @@ class stateDebug {
       if (this.arrayDebugBDDMC.d === null) {
         await this.getListTestDM();
       }
-      
+
       const codeID = this.arrayDebugBDDMC.d[this.number_scan_code];
       this.number_scan_code++;
       if (codeID?.dm) {
