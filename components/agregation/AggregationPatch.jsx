@@ -372,10 +372,10 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             <View style={styles.infoContainer}>
               <MyText style={styles.infoText}>
                 Вы уверены, что хотите
-                <Text style={{ color: tasksGreen }}> пересобрать</Text> агрегат
+                <Text style={{ color: tasksGreen }}> пересобрать</Text> агрегат?
                 {async_state.mode_scan_unit
-                  ? ` изъять отсканированные марки из текущего агрегата и добавить новые отсканированные`
-                  : ` добавить новые отсканированные марки и автоматически изъять отсканированные`}
+                  ? ` Изъять отсканированные марки из текущего агрегата и добавить новые отсканированные`
+                  : ` Добавить новые отсканированные марки и автоматически изъять отсканированные`}
               </MyText>
             </View>
             <View style={PublicCss.styles.btnContainer_sb}>
@@ -402,7 +402,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
           <View style={PublicCss.styles.w100}>
             <View style={styles.infoContainer}>
               <MyText style={styles.infoText}>
-                Вы уверены, что хотите
+                Вы уверены, что хотите{' '}
                 <Text style={{ color: tasksGreen }}>изъять</Text>
                 {async_state.mode_scan_unit
                   ? ` отсканированные коды из текущего агрегата`
@@ -528,6 +528,7 @@ const styles = StyleSheet.create({
   },
   infoContainer: {
     gap: 15,
+    paddingBottom: 30,
   },
 
   agregateText: {

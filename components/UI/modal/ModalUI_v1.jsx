@@ -45,6 +45,7 @@ export const ModalUI_v1 = observer(({ children, flag, setFlag, height }) => {
       }
     },
   });
+
   if (!flag) return null; // Если не активно, вообще ничего не рендерим
   return (
     <View
@@ -79,21 +80,16 @@ export const ModalUI_v1 = observer(({ children, flag, setFlag, height }) => {
 const styles = StyleSheet.create({
   rootOverlay: {
     ...StyleSheet.absoluteFillObject, // Растягиваем на весь экран
-    zIndex: 1000,
+    zIndex: 9999,
     justifyContent: 'flex-end', // Прижимаем контент к низу
   },
   animatedWrapper: {
-    width: state.wDisplay,
+    zIndex: 9998,
+    width: state.wDisplay * 0.95,
     alignItems: 'center',
   },
-  // modalContainer: {
-  //   flex: 1,
-  //   alignItems: 'center',
-  //   justifyContent: 'flex-end',
-  //   zIndex: 10,
-  // },
   modalVisibleContainer: {
-    // height: 250,
+    zIndex: 9998,
     width: '100%',
     backgroundColor: '#000000cb',
     justifyContent: 'center',

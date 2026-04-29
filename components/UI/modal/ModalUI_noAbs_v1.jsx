@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 50,
+    zIndex: 9999,
   },
   btnContainer: {
     width: '100%',

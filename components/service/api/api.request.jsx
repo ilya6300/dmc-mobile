@@ -274,6 +274,13 @@ class apiRequest {
 
   patchAggrCount = async (obj, parent) => {
     try {
+      console.log(
+        '! obj, parent',
+        obj,
+        parent,
+        state_aggregation.aggregationCollection.level,
+        state_aggregation.type_aggretion,
+      );
       const res = await req.patch(
         `task_aggr_count_data/?taskid=${
           state_aggregation.aggregationCollection.task
@@ -356,29 +363,30 @@ class apiRequest {
       let res = await req(
         `dm?size=${state.size_response}&aggregate=${encodeURIComponent(agrid)}`,
       );
-      if (
-        state_aggregation.type_aggretion !== 'serialization' &&
-        state_aggregation.type_aggretion !== 'new'
-      ) {
-        if (res) {
-          if (res.data['data']['response'].length !== 0) {
-            return res.data['data']['response'];
+      // if (
+      //   state_aggregation.type_aggretion !== 'serialization' &&
+      //   state_aggregation.type_aggretion !== 'new'
+      // ) {
+      if (res) {
+        if (res.data['data']['response'].length !== 0) {
+          return res.data['data']['response'];
+        } else {
+          console.log('!sscc +++ 1');
+          const resAggr = await this.mutationSSCCCode(
+            agrid,
+            `dm?size=${state.size_response}&aggregate`,
+            'get',
+          );
+          if (resAggr) {
+            return resAggr.response;
           } else {
-            const resAggr = await this.mutationSSCCCode(
-              agrid,
-              `dm?size=${state.size_response}&aggregate`,
-              'get',
-            );
-            if (resAggr) {
-              return resAggr.response;
-            } else {
-              return [];
-            }
+            return [];
           }
         }
-      } else {
-        return res.data.data.response;
       }
+      // } else {
+      //   return res.data.data.response;
+      // }
     } catch (e) {
       console.error('getTask', e);
     }
@@ -393,7 +401,7 @@ class apiRequest {
       );
       console.log('! res getAllAggregates', res);
       // if (res.data.data.response.length !== 0) {
-      if (res) {
+      if (res.data['data']['response'].length !== 0) {
         return res.data.data?.response;
       } else {
         const mutation = await this.mutationSSCCCode(
@@ -519,7 +527,10 @@ class apiRequest {
 
   upDateAggregationID = async (id, _obj, count) => {
     try {
+      const _lvl =
+        state_aggregation.aggregationCollection.level === 1 ? 1 : undefined;
       let obj = _obj;
+      console.log('!_lvl 1', _lvl);
       const resID = await this.getAggregationID(id);
       if (
         state_aggregation.reg_x_sscc20.test(obj.parent_id) ||
@@ -537,14 +548,18 @@ class apiRequest {
           obj,
         );
         if (res.status === 200) {
+          console.log('!_lvl 2', _lvl);
           if (obj.status === 50) {
             const resCount = await this.decrementWeigth(resID);
-
             if (resCount) {
-              await this.patchAggrCount({
-                verified: resCount.verified - (!count ? 1 : count),
-                defects: resCount.defects + (!count ? 1 : count),
-              });
+              console.log('!_lvl 3', _lvl);
+              await this.patchAggrCount(
+                {
+                  verified: resCount.verified - (!count ? 1 : count),
+                  defects: resCount.defects + (!count ? 1 : count),
+                },
+                _lvl,
+              );
             }
           }
         }
@@ -854,11 +869,17 @@ class apiRequest {
     } catch (e) {
       if (axios.isAxiosError(e)) {
         const err = e.toJSON();
+
         console.error(' errrrrrr', err, e.request._response);
         if (err.status === 404) {
           state.visibleMessageServer(true, 'Ошибка! 404');
           return;
         } else if (err.status === 422) {
+          state.visibleMessageServer(
+            true,
+            `Ошибка печати! Переданы некорректные параметры печати!`,
+            'error',
+          );
           state_debug.addRowDebugAction(
             `Печать`,
             `Ошибка при печати: ${String(e.request._response)}`,

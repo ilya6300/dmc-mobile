@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import async_state from '../service/state/async_state';
 import { blackBack, error, tasksGreen, whiteBack } from '../../style/var_style';
 import { MyText } from './MyText';
+import { LiveClock } from '../UI/widget/LiveClock';
 
 export const HeaderInfoBar = observer(() => {
   const [listBar, setListBar] = useState(null);
@@ -88,6 +89,7 @@ export const HeaderInfoBar = observer(() => {
             </MyText>
           ))}
       </View>
+      <LiveClock />
     </View>
   );
 });
@@ -97,10 +99,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 5,
     width: '100%',
-    alignItems: 'center',
+    gap: 10,
+
+    // left: 75,
+    // alignItems: 'center',
+    justifyContent: 'flex-end',
+    flexDirection: 'row',
   },
   barConteinerPressable: {
-    width: '100%',
+    // width: '100%',
     position: 'relative',
     alignItems: 'center',
     gap: 10,

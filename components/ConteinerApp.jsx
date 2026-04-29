@@ -4,10 +4,10 @@ import {
   TouchableOpacity,
   StyleSheet,
   StatusBar,
+  ScrollView,
 } from 'react-native';
-import React from 'react';
-import { blackBack, mastBlue, whiteBack } from '../style/var_style';
-import { DeviceInfoComponent } from './device/DeviceInfo';
+import React, { useState } from 'react';
+import { blackBack, mastBlue, tasksGreen, whiteBack } from '../style/var_style';
 import state from './service/state/state';
 import { ModalMessage } from './UI/ModalMessage';
 import { observer } from 'mobx-react-lite';
@@ -19,9 +19,16 @@ import { ModalRetryFunction } from './UI/ModalRetryFunction';
 import { HeaderInfoBar } from './UI/HeaderInfoBar';
 import state_aggregation from './service/state/state_aggregation';
 import ModalUI_noAbs_v1 from './UI/modal/ModalUI_noAbs_v1';
-import { AutoScan } from './test/componentsTest/AutoScan';
+// import { AutoScan } from './test/componentsTest/AutoScan';
+import state_diagostik from './service/state/state_diagostik';
+import { PortStatisticsItem } from './device/PortStatisticsItem';
+import { ModalUI_v1 } from './UI/modal/ModalUI_v1';
+import { PingServer } from './service/service_components/PingServer';
 
 export const ConteinerApp = observer(props => {
+  const [modalStatistics, setModalStatistics] = useState(false);
+  const [message, setMessage] = useState('');
+
   return (
     <View
       style={[
@@ -30,7 +37,6 @@ export const ConteinerApp = observer(props => {
       ]}
     >
       {!props.active ? <HeaderInfoBar /> : <></>}
-
       {/* Изменяет полоску бар вверху андроида */}
       <StatusBar hidden={!state.status_bar.visible} />
       {state.status_bar.visible ? (
@@ -96,7 +102,33 @@ export const ConteinerApp = observer(props => {
         ) : (
           <></>
         )} */}
-        <DeviceInfoComponent />
+      </View>
+
+      <View
+        style={[
+          styles.containerIDClient,
+          { backgroundColor: !async_state.black_theme ? whiteBack : blackBack },
+        ]}
+      >
+        <PingServer setModalStatistics={setModalStatistics} />
+        {modalStatistics ? (
+          <ModalUI_v1
+            flag={modalStatistics}
+            setFlag={setModalStatistics}
+            height={state.hDisplay * 0.95}
+          >
+            <ScrollView style={styles.messageTextContainer}>
+              <Text style={styles.messageText}>{message}</Text>
+            </ScrollView>
+            {state_diagostik.port_list.map(port => (
+              <PortStatisticsItem
+                port={port}
+                message={message}
+                setMessage={setMessage}
+              />
+            ))}
+          </ModalUI_v1>
+        ) : null}
       </View>
     </View>
   );
@@ -143,12 +175,7 @@ const styles = StyleSheet.create({
     color: mastBlue,
   },
   footerApp: {
-    // zIndex: 99,
-    // margin: 0,
-    // display: 'flex',
-    // alignItems: 'center',
-    // justifyContent: 'center',
-    // height: state.hDisplay * 0.02,
+
     width: state.wDisplay,
   },
 
@@ -156,14 +183,24 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     position: 'relative',
-    // height: '100%',
     height: state.hDisplay * 0.95,
-    // top: state.hDisplay * 0.05,
     padding: 2,
   },
-  // exportLogAbsl: {
-  //   position: 'absolute',
-  //   zIndex: 999,
-  //   bottom: state.hDisplay * 0.05,
-  // },
+
+  containerIDClient: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    // paddingRight: 3,
+    // zIndex: 11,
+    alignItems: 'center',
+    position: 'relative',
+    zIndex: 9999,
+  },
+  messageTextContainer: {
+    height: state.hDisplay * 0.05,
+  },
+  messageText: {
+    color: tasksGreen,
+  },
 });

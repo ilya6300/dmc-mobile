@@ -7,6 +7,7 @@ import apiRequest from '../api/api.request';
 import state_diagostik from './state_diagostik';
 import routing from '../routing/routing';
 import { loggerInit } from '../../../App';
+import state from './state';
 
 class asyncState {
   constructor() {
@@ -19,11 +20,6 @@ class asyncState {
 
   getStoreDataStart = async (name, value) => {
     try {
-      console.log(
-        'Инициализация настроек:',
-        name,
-        await AsyncStorage.getItem(name),
-      );
       if ((await AsyncStorage.getItem(name)) === null) {
         await AsyncStorage.setItem(name, String(value));
         runInAction(() => {
@@ -42,6 +38,7 @@ class asyncState {
           this[`${name}`] = await AsyncStorage.getItem(name);
         });
       }
+      await state.initAsyncSetting(name);
     } catch (e) {
       console.error(e);
     }
@@ -199,7 +196,7 @@ class asyncState {
       await this.getStoreDataStart('_1с_url', '');
       await this.getStoreDataStart('_1с_port', '80');
       await this.getStoreDataStart('_1с_name_bd', 'ut11_mobile');
-      await this.getStoreDataStart('log_ID', 0);
+      // await this.getStoreDataStart('log_ID', 0);
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.setUrlPrinter();

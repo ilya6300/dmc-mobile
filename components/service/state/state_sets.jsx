@@ -167,12 +167,9 @@ class stateSets {
 
   removeDM = async e => {
     try {
-      this.setCollection.set.map(s => {
-        const dmID = s.data.find(dm => dm.dm === e);
-        if (dmID) {
-          s.data.filter(r => r !== e);
-        }
-      });
+      for (const s of this.setCollection.set) {
+        s.data = s.data.filter(r => r.dm !== e);
+      }
     } catch (e) {
       console.error(e);
     }

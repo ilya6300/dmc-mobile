@@ -122,37 +122,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
   });
   if (!async_state.aggr_tipografiya) {
     return (
-      // <View style={styles.containerModalPrint}>
-      //   {state.printing_in_progress ? (
-      //     <>
-      //       {/* <Image style={styles.imgPrinting} source={printingProgress} /> */}
-      //       <MyText>
-      //         host принтера:
-      //         {state_aggregation.aggregationCollection.printing_date !== null
-      //           ? `${state_aggregation.aggregationCollection.printing_date.setting_printer.host} порт принтера ${async_state.port_print_station}`
-      //           : 'не удалось получить принтер'}
-      //       </MyText>
-      //       <Button onPress={repetPrinting} title="Напечатать повторно" />
-      //     </>
-      //   ) : (
-      //     <>
-      //       {async_state.scan_camera ? (
-      //         <QRScan aggregat_check_print={true} scanFunc={completePrinting}>
-      //           <CompleteInfo />
-      //         </QRScan>
-      //       ) : (
-      //         <View>
-      //           <BroadcastReceiverScaner
-      //             aggregat_check_print={true}
-      //             scanFunc={completePrinting}
-      //           />
-      //           <CompleteInfo />
-      //         </View>
-      //       )}
-      //     </>
-      //   )}
-      // </View>
-      <View style={PublicCss.styles.flex1}>
+       <View style={PublicCss.styles.flex1}>
         {async_state.scan_camera ? (
           <QRScan aggregat_check_print={true} scanFunc={completePrinting}>
             <CompleteInfo />
@@ -259,11 +229,6 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
 const styles = StyleSheet.create({
   containerModalPrint: {
     width: '100%',
-    // height:
-    //   state_aggregation.type_aggretion === 'serialization'
-    //     ? state.hDisplay * 0.4
-    //     : state.hDisplay * 0.6,
-    // flex: 1,
     justifyContent: 'space-between',
     zIndex: 199,
     paddingLeft: 2,

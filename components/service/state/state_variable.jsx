@@ -212,6 +212,7 @@ class stateVariable {
               const _code = await apiRequest.getAggregationID(code);
               weight = _code.weight;
             } else {
+              console.log('!getWeight set 0', state_aggregation.weight);
               weight = state_aggregation.weight;
             }
           }
@@ -219,6 +220,7 @@ class stateVariable {
           if (state_aggregation.type_aggretion === 'serialization') {
             if (lvl === 0) {
               weight = state_aggregation.weight;
+              console.log('!getWeight set 0', state_aggregation.weight);
             } else {
               const result = state_aggregation.aggregationCollection.groupParent
                 .map(w => {
@@ -253,42 +255,54 @@ class stateVariable {
       };
       // Вес в граммах
       const getWeightGramm = async () => {
-        const gramm = Number(await getWeight()) * 1000;
-        return gramm;
+        const weight = await getWeight();
+        console.log('!getWeightGramm', weight, weight === 0);
+        if (weight !== 0 && weight) {
+          const gramm = Number(weight) * 1000;
+          return gramm;
+        } else {
+          return '0';
+        }
       };
       // EAN 13
-      const generatorEAN13 = async () => {
+      const generatorEAN13 = async (
+        lead_count,
+        assortment_number_count,
+        weight_count,
+      ) => {
         const weight_gramm = await getWeightGramm();
-        const ean13nocontroll =
-          '22' + '12054064' + String(weight_gramm).slice(-5);
-        const ean13nocontrollArray = ean13nocontroll.split('');
-        let even = 0;
-        let odd = 0;
-        const calcEven = number => {
-          even += Number(ean13nocontrollArray[number]);
-        };
-        const calcOdd = number => {
-          odd += Number(ean13nocontrollArray[number]);
-        };
-        calcEven(3);
-        calcEven(5);
-        calcEven(7);
-        calcEven(9);
-        calcEven(11);
-        calcEven(3);
-        calcOdd(2);
-        calcOdd(4);
-        calcOdd(6);
-        calcOdd(8);
-        calcOdd(10);
-        calcOdd(12);
-        function MyRound10(val) {
-          return Math.ceil(val / 10) * 10;
+
+        const assortment_number = String(
+          state_aggregation.all_product.assortment_number || '0',
+        );
+
+        // Формируем первые 12 цифр
+        const ean12 = (
+          lead_count +
+          assortment_number
+            .slice(-assortment_number_count)
+            .padStart(assortment_number_count, '0') +
+          String(weight_gramm || 0).padStart(weight_count, '0')
+        ).slice(0, 12); // Гарантируем, что их ровно 12
+
+        let oddSum = 0; // Нечетные позиции (1, 3, 5...) - индекс 0, 2, 4...
+        let evenSum = 0; // Четные позиции (2, 4, 6...) - индекс 1, 3, 5...
+
+        for (let i = 0; i < ean12.length; i++) {
+          const digit = Number(ean12[i]);
+          if (i % 2 === 0) {
+            oddSum += digit;
+          } else {
+            evenSum += digit;
+          }
         }
-        const control = MyRound10(odd + even * 3) - (odd + even * 3);
-        const ean13controll = ean13nocontroll + control;
-        return ean13controll;
+
+        const totalSum = oddSum + evenSum * 3;
+        const controlDigit = (10 - (totalSum % 10)) % 10; // Правильное округление до ближайшего десятка
+
+        return ean12 + controlDigit;
       };
+
       //
       // Получить уровень агрегации
       const getDimensions = () => {
@@ -660,7 +674,13 @@ class stateVariable {
 
       // ean13
       if (this.checkLifeVariable('ean13')) {
-        this.checkVariable('ean13', await generatorEAN13());
+        this.checkVariable('ean13', await generatorEAN13('22', 5, 5));
+      }
+      if (this.checkLifeVariable('ean13_2')) {
+        this.checkVariable('ean13_2', await generatorEAN13('2', 6, 5));
+      }
+      if (this.checkLifeVariable('ean13_3')) {
+        this.checkVariable('ean13_3', await generatorEAN13('23', 6, 4));
       }
 
       // mandate_11
@@ -847,6 +867,10 @@ class stateVariable {
       }
       if (this.checkLifeVariable('brutto_weight_kg')) {
         this.checkVariable('brutto_weight_kg', getBruttoWeightGramm() / 1000);
+      }
+      console.log('!state_aggregation.aggregationCollection.line_name', state_aggregation.aggregationCollection.line_name)
+      if (this.checkLifeVariable('line_name')) {
+        this.checkVariable('line_name', state_aggregation.aggregationCollection.line_name);
       }
     } catch (e) {
       console.error('writeVariable', e);

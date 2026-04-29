@@ -123,6 +123,7 @@ class stateAggregation {
     complete_size_aggregat: 0,
     aggregation_components: null,
     printing_date: null,
+    line_name: '',
     //
     mandate: '',
     taskdate: '',
@@ -311,9 +312,12 @@ class stateAggregation {
   };
 
   removeDMGroup = async el => {
+    if (state_sets.type_sets === 'new') {
+      state_sets.removeDM(el);
+    }
     if (
       this.type_aggretion === 'new' ||
-      this.type_aggretion === 'speed' ||
+      state_sets.type_sets === 'new' ||
       this.type_aggretion === 'patch'
     ) {
       this.aggregation_counter = this.aggregation_counter - 1;
@@ -321,9 +325,6 @@ class stateAggregation {
         this.aggregationCollection.group.filter(
           dm => dm.dm !== el && dm.dm !== state_scan_code.checkSsccOr(el),
         ));
-    }
-    if (state_sets.type_sets === 'new') {
-      state_sets.removeDM(el);
     }
   };
 
@@ -415,7 +416,7 @@ class stateAggregation {
         if (resSize.length === 0) {
           return null;
         }
-
+        console.log('!product', product);
         const currentLevel = this.aggregationCollection.level;
         const currentDimension = resSize[0].dimensions[currentLevel];
         if (!currentDimension) return null;
@@ -696,6 +697,7 @@ class stateAggregation {
 
   getLineID = async lvl => {
     const line = await apiRequest.getLine(this.aggregationCollection.line);
+    console.log('!линия', line);
     if (!line) {
       return state_debug.addRowDebugAction(
         `Не удалось найти линию`,
@@ -719,6 +721,8 @@ class stateAggregation {
           count_lvl = count_lvl - 1;
         }
       }
+      console.log('!line_name', l);
+      this.updateItemAggregationCollection('line_name', l.line.name);
       if (l.lineID) {
         let lang_printer = '';
         this.aggregationCollection.aggregation_components = l.lineID;

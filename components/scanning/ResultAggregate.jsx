@@ -24,7 +24,10 @@ export const ResultAggregate = observer(
           </Text>
         </MyText>
         <MyText style={styles.textMargin}>
-          Продукция: <Text style={styles.textResult}>{result.production}</Text>
+          Продукция:{' '}
+          <Text style={styles.textResult}>
+            {state_aggregation.all_product.name}
+          </Text>
         </MyText>
         <MyText style={styles.textMargin}>
           Уровень агрегации:{' '}

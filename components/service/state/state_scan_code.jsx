@@ -131,6 +131,7 @@ class stateScanCode {
     let dm_id;
     let dm_id_fnc1;
     const tail = String(value.replace(/^/g, '').match(/.*/));
+    console.log('!tail Отсканирован', tail, value, value.match(/.*/));
     state.setParameters('dm', value);
     this.checkFNC1(data);
     // Если есть лидирующий скрытый символ, то мы его срезаем

@@ -19,6 +19,27 @@ export const ModeAggregatePrinter = observer(props => {
       setNameBtnVisibleSetting('  Скрыть настройки печати ');
       setVisibleSetting(true);
     } else {
+      if (
+        JSON.parse(async_state.printer_reprinting).name === null &&
+        async_state.printer_free
+      ) {
+        state.visibleMessageServer(
+          true,
+          'Внимание! Вы включили использование свободного принтера, но не выбрали принтер. В связи с этим, настройка свободного принтера отключена',
+        );
+        async_state.getStoreData('printer_free', false);
+      }
+
+      if (
+        JSON.parse(async_state.template_reprinting).name === null &&
+        async_state.template_free
+      ) {
+        state.visibleMessageServer(
+          true,
+          'Внимание! Вы включили использование свободного шаблона, но не выбрали сам шаблон. В связи с этим, настройка свободного шаблона отключены',
+        );
+        async_state.getStoreData('template_free', false);
+      }
       setNameBtnVisibleSetting('Показать настройки печати');
       setVisibleSetting(false);
     }

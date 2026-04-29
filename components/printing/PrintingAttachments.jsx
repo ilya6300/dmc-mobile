@@ -34,6 +34,7 @@ export const PrintingAttachments = () => {
           'Вы не выбрали принтер, печать невозможна.',
         );
       }
+      console.log('!принтер удалён', async_state.printer_reprinting);
       const selectedLang = printers.find(lang => lang.active);
       if (!selectedLang) {
         return state.visibleMessageServer(true, 'Вы не выбрали язык принтера');

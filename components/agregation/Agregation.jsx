@@ -99,6 +99,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
 
   const checkDMnextAdd = async dm_id => {
     const res = await checkDm.checkResultCodeAggregate(dm_id.dm);
+    console.log('!res sscc 2', res)
     setResultDm(res);
     if (!state_status.status_dm.error) {
       if (state_aggregation.ignor_tasks && state_aggregation.save_ignor_tasks) {
@@ -110,7 +111,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
       ) {
         setModalTadkCkeckFlag(true);
       } else {
-        addOk(dm_id.dm, dm_id.tail, res);
+        addOk(res._dm.dm, dm_id.tail, res);
       }
     } else {
       scanError();
