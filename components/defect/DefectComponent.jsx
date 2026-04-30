@@ -47,14 +47,8 @@ export const DefectComponent = () => {
   };
 
   const defectedAggrNew = async discard_dm => {
-    console.log(
-      '!task',
-      state_aggregation.aggregationCollection,
-      state_aggregation.tasks,
-    );
     const res = await apiRequest.deffectedAggregate(dmValue.dm, discard_dm);
     if (res) {
-      console.log('!res.updated_aggregates,', res.updated_aggregates);
       if (discard_dm) {
         const resCountDM = await apiRequest.checkCountDM(
           state_aggregation.aggregationCollection.task,
@@ -76,24 +70,13 @@ export const DefectComponent = () => {
         );
         state_aggregation.updateItemAggregationCollection('level', level);
         if (resCountAggr) {
-          console.log(
-            '!resCountAggr',
-            level,
-            resCountAggr,
-            resCountAggr.verified,
-            count,
-            resCountAggr.verified - count,
-          );
-          const result = await apiRequest.patchAggrCount(
+          await apiRequest.patchAggrCount(
             {
               verified: resCountAggr.verified - count,
               defects: resCountAggr.defects + count,
             },
             level,
           );
-          if (result) {
-            console.log('!resCountAffr 2', result);
-          }
         }
       }
 
@@ -107,7 +90,6 @@ export const DefectComponent = () => {
   const defectedAggr = async () => {
     try {
       // проверяем сам код и отбраковываем его
-      console.log('!lvl 1', state_aggregation.aggregationCollection);
       const thisAggr = await apiRequest.getAggregationID(dmValue.dm);
       if (thisAggr) {
         const res = await apiRequest.upDateAggregationID(thisAggr.unit_id, {
@@ -115,17 +97,13 @@ export const DefectComponent = () => {
           status: 50,
         });
         if (res) {
-          console.log('!listDM 0');
           state_aggregation.updateItemAggregationCollection(
             'level',
             thisAggr.level,
           );
           const listDM = await apiRequest.getAllAggregates(thisAggr.unit_id);
           if (listDM) {
-            console.log('!listDM 1', listDM);
             for (const item of listDM) {
-              console.log('!item', item);
-
               await apiRequest.upDateAggregationID(
                 item.unit_id,
                 { parent_id: null },
@@ -157,19 +135,12 @@ export const DefectComponent = () => {
   };
 
   const updateParentCode = async () => {
-    console.log('!updateParentCode 0');
     const res = await apiRequest.getAggregationID(dmValue.parent);
     if (res) {
-      console.log(
-        '!updateParentCode 1',
-        state_aggregation.aggregationCollection,
-        res,
-      );
       state_aggregation.updateItemAggregationCollection('level', res.level);
 
       setAggregate(res);
       setDmValue({ ...dmValue, dm: res.unit_id });
-      console.log('!updateParentCode 2');
       setAggrDefected(true);
       setQuery(false);
     }
@@ -237,7 +208,6 @@ export const DefectComponent = () => {
             'task',
             resAggr.taskid,
           );
-          console.log('!resAggr', resAggr);
           setDmValue({
             ...dmValue,
             dm: resAggr.unit_id,
@@ -265,12 +235,6 @@ export const DefectComponent = () => {
           Что вы хотите сделать с агрегатом?
         </MyText>
         <Text style={styles.textDMValue}>{dmValue.dm}</Text>
-        {/* <MyText style={styles.infoText}>Разагрегировать без отбраковки?</MyText>
-        <Button
-          title="Без отбраковки"
-          color={error}
-          onPress={() => defectedAggr({ aggregate: null }, { parent_id: null })}
-        /> */}
         {/* Если уровень 0 */}
         {aggregate.level === 0 ? (
           <>

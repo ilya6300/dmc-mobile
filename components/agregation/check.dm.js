@@ -211,27 +211,17 @@ class checkDM {
       ) {
         return state_status.writeErrorCode(3, code.status);
       }
-      // console.log(
-      //   '!state_aggregation.aggregationCollection.leve',
-      //   state_aggregation.aggregationCollection.level,
-      // );
       // проверка на 0 вложенность у агрегатов которые мы добавляем в стостав
       if (state_aggregation.aggregationCollection.level > 0) {
-        // state.setParameters('size_response', 1);
-        // console.log('!lenghtAggr 0', dm_id);
+
         let lenghtAggr = null;
         // Если сбор агрегатов
-        console.log('!this.result._dm.level', this.result._dm);
         if (this.result._dm.level === 0) {
-          console.log('!lvl', state_aggregation.aggregationCollection.level);
           lenghtAggr = await apiRequest.getAggregateList(dm_id);
         } else {
-          console.log('!lvl', state_aggregation.aggregationCollection.level);
           lenghtAggr = await apiRequest.getAllAggregates(dm_id);
         }
         // если изменение агрегатов
-
-        // console.log('!lenghtAggr 1', lenghtAggr);
         if (lenghtAggr.length === 0) {
           return state_status.writeErrorCode(19, dm_id);
         }

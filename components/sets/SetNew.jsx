@@ -104,7 +104,7 @@ const SetNew = observer(({ setNewSet }) => {
         }
       } else {
         resultError(
-          `Код не найден в базу данных или отсканирован не штучный код маркировки`,
+          `Код не найден в базе данных или отсканирован не штучный код маркировки`,
         );
         return result;
       }
@@ -123,11 +123,6 @@ const SetNew = observer(({ setNewSet }) => {
   };
 
   const checkDM = async dm_id => {
-    console.log(
-      state_sets.setCollection.counter,
-      state_sets.setCollection.size,
-      async_state.aggr_tipografiya,
-    );
     if (
       state_sets.setCollection.counter === state_sets.setCollection.size &&
       !async_state.aggr_tipografiya

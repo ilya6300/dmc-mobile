@@ -50,7 +50,6 @@ class stateVariable {
           /"{.*}"/gm,
         );
       if (variables === null) return;
-      console.log('!variables', variables);
       variables.forEach(v => {
         this.checkVariable(v.replace(/["\{\}']/gm, ''), '');
       });
@@ -212,7 +211,6 @@ class stateVariable {
               const _code = await apiRequest.getAggregationID(code);
               weight = _code.weight;
             } else {
-              console.log('!getWeight set 0', state_aggregation.weight);
               weight = state_aggregation.weight;
             }
           }
@@ -220,7 +218,6 @@ class stateVariable {
           if (state_aggregation.type_aggretion === 'serialization') {
             if (lvl === 0) {
               weight = state_aggregation.weight;
-              console.log('!getWeight set 0', state_aggregation.weight);
             } else {
               const result = state_aggregation.aggregationCollection.groupParent
                 .map(w => {
@@ -256,7 +253,6 @@ class stateVariable {
       // Вес в граммах
       const getWeightGramm = async () => {
         const weight = await getWeight();
-        console.log('!getWeightGramm', weight, weight === 0);
         if (weight !== 0 && weight) {
           const gramm = Number(weight) * 1000;
           return gramm;
@@ -868,7 +864,6 @@ class stateVariable {
       if (this.checkLifeVariable('brutto_weight_kg')) {
         this.checkVariable('brutto_weight_kg', getBruttoWeightGramm() / 1000);
       }
-      console.log('!state_aggregation.aggregationCollection.line_name', state_aggregation.aggregationCollection.line_name)
       if (this.checkLifeVariable('line_name')) {
         this.checkVariable('line_name', state_aggregation.aggregationCollection.line_name);
       }

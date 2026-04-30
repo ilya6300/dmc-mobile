@@ -12,7 +12,7 @@ import state from '../../service/state/state';
 import { SelectedBtn } from './SelectedBtn';
 
 export const AutoScan = ({ onScan }) => {
-  return
+  return;
   const [typeBD, setTypeeBD] = useState(stateDebug.typeBD);
   const [valueLvl, setValueLvl] = useState(stateDebug.lvl_auto_scan);
   const [valueTypeCode, setValueTypeCode] = useState(
@@ -93,7 +93,6 @@ export const AutoScan = ({ onScan }) => {
   }, []);
 
   const changeListData = (name, func, keyString) => {
-    console.log('!changeListData', name);
     func(elList =>
       elList.map(item => {
         item.active = item.name === name;
@@ -135,18 +134,14 @@ export const AutoScan = ({ onScan }) => {
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
   const scanCode = async () => {
-    console.log('!scanCode 1', countAutoClick);
-
     for (let i = 0; i < countAutoClick; i++) {
       await delay(500);
-      console.log('!scanCode 2', i);
       const isAggregate = valueTypeCode === 'a';
       let codeID = null;
       if (listDataBD.find(el => el.active).name === 'arrayDebug1C') {
         codeID = scanBD1C(listDataBD.find(el => el.active).name, isAggregate);
       }
       if (listDataBD.find(el => el.active).name === 'arrayDebugBDDMC') {
-        console.log('!scanCode arrayDebugBDDMC');
         codeID = await stateDebug.getCodeInBD(isAggregate);
       }
       if (listDataBD.find(el => el.active).name === 'thisValue') {

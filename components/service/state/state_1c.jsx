@@ -23,8 +23,6 @@ class state1C {
     if (nameID) {
       nameID.list = [...nameID.list, obj.code];
     }
-    // this.groupList1C = [...this.groupList1C, obj];
-    console.log('!groupList1C', this.groupList1C);
   };
 
   resetGroupList1C = () => {

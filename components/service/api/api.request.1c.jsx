@@ -21,7 +21,6 @@ class apiRequest1c {
       state.setParameters('scan_message', '');
       const res = await req1C(`doc?doc_uid=${uuid}`);
       if (res.status === 200) {
-        console.log('!res', res);
         state_1c.setParameters('document_1c', res.data);
       }
     } catch (e) {
@@ -35,18 +34,16 @@ class apiRequest1c {
       if (res) {
         return res.data;
       } else {
-        console.error('postDocument1C 2', res);
+        console.error('Изменение документа 1с', res);
       }
     } catch (e) {
-      console.error('postDocument1C', e);
+      console.error('Изменение документа 1с', e);
     }
   };
 
   getDM1CID = async (doc_uid, dm) => {
     try {
-      console.log('!getDM1CID 1');
       const res = await req1C(`mark?doc_uid=${doc_uid}&dm=${dm}`);
-      console.log('!getDM1CID 2', res);
       if (res?.status === 200) {
         audio_state.soundSeccess();
         state.setParameters('scan_message', `${dm} добавлен в документ`);

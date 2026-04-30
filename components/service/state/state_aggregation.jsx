@@ -312,19 +312,26 @@ class stateAggregation {
   };
 
   removeDMGroup = async el => {
-    if (state_sets.type_sets === 'new') {
-      state_sets.removeDM(el);
-    }
-    if (
-      this.type_aggretion === 'new' ||
-      state_sets.type_sets === 'new' ||
-      this.type_aggretion === 'patch'
-    ) {
-      this.aggregation_counter = this.aggregation_counter - 1;
-      return (this.aggregationCollection.group =
-        this.aggregationCollection.group.filter(
-          dm => dm.dm !== el && dm.dm !== state_scan_code.checkSsccOr(el),
-        ));
+    try {
+      if (state_sets.type_sets === 'new') {
+        state_sets.removeDM(el);
+      }
+
+      if (
+        this.type_aggretion === 'new' ||
+        state_sets.type_sets === 'new' ||
+        this.type_aggretion === 'patch' ||
+        this.type_aggretion === 'speed'
+      ) {
+        this.aggregation_counter = this.aggregation_counter - 1;
+        this.aggregationCollection.group =
+          this.aggregationCollection.group.filter(
+            dm => dm.dm !== el && dm.dm !== state_scan_code.checkSsccOr(el),
+          );
+        return this.aggregationCollection.group;
+      }
+    } catch {
+      console.error(e);
     }
   };
 
@@ -354,7 +361,6 @@ class stateAggregation {
       ]);
       state_task.setParameters('task_status', resTask.status);
       if (resTask) {
-        console.log('!resTask', resTask);
         // Обновляем состояние задачи
         console.log('Счётчики кода задания -', resTask.taskid, resTask.count);
         if (
@@ -416,7 +422,6 @@ class stateAggregation {
         if (resSize.length === 0) {
           return null;
         }
-        console.log('!product', product);
         const currentLevel = this.aggregationCollection.level;
         const currentDimension = resSize[0].dimensions[currentLevel];
         if (!currentDimension) return null;
@@ -670,7 +675,6 @@ class stateAggregation {
   };
 
   getTypeCodeAggregate = async (lineID, lvl) => {
-    console.log('!lineID.generator_type', lineID.generator_type);
     const gtin0Line = this.tasks.dimensions['0'].gtin;
     const regGtin = /^0\d{13}/;
     const kigu = regGtin.test(gtin0Line);
@@ -697,7 +701,6 @@ class stateAggregation {
 
   getLineID = async lvl => {
     const line = await apiRequest.getLine(this.aggregationCollection.line);
-    console.log('!линия', line);
     if (!line) {
       return state_debug.addRowDebugAction(
         `Не удалось найти линию`,
@@ -721,7 +724,6 @@ class stateAggregation {
           count_lvl = count_lvl - 1;
         }
       }
-      console.log('!line_name', l);
       this.updateItemAggregationCollection('line_name', l.line.name);
       if (l.lineID) {
         let lang_printer = '';
@@ -854,7 +856,6 @@ class stateAggregation {
         }
         return state_status.showMessageStatusPrinter();
       }
-      console.log('!line', line);
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,
@@ -923,7 +924,6 @@ class stateAggregation {
             this.type_aggretion === 'new') ||
           (async_state.control_print_sets && state_sets.type_sets === 'new')
         ) {
-          console.log('! async_state.control_print_sets');
           this.setModalPrinterFlag(true);
         } else {
           if (
@@ -1039,7 +1039,6 @@ class stateAggregation {
         }
 
         if (patchRes) {
-          console.log('!patchRes', patchRes.data);
           this.setCompleteSizeAggregation(parent, patchRes.data.data.verified);
           if (state_sets.type_sets === 'new') {
             state_sets.clearSet();

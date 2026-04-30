@@ -295,7 +295,6 @@ class apiRequest {
         obj,
       );
       if (res.status === 200) {
-        console.log('!====patchAggrCountpatchAggrCount', res);
         return res;
       }
     } catch (e) {
@@ -363,15 +362,10 @@ class apiRequest {
       let res = await req(
         `dm?size=${state.size_response}&aggregate=${encodeURIComponent(agrid)}`,
       );
-      // if (
-      //   state_aggregation.type_aggretion !== 'serialization' &&
-      //   state_aggregation.type_aggretion !== 'new'
-      // ) {
       if (res) {
         if (res.data['data']['response'].length !== 0) {
           return res.data['data']['response'];
         } else {
-          console.log('!sscc +++ 1');
           const resAggr = await this.mutationSSCCCode(
             agrid,
             `dm?size=${state.size_response}&aggregate`,
@@ -384,9 +378,6 @@ class apiRequest {
           }
         }
       }
-      // } else {
-      //   return res.data.data.response;
-      // }
     } catch (e) {
       console.error('getTask', e);
     }
@@ -399,8 +390,6 @@ class apiRequest {
           state.size_response
         }&number=0&parent_id=${encodeURIComponent(agrid)}`,
       );
-      console.log('! res getAllAggregates', res);
-      // if (res.data.data.response.length !== 0) {
       if (res.data['data']['response'].length !== 0) {
         return res.data.data?.response;
       } else {
@@ -530,7 +519,6 @@ class apiRequest {
       const _lvl =
         state_aggregation.aggregationCollection.level === 1 ? 1 : undefined;
       let obj = _obj;
-      console.log('!_lvl 1', _lvl);
       const resID = await this.getAggregationID(id);
       if (
         state_aggregation.reg_x_sscc20.test(obj.parent_id) ||
@@ -548,11 +536,9 @@ class apiRequest {
           obj,
         );
         if (res.status === 200) {
-          console.log('!_lvl 2', _lvl);
           if (obj.status === 50) {
             const resCount = await this.decrementWeigth(resID);
             if (resCount) {
-              console.log('!_lvl 3', _lvl);
               await this.patchAggrCount(
                 {
                   verified: resCount.verified - (!count ? 1 : count),
@@ -614,7 +600,6 @@ class apiRequest {
           code,
         )}&discard_dm=${discard_dm}`,
       );
-      console.log('!deffectedAggregate', res);
       if (res.status === 200) {
         return res.data.data;
       } else {
@@ -786,7 +771,6 @@ class apiRequest {
   codegenAggrKituAlt2 = async () => {
     try {
       const gtin = state_aggregation.getAggrGTIN();
-      console.log('!gtin', gtin);
       const res = await reqAggr.post(
         `codegen/kitu_alt2?gtin=${gtin}&mandate=${state_aggregation.aggregationCollection.mandate}`,
       );

@@ -304,7 +304,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   const checkNewDM = async dm_id => {
     const res = await checkDm.checkResultCodeAggregate(dm_id.dm, true);
     if (!state_status.status_dm.error) {
-      responsHandler(dm_id);
+      responsHandler(res._dm);
     } else {
       scanError(`${res.error}`);
     }

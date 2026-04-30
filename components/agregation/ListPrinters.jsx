@@ -5,6 +5,7 @@ import { blackBack, mastBlue, whiteBack } from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
 import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
+import state_printing from '../service/state/state_printing';
 
 export const ListPrinters = props => {
   const styles = StyleSheet.create({
@@ -49,20 +50,20 @@ export const ListPrinters = props => {
     await apiRequest.pingRePrinter();
   };
 
-  const getListPrinter = async () => {
-    const res = await apiRequest.getUnusedPrinters();
-    const printerStateID = res.find(
-      p => p.id === JSON.parse(async_state.printer_reprinting).id,
-    );
-    if (!printerStateID) {
-      await async_state.getStoreData(
-        'printer_reprinting',
-        JSON.stringify({ name: null }),
-      );
-      setlistPrintersFlag(true);
-    }
-    setListPrinters(res);
-  };
+  // const getListPrinter = async () => {
+  //   const res = await apiRequest.getUnusedPrinters();
+  //   const printerStateID = res.find(
+  //     p => p.id === JSON.parse(async_state.printer_reprinting).id,
+  //   );
+  //   if (!printerStateID) {
+  //     await async_state.getStoreData(
+  //       'printer_reprinting',
+  //       JSON.stringify({ name: null }),
+  //     );
+  //     setlistPrintersFlag(true);
+  //   }
+  //   setListPrinters(res);
+  // };
 
   const selectedPrinter = async e => {
     state_aggregation.setParameters('printer_free', e);
@@ -71,12 +72,16 @@ export const ListPrinters = props => {
   };
 
   useEffect(() => {
-    getListPrinter();
+    const getListPrinterFunc = async () => {
+      const res = await state_printing.getListPrinter();
+      setListPrinters(res);
+      setlistPrintersFlag(true);
+    };
+    getListPrinterFunc();
     if (async_state.printer_reprinting === '{"name":null}') {
       setlistPrintersFlag(true);
     }
   }, []);
-
   return (
     <View>
       <View>

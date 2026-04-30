@@ -34,7 +34,6 @@ class stateDebug {
 
   getListTestDM = async () => {
     const codeList = await apiRequest.allDMinTask(this.test_taskid);
-    console.log('!codeList', codeList);
     if (codeList) {
       this.arrayDebugBDDMC.d = codeList;
     }
@@ -48,7 +47,6 @@ class stateDebug {
   };
 
   getCodeInBD = async isAggregate => {
-    console.log('!getCodeInBD', this.arrayDebugBDDMC);
     if (!isAggregate) {
       if (this.arrayDebugBDDMC.d === null) {
         await this.getListTestDM();

@@ -21,13 +21,7 @@ export const LiveClock = () => {
       const delay = 1000 - (now.getMilliseconds() % 1000) + 10;
       timerId = setTimeout(tick, delay);
 
-      console.log(
-        '!now',
-        now.toLocaleTimeString().replace(/:..$/, ''),
-        now.toLocaleDateString().replace(/.\d{4}$/, ''),
-        time,
-      );
-    };
+   };
 
     tick(); // Первый запуск
 

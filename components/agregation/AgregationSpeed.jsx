@@ -83,12 +83,12 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     );
   });
 
-  const calcMinusUnit = () => {
-    const unitCollection = state_aggregation.aggregationCollection.group.filter(
-      dm => dm.check,
-    );
-    return unitCollection.length;
-  };
+  // const calcMinusUnit = () => {
+  //   const unitCollection = state_aggregation.aggregationCollection.group.filter(
+  //     dm => dm.check,
+  //   );
+  //   return unitCollection.length;
+  // };
 
   const closedFinishedModal = () => {
     state_aggregation.setParameters('agregationLoading', false);
@@ -123,15 +123,17 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     state.setScanAllowed(true);
   };
   const checkNewDM = async dm_id => {
-    await checkDm.checkResultCodeAggregate(dm_id, true);
+    const res = await checkDm.checkResultCodeAggregate(dm_id, true);
     if (!state_status.status_dm.error) {
-      responsHandler(dm_id);
+      responsHandler();
     } else {
       scanError(state_status.status_dm.message);
     }
+    return res;
   };
 
-  const checkDM = async dm_id => {
+  const checkDM = async _dm_id => {
+    let dm_id = _dm_id;
     if (!state.scan_allowed) return;
     state.setScanAllowed(false);
     if (dm_id.dm === dubleAgregate) {
@@ -140,7 +142,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     if (state_aggregation.aggregationCollection.aggr_gtin === dm_id.dm) {
       return state.setScanAllowed(true);
     }
-    setValueDM(dm_id);
+
     setDuble(dm_id.dm);
     const dmID = state_aggregation.aggregationCollection.group.find(
       dm =>
@@ -148,6 +150,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     );
 
     if (dmID) {
+      setValueDM(dm_id);
       if (async_state.check_modal_speed_aggr) {
         setRemoveFlagModal(true);
         setMessageModal(
@@ -160,15 +163,16 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     } else {
       setRemoveFlagModal(false);
       if (
-        state_aggregation.aggregationCollection.group.length  >=
+        state_aggregation.aggregationCollection.group.length >=
         state_aggregation.aggregationCollection.size
       ) {
         state.setScanAllowed(true);
         return scanError('Текущий агрегат полон, добавить невозможно');
       }
 
-      await checkNewDM(dm_id.dm);
-
+      const res = await checkNewDM(dm_id.dm);
+      dm_id.dm = res._dm.dm;
+      setValueDM(dm_id);
       if (state_status.status_dm.error) return state.setScanAllowed(true);
       if (async_state.check_modal_speed_aggr) {
         setMessageModal(

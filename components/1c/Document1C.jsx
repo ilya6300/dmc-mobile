@@ -15,7 +15,6 @@ import state from '../service/state/state';
 import { CountCodeBar1C } from './CountCodeBar1C';
 // import {hideNavigationBar} from 'react-native-navigation-bar-color';
 
-
 export const Document1C = observer(() => {
   const styles = StyleSheet.create({
     scrollContainerComment: {
@@ -72,7 +71,7 @@ export const Document1C = observer(() => {
   const [deleteData, setDeleteData] = useState([]);
 
   useLayoutEffect(() => {
-    state_1c.resetGroupList1C()
+    state_1c.resetGroupList1C();
     updateStatusDocument(30);
   }, []);
   const closedDocument1C = () => {
@@ -143,10 +142,8 @@ export const Document1C = observer(() => {
         code: dm_id.dm,
         name: 'pending', //secuccesse, pending, confirm
       });
-      console.log('!codeNotFound');
     }
     if (!res.result && !codeNotFound) {
-      console.log('!уже есть');
       setClsMsg(error);
     }
   };
@@ -186,9 +183,7 @@ export const Document1C = observer(() => {
           <InfoComponentRender />
         </View>
       )}
-      <CountCodeBar1C
-
-      />
+      <CountCodeBar1C />
     </View>
   );
 });

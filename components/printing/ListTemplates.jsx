@@ -5,6 +5,7 @@ import async_state from '../service/state/async_state';
 import { blackBack, mastBlue, whiteBack } from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
 import { observer } from 'mobx-react-lite';
+import state_template from '../service/state/state_template';
 
 const ListTemplates = observer(props => {
   const styles = StyleSheet.create({
@@ -67,46 +68,47 @@ const ListTemplates = observer(props => {
 
   useEffect(() => {
     if (templatePrinter === null) return;
-    selectedTemplate(templatePrinter);
+    state_template.selectedTemplate(templatePrinter);
+    setListTemplatesFlag(false);
   }, [props.lang, templatePrinter]);
 
-  const selectedTemplate = async t => {
-    try {
-      console.log(t);
-      let dateTemplate = JSON.parse(async_state.template_reprinting);
-      if (t.template.includes('labeleditor_')) {
-        const templateID = t.template.replace(/labeleditor_/, '');
-        const res = await apiRequest.getCodeTemplate(
-          templateID,
-          {
-            host:
-              JSON.parse(async_state.printer_reprinting).ip !== undefined
-                ? JSON.parse(async_state.printer_reprinting).ip
-                : JSON.parse(async_state.printer_reprinting).host,
-            //printer.ip !== undefined ? printer.ip : printer.host
-            port: 9100,
-            type_printer: props.lang.name,
-            number_labels: 1,
-            printer_resolution: 300,
-          },
-          props.lang.name,
-        );
-    
-        if (res) {
-          dateTemplate = { ...dateTemplate, template: res, name: t.name };
-        }
-      } else {
-        dateTemplate = { ...dateTemplate, template: t.template, name: t.name };
-      }
-      await async_state.getStoreData(
-        'template_reprinting',
-        JSON.stringify(dateTemplate),
-      );
-      setListTemplatesFlag(false);
-    } catch (e) {
-      console.error('selectedTemplate err', e);
-    }
-  };
+  // const selectedTemplate = async t => {
+  //   try {
+  //     console.log(t);
+  //     let dateTemplate = JSON.parse(async_state.template_reprinting);
+  //     if (t.template.includes('labeleditor_')) {
+  //       const templateID = t.template.replace(/labeleditor_/, '');
+  //       const res = await apiRequest.getCodeTemplate(
+  //         templateID,
+  //         {
+  //           host:
+  //             JSON.parse(async_state.printer_reprinting).ip !== undefined
+  //               ? JSON.parse(async_state.printer_reprinting).ip
+  //               : JSON.parse(async_state.printer_reprinting).host,
+  //           //printer.ip !== undefined ? printer.ip : printer.host
+  //           port: 9100,
+  //           type_printer: props.lang.name,
+  //           number_labels: 1,
+  //           printer_resolution: 300,
+  //         },
+  //         props.lang.name,
+  //       );
+
+  //       if (res) {
+  //         dateTemplate = { ...dateTemplate, template: res, name: t.name };
+  //       }
+  //     } else {
+  //       dateTemplate = { ...dateTemplate, template: t.template, name: t.name };
+  //     }
+  //     await async_state.getStoreData(
+  //       'template_reprinting',
+  //       JSON.stringify(dateTemplate),
+  //     );
+  //     setListTemplatesFlag(false);
+  //   } catch (e) {
+  //     console.error('selectedTemplate err', e);
+  //   }
+  // };
 
   if (async_state.printer_reprinting === '{"name":null}') return;
   return (

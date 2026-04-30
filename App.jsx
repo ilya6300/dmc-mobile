@@ -32,6 +32,7 @@ import { Component1C } from './components/1c/Component1C';
 import apiRequest from './components/service/api/api.request';
 import DeviceInfo from 'react-native-device-info';
 import state_version from './components/service/state/state_version';
+import state_printing from './components/service/state/state_printing';
 
 const App = observer(() => {
   // const [headerVisible, setHeaderVisible] = useState(true);
@@ -168,13 +169,16 @@ const App = observer(() => {
 
       // 3. Инициализируем логи (теперь log_ID точно загружен)
       await loggerInit();
-      // 4
+      // 4 Задержка
 
-      await new Promise(resolve => setTimeout(resolve, 500)); // Костыль для проверки
-      // 5. Только теперь проверяем сервер и переходим на страницы
+      await new Promise(resolve => setTimeout(resolve, 500));
+      // 5.  проверяем сервер и переходим на страницы
       await getStartPage();
-
+      // Применяем настройки
       await async_state.checkSettings();
+      // Проверяем свободный шаблон и  принтер
+      state_template.getListTemplates();
+      state_printing.getListPrinter();
     };
     init();
   }, []);
