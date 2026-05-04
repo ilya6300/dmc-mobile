@@ -31,6 +31,7 @@ export const req1C = axios.create({
     Authorization: `Basic ${window.btoa(
       `${async_state._1с_login}:${async_state._1с_password}`,
     )}`,
+    'tsd-id': state.device_id,
     'Content-Type': 'application/json',
   },
 });

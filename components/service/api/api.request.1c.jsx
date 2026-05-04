@@ -94,23 +94,21 @@ class apiRequest1c {
 
   getDM1CIDHeader = async (doc_uid, dm, _headers) => {
     try {
-      const res = await req1C.get('mark', {
-        // Передаем параметры отдельно, Axios их заэкранирует
-        params: {
-          doc_uid: doc_uid,
-          dm: encodeURIComponent(dm), // Здесь будет 010341100245881721543rX7.u!9112
-        },
-        headers: {
-          ..._headers,
-          // 'Content-Type': 'application/json',
-        },
-      });
-      // const res = await req1C(
-      //   `mark?doc_uid=${doc_uid}&dm=${encodeURIComponent(dm)}`,
-      //   {
-      //     headers: _headers,
+      // const res = await req1C.get('mark', {
+      //   params: {
+      //     doc_uid: doc_uid,
+      //     dm: encodeURIComponent(dm),
       //   },
-      // );
+      //   headers: {
+      //     ..._headers,
+      //   },
+      // });
+      const res = await req1C(
+        `mark?doc_uid=${doc_uid}&dm=${encodeURIComponent(dm)}`,
+        {
+          headers: _headers,
+        },
+      );
       if (res?.status === 200) {
         return res.data;
       }
@@ -129,9 +127,15 @@ class apiRequest1c {
       console.log('!checkStatusCode');
       const res = await req1C(`mark_status?dm=${encodeURIComponent(code)}`);
       if (res) {
-        const pendingGroup = state_1c.groupList1C.find(g => g.name === 'pending');
-        const confirmGroup = state_1c.groupList1C.find(g => g.name === 'confirm');
-        const archiveGroup = state_1c.groupList1C.find(g => g.name === 'arhive');
+        const pendingGroup = state_1c.groupList1C.find(
+          g => g.name === 'pending',
+        );
+        const confirmGroup = state_1c.groupList1C.find(
+          g => g.name === 'confirm',
+        );
+        const archiveGroup = state_1c.groupList1C.find(
+          g => g.name === 'arhive',
+        );
         console.log('!res.status 1', res);
         if (res.data.status === 'not_found' || res.data.status === 'error') {
           console.log('!res.status 2', res.data.status);
