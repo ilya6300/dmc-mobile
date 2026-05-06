@@ -134,7 +134,9 @@ export const AutoScan = ({ onScan }) => {
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
   const scanCode = async () => {
+    console.log("!scanCode 1")
     for (let i = 0; i < countAutoClick; i++) {
+        console.log("!scanCode 2")
       await delay(500);
       const isAggregate = valueTypeCode === 'a';
       let codeID = null;
