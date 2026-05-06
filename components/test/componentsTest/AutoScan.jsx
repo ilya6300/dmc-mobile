@@ -12,6 +12,7 @@ import state from '../../service/state/state';
 import { SelectedBtn } from './SelectedBtn';
 
 export const AutoScan = ({ onScan }) => {
+  // return;
   const [typeBD, setTypeeBD] = useState(stateDebug.typeBD);
   const [valueLvl, setValueLvl] = useState(stateDebug.lvl_auto_scan);
   const [valueTypeCode, setValueTypeCode] = useState(
@@ -20,6 +21,9 @@ export const AutoScan = ({ onScan }) => {
   const [valueTaskID, setValueTaskID] = useState(stateDebug.test_taskid);
   const [valueNumberScanCode, setValueNumberScanCode] = useState(
     stateDebug.number_scan_code,
+  );
+  const [countAutoClick, setCountAutoClick] = useState(
+    stateDebug.count_auto_click,
   );
   const [valueCode, setValueCode] = useState('');
 
@@ -127,20 +131,25 @@ export const AutoScan = ({ onScan }) => {
     return codeID;
   };
 
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
   const scanCode = async () => {
-    const isAggregate = valueTypeCode === 'a';
-    let codeID = null;
-    if (listDataBD.find(el => el.active).name === 'arrayDebug1C') {
-      codeID = scanBD1C(listDataBD.find(el => el.active).name, isAggregate);
-    }
-    if (listDataBD.find(el => el.active).name === 'arrayDebugBDDMC') {
-      codeID = await stateDebug.getCodeInBD(isAggregate);
-    }
-    if (listDataBD.find(el => el.active).name === 'thisValue') {
-      codeID = valueCode;
-    }
-    if (codeID) {
-      onScan(codeID);
+    for (let i = 0; i < countAutoClick; i++) {
+      await delay(500);
+      const isAggregate = valueTypeCode === 'a';
+      let codeID = null;
+      if (listDataBD.find(el => el.active).name === 'arrayDebug1C') {
+        codeID = scanBD1C(listDataBD.find(el => el.active).name, isAggregate);
+      }
+      if (listDataBD.find(el => el.active).name === 'arrayDebugBDDMC') {
+        codeID = await stateDebug.getCodeInBD(isAggregate);
+      }
+      if (listDataBD.find(el => el.active).name === 'thisValue') {
+        codeID = valueCode;
+      }
+      if (codeID) {
+        onScan(codeID);
+      }
     }
   };
   // return;
@@ -177,9 +186,7 @@ export const AutoScan = ({ onScan }) => {
               }
             />
           </>
-        ) : (
-          <></>
-        )}
+        ) : null}
         <SelectedBtn
           listDataVisible={listTypeCodeVisible}
           setListDataVisible={setListTypeCodeVisible}
@@ -199,10 +206,16 @@ export const AutoScan = ({ onScan }) => {
             keyString="lvl_auto_scan"
             widthRow={25}
           />
-        ) : (
-          <></>
-        )}
-
+        ) : null}
+        <TextInput
+          style={styles.inpt}
+          keyboardType="numeric"
+          placeholder="indx"
+          value={countAutoClick}
+          onChangeText={e =>
+            onChangeTaskID(e, 'count_auto_click', setCountAutoClick)
+          }
+        />
         <TouchableOpacity style={styles.btn} onPress={scanCode}>
           <Text>AutoScan</Text>
         </TouchableOpacity>
@@ -259,10 +272,16 @@ export const AutoScan = ({ onScan }) => {
             keyString="lvl_auto_scan"
             widthRow={25}
           />
-        ) : (
-          <></>
-        )}
-
+        ) : null}
+        <TextInput
+          style={styles.inpt}
+          keyboardType="numeric"
+          placeholder="indx"
+          value={countAutoClick}
+          onChangeText={e =>
+            onChangeTaskID(e, 'count_auto_click', setCountAutoClick)
+          }
+        />
         <TouchableOpacity style={styles.btn} onPress={scanCode}>
           <Text>AutoScan</Text>
         </TouchableOpacity>
@@ -299,13 +318,16 @@ export const AutoScan = ({ onScan }) => {
   if (!stateDebug.auto_scan_debug) return;
 
   if (listDataBD.find(el => el.active).name === 'arrayDebugBDDMC') {
-    return <SelectedDMC />;
+    // return <SelectedDMC />;
+    return SelectedDMC(); // Просто вызов функции
   }
   if (listDataBD.find(el => el.active).name === 'arrayDebug1C') {
-    return <Selected1C />;
+    // return <Selected1C />;
+    return Selected1C();
   }
   if (listDataBD.find(el => el.active).name === 'thisValue') {
-    return <SelectedThisValue />;
+    // return <SelectedThisValue />;
+    return SelectedThisValue();
   }
   // return (
   //   <View style={styles.container}>
