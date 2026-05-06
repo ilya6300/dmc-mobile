@@ -22,7 +22,6 @@ class apiRequest1c {
       state.setParameters('scan_message', '');
       const res = await req1C(`doc?doc_uid=${uuid}`);
       if (res.status === 200) {
-        console.log('!res', res);
         state_1c.setParameters('document_1c', res.data);
       }
     } catch (e) {
@@ -45,45 +44,68 @@ class apiRequest1c {
 
   getDM1CID = async (doc_uid, dm) => {
     try {
-      console.log('!getDM1CID 1', doc_uid, dm);
       const res = await req1C(
         `mark?doc_uid=${doc_uid}&dm=${encodeURIComponent(dm)}`,
       );
-      console.log('! getDM1CID res', res);
+      console.log('!getDM1CID', res);
       if (res?.status === 200) {
         audio_state.soundSeccess();
         state.setParameters('scan_message', `${dm} добавлен в документ`);
+        const confirmGroup = state_1c.groupList1C.find(
+          g => g.name === 'confirm',
+        );
+        const codeID = confirmGroup.list.find(el => el.code === dm);
+        if (codeID) {
+          const index = confirmGroup.list.indexOf(codeID);
+          if (index !== -1) {
+            confirmGroup.list.splice(index, 1);
+          }
+        }
+
         return res.data;
-      } else {
-        console.log('!getDM1CID else', res);
       }
     } catch (e) {
       try {
         const res = e.response?.data;
-        console.error('Ответ от базы 1С', res.message);
+        console.error('Ответ от базы 1С', res?.message, res);
         audio_state.soundError();
         if (e?.response) {
-          state.setParameters('scan_message', res.message);
+          state.setParameters('scan_message', res?.message);
         }
         const checkMDinArray = dm => {
-          return state_1c.groupList1C.some(group => group.list.includes(dm));
+          return state_1c.groupList1C.some(group =>
+            group.list.find(g => g.code === dm),
+          );
         };
-        console.log(
-          '! Коды не найдены в 1С точка',
-          !res.result,
-          !checkMDinArray(),
-        );
-        if (!res.result && !checkMDinArray()) {
-          console.log('! Коды не найдены в 1С отправляю на загрузку');
+        if (
+          !res?.result &&
+          !checkMDinArray() &&
+          res.apply_to_download !== undefined
+        ) {
+          console.log('Коды не найдены в 1С ', res, checkMDinArray());
           const _res = await this.getDM1CIDHeader(doc_uid, dm, {
             dmcsrv: `${async_state.server}:${async_state.port}`,
           });
           if (_res) {
-            state_1c.updateGroupList1C({ name: 'pending', code: dm });
-            console.log('!_res принял', _res);
+            state_1c.updateGroupList1C({
+              name: 'pending',
+              code: dm,
+              message: e.response?.data?.message || '',
+            });
           } else {
-            console.error('! _res не принял', _res);
+            // ???? Не срабатывает????
+            state_1c.updateGroupList1C({
+              name: 'arhive',
+              code: dm,
+              message: e.response?.data?.message || '',
+            });
           }
+        } else {
+          state_1c.updateGroupList1C({
+            name: 'arhive',
+            code: dm,
+            message: e.response?.data?.message || '',
+          });
         }
         return res;
       } catch (e) {
@@ -94,15 +116,6 @@ class apiRequest1c {
 
   getDM1CIDHeader = async (doc_uid, dm, _headers) => {
     try {
-      // const res = await req1C.get('mark', {
-      //   params: {
-      //     doc_uid: doc_uid,
-      //     dm: encodeURIComponent(dm),
-      //   },
-      //   headers: {
-      //     ..._headers,
-      //   },
-      // });
       const res = await req1C(
         `mark?doc_uid=${doc_uid}&dm=${encodeURIComponent(dm)}`,
         {
@@ -118,14 +131,16 @@ class apiRequest1c {
       if (e?.response) {
         state.setParameters('scan_message', e.response?.data.message);
       }
+
       return e.response?.data;
     }
   };
 
   checkStatusCode = async code => {
     try {
-      console.log('!checkStatusCode');
-      const res = await req1C(`mark_status?dm=${encodeURIComponent(code)}`);
+      const res = await req1C(
+        `mark_status?dm=${encodeURIComponent(code.code)}`,
+      );
       if (res) {
         const pendingGroup = state_1c.groupList1C.find(
           g => g.name === 'pending',
@@ -136,18 +151,22 @@ class apiRequest1c {
         const archiveGroup = state_1c.groupList1C.find(
           g => g.name === 'arhive',
         );
-        console.log('!res.status 1', res);
+        const pendingCodeID = pendingGroup.list.find(
+          el => el.code === code.code,
+        );
+        console.log('!checkStatusCode', res.data);
         if (res.data.status === 'not_found' || res.data.status === 'error') {
-          console.log('!res.status 2', res.data.status);
-          const index = pendingGroup.list.indexOf(code);
+          const index = pendingGroup.list.indexOf(pendingCodeID);
           if (index !== -1) {
-            console.log('!res.status 3', res.data.status);
             pendingGroup.list.splice(index, 1);
-            archiveGroup.list.push(code);
+            archiveGroup.list.push({
+              code: code.code,
+              message: res.data.message,
+            });
           }
         }
         if (res.data.status === 'done') {
-          const index = pendingGroup.list.indexOf(code);
+          const index = pendingGroup.list.indexOf(pendingCodeID);
           if (index !== -1) {
             pendingGroup.list.splice(index, 1);
             confirmGroup.list.push(code);
@@ -155,7 +174,20 @@ class apiRequest1c {
         }
       }
     } catch (e) {
-      console.error('Не удалось проверить статус кода', code, e);
+      const pendingCodeID = pendingGroup.list.find(el => el.code === code.code);
+      const pendingGroup = state_1c.groupList1C.find(g => g.name === 'pending');
+      const archiveGroup = state_1c.groupList1C.find(g => g.name === 'arhive');
+      const index = pendingGroup.list.indexOf(pendingCodeID);
+      if (index !== -1) {
+        pendingGroup.list.splice(index, 1);
+        archiveGroup.list.push(code);
+      }
+      console.error(
+        'Не удалось проверить статус кода',
+        code.code,
+        e.response?.data,
+        e.response,
+      );
     }
   };
 

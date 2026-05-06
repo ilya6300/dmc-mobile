@@ -333,6 +333,10 @@ class State {
     'декабрь',
   ];
 
+  delay = async delay => {
+    await new Promise(resolve => setTimeout(resolve, delay));
+  };
+
   setParamrtersRetry = (name, value) => {
     this.retry[name] = value;
   };

@@ -89,7 +89,6 @@ export const AutoScan = ({ onScan }) => {
   }, []);
 
   const changeListData = (name, func, keyString) => {
-    console.log('!changeListData', name);
     func(elList =>
       elList.map(item => {
         item.active = item.name === name;
@@ -135,7 +134,6 @@ export const AutoScan = ({ onScan }) => {
       codeID = scanBD1C(listDataBD.find(el => el.active).name, isAggregate);
     }
     if (listDataBD.find(el => el.active).name === 'arrayDebugBDDMC') {
-      console.log('!scanCode arrayDebugBDDMC');
       codeID = await stateDebug.getCodeInBD(isAggregate);
     }
     if (listDataBD.find(el => el.active).name === 'thisValue') {
@@ -145,7 +143,7 @@ export const AutoScan = ({ onScan }) => {
       onScan(codeID);
     }
   };
-  return;
+  // return;
   const Selected1C = () => {
     return (
       <View style={styles.container}>

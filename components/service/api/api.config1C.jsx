@@ -15,7 +15,8 @@ const writeResponse = response => {
 // обработка ошибок с сервера
 const writeErrorResponse = res => {
   if (res.code === 'ERR_NETWORK') {
-    console.error('Ошибка обмена с сервером.');
+    state.visibleMessageServer(true, 'Ошибка обмена с сервером 1С', 'error');
+    console.error('Ошибка обмена с сервером 1С');
   } else {
     console.error(
       'Ошибка по API-запросу - ',

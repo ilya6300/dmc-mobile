@@ -1,5 +1,6 @@
 import { makeAutoObservable, toJS } from 'mobx';
 import state_assets from './state_assets';
+import state from './state';
 
 class state1C {
   constructor() {
@@ -21,31 +22,60 @@ class state1C {
       name: 'secuccesse',
       list: [],
       icon: state_assets.iconSecuccesse,
-    },
-    {
-      name: 'pending',
-      list: [],
-      icon: state_assets.iconPendingYellow,
+      active: false,
+      enabled: true,
     },
     {
       name: 'confirm',
       list: [],
       icon: state_assets.iconDatamatrixYellow,
+      active: false,
+      enabled: true,
+    },
+    {
+      name: 'pending',
+      list: [],
+      icon: state_assets.iconPendingYellow,
+      active: false,
+      enabled: true,
     },
     {
       name: 'arhive',
       list: [],
       icon: state_assets.iconArhive,
+      active: false,
+      enabled: false,
     },
   ]; //secuccesse, pending, confirm
 
   updateGroupList1C = obj => {
     const nameID = this.groupList1C.find(g => g.name === obj.name);
     if (nameID) {
-      nameID.list = [...nameID.list, obj.code];
+      nameID.list = [...nameID.list, { code: obj.code, message: obj.message }];
     }
-    // this.groupList1C = [...this.groupList1C, obj];
-    console.log('!groupList1C', this.groupList1C);
+  };
+
+  resetActiveFlag = () => {
+    for (const group of this.groupList1C) {
+      group.active = false;
+    }
+  };
+
+  updateActiveGroupList1C = name => {
+    this.groupList1C.map(g => {
+      g.active = g.name === name;
+      return g;
+    });
+  };
+
+  writeMsgCodeInList = code => {
+    const groupID = this.groupList1C.find(g => g.active);
+    if (groupID) {
+      const codeID = groupID.list.find(c => c.code === code.code);
+      if (codeID) {
+        state.visibleMessageServer(false, codeID.message);
+      }
+    }
   };
 
   resetGroupList1C = () => {
@@ -54,21 +84,29 @@ class state1C {
         name: 'secuccesse',
         list: [],
         icon: state_assets.iconSecuccesse,
-      },
-      {
-        name: 'pending',
-        list: [],
-        icon: state_assets.iconPendingYellow,
+        active: false,
+        enabled: true,
       },
       {
         name: 'confirm',
         list: [],
         icon: state_assets.iconDatamatrixYellow,
+        active: false,
+        enabled: true,
+      },
+      {
+        name: 'pending',
+        list: [],
+        icon: state_assets.iconPendingYellow,
+        active: false,
+        enabled: true,
       },
       {
         name: 'arhive',
         list: [],
         icon: state_assets.iconArhive,
+        active: false,
+        enabled: false,
       },
     ];
   };

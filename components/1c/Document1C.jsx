@@ -13,6 +13,7 @@ import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import apiRequest1c from '../service/api/api.request.1c';
 import state from '../service/state/state';
 import { CountCodeBar1C } from './CountCodeBar1C';
+import { ListGroupCode } from './ListGroupCode';
 // import {hideNavigationBar} from 'react-native-navigation-bar-color';
 
 export const Document1C = observer(() => {
@@ -80,13 +81,11 @@ export const Document1C = observer(() => {
       const arrayPending = state_1c.groupList1C.find(
         el => el.name === 'pending',
       );
-      console.log('!checkStatusCodeFunc', arrayPending);
       const reqInterval = setInterval(async () => {
         if (arrayPending.length === 0) return clearInterval(reqInterval);
         if (arrayPending) {
           if (arrayPending.list.length !== 0) {
             arrayPending.list.forEach(async el => {
-              console.log('!checkStatusCodeFunc foreach', el);
               await apiRequest1c.checkStatusCode(el);
             });
           }
@@ -179,10 +178,8 @@ export const Document1C = observer(() => {
         code: dm_id.dm,
         name: 'pending', //secuccesse, pending, confirm
       });
-      console.log('!codeNotFound');
     }
     if (!res.result && !codeNotFound) {
-      console.log('!уже есть');
       setClsMsg(error);
     }
   };
@@ -199,30 +196,36 @@ export const Document1C = observer(() => {
     }
   };
 
-  return (
-    <View style={PublicCss.styles.containerPosiTop}>
-      <BackHandlerComponent />
-      <View style={PublicCss.styles.btnContainer_sb}>
-        <Button title="         Выход         " onPress={closedDocument1C} />
-        <Button
-          color={error}
-          title={
-            !visibleModalDelete ? '  Удалить марки  ' : '       Отмена        '
-          }
-          onPress={() => setVisibleModalDelete(!visibleModalDelete)}
-        />
-      </View>
-      {async_state.scan_camera ? (
-        <QRScan scanFunc={scanFunc}>
-          <InfoComponentRender />
-        </QRScan>
-      ) : (
-        <View>
-          <BroadcastReceiverScaner scanFunc={scanFunc} />
-          <InfoComponentRender />
+  if (state_1c.groupList1C.find(g => g.active)) {
+    return <ListGroupCode />;
+  } else {
+    return (
+      <View style={PublicCss.styles.containerPosiTop}>
+        <BackHandlerComponent />
+        <View style={PublicCss.styles.btnContainer_sb}>
+          <Button title="         Выход         " onPress={closedDocument1C} />
+          <Button
+            color={error}
+            title={
+              !visibleModalDelete
+                ? '  Удалить марки  '
+                : '       Отмена        '
+            }
+            onPress={() => setVisibleModalDelete(!visibleModalDelete)}
+          />
         </View>
-      )}
-      <CountCodeBar1C />
-    </View>
-  );
+        {async_state.scan_camera ? (
+          <QRScan scanFunc={scanFunc}>
+            <InfoComponentRender />
+          </QRScan>
+        ) : (
+          <View>
+            <BroadcastReceiverScaner scanFunc={scanFunc} />
+            <InfoComponentRender />
+          </View>
+        )}
+        <CountCodeBar1C />
+      </View>
+    );
+  }
 });

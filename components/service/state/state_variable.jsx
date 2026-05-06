@@ -50,7 +50,6 @@ class stateVariable {
           /"{.*}"/gm,
         );
       if (variables === null) return;
-      console.log('!variables', variables);
       variables.forEach(v => {
         this.checkVariable(v.replace(/["\{\}']/gm, ''), '');
       });
