@@ -111,13 +111,45 @@ class state1C {
     ];
   };
 
-  updateCountDocument1C = prod => {
-    const productID = this.document_1c.doc_products.find(
-      p => p.product_uid === prod.product_uid,
-    );
-    if (productID) {
-      productID.product_scan_count = productID.product_scan_count + prod.count;
+  moveToArchive = (code, message) => {
+    const pendingGroup = this.groupList1C.find(g => g.name === 'pending');
+    const archiveGroup = this.groupList1C.find(g => g.name === 'arhive');
+    const pendingCodeID = pendingGroup.list.find(el => el.code === code);
+    if (message) {
+      pendingCodeID.message = message;
     }
+    const index = pendingGroup.list.indexOf(pendingCodeID);
+    if (index !== -1) {
+      pendingGroup.list.splice(index, 1);
+      archiveGroup.list.push(pendingCodeID);
+    }
+  };
+
+  updateCountDocument1C = prod => {
+    console.log('!updateCountDocument1C', prod, this.document_1c.doc_products);
+    for (const product of prod.counters) {
+      const productID = this.document_1c.doc_products.find(
+        p => p.product_uid === product.product_uid,
+      );
+      if (productID) {
+        // Флаг сортировки
+        const sortFlag =
+          productID.product_scan_count !== product.product_scan_count;
+        // меняем счётчик
+        productID.product_scan_count = product.product_scan_count;
+        // применяем сонртировку
+        if (sortFlag) {
+          this.document_1c.doc_products.sort((a, b) => {
+            if (a.product_uid === product.product_uid) return -1; // a идет перед b
+            if (b.product_uid === product.product_uid) return 1; // b идет перед a
+            return 0; // остальные остаются на местах
+          });
+        }
+      }
+    }
+    // const counterID = prod.counters.find(
+    //   c => c.product_uid === prod.mark_info.product_uid,
+    // );
   };
 
   transformDate = date => {

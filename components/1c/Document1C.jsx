@@ -3,7 +3,7 @@ import React, { useEffect, useLayoutEffect, useState } from 'react';
 import PublicCss from '../../style/PublicCss';
 import { MyText } from '../UI/MyText';
 import state_1c from '../service/state/state_1c';
-import { error, tasksGreen } from '../../style/var_style';
+import { error, my_lite_grey, tasksGreen } from '../../style/var_style';
 import { observer } from 'mobx-react-lite';
 import { ListCardDocument } from './ListCardDocument';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
@@ -29,9 +29,10 @@ export const Document1C = observer(() => {
       marginBottom: 5,
     },
     scrollContainerError: {
-      maxHeight: state.hDisplay * 0.15,
-      borderWidth: state.scan_message.length > 70 ? 1 : 0,
-      borderColor: error,
+      minHeight: state.hDisplay * 0.13,
+      maxHeight: state.hDisplay * 0.13,
+      borderWidth: state?.scan_message?.length > 70 ? 1 : 0,
+      // borderColor: clsMsg,
       borderRadius: 8,
       paddingTop: 3,
       paddingLeft: 5,
@@ -43,7 +44,9 @@ export const Document1C = observer(() => {
     },
     deleteListContainer: {
       marginTop: 10,
-      height: state.hDisplay * 0.4,
+      minHeight: state.hDisplay * 0.3,
+      maxHeight: state.hDisplay * 0.3,
+      // flexGrow: 0, // Запрещает компоненту жадно расширяться
     },
     deleteRow: {
       color: 'white',
@@ -97,15 +100,9 @@ export const Document1C = observer(() => {
   };
 
   useEffect(() => {
-    console.log(
-      '! Сработал useEffect state_1c.groupList1C.find(el => el.name === pending).list 1',
-    );
     if (
       state_1c.groupList1C.find(el => el.name === 'pending').list.length !== 0
     ) {
-      console.log(
-        '! Сработал useEffect state_1c.groupList1C.find(el => el.name === pending).list 2',
-      );
       checkStatusCodeFunc();
     }
   }, [state_1c.groupList1C.find(el => el.name === 'pending').list]);
@@ -126,7 +123,11 @@ export const Document1C = observer(() => {
         </ScrollView>
         <View style={PublicCss.styles.btnContainer_sb}>
           <Button title="Очистить список" onPress={() => setDeleteData([])} />
-          <Button title="  Удалить марки  " color={error} />
+          <Button
+            onPress={deleteCodes}
+            title="  Удалить марки  "
+            color={error}
+          />
         </View>
       </>
     );
@@ -143,7 +144,9 @@ export const Document1C = observer(() => {
 
         {!visibleModalDelete ? (
           <>
-            <ScrollView style={styles.scrollContainerError}>
+            <ScrollView
+              style={[styles.scrollContainerError, { borderColor: clsMsg }]}
+            >
               <Text style={{ color: clsMsg }}>{state.scan_message}</Text>
               <View style={styles.MyPadding}></View>
             </ScrollView>
@@ -163,7 +166,7 @@ export const Document1C = observer(() => {
       dm_id.dm,
     );
     if (res.result) {
-      state_1c.updateCountDocument1C(res.mark_info);
+      state_1c.updateCountDocument1C(res);
       state_1c.updateGroupList1C({
         code: dm_id.dm,
         name: 'secuccesse', //secuccesse, padding, confirm
@@ -171,21 +174,35 @@ export const Document1C = observer(() => {
       setClsMsg(tasksGreen);
     }
     // Временное решение нет в бд 1С
-    const codeNotFound = res.message.includes('не найден в базе 1с');
+    const codeNotFound = res.message.includes('не найден в базе 1с', res);
     //
     if (codeNotFound) {
       state_1c.updateGroupList1C({
         code: dm_id.dm,
         name: 'pending', //secuccesse, pending, confirm
       });
+      setClsMsg(my_lite_grey);
     }
-    if (!res.result && !codeNotFound) {
+    if (!res.result && !codeNotFound && res.pply_to_download !== undefined) {
       setClsMsg(error);
     }
   };
 
   const scanFuncDelete = async dm_id => {
     setDeleteData(prev => [...prev, dm_id]);
+  };
+
+  const deleteCodes = async () => {
+    try {
+      console.log('!deleteData 1', deleteData);
+      for (const code of deleteData) {
+        console.log('!deleteData 2', code);
+        await apiRequest1c.deleteDM1CID(code);
+      }
+      setDeleteData([]);
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   const scanFunc = async dm_id => {

@@ -126,6 +126,7 @@ class apiRequest1c {
         return res.data;
       }
     } catch (e) {
+      state_1c.moveToArchive(dm);
       console.error(e.response?.data);
       audio_state.soundError();
       if (e?.response) {
@@ -154,7 +155,6 @@ class apiRequest1c {
         const pendingCodeID = pendingGroup.list.find(
           el => el.code === code.code,
         );
-        console.log('!checkStatusCode', res.data);
         if (res.data.status === 'not_found' || res.data.status === 'error') {
           const index = pendingGroup.list.indexOf(pendingCodeID);
           if (index !== -1) {
@@ -174,14 +174,7 @@ class apiRequest1c {
         }
       }
     } catch (e) {
-      const pendingCodeID = pendingGroup.list.find(el => el.code === code.code);
-      const pendingGroup = state_1c.groupList1C.find(g => g.name === 'pending');
-      const archiveGroup = state_1c.groupList1C.find(g => g.name === 'arhive');
-      const index = pendingGroup.list.indexOf(pendingCodeID);
-      if (index !== -1) {
-        pendingGroup.list.splice(index, 1);
-        archiveGroup.list.push(code);
-      }
+      state_1c.moveToArchive(code.code, e.response?.data.message);
       console.error(
         'Не удалось проверить статус кода',
         code.code,
@@ -193,10 +186,20 @@ class apiRequest1c {
 
   deleteDM1CID = async dm => {
     const res = await req1C.delete(
-      `mark?doc_uid=${state_1c.documents_1c.doc_uid}&dm=${dm}`,
+      `mark?doc_uid=${state_1c.document_1c.doc_uid}&dm=${dm}`,
     );
     if (res?.status === 200) {
-      console.log(res);
+      state_1c.updateCountDocument1C(res.data);
+      const secuccesseGroup = state_1c.groupList1C.find(
+        g => g.name === 'secuccesse',
+      );
+      const secuccesseCodeID = secuccesseGroup.list.find(
+        el => el.code === dm,
+      );
+      const index = secuccesseGroup.list.indexOf(secuccesseCodeID);
+      if (index !== -1) {
+        secuccesseGroup.list.splice(index, 1);
+      }
     }
   };
 }
