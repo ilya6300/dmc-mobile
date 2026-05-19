@@ -12,6 +12,7 @@ import state from '../service/state/state';
 import state_aggregation from '../service/state/state_aggregation';
 import PublicCss from '../../style/PublicCss';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
+import checkDm from '../agregation/check.dm';
 
 export const DefectComponent = () => {
   const [dmDefected, setDmDefected] = useState(false);
@@ -47,6 +48,15 @@ export const DefectComponent = () => {
   };
 
   const defectedAggrNew = async discard_dm => {
+    if (dmValue.parent !== null && dmValue.parent !== '') {
+      return state.visibleMessageServer(
+        true,
+        'Нельзя отбраковать код, который находится в агрегате! Сперва проведите изъятие через быстрое или обычное изменение агрегата',
+      );
+    }
+    if (/PREAGGR_/.test(dmValue.dm)) {
+      return state.visibleMessageServer(true, 'Нельзя отбраковать преагрегат');
+    }
     const res = await apiRequest.deffectedAggregate(dmValue.dm, discard_dm);
     if (res) {
       if (discard_dm) {
@@ -91,16 +101,28 @@ export const DefectComponent = () => {
     try {
       // проверяем сам код и отбраковываем его
       const thisAggr = await apiRequest.getAggregationID(dmValue.dm);
-      if (thisAggr) {
-        const res = await apiRequest.upDateAggregationID(thisAggr.unit_id, {
-          parent_id: null,
-          status: 50,
-        });
-        if (res) {
-          state_aggregation.updateItemAggregationCollection(
-            'level',
-            thisAggr.level,
-          );
+      state_aggregation.updateItemAggregationCollection(
+        'level',
+        thisAggr.level,
+      );
+      if (dmValue.parent !== null && dmValue.parent !== '') {
+        return state.visibleMessageServer(
+          true,
+          'Нельзя отбраковать код, который находится в агрегате! Сперва проведите изъятие через быстрое или обычное изменение агрегата',
+        );
+      }
+      if (/PREAGGR_/.test(dmValue.dm)) {
+        return state.visibleMessageServer(
+          true,
+          'Нельзя отбраковать преагрегат',
+        );
+      }
+      const res = await apiRequest.upDateAggregationID(thisAggr.unit_id, {
+        parent_id: null,
+        status: 50,
+      });
+      if (res) {
+        if (thisAggr) {
           const listDM = await apiRequest.getAllAggregates(thisAggr.unit_id);
           if (listDM) {
             for (const item of listDM) {
@@ -140,7 +162,7 @@ export const DefectComponent = () => {
       state_aggregation.updateItemAggregationCollection('level', res.level);
 
       setAggregate(res);
-      setDmValue({ ...dmValue, dm: res.unit_id });
+      setDmValue({ ...dmValue, dm: res.unit_id, parent: res.parent_id });
       setAggrDefected(true);
       setQuery(false);
     }
@@ -200,7 +222,7 @@ export const DefectComponent = () => {
         }
       } else {
         resAggr = await apiRequest.getAggregationID(dm_id.dm);
-        if (resAggr) {
+         if (resAggr) {
           if (resAggr.status === 50) {
             return state.visibleMessageServer(true, 'Уже отбракован');
           }

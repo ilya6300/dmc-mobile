@@ -1,6 +1,7 @@
 import { makeAutoObservable } from 'mobx';
 import apiRequest from '../api/api.request';
 import async_state from './async_state';
+import state from './state';
 
 class stateTemplates {
   constructor() {
@@ -12,6 +13,7 @@ class stateTemplates {
   target_template = null;
   flag_visible_list_templates = false;
   search_name = '';
+  lang_printer_attach = '';
 
   setParameters = (name, value) => {
     this[name] = value;
@@ -42,7 +44,7 @@ class stateTemplates {
 
   selectedTemplate = async t => {
     try {
-      console.log(t);
+      // return console.log(t, this.lang_printer_attach);
       let dateTemplate = JSON.parse(async_state.template_reprinting);
       if (t.template.includes('labeleditor_')) {
         const templateID = t.template.replace(/labeleditor_/, '');
@@ -55,11 +57,11 @@ class stateTemplates {
                 : JSON.parse(async_state.printer_reprinting).host,
             //printer.ip !== undefined ? printer.ip : printer.host
             port: 9100,
-            type_printer: props.lang.name,
+            type_printer: this.lang_printer_attach,
             number_labels: 1,
             printer_resolution: 300,
           },
-          props.lang.name,
+          this.lang_printer_attach,
         );
 
         if (res) {

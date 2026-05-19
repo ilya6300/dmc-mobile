@@ -170,7 +170,15 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
   const closedSaveModal = async () => {
     const parametrID = connectionParameters.find(p => p.nameStorage === idInpt);
     if (parametrID) {
-      parametrID.body = bodyInpt;
+      if (bodyInpt.length === 0) {
+        return state.visibleMessageServer(
+          true,
+          'Невозможно сохранить пустое значение',
+          'info',
+        );
+      } else {
+        parametrID.body = bodyInpt;
+      }
       await storeData(parametrID.nameStorage, parametrID.body);
       setConnectionParameters(connectionParameters);
     }
@@ -295,7 +303,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   async_name="printer_free"
                   name="Использовать свободный принтер при агрегирование"
                 />
-                 <Modal
+                <Modal
                   onRequestClose={() => {
                     setModalTheme(!modalTheme);
                   }}

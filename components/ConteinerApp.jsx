@@ -24,6 +24,7 @@ import state_diagostik from './service/state/state_diagostik';
 import { PortStatisticsItem } from './device/PortStatisticsItem';
 import { ModalUI_v1 } from './UI/modal/ModalUI_v1';
 import { PingServer } from './service/service_components/PingServer';
+import PublicCss from '../style/PublicCss';
 
 export const ConteinerApp = observer(props => {
   const [modalStatistics, setModalStatistics] = useState(false);
@@ -77,11 +78,13 @@ export const ConteinerApp = observer(props => {
       {state.retry.modal ? <ModalRetryFunction /> : <></>}
       {/* Модальное окно предупреждающая, что настройки линии некорректны и предлагаем включить работу с заранее напечатанными кодами */}
       {state_aggregation.modal_no_line_aggregate ? (
-        <ModalUI_noAbs_v1
-          text="Не удалось получить корректные настройки линии. Убедитесь в корректности настройки линии или подтвердите включение типографских кодов агрегата"
-          ok={state_aggregation.activatedtipografyMode}
-          cancel={state_aggregation.closedtypografyMode}
-        />
+        <View style={PublicCss.styles.containerAgregation}>
+          <ModalUI_noAbs_v1
+            text="Не удалось получить корректные настройки линии. Убедитесь в корректности настройки линии или подтвердите включение типографских кодов агрегата"
+            ok={state_aggregation.activatedtipografyMode}
+            cancel={state_aggregation.closedtypografyMode}
+          />
+        </View>
       ) : (
         <></>
       )}
@@ -142,6 +145,7 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 10,
     position: 'relative',
+    // width: state.wDisplay,
   },
   menuElContainer: {
     width: 30,
@@ -175,7 +179,6 @@ const styles = StyleSheet.create({
     color: mastBlue,
   },
   footerApp: {
-
     width: state.wDisplay,
   },
 

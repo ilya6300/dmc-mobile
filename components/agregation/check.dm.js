@@ -180,14 +180,8 @@ class checkDM {
       ) {
         return state_status.writeErrorCode(2, dm_id);
       }
-      if (
-        (state_aggregation.structure_list_aggregation.length - 1 ===
-          code.level ||
-          state_aggregation.structure_list_aggregation.length === 0) &&
-        state_aggregation.type_aggretion === 'new' &&
-        !state_aggregation.aggregationCollection.currentDimension
-      ) {
-        return state_status.writeErrorCode(10, dm_id);
+      if (this.checkPreaggr(code) && state_aggregation.agregationLoading) {
+        return state_status.writeErrorCode(20, dm_id);
       }
       if (code.status < 30) {
         return state_status.writeErrorCode(3, code.status);
@@ -204,6 +198,15 @@ class checkDM {
         return state_status.writeErrorCode(3, code.status);
       }
       if (
+        (state_aggregation.structure_list_aggregation.length - 1 ===
+          code.level ||
+          state_aggregation.structure_list_aggregation.length === 0) &&
+        state_aggregation.type_aggretion === 'new' &&
+        !state_aggregation.aggregationCollection.currentDimension
+      ) {
+        return state_status.writeErrorCode(10, dm_id);
+      }
+      if (
         code.status > 30 &&
         code.status !== 70 &&
         !boolean &&
@@ -213,7 +216,6 @@ class checkDM {
       }
       // проверка на 0 вложенность у агрегатов которые мы добавляем в стостав
       if (state_aggregation.aggregationCollection.level > 0) {
-
         let lenghtAggr = null;
         // Если сбор агрегатов
         if (this.result._dm.level === 0) {
@@ -234,7 +236,8 @@ class checkDM {
         code.status > 30 &&
         code.status !== 70 &&
         async_state.aggr_60_80 &&
-        !state_aggregation.agregationLoading
+        !state_aggregation.agregationLoading &&
+        state_aggregation.type_aggretion === 'new'
       ) {
         return state.setParameters('modal_60_80', true);
       }
@@ -242,7 +245,7 @@ class checkDM {
         state_aggregation.aggregationCollection.task !== code.taskid &&
         !state_aggregation.ignor_tasks
       ) {
-        return state_status.writeErrorCode(8, code.status);
+        return state_status.writeErrorCode(8, code.taskid);
       }
       if (
         state_aggregation.aggregationCollection.task !== code.taskid &&
@@ -272,9 +275,9 @@ class checkDM {
 
   checkPreaggr = dm => {
     if (
-      /PREAGGR_/.test(dm.unit_id) ||
-      /PREAGGR_/.test(dm.parent_id) ||
-      /PREAGGR_/.test(dm.aggregate)
+      /PREAGGR_/.test(dm?.unit_id) ||
+      /PREAGGR_/.test(dm?.parent_id) ||
+      /PREAGGR_/.test(dm?.aggregate)
     ) {
       return true;
     } else {

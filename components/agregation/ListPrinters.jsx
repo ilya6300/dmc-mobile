@@ -6,8 +6,9 @@ import apiRequest from '../service/api/api.request';
 import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import state_printing from '../service/state/state_printing';
+import { observer } from 'mobx-react-lite';
 
-export const ListPrinters = props => {
+export const ListPrinters = observer(props => {
   const styles = StyleSheet.create({
     listPrintersContainer: {
       position: 'absolute',
@@ -44,7 +45,7 @@ export const ListPrinters = props => {
     },
   });
 
-  const [listPrintersFlag, setlistPrintersFlag] = useState(false);
+  // const [listPrintersFlag, props.setlistPrintersFlag] = useState(false);
   const [listPrinters, setListPrinters] = useState([]);
   const testPrint = async () => {
     await apiRequest.pingRePrinter();
@@ -60,7 +61,7 @@ export const ListPrinters = props => {
   //       'printer_reprinting',
   //       JSON.stringify({ name: null }),
   //     );
-  //     setlistPrintersFlag(true);
+  //     props.setlistPrintersFlag(true);
   //   }
   //   setListPrinters(res);
   // };
@@ -68,18 +69,21 @@ export const ListPrinters = props => {
   const selectedPrinter = async e => {
     state_aggregation.setParameters('printer_free', e);
     await async_state.getStoreData('printer_reprinting', JSON.stringify(e));
-    setlistPrintersFlag(false);
+    state_printing.setParameters('listPrintersFlag', false);
+    // props.setlistPrintersFlag(false);
   };
 
   useEffect(() => {
     const getListPrinterFunc = async () => {
       const res = await state_printing.getListPrinter();
       setListPrinters(res);
-      setlistPrintersFlag(true);
+      // state_printing.setParameters('listPrintersFlag', true);
+      // props.setlistPrintersFlag(true);
     };
     getListPrinterFunc();
     if (async_state.printer_reprinting === '{"name":null}') {
-      setlistPrintersFlag(true);
+      state_printing.setParameters('listPrintersFlag', true);
+      // props.setlistPrintersFlag(true);
     }
   }, []);
   return (
@@ -88,7 +92,14 @@ export const ListPrinters = props => {
         {async_state.printer_reprinting === '{"name":null}' ? (
           <MyText
             style={styles.namePrinter}
-            onPress={() => setlistPrintersFlag(!listPrintersFlag)}
+            // state_printing.setParameters('listPrintersFlag', false);
+            // onPress={() => props.setlistPrintersFlag(!props.listPrintersFlag)}
+            onPress={() =>
+              state_printing.setParameters(
+                'listPrintersFlag',
+                !state_printing.listPrintersFlag,
+              )
+            }
           >
             Выберите принтер
           </MyText>
@@ -96,7 +107,13 @@ export const ListPrinters = props => {
           <View style={styles.namePrintingContainer}>
             <MyText
               style={styles.namePrinter}
-              onPress={() => setlistPrintersFlag(!listPrintersFlag)}
+              // onPress={() => props.setlistPrintersFlag(!props.listPrintersFlag)}
+              onPress={() =>
+                state_printing.setParameters(
+                  'listPrintersFlag',
+                  !state_printing.listPrintersFlag,
+                )
+              }
             >
               Принтер: {JSON.parse(async_state.printer_reprinting).name}
             </MyText>
@@ -106,7 +123,7 @@ export const ListPrinters = props => {
           </View>
         )}
       </View>
-      {listPrintersFlag ? (
+      {state_printing.listPrintersFlag ? (
         <ScrollView style={styles.listPrintersContainer}>
           {listPrinters.map(p => (
             <Pressable
@@ -131,9 +148,7 @@ export const ListPrinters = props => {
             </Pressable>
           ))}
         </ScrollView>
-      ) : (
-        <></>
-      )}
+      ) : null}
     </View>
   );
-};
+});

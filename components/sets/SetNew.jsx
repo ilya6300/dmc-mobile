@@ -74,7 +74,9 @@ const SetNew = observer(({ setNewSet }) => {
           g => g.gtin === resDM.gtin,
         );
         if (resDM.status !== 60 && resDM.status !== 80) {
-          resultError(`Неподходящий статус. Статус КМ ${resDM.status}. Коды должны быть нанесены или введены в оборот`);
+          resultError(
+            `Неподходящий статус. Статус КМ ${resDM.status}. Коды должны быть нанесены или введены в оборот`,
+          );
           return result;
         }
         if (resDM.aggregate !== null && resDM.aggregate !== '') {
@@ -175,7 +177,7 @@ const SetNew = observer(({ setNewSet }) => {
       aggr_id,
       state_aggregation.aggregationCollection.level,
     );
-
+    console.log('!completeSet', print);
     if (print.status === 200) {
       nextAggregationFunc();
       state_aggregation.setModalPrinterFlag(false);
@@ -191,11 +193,13 @@ const SetNew = observer(({ setNewSet }) => {
           title="Завершить"
           style={{ width: state.wDisplay * 0.4 }}
           onPress={completeSet}
+          disabled={state.visibleSetting}
         />
         <BtnStyle
           title="Выход"
           style={{ width: state.wDisplay * 0.4 }}
           onPress={exitSet}
+          disabled={state.visibleSetting}
         />
       </View>
       <ModeAggregatePrinter height={state.hDisplay * 0.35} />

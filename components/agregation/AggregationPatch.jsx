@@ -184,7 +184,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             setModalTadkCkeckFlag={setModalTadkCkeckFlag}
           />
         ) : (
-          <></>
+          null
         )}
         <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
         <ProgressBarSeccess
@@ -395,7 +395,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             </View>
           </View>
         ) : (
-          <></>
+          null
         )}
 
         {confirmName === 'ungroup' ? (
@@ -427,7 +427,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             </View>
           </View>
         ) : (
-          <></>
+          null
         )}
       </View>
     );
@@ -437,7 +437,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
         {state.modal_60_80 ? (
           <Modal6080on ok={moda6080Ok} cancel={cancel6080} />
         ) : (
-          <></>
+          null
         )}
         <View style={styles.buttonContainerSerialization}>
           <BtnStyle
@@ -468,7 +468,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
                 <AgregateInfo />
               </QRScan>
             ) : (
-              <></>
+              null
             )}
           </>
         ) : (
@@ -476,7 +476,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             {!state_aggregation.modal_printer_flag ? (
               <BroadcastReceiverScaner scanFunc={checkDM} />
             ) : (
-              <></>
+              null
             )}
             <AgregateInfo />
           </View>

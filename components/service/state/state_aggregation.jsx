@@ -483,7 +483,6 @@ class stateAggregation {
     this.resetCountAggr();
     this.resetaggregationCollection();
     this.data_kigu = null;
-
     try {
       const [resLevel, resAggregateList] = await Promise.all([
         apiRequest.getAggregateLevel(agrid),
@@ -505,6 +504,8 @@ class stateAggregation {
         (resLevel.status === 50 && this.type_aggretion === 'new') ||
         (resLevel.status === 50 && this.type_aggretion === 'serialization')
       ) {
+        state_status.writeErrorCode(7, agrid);
+        return { status: 50 };
         return null;
       }
       this.aggregationCollection.aggregated = resLevel.aggregated;

@@ -1,5 +1,6 @@
 import { error, tasksGreen } from '../../../style/var_style';
 import apiRequest from '../api/api.request';
+import routing from '../routing/routing';
 import async_state from './async_state';
 import state from './state';
 import state_aggregation from './state_aggregation';
@@ -266,12 +267,41 @@ class stateVariable {
         assortment_number_count,
         weight_count,
       ) => {
-        const weight_gramm = await getWeightGramm();
-
+        let weight_gramm = await getWeightGramm();
+        console.log(
+          '!ean13 weight_gramm',
+          state_aggregation.aggregationCollection,
+          weight_gramm,
+          typeof weight_gramm,
+          state_aggregation.structure_list_aggregation,
+        );
         const assortment_number = String(
           state_aggregation.all_product.assortment_number || '0',
         );
-
+        // если вес не найден считаем из карты
+        if (weight_gramm == 0 || !weight_gramm || weight_gramm === null) {
+          if (routing.pages.find(p => p.path === 'attachments' && p.active)) {
+            weight_gramm =
+              state_aggregation.aggregationCollection.beer_volume_ml;
+          } else {
+            for (
+              let i = 0;
+              i <= state_aggregation.aggregationCollection.level;
+              i++
+            ) {
+              if (i === 0) {
+                weight_gramm =
+                  Number(weight_gramm) +
+                  state_aggregation.aggregationCollection.dimensions[i].size *
+                    state_aggregation.aggregationCollection.beer_volume_ml;
+              } else {
+                weight_gramm =
+                  Number(weight_gramm) *
+                  state_aggregation.aggregationCollection.dimensions[i].size;
+              }
+            }
+          }
+        }
         // Формируем первые 12 цифр
         const ean12 = (
           lead_count +
@@ -428,7 +458,13 @@ class stateVariable {
       // ai21
       const ai21 = async () => {
         try {
-          if (/01\d{14}21/.test(code) && //.test(code)) {
+          const _1 = /01\d{14}21/.test(code);
+          const _2 = //.test(code);
+          console.log('!', _1, _2, code, state_aggregation.tail);
+          if (
+            /01\d{14}21/.test(code) &&
+            (//.test(code) || //.test(state_aggregation.tail))
+          ) {
             const _ai21 = code.replace(/01\d{14}21/, '').replace(/.*/, '');
             return _ai21;
           } else {
@@ -783,6 +819,7 @@ class stateVariable {
       if (this.checkLifeVariable('cell')) {
         this.checkVariable('cell', await getCell());
       }
+
       if (this.checkLifeVariable('gs')) {
         this.checkVariable('gs', ``);
       }

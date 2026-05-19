@@ -7,7 +7,7 @@ import {MyText} from '../UI/MyText';
 
 export const DebugPage = () => {
   return (
-    <View style={PublicCss.styles.listContainer}>
+    <View style={PublicCss.styles.containerAgregation}>
       {/* <ExportTxt text="Сохранить в .txt" /> */}
       <MyText>Файл с логами записывается автоматически, путь записи:</MyText>
       <MyText>/ваше устройство/download/dmc/logs/</MyText>

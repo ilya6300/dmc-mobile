@@ -27,6 +27,7 @@ class State {
   dm = '';
   licensing = true; // лицензия есть
   isLoggerReady = false; // проверка на загружен ли модуль логирования
+  visibleSetting = false // показывать настройки печати
 
   appActive = true; // приложение активно и не свёрнуто
 

@@ -7,17 +7,19 @@ import { SwiftSettingComponent } from '../setting/SwiftSettingComponent';
 import { observer } from 'mobx-react-lite';
 import { MyText } from '../UI/MyText';
 import state from '../service/state/state';
+import PublicCss from '../../style/PublicCss';
 
 export const ModeAggregatePrinter = observer(props => {
-  const [visibleSetting, setVisibleSetting] = useState(false);
+  // const [visibleSetting, setVisibleSetting] = useState(false);
   const [nameBtnVisibleSetting, setNameBtnVisibleSetting] = useState(
     'Показать настройки печати',
   );
 
   const changeVisibleSetting = () => {
-    if (!visibleSetting) {
+    if (!state.visibleSetting) {
       setNameBtnVisibleSetting('  Скрыть настройки печати ');
-      setVisibleSetting(true);
+      state.setParameters('visibleSetting', true);
+      // setVisibleSetting(true);
     } else {
       if (
         JSON.parse(async_state.printer_reprinting).name === null &&
@@ -25,7 +27,7 @@ export const ModeAggregatePrinter = observer(props => {
       ) {
         state.visibleMessageServer(
           true,
-          'Внимание! Вы включили использование свободного принтера, но не выбрали принтер. В связи с этим, настройка свободного принтера отключена',
+          'Внимание! Вы включили использование свободного принтера, но не выбрали принтер. В связи с этим, настройки свободного принтера отключена',
         );
         async_state.getStoreData('printer_free', false);
       }
@@ -36,12 +38,12 @@ export const ModeAggregatePrinter = observer(props => {
       ) {
         state.visibleMessageServer(
           true,
-          'Внимание! Вы включили использование свободного шаблона, но не выбрали сам шаблон. В связи с этим, настройка свободного шаблона отключены',
+          'Внимание! Вы включили использование свободного шаблона, но не выбрали сам шаблон. В связи с этим, настройки свободного шаблона отключены',
         );
         async_state.getStoreData('template_free', false);
       }
       setNameBtnVisibleSetting('Показать настройки печати');
-      setVisibleSetting(false);
+      state.setParameters('visibleSetting', false);
     }
   };
 
@@ -50,9 +52,7 @@ export const ModeAggregatePrinter = observer(props => {
       <View style={styles.w100}>
         <Button title={nameBtnVisibleSetting} onPress={changeVisibleSetting} />
       </View>
-      {!visibleSetting ? (
-        <></>
-      ) : (
+      {!state.visibleSetting ? null : (
         <View style={styles.positionAbs}>
           <SwiftSettingComponent
             style={styles.freePrinterContainer}
@@ -62,9 +62,7 @@ export const ModeAggregatePrinter = observer(props => {
           />
           {async_state.template_free ? (
             <ListTemplatesFree height={props.height} />
-          ) : (
-            <></>
-          )}
+          ) : null}
           <SwiftSettingComponent
             style={styles.freePrinterContainer}
             styleText={styles.freePrinterText}
@@ -73,9 +71,7 @@ export const ModeAggregatePrinter = observer(props => {
           />
           {async_state.printer_free ? (
             <ListPrinters height={props.height} />
-          ) : (
-            <></>
-          )}
+          ) : null}
         </View>
       )}
     </View>

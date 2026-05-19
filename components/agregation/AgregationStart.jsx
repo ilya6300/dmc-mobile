@@ -110,7 +110,7 @@ export const AgregationStart = observer(({ setLocation }) => {
         } else {
           return state.visibleMessageServer(
             true,
-            'Задание завершено, работа с агрегатом запрещёна',
+            'Задание завершено, работа с агрегатом запрещена. Если хотите изменить текущий агрегат, включите настройку позволяющею изменять коды уже введённые в оборот и воспользуйтесь "Изменением агрегата"',
           );
         }
       }
@@ -195,11 +195,13 @@ export const AgregationStart = observer(({ setLocation }) => {
 
   if (allowedPatchClosedTaskFlag) {
     return (
-      <ModalUI_noAbs_v1
-        text="Внимание! Задание завершено! Коды по нему введены в оборот (если закрытие было не принудительное). Изменяя состав агрегата, состав не изменится в честном знаке"
-        ok={openFinishedTask}
-        cancel={() => setAllowedPatchClosedTaskFlag(false)}
-      />
+      <View style={styles.containerAgregation}>
+        <ModalUI_noAbs_v1
+          text="Внимание! Задание завершено! Коды по нему введены в оборот (если закрытие было не принудительное). Изменяя состав агрегата, состав не изменится в честном знаке"
+          ok={openFinishedTask}
+          cancel={() => setAllowedPatchClosedTaskFlag(false)}
+        />
+      </View>
     );
   }
 
@@ -213,9 +215,7 @@ export const AgregationStart = observer(({ setLocation }) => {
       <View style={styles.containerAgregation}>
         {state.modal_60_80 ? (
           <Modal6080on ok={allow6080} cancel={cancel6080} />
-        ) : (
-          <></>
-        )}
+        ) : null}
         {async_state.scan_camera ? (
           <QRScan scanFunc={openAgregation}>
             {state_aggregation.type_aggretion === 'new' ? (
@@ -315,9 +315,11 @@ export const AgregationStart = observer(({ setLocation }) => {
 const styles = StyleSheet.create({
   containerAgregation: {
     flex: 1,
-    height: '100%',
+    height: state.hDisplay,
     alignItems: 'center',
     gap: 10,
+    width: state.wDisplay,
+    position: 'relative',
   },
   containerScaner: {
     flex: 1,

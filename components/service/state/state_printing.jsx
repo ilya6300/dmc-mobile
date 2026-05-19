@@ -1,7 +1,14 @@
+import { makeAutoObservable } from 'mobx';
 import apiRequest from '../api/api.request';
 import async_state from './async_state';
 
 class statePrinting {
+  constructor() {
+    makeAutoObservable(this);
+  }
+
+  listPrintersFlag = false;
+
   priners = [
     {
       name: 'GODEX',
@@ -55,7 +62,6 @@ class statePrinting {
         'printer_reprinting',
         JSON.stringify({ name: null }),
       );
-   
     } else {
       await async_state.getStoreData(
         'printer_reprinting',
@@ -69,6 +75,10 @@ class statePrinting {
     }
     return res;
     // setListPrinters(res);
+  };
+
+  setParameters = (name, value) => {
+    this[name] = value;
   };
 }
 

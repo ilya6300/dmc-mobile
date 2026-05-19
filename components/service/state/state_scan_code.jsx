@@ -130,7 +130,7 @@ class stateScanCode {
     console.log(`Отсканирован код - ${value}`);
     let dm_id;
     let dm_id_fnc1;
-    const tail = String(value.replace(/^/g, '').match(/.*/));
+    const tail = String(value.replace(/^/g, '').match(state.reg_x_tail));
     state.setParameters('dm', value);
     this.checkFNC1(data);
     // Если есть лидирующий скрытый символ, то мы его срезаем
@@ -168,8 +168,11 @@ class stateScanCode {
   };
 
   controlScreenAggregate = aggr_id => {
-    const checkGS =
-      state_aggregation.aggregationCollection.aggr_dm.includes(``);
+    // const checkGS =
+    //   state_aggregation.aggregationCollection.aggr_dm.includes(``);
+    const checkGS = state.reg_x_tail.test(
+      state_aggregation.aggregationCollection.aggr_dm,
+    );
     if (
       aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm &&
       `00${aggr_id.dm}` !== state_aggregation.aggregationCollection.aggr_dm &&

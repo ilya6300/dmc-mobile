@@ -409,7 +409,10 @@ export const Serialization = observer(
         );
         // получаем aggrID для получения веса
         const aggrID = await apiRequest.getAggregationID(
-          state_aggregation.aggregationCollection.aggr_dm.replace(/.*/gm, ''),
+          state_aggregation.aggregationCollection.aggr_dm.replace(
+            state.reg_x_tail,
+            '',
+          ),
         );
         if (res) {
           if (
@@ -425,6 +428,10 @@ export const Serialization = observer(
               state_aggregation.aggregationActive.activeLvl === 0
             ) {
               if (aggrID) {
+                console.log(
+                  '!nextAggregationFunc 5',
+                  state_aggregation.aggregationCollection.groupParent,
+                );
                 const checkParent = state_aggregation.addDMGroupParent(
                   state_aggregation.aggregationCollection.aggr_dm,
                   state_aggregation.aggregationActive.activeLvl,
@@ -497,11 +504,13 @@ export const Serialization = observer(
               title="Завершить"
               style={{ width: state.wDisplay * 0.4 }}
               onPress={closedTasks}
+              disabled={state.visibleSetting}
             />
             <BtnStyle
               title="Вернуться"
               style={{ width: state.wDisplay * 0.4 }}
               onPress={() => setClosedModalFlag(false)}
+              disabled={state.visibleSetting}
             />
           </View>
         </View>
@@ -694,7 +703,7 @@ export const Serialization = observer(
                   )}
                 </View>
               ) : (
-                <></>
+                null
               )}
             </View>
           </View>
@@ -768,6 +777,7 @@ export const Serialization = observer(
                   style={{ width: state.wDisplay * 0.4 }}
                   onPress={() => setClosedModalFlag(true)}
                   color={tasksGreen}
+                  disabled={state.visibleSetting}
                 />
               ) : (
                 <BtnStyle
@@ -775,12 +785,14 @@ export const Serialization = observer(
                   style={{ width: state.wDisplay * 0.4 }}
                   onPress={disableClosedTask}
                   color="#c9c0c0"
+                  disabled={state.visibleSetting}
                 />
               )}
               <BtnStyle
                 title="Прервать"
                 style={{ width: state.wDisplay * 0.4 }}
                 onPress={() => setQueryClosed(true)}
+                disabled={state.visibleSetting}
               />
             </View>
           ) : (
@@ -797,9 +809,9 @@ export const Serialization = observer(
 
           {state_aggregation.aggregationActive?.yes &&
           JSON.stringify(task.dimensions) !== '{}' ? (
-            <ModeAggregatePrinter height={state.hDisplay * 0.55} />
+            <ModeAggregatePrinter height={state.hDisplay * 0.5} />
           ) : (
-            <></>
+            null
           )}
 
           <View style={styles.containerSerializationTaskNumber}>
@@ -855,7 +867,7 @@ export const Serialization = observer(
                       <SerialisationInfo />
                     </QRScan>
                   ) : (
-                    <></>
+                    null
                   )}
                 </>
               ) : (

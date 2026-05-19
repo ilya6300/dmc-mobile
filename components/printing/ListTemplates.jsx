@@ -59,6 +59,7 @@ const ListTemplates = observer(props => {
   };
 
   useLayoutEffect(() => {
+
     getListTemplate();
     const asyncTemplate = JSON.parse(async_state.template_reprinting);
     if (asyncTemplate.name === null) {

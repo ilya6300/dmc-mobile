@@ -34,10 +34,10 @@ class stateSets {
   };
 
   assemblyStructure = async obj => {
-    // const startTime = new Date();
     try {
       this.resetCollection();
       if (obj.aggregates.length !== 0) {
+        console.log('Счётчики наборов задания -', obj.taskid, obj.aggregates);
         const res = await apiRequest.getSetCount(obj.product.gtin);
         if (res) {
           const set = res.map(s => ({

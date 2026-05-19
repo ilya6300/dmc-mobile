@@ -517,7 +517,9 @@ class apiRequest {
   upDateAggregationID = async (id, _obj, count) => {
     try {
       const _lvl =
-        state_aggregation.aggregationCollection.level === 1 ? 1 : undefined;
+        state_aggregation.aggregationCollection.level > 0
+          ? state_aggregation.aggregationCollection.level
+          : undefined;
       let obj = _obj;
       const resID = await this.getAggregationID(id);
       if (
@@ -903,6 +905,11 @@ class apiRequest {
       state.reg_x_tail,
       '',
     );
+    console.log(
+      '!postAggregation 1',
+      state_aggregation.aggregationCollection.aggr_dm,
+      aggr,
+    );
     const numberTail91 = String(
       state_aggregation.aggregationCollection.aggr_dm.match(/91.*/),
     );
@@ -962,18 +969,6 @@ class apiRequest {
       }
     } else {
       try {
-        console.log(
-          '!number in task',
-          typeAggregate === 'ser1'
-            ? state_aggregation.structure_list_aggregation[1].verified
-            : typeAggregate === 'ser0'
-            ? state_aggregation.structure_list_aggregation[0].verified
-            : state_aggregation.structure_list_aggregation[
-                state_aggregation.aggregationCollection.level
-              ].verified,
-          typeAggregate,
-          state_aggregation.structure_list_aggregation,
-        );
         const dateZ = new Date();
         const dateString = JSON.stringify(dateZ);
         const date = dateString.replace(/.d*Z/g, '');
@@ -1044,8 +1039,8 @@ class apiRequest {
         console.log(
           'Агрегат взят из памяти. Ранее сгенерированный КИГУ',
           state_aggregation.data_kigu !== null
-            ? state_aggregation.data_kigu.replace(/.*/, '')
-            : aggregat.replace(/.*/, ''),
+            ? state_aggregation.data_kigu.replace(state.reg_x_tail, '')
+            : aggregat.replace(state.reg_x_tail, ''),
         );
       } else {
         console.log('Использован только что сгенерированный агрегат');
@@ -1059,8 +1054,8 @@ class apiRequest {
         level: parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
         parent:
           state_aggregation.data_kigu !== null
-            ? state_aggregation.data_kigu.replace(/.*/, '')
-            : aggregat.replace(/.*/, ''),
+            ? state_aggregation.data_kigu.replace(state.reg_x_tail, '')
+            : aggregat.replace(state.reg_x_tail, ''),
         content: content_dm,
       });
       if (content_dm.length !== 0) {

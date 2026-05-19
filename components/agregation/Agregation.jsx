@@ -298,7 +298,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
             setModalTadkCkeckFlag={setModalTadkCkeckFlag}
           />
         ) : (
-          <></>
+          null
         )}
 
         <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
@@ -309,13 +309,13 @@ export const Agregation = observer(({ setAgregationNew }) => {
             </MyText>
           </View>
         ) : (
-          <></>
+          null
         )}
         {async_state.package_weight_controll &&
         state_aggregation.aggregationCollection.level !== 0 ? (
           <InputBruttoPackage />
         ) : (
-          <></>
+          null
         )}
 
         <ProgressBarSeccess
@@ -359,7 +359,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
             cancel={cancel6080}
           />
         ) : (
-          <></>
+          null
         )}
         {!state_aggregation.modal_printer_flag ? (
           <View style={styles.buttonContainerSerialization}>
@@ -369,7 +369,8 @@ export const Agregation = observer(({ setAgregationNew }) => {
               style={{ width: state.wDisplay * 0.4 }}
               onPress={compileAgregateBtn}
               disabled={
-                state_aggregation.aggregationCollection.group.length === 0
+                state_aggregation.aggregationCollection.group.length === 0 ||
+                state.visibleSetting
               }
             />
 
@@ -379,21 +380,23 @@ export const Agregation = observer(({ setAgregationNew }) => {
                 color={tasksGreen}
                 style={{ width: state.wDisplay * 0.4 }}
                 onPress={() => setFinishedProgreeFlag(true)}
+                disabled={state.visibleSetting}
               />
             ) : (
-              <></>
+              null
             )}
 
             <BtnStyle
               title="Прервать"
               style={{ width: state.wDisplay * 0.4 }}
               onPress={() => closedFinishedModal(61)}
+              disabled={state.visibleSetting}
             />
           </View>
         ) : (
           <BtnTimer title="Вернуться" onPress={closedModalControl} time={15} />
         )}
-        <ModeAggregatePrinter height={state.hDisplay * 0.56} />
+        <ModeAggregatePrinter height={state.hDisplay * 0.5} />
         {!state_aggregation.modal_printer_flag ? (
           <>
             {async_state.scan_camera ? (

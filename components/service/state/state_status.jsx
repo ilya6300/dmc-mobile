@@ -443,6 +443,11 @@ class stateStatus {
         message: 'В состав запрещено добавлять агрегаты с нулевым вложением',
         event: 'aggregate',
       },
+      {
+        status: 20,
+        message: 'В состав запрещено добавлять преагрегаты',
+        event: 'aggregate',
+      },
     ],
   };
 }

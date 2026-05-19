@@ -52,30 +52,6 @@ const RePrinting = observer(() => {
     }
   };
 
-  useEffect(() => {
-    return;
-    if (auto_test_state.auto_test) {
-      auto_test_state.autoTesting(scanDM, setDefineVisible);
-    }
-  }, []);
-
-  useEffect(() => {
-    return;
-    if (auto_test_state.auto_test) {
-      setTimeout(() => {
-        selectRePrinting(
-          state_aggregation.structure_list_aggregation[
-            auto_test_state.reprint_indx
-          ],
-        );
-        auto_test_state.setParametrs(
-          'reprint_indx',
-          auto_test_state.reprint_indx >= 4 ? 0 : auto_test_state.reprint_indx,
-        );
-      }, 2000);
-    }
-  }, [auto_test_state.manual_start && defineVisible]);
-
   const updateVisibleNameBtn = async dmState => {
     try {
       let visibleLvl = dmState.dm.level ? dmState.dm.level : 0;
@@ -226,10 +202,6 @@ const RePrinting = observer(() => {
         error,
       );
     } finally {
-      // auto_test_state.setParametrs(
-      //   'reprint_indx',
-      //   auto_test_state.reprint_indx >= 4 ? 0 : auto_test_state.reprint_indx,
-      // );
       setDefineVisible(false);
     }
   };
@@ -243,11 +215,11 @@ const RePrinting = observer(() => {
         async_name="template_free"
       />
       {async_state.template_free ? (
-        <ListTemplatesFree height={state.hDisplay * 0.7} />
+        <ListTemplatesFree height={state.hDisplay * 0.55} />
       ) : (
         <></>
       )}
-      <ListPrinters height={state.hDisplay * 0.7} />
+      <ListPrinters height={state.hDisplay * 0.55} />
       {!defineVisible ? (
         <View style={styles.containerRe}>
           {async_state.scan_camera ? (
