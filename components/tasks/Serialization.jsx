@@ -255,10 +255,10 @@ export const Serialization = observer(
         const date = dateString.replace(/Z/g, '');
         // Проверка веса
 
-        const _checkWeight = String(dm_id.tail.match(/3103\d{6}/)).replace(
-          /3103/,
-          '',
-        );
+        let _checkWeight = dm_id.tail.match(/3103\d{6}/);
+        if (_checkWeight !== null) {
+          _checkWeight = String(_checkWeight).replace(/3103/, '');
+        }
         console.log('!_checkWeight', _checkWeight, dm_id.tail);
         const updateDM = {
           scandate: JSON.parse(date),

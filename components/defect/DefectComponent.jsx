@@ -28,6 +28,12 @@ export const DefectComponent = () => {
   const [dmFull, setDmFull] = useState(null);
 
   const defectedDM = async () => {
+    if (dmValue.parent !== null && dmValue.parent !== '') {
+      return state.visibleMessageServer(
+        true,
+        'Нельзя отбраковать код, который находится в агрегате! Сперва проведите изъятие через быстрое или обычное изменение агрегата',
+      );
+    }
     try {
       const res = await apiRequest.patchDM(
         dmValue.dm,
@@ -222,7 +228,7 @@ export const DefectComponent = () => {
         }
       } else {
         resAggr = await apiRequest.getAggregationID(dm_id.dm);
-         if (resAggr) {
+        if (resAggr) {
           if (resAggr.status === 50) {
             return state.visibleMessageServer(true, 'Уже отбракован');
           }
