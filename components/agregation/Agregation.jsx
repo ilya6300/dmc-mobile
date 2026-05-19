@@ -247,6 +247,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
   };
 
   useLayoutEffect(() => {
+    state_aggregation.setParameters('weight', 0);
     state_scan_code.type_tipografiya = {};
     state_aggregation.setModalPrinterFlag(false);
     state_aggregation.setParameters('reprint', false);

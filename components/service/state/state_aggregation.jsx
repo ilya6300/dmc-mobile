@@ -266,6 +266,7 @@ class stateAggregation {
         ...this.aggregationCollection.group,
         el,
       ];
+      console.log('!addDMGroup ', el, tail);
       if (tail) {
         await this.checkWeight(tail);
       }

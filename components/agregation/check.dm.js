@@ -66,6 +66,7 @@ class checkDM {
       // }
     } else {
       // Сериализация НЕ типография или типографский код уже имеет статус 30
+      console.log('!check code 1')
       if (code.gtin !== state_aggregation.tasks.product.gtin) {
         return state_status.writeErrorCode(1, dm_id);
       }

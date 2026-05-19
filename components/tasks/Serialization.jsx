@@ -43,6 +43,7 @@ export const Serialization = observer(
     const [inWork, setInWork] = useState(false);
 
     useLayoutEffect(() => {
+      state_aggregation.setParameters('weight', 0);
       state_aggregation.setParameters('agregationLoading', true);
       state_aggregation.setModalPrinterFlag(false);
       state_aggregation.setParameters('tasks', task);
@@ -180,6 +181,7 @@ export const Serialization = observer(
             /^\d\d/,
             '',
           );
+          console.log('!validateGTIN', validateGTIN, task?.product?.gtin);
           if (validateGTIN !== task?.product?.gtin) {
             return state.visibleMessageServer(
               true,
@@ -194,7 +196,10 @@ export const Serialization = observer(
           ) {
             const numberTail91 = String(dm_id.tail.match(/91.*/));
             const numberTail92 = String(dm_id.tail.match(/92.*/));
-            const numberTail93 = String(dm_id.tail.match(/93.*/));
+            const numberTail93 = String(dm_id.tail.match(/93.*/)).replace(
+              /310.*/,
+              '',
+            );
             await checkDm.checkResultCodeDM(dm_id.dm, true);
             if (state_status.status_dm.error) {
               return scanError();
@@ -248,10 +253,18 @@ export const Serialization = observer(
         const dateZ = new Date();
         const dateString = JSON.stringify(dateZ);
         const date = dateString.replace(/Z/g, '');
+        // Проверка веса
+
+        const _checkWeight = String(dm_id.tail.match(/3103\d{6}/)).replace(
+          /3103/,
+          '',
+        );
+        console.log('!_checkWeight', _checkWeight, dm_id.tail);
         const updateDM = {
           scandate: JSON.parse(date),
           taskid: task.taskid,
           status: 30,
+          weight: _checkWeight !== null ? Number(_checkWeight) : 0,
         };
         //Сохраняем функцию на случай отвала интернета
         async_state.url = `http://${async_state.server}:${async_state.port}/api/`;
@@ -702,9 +715,7 @@ export const Serialization = observer(
                     </MyText>
                   )}
                 </View>
-              ) : (
-                null
-              )}
+              ) : null}
             </View>
           </View>
         );
@@ -810,9 +821,7 @@ export const Serialization = observer(
           {state_aggregation.aggregationActive?.yes &&
           JSON.stringify(task.dimensions) !== '{}' ? (
             <ModeAggregatePrinter height={state.hDisplay * 0.5} />
-          ) : (
-            null
-          )}
+          ) : null}
 
           <View style={styles.containerSerializationTaskNumber}>
             <View style={{ width: '50%', flexDirection: 'row' }}>
@@ -866,9 +875,7 @@ export const Serialization = observer(
                     <QRScan scanFunc={serialization} color={clsBarcodeColor}>
                       <SerialisationInfo />
                     </QRScan>
-                  ) : (
-                    null
-                  )}
+                  ) : null}
                 </>
               ) : (
                 <View>
