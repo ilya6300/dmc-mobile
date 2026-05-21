@@ -70,18 +70,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   }, []);
 
   const finished = () => {
-    // const newDM = state_aggregation.aggregationCollection.group.find(
-    //   dm => dm.new === true,
-    // );
-    // if (
-    // state_aggregation.aggregation_counter !==
-    // state_aggregation.aggregationCollection.size ||
-    // newDM
-    // ) {
     setDiscrepancyFinished(true);
-    // } else {
-    // closedFinishedModal();
-    // }
   };
 
   const continueAgregation = async () => {
@@ -110,7 +99,13 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
       state_aggregation.saveCollectionGroup(
         state_aggregation.aggregationCollection.group.filter(code => code.new),
       );
-
+      for (const item of state_aggregation.aggregationCollection.group) {
+        await state_aggregation.updateWeightAggr(
+          item.dm,
+          state_aggregation.aggregationCollection.aggr_gtin,
+          true,
+        );
+      }
       await apiRequest.buildAggregate(value);
       state_aggregation.saveCollectionGroup(group);
       await ungroupDm();
@@ -136,30 +131,41 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
         if (async_state.mode_scan_unit) {
           if (a.check) {
             if (state_aggregation.aggregationCollection.level === 0) {
-              apiRequest.patchDM(
+             await apiRequest.patchDM(
                 a.dm,
                 { aggregate: null },
                 'drop',
                 state_aggregation.aggregationCollection.task,
               );
             } else {
-              apiRequest.upDateAggregationID(a.dm, { parent_id: null });
+             await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
             }
+                    await state_aggregation.updateWeightAggr(
+          a.dm,
+          state_aggregation.aggregationCollection.aggr_gtin,
+          false,
+        );
           }
         } else {
           if (!a.check) {
             if (state_aggregation.aggregationCollection.level === 0) {
-              apiRequest.patchDM(
+              await apiRequest.patchDM(
                 a.dm,
                 { aggregate: null },
                 'drop',
                 state_aggregation.aggregationCollection.task,
               );
             } else {
-              apiRequest.upDateAggregationID(a.dm, { parent_id: null });
+             await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
             }
+                    await state_aggregation.updateWeightAggr(
+          a.dm,
+          state_aggregation.aggregationCollection.aggr_gtin,
+          false,
+        );
           }
         }
+
       });
       setConfirm(false);
       state_aggregation.filterActiveGroupAggregation();
@@ -183,9 +189,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             funcOk={() => addOk(valueDM)}
             setModalTadkCkeckFlag={setModalTadkCkeckFlag}
           />
-        ) : (
-          null
-        )}
+        ) : null}
         <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
         <ProgressBarSeccess
           counter={state_aggregation.aggregation_counter}
@@ -394,9 +398,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
               />
             </View>
           </View>
-        ) : (
-          null
-        )}
+        ) : null}
 
         {confirmName === 'ungroup' ? (
           <View style={PublicCss.styles.w100}>
@@ -426,9 +428,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
               </View>
             </View>
           </View>
-        ) : (
-          null
-        )}
+        ) : null}
       </View>
     );
   } else {
@@ -436,9 +436,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
       <View style={PublicCss.styles.containerAgregation}>
         {state.modal_60_80 ? (
           <Modal6080on ok={moda6080Ok} cancel={cancel6080} />
-        ) : (
-          null
-        )}
+        ) : null}
         <View style={styles.buttonContainerSerialization}>
           <BtnStyle
             title="Действия"
@@ -467,17 +465,13 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
               <QRScan scanFunc={checkDM}>
                 <AgregateInfo />
               </QRScan>
-            ) : (
-              null
-            )}
+            ) : null}
           </>
         ) : (
           <View>
             {!state_aggregation.modal_printer_flag ? (
               <BroadcastReceiverScaner scanFunc={checkDM} />
-            ) : (
-              null
-            )}
+            ) : null}
             <AgregateInfo />
           </View>
         )}

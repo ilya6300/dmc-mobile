@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     position: 'relative',
-    height: state.hDisplay * 0.95,
+    height: state.hDisplay * 0.89,
     padding: 2,
   },
 

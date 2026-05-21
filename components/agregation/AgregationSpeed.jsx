@@ -99,6 +99,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
 
   const updateParent = async (dm_id, _value) => {
     let value = _value;
+
     if (value?.length === 20 || value?.length === 18) {
       const res = await apiRequest.getAggregationID(value);
       if (res) {
@@ -107,15 +108,21 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     }
 
     if (state_aggregation.aggregationCollection.level === 0) {
-      apiRequest.patchDM(
+      await apiRequest.patchDM(
         dm_id,
         { aggregate: value },
         'test',
         state_aggregation.aggregationCollection.task,
       );
     } else {
-      apiRequest.upDateAggregationID(dm_id, { parent_id: value });
+      await apiRequest.upDateAggregationID(dm_id, { parent_id: value });
     }
+
+    await state_aggregation.updateWeightAggr(
+      dm_id,
+      state_aggregation.aggregationCollection.aggr_gtin,
+      _value !== null,
+    );
   };
 
   const responsHandler = async () => {

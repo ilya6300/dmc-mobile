@@ -1063,6 +1063,87 @@ class stateAggregation {
       console.error('nextAggregation', e);
     }
   };
+
+  updateWeightAggr = async (dm_id, parent_id, increment) => {
+    // 1. Получаем объект, чей вес является эталоном для изменения
+    let code = null;
+    if (this?.aggregationCollection?.level === 0) {
+      code = await apiRequest.dmInfo(dm_id);
+    } else {
+      code = await apiRequest.getAggregationID(dm_id);
+    }
+
+    // Высчитываем фиксированную дельту веса один раз
+    const deltaWeight = code.weight;
+
+    // 2. Запускаем внутреннюю рекурсивную функцию для прохода по дереву вверх
+    const updateChain = async currentParentId => {
+      const parent = await apiRequest.getAggregationID(currentParentId);
+
+      // Вычисляем новый вес для текущего родителя
+      const newWeight = increment
+        ? parent.weight + deltaWeight
+        : parent.weight - deltaWeight;
+
+      // Обновляем вес
+      const res = await apiRequest.upDateAggregationID(parent.unit_id, {
+        weight: newWeight,
+      });
+
+      if (res) {
+        const updatedParent = await apiRequest.getAggregationID(parent.unit_id);
+
+        // Если есть родитель выше — идем дальше, передавая ТОЛЬКО id нового родителя
+        if (updatedParent && updatedParent.parent_id) {
+          await updateChain(updatedParent.parent_id); // Обязательный await
+        }
+      }
+    };
+
+    // Запуск цепочки обновлений для первого родителя
+    await updateChain(parent_id);
+  };
+
+  // updateWeightAggr = async (dm_id, parent_id, increment) => {
+  //   // code - код вес которого вычитаем, parent_id - агрегат, increment - true + вес
+  //   let code = null;
+  //   if (this.aggregationCollection.level === 0) {
+  //     code = await apiRequest.dmInfo(dm_id);
+  //   } else {
+  //     code = await apiRequest.getAggregationID(dm_id);
+  //   }
+  //   const parent = await apiRequest.getAggregationID(parent_id);
+  //   console.log(
+  //     '!updateWeightAggr ===> ',
+  //     'code - ',
+  //     code,
+  //     'parent.unit_id -',
+  //     parent.unit_id,
+  //     ' parent.weight-',
+  //     parent.weight,
+  //     'code.weight -',
+  //     code.weight,
+  //     'increment -',
+  //     increment,
+  //     'вес -',
+  //     increment ? parent.weight + code.weight : parent.weight - code.weight,
+  //   );
+  //   // Первый запрос на изменение веса (Может быть любым уровнем)
+  //   const res1 = await apiRequest.upDateAggregationID(parent.unit_id, {
+  //     weight: increment
+  //       ? parent.weight + code.weight
+  //       : parent.weight - code.weight,
+  //   });
+  //   if (res1) {
+  //     const paren1 = await apiRequest.getAggregationID(parent.unit_id);
+  //     if (paren1) {
+  //       // Проверка на родителя
+  //       if (paren1.parent_id !== null && paren1.parent_id !== '') {
+
+  //       }
+  //     }
+  //   }
+  // };
 }
 
 export default new stateAggregation();

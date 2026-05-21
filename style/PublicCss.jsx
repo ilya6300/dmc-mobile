@@ -44,7 +44,7 @@ class PublicCss {
       flxRow: {
         flexDirection: 'row',
         alignItems: 'center',
-         gap: 4,
+        gap: 4,
       },
       heightContainerSb: {
         height: '70%',
@@ -64,11 +64,14 @@ class PublicCss {
         backgroundColor: async_state.black_theme ? 'black' : 'white',
       },
       containerAgregation: {
-        flex: 1,
+        // flex: 1,
+        height: state.hDisplay * 0.7,
         width: state.wDisplay,
         padding: 5,
-        gap: state.hDisplay * 0.003,
+        gap: state.hDisplay * 0.002,
         top: state.hDisplay * 0.05,
+        justifyContent: 'space-between',
+        alignItems: 'space-between',
       },
       containerScrollView: {
         height: 'auto',
@@ -116,7 +119,10 @@ class PublicCss {
         height: state.hDisplay * 0.65,
       },
       flex1: {
-        height: state_aggregation.type_aggretion !== 'serialization' ? state.hDisplay * 0.74 : state.hDisplay * 0.724,
+        height:
+          state_aggregation.type_aggretion !== 'serialization'
+            ? state.hDisplay * 0.74
+            : state.hDisplay * 0.724,
         justifyContent: 'space-between',
       },
       flex1Cam: {

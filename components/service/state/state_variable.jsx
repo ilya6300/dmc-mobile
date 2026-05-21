@@ -206,7 +206,8 @@ class stateVariable {
           // для повтора печати
           if (
             state_aggregation.type_aggretion !== 'serialization' &&
-            state_aggregation.type_aggretion !== 'new'
+            state_aggregation.type_aggretion !== 'new' &&
+            routing.pages.find(p => p.path !== 'attachments' && p.active)
           ) {
             if (state_aggregation?.weight === 0) {
               const _code = await apiRequest.getAggregationID(code);
@@ -235,6 +236,11 @@ class stateVariable {
             weight = state_aggregation.weight;
           }
 
+          if (routing.pages.find(p => p.path === 'attachments' && p.active)) {
+            const _code = await apiRequest.dmInfo(code.replace(/.*/, ''));
+            console.log('!_code', _code, code);
+            weight = _code.weight;
+          }
           return weight / 1000;
         } catch (e) {
           console.error('getWeight', e);

@@ -82,7 +82,11 @@ const styles = StyleSheet.create({
   freePrinterInfoContainer: {
     width: '100%',
     justifyContent: 'space-between',
-    position: 'relative',
+    // position: 'absolute',
+    // bottom: 0,
+    // left: 0,
+    // right: 0,
+    // height: state.hDisplay * 0.85,
   },
   freePrinterContainer: {
     height: 'fit-content',
@@ -102,6 +106,6 @@ const styles = StyleSheet.create({
     zIndex: 99,
     backgroundColor: async_state.black_theme ? 'black' : 'white',
     width: state.wDisplay * 0.96,
-    height: '100%',
+    height: state.hDisplay * 0.78,
   },
 });
