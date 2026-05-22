@@ -288,6 +288,7 @@ class stateAggregation {
           0,
         );
       }
+      console.log('!addDMGroup', this.weight);
     } catch (e) {
       console.error('addDMGroup', e, el, tail);
     }
@@ -579,8 +580,14 @@ class stateAggregation {
         if (this.type_aggretion !== 'serialization') {
           const dm = resLevel.dm !== undefined ? resLevel.dm : resLevel.unit_id;
           this.addDMGroup(
-            { dm, check: true, weight: resLevel.weight | 0 },
+            { dm, check: true, weight: resLevel.weight || 0 },
             info,
+          );
+          console.log(
+            '!resLevel',
+            resLevel,
+            resLevel.weight || 0,
+            this.aggregationCollection.group,
           );
           this.auto_flag_aggregation = true;
         }

@@ -126,25 +126,26 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
 
   const ungroupDm = async () => {
     try {
-      state_aggregation.aggregationCollection.group.forEach(async a => {
+      for (const a of state_aggregation.aggregationCollection.group) {
         if (a.new) return;
         if (async_state.mode_scan_unit) {
           if (a.check) {
+            console.log('!ungroupDm 1');
             if (state_aggregation.aggregationCollection.level === 0) {
-             await apiRequest.patchDM(
+              await apiRequest.patchDM(
                 a.dm,
                 { aggregate: null },
                 'drop',
                 state_aggregation.aggregationCollection.task,
               );
             } else {
-             await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
+              await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
             }
-                    await state_aggregation.updateWeightAggr(
-          a.dm,
-          state_aggregation.aggregationCollection.aggr_gtin,
-          false,
-        );
+            await state_aggregation.updateWeightAggr(
+              a.dm,
+              state_aggregation.aggregationCollection.aggr_gtin,
+              false,
+            );
           }
         } else {
           if (!a.check) {
@@ -156,17 +157,16 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
                 state_aggregation.aggregationCollection.task,
               );
             } else {
-             await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
+              await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
             }
-                    await state_aggregation.updateWeightAggr(
-          a.dm,
-          state_aggregation.aggregationCollection.aggr_gtin,
-          false,
-        );
+            await state_aggregation.updateWeightAggr(
+              a.dm,
+              state_aggregation.aggregationCollection.aggr_gtin,
+              false,
+            );
           }
         }
-
-      });
+      }
       setConfirm(false);
       state_aggregation.filterActiveGroupAggregation();
     } catch (e) {

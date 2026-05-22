@@ -43,7 +43,7 @@ export const Serialization = observer(
     const [inWork, setInWork] = useState(false);
 
     useLayoutEffect(() => {
-      state_aggregation.setParameters('weight', 0);
+      // state_aggregation.setParameters('weight', 0);
       state_aggregation.setParameters('agregationLoading', true);
       state_aggregation.setModalPrinterFlag(false);
       state_aggregation.setParameters('tasks', task);

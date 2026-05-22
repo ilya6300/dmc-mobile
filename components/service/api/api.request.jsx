@@ -905,11 +905,6 @@ class apiRequest {
       state.reg_x_tail,
       '',
     );
-    console.log(
-      '!postAggregation 1',
-      state_aggregation.aggregationCollection.aggr_dm,
-      aggr,
-    );
     const numberTail91 = String(
       state_aggregation.aggregationCollection.aggr_dm.match(/91.*/),
     );
@@ -972,6 +967,7 @@ class apiRequest {
       }
     } else {
       try {
+        console.log('!state_aggregation.weight', state_aggregation.weight);
         const dateZ = new Date();
         const dateString = JSON.stringify(dateZ);
         const date = dateString.replace(/.d*Z/g, '');
