@@ -14,6 +14,7 @@ import apiRequest1c from '../service/api/api.request.1c';
 import state from '../service/state/state';
 import { CountCodeBar1C } from './CountCodeBar1C';
 import { ListGroupCode } from './ListGroupCode';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
 // import {hideNavigationBar} from 'react-native-navigation-bar-color';
 
 export const Document1C = observer(() => {
@@ -122,11 +123,23 @@ export const Document1C = observer(() => {
           ))}
         </ScrollView>
         <View style={PublicCss.styles.btnContainer_sb}>
-          <Button title="Очистить список" onPress={() => setDeleteData([])} />
+          {/* <Button title="Очистить список" onPress={() => setDeleteData([])} />
           <Button
             onPress={deleteCodes}
             title="  Удалить марки  "
             color={error}
+          /> */}
+          <BtnStyle
+            title="Очистить список"
+            // color={tasksGreen}
+            style={{ width: state.wDisplay * 0.45 }}
+            onPress={() => setDeleteData([])}
+          />
+          <BtnStyle
+            title="Удалить марки"
+            color={error}
+            style={{ width: state.wDisplay * 0.45 }}
+            onPress={deleteCodes}
           />
         </View>
       </>
@@ -220,7 +233,7 @@ export const Document1C = observer(() => {
       <View style={PublicCss.styles.containerPosiTop}>
         <BackHandlerComponent />
         <View style={PublicCss.styles.btnContainer_sb}>
-          <Button title="         Выход         " onPress={closedDocument1C} />
+          {/* <Button title="         Выход         " onPress={closedDocument1C} />
           <Button
             color={error}
             title={
@@ -228,6 +241,22 @@ export const Document1C = observer(() => {
                 ? '  Удалить марки  '
                 : '       Отмена        '
             }
+            onPress={() => setVisibleModalDelete(!visibleModalDelete)}
+          /> */}
+          <BtnStyle
+            title="Выход"
+            // color={tasksGreen}
+            style={{ width: 120 }}
+            onPress={closedDocument1C}
+          />
+          <BtnStyle
+            title={
+              !visibleModalDelete
+                ? '  Удалить марки  '
+                : '       Отмена        '
+            }
+            color={error}
+            style={{ width: 145 }}
             onPress={() => setVisibleModalDelete(!visibleModalDelete)}
           />
         </View>
