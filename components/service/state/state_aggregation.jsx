@@ -250,12 +250,25 @@ class stateAggregation {
     }
   };
 
+  // было
+  // checkWeight = async tail => {
+  //   const checkTail = String(tail.match(/3103\d{6}/));
+  //   if (checkTail !== 'null') {
+  //     const weight_tail = String(checkTail.match(/\d{6}$/));
+  //     const _weight = Number(weight_tail);
+  //     this.setParameters('weight', Number(this.weight) + Number(_weight));
+  //   }
+  // };
+  // стало
   checkWeight = async tail => {
-    const checkTail = String(tail.match(/3103\d{6}/));
-    if (checkTail !== 'null') {
-      const weight_tail = String(checkTail.match(/\d{6}$/));
-      const _weight = Number(weight_tail);
-      this.setParameters('weight', Number(this.weight) + Number(_weight));
+    const match = tail.match(/3103(\d{6})/);
+
+    // Если совпадение найдено (match не равен null)
+    if (match) {
+      const _weight = Number(match[1]);
+
+      // Прибавляем вес к текущему значению
+      this.setParameters('weight', Number(this.weight) + _weight);
     }
   };
 
@@ -266,14 +279,15 @@ class stateAggregation {
         ...this.aggregationCollection.group,
         el,
       ];
-      console.log('!addDMGroup ', el, tail);
       if (tail) {
         await this.checkWeight(tail);
       }
-      // if (this.type_aggretion !== 'serialization') {
-      //   this.setParameters('weight', Number(this.weight) + Number(el.weight));
-      // }
-      console.log(this.aggregationCollection.group);
+      if (this.type_aggretion !== 'serialization') {
+        this.weight = this.aggregationCollection.group.reduce(
+          (sum, item) => sum + item.weight,
+          0,
+        );
+      }
     } catch (e) {
       console.error('addDMGroup', e, el, tail);
     }
@@ -290,16 +304,19 @@ class stateAggregation {
       return dm;
     });
   };
-
   addDMGroupParent = (dm, lvl, weight) => {
     if (lvl === 1 && async_state.control_print_aggregation) return;
     try {
       this.aggregation_counter_parent = this.aggregation_counter_parent + 1;
-      this.weight_parent += weight;
       this.aggregationCollection.groupParent = [
         ...this.aggregationCollection.groupParent,
         { dm: dm.replace(state.reg_x_tail, ''), weight: weight },
       ];
+
+      this.weight_parent = this.aggregationCollection.groupParent.reduce(
+        (sum, item) => sum + item.weight,
+        0,
+      );
       return true;
     } catch (e) {
       console.error('addDMGroupParent', e);

@@ -35,7 +35,6 @@ import state_version from './components/service/state/state_version';
 import state_printing from './components/service/state/state_printing';
 
 const App = observer(() => {
-  // const [headerVisible, setHeaderVisible] = useState(true);
   const [menu, setMenu] = useState(false);
   const [aggregateMenu, setAggregateMenu] = useState(false);
   const [setsMenu, setSetsMenu] = useState(false);
@@ -183,13 +182,6 @@ const App = observer(() => {
     init();
   }, []);
 
-  // useEffect(() => {
-  //   const init = async () => {
-  //     await async_state.checkSettings();
-  //     await getDevice();
-  //   };
-  //   init();
-  // }, [logFileCreate]);
 
   const getDevice = async () => {
     const deviceInfo = await DeviceInfo.getAndroidId();
@@ -206,10 +198,6 @@ const App = observer(() => {
       );
     }
   }, [async_state._loaded]);
-
-  // const getStore = async () => {
-  //   await async_state.checkSettings();
-  // };
 
   // Новое переключение между страницами
   const selectMenu = e => {

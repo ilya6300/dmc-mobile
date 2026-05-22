@@ -238,7 +238,6 @@ class stateVariable {
 
           if (routing.pages.find(p => p.path === 'attachments' && p.active)) {
             const _code = await apiRequest.dmInfo(code.replace(/.*/, ''));
-            console.log('!_code', _code, code);
             weight = _code.weight;
           }
           return weight / 1000;
@@ -466,7 +465,6 @@ class stateVariable {
         try {
           const _1 = /01\d{14}21/.test(code);
           const _2 = //.test(code);
-          console.log('!', _1, _2, code, state_aggregation.tail);
           if (
             /01\d{14}21/.test(code) &&
             (//.test(code) || //.test(state_aggregation.tail))

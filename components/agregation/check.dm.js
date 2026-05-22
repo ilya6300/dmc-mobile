@@ -52,21 +52,8 @@ class checkDM {
     if (!code && JSON.stringify(code) === '{}')
       return state_status.writeErrorCode(5, dm_id);
     if (state_aggregation.tasks.use_printed_dm && boolean) {
-      // if (code.taskid === null || code.taskid === '') {
-      //   return state_status.writeErrorCode(8, dm_id);
-      // }
-      // if (code.gtin !== state_aggregation.tasks.product.gtin) {
-      //   return state_status.writeErrorCode(1, dm_id);
-      // }
-      // if (code.status === 50) {
-      //   return state_status.writeErrorCode(7, dm_id);
-      // }
-      // if (code.status >= 30) {
-      //   return state_status.writeErrorCode(11, dm_id);
-      // }
     } else {
       // Сериализация НЕ типография или типографский код уже имеет статус 30
-      console.log('!check code 1')
       if (code.gtin !== state_aggregation.tasks.product.gtin) {
         return state_status.writeErrorCode(1, dm_id);
       }

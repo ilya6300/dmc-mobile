@@ -71,7 +71,7 @@ class PublicCss {
         gap: state.hDisplay * 0.002,
         top: state.hDisplay * 0.05,
         justifyContent: 'space-between',
-        alignItems: 'space-between',
+        // alignItems: 'space-between',
       },
       containerScrollView: {
         height: 'auto',

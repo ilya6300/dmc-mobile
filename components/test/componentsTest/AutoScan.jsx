@@ -18,6 +18,8 @@ export const AutoScan = ({ onScan }) => {
   const [valueTypeCode, setValueTypeCode] = useState(
     stateDebug.type_code_auto_scan,
   );
+
+
   const [valueTaskID, setValueTaskID] = useState(stateDebug.test_taskid);
   const [valueNumberScanCode, setValueNumberScanCode] = useState(
     stateDebug.number_scan_code,

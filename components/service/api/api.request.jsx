@@ -919,6 +919,9 @@ class apiRequest {
     const numberTail93 = String(
       state_aggregation.aggregationCollection.aggr_dm.match(/93.*/),
     );
+    const numberTail3103 = String(
+      state_aggregation.aggregationCollection.aggr_dm.match(/3103.*/),
+    );
     const checkAggrIDinBD = await this.getAggregationID(aggr);
     const typeAggregate =
       parent === 1 && state_aggregation.type_aggretion === 'serialization'
@@ -928,11 +931,11 @@ class apiRequest {
         : 'aggr';
     if (checkAggrIDinBD) {
       const dm_91 =
-        checkAggrIDinBD.dm_91.length === 6
+        checkAggrIDinBD.dm_91?.length === 6
           ? checkAggrIDinBD.dm_91
           : `91${checkAggrIDinBD.dm_91}`;
       const dm_92 =
-        checkAggrIDinBD.dm_92.length === 6
+        checkAggrIDinBD.dm_92?.length === 6
           ? checkAggrIDinBD.dm_92
           : `92${checkAggrIDinBD.dm_92}`;
       try {
@@ -1058,7 +1061,7 @@ class apiRequest {
             : aggregat.replace(state.reg_x_tail, ''),
         content: content_dm,
       });
-      if (content_dm.length !== 0) {
+      if (content_dm?.length !== 0) {
         if (res) {
           state_aggregation.setParameters('data_kigu', null);
           // await this.upDateAggregationID(aggregat, { status: 30 });

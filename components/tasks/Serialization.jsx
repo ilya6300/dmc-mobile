@@ -181,7 +181,6 @@ export const Serialization = observer(
             /^\d\d/,
             '',
           );
-          console.log('!validateGTIN', validateGTIN, task?.product?.gtin);
           if (validateGTIN !== task?.product?.gtin) {
             return state.visibleMessageServer(
               true,
@@ -259,7 +258,6 @@ export const Serialization = observer(
         if (_checkWeight !== null) {
           _checkWeight = String(_checkWeight).replace(/3103/, '');
         }
-        console.log('!_checkWeight', _checkWeight, dm_id.tail);
         const updateDM = {
           scandate: JSON.parse(date),
           taskid: task.taskid,

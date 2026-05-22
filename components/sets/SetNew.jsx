@@ -177,7 +177,6 @@ const SetNew = observer(({ setNewSet }) => {
       aggr_id,
       state_aggregation.aggregationCollection.level,
     );
-    console.log('!completeSet', print);
     if (print.status === 200) {
       nextAggregationFunc();
       state_aggregation.setModalPrinterFlag(false);
