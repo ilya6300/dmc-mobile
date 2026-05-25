@@ -15,10 +15,20 @@ import state from '../service/state/state';
 import { CountCodeBar1C } from './CountCodeBar1C';
 import { ListGroupCode } from './ListGroupCode';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
+import ModalUI_noAbs_v1 from '../UI/modal/ModalUI_noAbs_v1';
 // import {hideNavigationBar} from 'react-native-navigation-bar-color';
 
 export const Document1C = observer(() => {
   const styles = StyleSheet.create({
+    containerAgregation: {
+      height: '100%',
+      // height: PublicCss.getHeightChildren(),
+      width: state.wDisplay,
+      padding: 5,
+      // gap: state.hDisplay * 0.003,
+      // top: state.hDisplay * 0.05,
+      justifyContent: 'space-between',
+    },
     scrollContainerComment: {
       maxHeight: state.hDisplay * 0.11,
       borderWidth: state_1c.document_1c_comment.length > 50 ? 1 : 0,
@@ -45,8 +55,8 @@ export const Document1C = observer(() => {
     },
     deleteListContainer: {
       marginTop: 10,
-      minHeight: state.hDisplay * 0.3,
-      maxHeight: state.hDisplay * 0.3,
+      minHeight: state.hDisplay * 0.243,
+      maxHeight: state.hDisplay * 0.243,
       // flexGrow: 0, // Запрещает компоненту жадно расширяться
     },
     deleteRow: {
@@ -62,6 +72,8 @@ export const Document1C = observer(() => {
       marginBottom: 2,
     },
   });
+
+  const [exitQuery, setExitQuery] = useState(false);
 
   const updateStatusDocument = async status => {
     await apiRequest1c.postDocument1C({
@@ -109,7 +121,7 @@ export const Document1C = observer(() => {
   }, [state_1c.groupList1C.find(el => el.name === 'pending').list]);
 
   const closedDocument1C = () => {
-    updateStatusDocument(20);
+    updateStatusDocument(60);
     state_1c.setParameters('document_1c', null);
   };
 
@@ -123,15 +135,8 @@ export const Document1C = observer(() => {
           ))}
         </ScrollView>
         <View style={PublicCss.styles.btnContainer_sb}>
-          {/* <Button title="Очистить список" onPress={() => setDeleteData([])} />
-          <Button
-            onPress={deleteCodes}
-            title="  Удалить марки  "
-            color={error}
-          /> */}
           <BtnStyle
-            title="Очистить список"
-            // color={tasksGreen}
+            title="Очист. список на удал."
             style={{ width: state.wDisplay * 0.45 }}
             onPress={() => setDeleteData([])}
           />
@@ -163,7 +168,6 @@ export const Document1C = observer(() => {
               <Text style={{ color: clsMsg }}>{state.scan_message}</Text>
               <View style={styles.MyPadding}></View>
             </ScrollView>
-            {/* <Text style={{ color: clsMsg }}>{state.scan_message}</Text> */}
             <ListCardDocument />
           </>
         ) : (
@@ -207,9 +211,7 @@ export const Document1C = observer(() => {
 
   const deleteCodes = async () => {
     try {
-      console.log('!deleteData 1', deleteData);
       for (const code of deleteData) {
-        console.log('!deleteData 2', code);
         await apiRequest1c.deleteDM1CID(code);
       }
       setDeleteData([]);
@@ -220,43 +222,59 @@ export const Document1C = observer(() => {
 
   const scanFunc = async dm_id => {
     if (!visibleModalDelete) {
-      await scanFuncAdd(dm_id);
+      let scanAllowed = true;
+      for (const item of state_1c.groupList1C) {
+        const codeID = item.list.find(i => i.code === dm_id.dm);
+        if (codeID) {
+          scanAllowed = false;
+          break;
+        }
+      }
+      if (scanAllowed) {
+        await scanFuncAdd(dm_id);
+      } else {
+        state.visibleMessageServer(true, 'Код был отсканирован ранее', 'error');
+      }
     } else {
+      const codeID = deleteData.find(code => code === dm_id.dm);
+      if (codeID) {
+        return state.visibleMessageServer(
+          true,
+          'Код был отсканирован ранее и уже помечен на удаление',
+          'error',
+        );
+      }
       await scanFuncDelete(dm_id.dm);
     }
   };
+
+  // Вопрос на выход из документа 1С
+  if (exitQuery) {
+    return (
+      <ModalUI_noAbs_v1
+        ok={closedDocument1C}
+        cancel={() => setExitQuery(false)}
+        text="Вы уверены, что хотите завершить работу с документом?"
+      />
+    );
+  }
 
   if (state_1c.groupList1C.find(g => g.active)) {
     return <ListGroupCode />;
   } else {
     return (
-      <View style={PublicCss.styles.containerPosiTop}>
+      <View style={styles.containerAgregation}>
         <BackHandlerComponent />
         <View style={PublicCss.styles.btnContainer_sb}>
-          {/* <Button title="         Выход         " onPress={closedDocument1C} />
-          <Button
-            color={error}
-            title={
-              !visibleModalDelete
-                ? '  Удалить марки  '
-                : '       Отмена        '
-            }
-            onPress={() => setVisibleModalDelete(!visibleModalDelete)}
-          /> */}
           <BtnStyle
             title="Выход"
-            // color={tasksGreen}
             style={{ width: 120 }}
-            onPress={closedDocument1C}
+            onPress={() => setExitQuery(true)}
           />
           <BtnStyle
-            title={
-              !visibleModalDelete
-                ? '  Удалить марки  '
-                : '       Отмена        '
-            }
+            title={!visibleModalDelete ? 'Удалить коды' : 'Закрыть'}
             color={error}
-            style={{ width: 145 }}
+            style={{ width: 130 }}
             onPress={() => setVisibleModalDelete(!visibleModalDelete)}
           />
         </View>

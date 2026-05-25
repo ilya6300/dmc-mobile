@@ -7,7 +7,7 @@ import state_1c from '../service/state/state_1c';
 export const ItemGroupCode = props => {
   return (
     <View style={styles.containerItemAgrDm}>
-      <MyText>{props.code.code}</MyText>
+      <MyText style={{ fontSize: 13 }}>{props.code.code}</MyText>
       {state_1c.groupList1C.find(g => g.name === 'arhive' && g.active) ? (
         <Pressable
           onPress={() => state_1c.writeMsgCodeInList(props.code)}
@@ -36,14 +36,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: error,
     borderRadius: 50,
-    width: 22,
-    height: 22,
+    width: 20,
+    height: 20,
     justifyContent: 'center',
     alignItems: 'center',
   },
   textI: {
     color: error,
     fontWeight: '900',
-    fontSize: 16,
+    fontSize: 13,
   },
 });

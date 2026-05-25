@@ -186,16 +186,16 @@ class apiRequest1c {
 
   deleteDM1CID = async dm => {
     const res = await req1C.delete(
-      `mark?doc_uid=${state_1c.document_1c.doc_uid}&dm=${dm}`,
+      `mark?doc_uid=${state_1c.document_1c.doc_uid}&dm=${encodeURIComponent(
+        dm,
+      )}`,
     );
     if (res?.status === 200) {
       state_1c.updateCountDocument1C(res.data);
       const secuccesseGroup = state_1c.groupList1C.find(
         g => g.name === 'secuccesse',
       );
-      const secuccesseCodeID = secuccesseGroup.list.find(
-        el => el.code === dm,
-      );
+      const secuccesseCodeID = secuccesseGroup.list.find(el => el.code === dm);
       const index = secuccesseGroup.list.indexOf(secuccesseCodeID);
       if (index !== -1) {
         secuccesseGroup.list.splice(index, 1);

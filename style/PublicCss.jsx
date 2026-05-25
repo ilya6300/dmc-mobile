@@ -16,6 +16,11 @@ class PublicCss {
     return state.wDisplay * 0.15;
   }
 
+  getHeightChildren = () => {
+    const height = state.hDisplay - 35 - 35 - 30; // 35 header, 35 footer, 30 menu
+    return height;
+  };
+
   get styles() {
     return StyleSheet.create({
       modalContainer: {

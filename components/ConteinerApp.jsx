@@ -20,6 +20,7 @@ import { HeaderInfoBar } from './UI/HeaderInfoBar';
 import state_aggregation from './service/state/state_aggregation';
 import ModalUI_noAbs_v1 from './UI/modal/ModalUI_noAbs_v1';
 import { AutoScan } from './test/componentsTest/AutoScan';
+import PublicCss from '../style/PublicCss';
 
 export const ConteinerApp = observer(props => {
   return (
@@ -29,7 +30,7 @@ export const ConteinerApp = observer(props => {
         { backgroundColor: !async_state.black_theme ? whiteBack : blackBack },
       ]}
     >
-      {!props.active ? <HeaderInfoBar /> : <></>}
+      {!props.active ? <HeaderInfoBar /> : null}
 
       {/* Изменяет полоску бар вверху андроида */}
       <StatusBar hidden={!state.status_bar.visible} />
@@ -62,13 +63,11 @@ export const ConteinerApp = observer(props => {
             {routing.pages.find(p => p.active).name}
           </Text>
         </View>
-      ) : (
-        <></>
-      )}
+      ) : null}
       {/* Компонент оповещения модального окна */}
-      {state.server_msg_modal ? <ModalMessage /> : <></>}
+      {state.server_msg_modal ? <ModalMessage /> : null}
       {/* Функция повтора */}
-      {state.retry.modal ? <ModalRetryFunction /> : <></>}
+      {state.retry.modal ? <ModalRetryFunction /> : null}
       {/* Модальное окно предупреждающая, что настройки линии некорректны и предлагаем включить работу с заранее напечатанными кодами */}
       {state_aggregation.modal_no_line_aggregate ? (
         <ModalUI_noAbs_v1
@@ -76,11 +75,9 @@ export const ConteinerApp = observer(props => {
           ok={state_aggregation.activatedtipografyMode}
           cancel={state_aggregation.closedtypografyMode}
         />
-      ) : (
-        <></>
-      )}
+      ) : null}
       <View style={styles.childrenContainer}>{props.children}</View>
-      {state.server_ping !== 0 ? <ModalserverPing /> : <></>}
+      {state.server_ping !== 0 ? <ModalserverPing /> : null}
       <View
         style={[
           styles.footerApp,
@@ -94,7 +91,7 @@ export const ConteinerApp = observer(props => {
         {/* {state.structureDm.flag && state.structureDm.dm !== null ? (
           <CheckStructureDM />
         ) : (
-          <></>
+          null
         )} */}
         <DeviceInfoComponent />
       </View>
@@ -149,17 +146,21 @@ const styles = StyleSheet.create({
     // alignItems: 'center',
     // justifyContent: 'center',
     // height: state.hDisplay * 0.02,
+    // borderColor: 'red',
+    // borderWidth: 1,
+    // borderStyle: 'solid',
+    height: 35,
     width: state.wDisplay,
   },
 
   childrenContainer: {
-    flex: 1,
-    width: '100%',
+    // flex: 1,
+    // width: '100%',
     position: 'relative',
-    // height: '100%',
-    height: state.hDisplay * 0.95,
+    height: PublicCss.getHeightChildren(),
+    // height: state.hDisplay * 0.95,
     // top: state.hDisplay * 0.05,
-    padding: 2,
+    // padding: 2
   },
   // exportLogAbsl: {
   //   position: 'absolute',

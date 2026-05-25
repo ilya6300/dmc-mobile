@@ -4,6 +4,7 @@ import state from '../../service/state/state';
 import { GrayInfo } from '../GrayInfo';
 import { BtnStyle } from '../buttons/BtnStyle';
 import { error, tasksGreen } from '../../../style/var_style';
+import PublicCss from '../../../style/PublicCss';
 
 const ModalUI_noAbs_v1 = props => {
   return (
@@ -33,7 +34,7 @@ export default ModalUI_noAbs_v1;
 
 const styles = StyleSheet.create({
   modalContainer: {
-    height: state.hDisplay,
+    height: PublicCss.getHeightChildren(),
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',

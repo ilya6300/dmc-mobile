@@ -48,9 +48,9 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 20,
-    position: 'absolute',
-    bottom: 5,
+    // gap: 20,
+    // position: 'absolute',
+    // bottom: 5,
   },
   indicatorAllContainer: {
     display: 'flex',
