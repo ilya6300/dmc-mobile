@@ -967,7 +967,6 @@ class apiRequest {
       }
     } else {
       try {
-        console.log('!state_aggregation.weight', state_aggregation.weight);
         const dateZ = new Date();
         const dateString = JSON.stringify(dateZ);
         const date = dateString.replace(/.d*Z/g, '');

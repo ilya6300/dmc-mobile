@@ -380,18 +380,18 @@ export const DefectComponent = () => {
 const styles = StyleSheet.create({
   containerDefected: {
     flex: 1,
-    gap: 10,
+    gap: 1,
     width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
+    // alignItems: 'center',
+    // justifyContent: 'center',
   },
   infoContainer: {
     color: 'white',
     // backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
     // flex: 1,
     width: '100%',
-    height: '94%',
-    gap: 10,
+    height: '98%',
+    gap: 3,
     justifyContent: 'center',
   },
   infoText: {

@@ -130,7 +130,6 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
         if (a.new) return;
         if (async_state.mode_scan_unit) {
           if (a.check) {
-            console.log('!ungroupDm 1');
             if (state_aggregation.aggregationCollection.level === 0) {
               await apiRequest.patchDM(
                 a.dm,
