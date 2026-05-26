@@ -132,6 +132,7 @@ class state1C {
         p => p.product_uid === product.product_uid,
       );
       if (productID) {
+        console.log('!productID', productID);
         // Флаг сортировки
         const sortFlag =
           productID.product_scan_count !== product.product_scan_count;
@@ -145,6 +146,17 @@ class state1C {
             return 0; // остальные остаются на местах
           });
         }
+      } else {
+        this.document_1c.doc_products = [
+          ...this.document_1c.doc_products,
+          {
+            product_uid: prod.mark_info.product_uid,
+            product_name: prod.mark_info.mark_type,
+            product_count: prod.mark_info.count,
+            product_scan_count: prod.mark_info.count,
+            product_package: prod.mark_info.pack,
+          },
+        ];
       }
     }
     // const counterID = prod.counters.find(

@@ -7,7 +7,11 @@ import state_1c from '../service/state/state_1c';
 export const ItemGroupCode = props => {
   return (
     <View style={styles.containerItemAgrDm}>
-      <MyText style={{ fontSize: 13 }}>{props.code.code}</MyText>
+      <MyText style={{ fontSize: 14 }}>
+        {props.code.code.length < 28
+          ? props.code.code
+          : props.code.code.slice(0, 28) + '...'}
+      </MyText>
       {state_1c.groupList1C.find(g => g.name === 'arhive' && g.active) ? (
         <Pressable
           onPress={() => state_1c.writeMsgCodeInList(props.code)}

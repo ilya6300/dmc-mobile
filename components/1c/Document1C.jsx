@@ -141,7 +141,7 @@ export const Document1C = observer(() => {
             onPress={() => setDeleteData([])}
           />
           <BtnStyle
-            title="Удалить марки"
+            title="Удалить отск. марки"
             color={error}
             style={{ width: state.wDisplay * 0.45 }}
             onPress={deleteCodes}
@@ -182,6 +182,7 @@ export const Document1C = observer(() => {
       state_1c.document_1c.doc_uid,
       dm_id.dm,
     );
+    console.log('!scanFuncAdd', res);
     if (res.result) {
       state_1c.updateCountDocument1C(res);
       state_1c.updateGroupList1C({
@@ -191,16 +192,18 @@ export const Document1C = observer(() => {
       setClsMsg(tasksGreen);
     }
     // Временное решение нет в бд 1С
-    const codeNotFound = res.message.includes('не найден в базе 1с', res);
+    // const codeNotFound = res.message.includes('не найден в базе 1с', res);
     //
-    if (codeNotFound) {
-      state_1c.updateGroupList1C({
-        code: dm_id.dm,
-        name: 'pending', //secuccesse, pending, confirm
-      });
+    if (!res.result && res?.apply_to_download) {
+      // state_1c.updateGroupList1C({
+      //   code: dm_id.dm,
+      //   name: 'pending', //secuccesse, pending, confirm
+      // });
       setClsMsg(my_lite_grey);
-    }
-    if (!res.result && !codeNotFound && res.pply_to_download !== undefined) {
+    } else if (
+      !res.result &&
+      (!res?.apply_to_download || res?.apply_to_download === false)
+    ) {
       setClsMsg(error);
     }
   };
@@ -223,7 +226,10 @@ export const Document1C = observer(() => {
   const scanFunc = async dm_id => {
     if (!visibleModalDelete) {
       let scanAllowed = true;
-      for (const item of state_1c.groupList1C) {
+      const checkDubleCodeArrays = state_1c.groupList1C.filter(
+        a => a.name === 'secuccesse' || a.name === 'pending',
+      );
+      for (const item of checkDubleCodeArrays) {
         const codeID = item.list.find(i => i.code === dm_id.dm);
         if (codeID) {
           scanAllowed = false;
@@ -272,7 +278,7 @@ export const Document1C = observer(() => {
             onPress={() => setExitQuery(true)}
           />
           <BtnStyle
-            title={!visibleModalDelete ? 'Удалить коды' : 'Закрыть'}
+            title={!visibleModalDelete ? 'Удалить коды' : 'Закр. удал.'}
             color={error}
             style={{ width: 130 }}
             onPress={() => setVisibleModalDelete(!visibleModalDelete)}

@@ -32,6 +32,7 @@ class apiRequest1c {
   postDocument1C = async data => {
     try {
       const res = await req1C.patch(`doc`, data);
+      console.log('!postDocument1C', res);
       if (res) {
         return res.data;
       } else {
@@ -87,12 +88,15 @@ class apiRequest1c {
             dmcsrv: `${async_state.server}:${async_state.port}`,
           });
           if (_res) {
+            console.log('! _res 1', _res);
             state_1c.updateGroupList1C({
               name: 'pending',
               code: dm,
               message: e.response?.data?.message || '',
             });
+            return _res;
           } else {
+            console.log('! _res 2', _res);
             // ???? Не срабатывает????
             state_1c.updateGroupList1C({
               name: 'arhive',
@@ -138,24 +142,23 @@ class apiRequest1c {
   };
 
   checkStatusCode = async code => {
+    console.log('!checkStatusCode 1');
     try {
       const res = await req1C(
         `mark_status?dm=${encodeURIComponent(code.code)}`,
       );
+      console.log('!res checkStatusCode', res);
+      // Лист ожидания
+      const pendingGroup = state_1c.groupList1C.find(g => g.name === 'pending');
+      // Лист архива
+      const archiveGroup = state_1c.groupList1C.find(g => g.name === 'arhive');
+
+      // ID кода из листа ожидания
+      const pendingCodeID = pendingGroup.list.find(el => el.code === code.code);
+
       if (res) {
-        const pendingGroup = state_1c.groupList1C.find(
-          g => g.name === 'pending',
-        );
-        const confirmGroup = state_1c.groupList1C.find(
-          g => g.name === 'confirm',
-        );
-        const archiveGroup = state_1c.groupList1C.find(
-          g => g.name === 'arhive',
-        );
-        const pendingCodeID = pendingGroup.list.find(
-          el => el.code === code.code,
-        );
-        if (res.data.status === 'not_found' || res.data.status === 'error') {
+        // подготавливаем функцию для переноса из листа ожидания в лист архивный
+        const moveFromPandingToArchive = () => {
           const index = pendingGroup.list.indexOf(pendingCodeID);
           if (index !== -1) {
             pendingGroup.list.splice(index, 1);
@@ -164,13 +167,42 @@ class apiRequest1c {
               message: res.data.message,
             });
           }
-        }
-        if (res.data.status === 'done') {
-          const index = pendingGroup.list.indexOf(pendingCodeID);
-          if (index !== -1) {
-            pendingGroup.list.splice(index, 1);
-            confirmGroup.list.push(code);
+        };
+
+        if (res.data.status !== 'failed') {
+          const confirmGroup = state_1c.groupList1C.find(
+            g => g.name === 'confirm',
+          );
+
+          if (res.data.status === 'not_found' || res.data.status === 'error') {
+            // const index = pendingGroup.list.indexOf(pendingCodeID);
+            // if (index !== -1) {
+            //   pendingGroup.list.splice(index, 1);
+            //   archiveGroup.list.push({
+            //     code: code.code,
+            //     message: res.data.message,
+            //   });
+            // }
+            moveFromPandingToArchive();
           }
+          if (res.data.status === 'done') {
+            const index = pendingGroup.list.indexOf(pendingCodeID);
+            if (index !== -1) {
+              pendingGroup.list.splice(index, 1);
+              confirmGroup.list.push(code);
+            }
+          }
+        } else {
+          moveFromPandingToArchive();
+          // state.setParameters('scan_message', res.data.message);
+          // const index = pendingGroup.list.indexOf(pendingCodeID);
+          // if (index !== -1) {
+          //   pendingGroup.list.splice(index, 1);
+          //   archiveGroup.list.push({
+          //     code: code.code,
+          //     message: res.data.message,
+          //   });
+          // }
         }
       }
     } catch (e) {
