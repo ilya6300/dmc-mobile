@@ -1269,18 +1269,23 @@ class apiRequest {
   getHandOverClientID = async () => {
     try {
       // return;
+      console.log('!getHandOverClientID 1', state.device_id);
       const res = await req(`clients/${state.device_id}`);
       if (res) {
+        console.log('!getHandOverClientID 2', res);
         console.log('есть данные');
         this.patchHandOverClientID();
       }
+      console.log('!getHandOverClientID 3', res);
     } catch (e) {
-      if (e.status === 404) {
-        console.log('нет данных', e.status);
-        this.postHandOverClientID();
-      }
+      // if (e.status === 404) {
+      //   console.log('нет данных', e.status);
+      //   this.postHandOverClientID();
+      // }
 
-      console.error('getHandOverClientID err', e);
+      console.error('getHandOverClientID config', e.config);
+      console.error('getHandOverClientID request', e.request);
+      console.error('getHandOverClientID data', JSON.stringify(e));
     }
   };
 
@@ -1310,6 +1315,7 @@ class apiRequest {
 
   patchHandOverClientID = async () => {
     try {
+      console.log('!patchHandOverClientID 1');
       const date = new Date();
       const getSHA256 = str => {
         return createHash('sha256').update(str).digest('hex');
@@ -1325,6 +1331,7 @@ class apiRequest {
           pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
         },
       );
+      console.log('!patchHandOverClientID 2', res);
       if (res.status === 200) {
         this.checkLicensing();
       }
@@ -1341,6 +1348,7 @@ class apiRequest {
       if (res.status === 200) {
         if (res.data.data.licence_key) {
           console.log('Лицензия найдена');
+          state.setParameters('subscriptionType', 1);
         } else {
           console.log('Отсутствцет лицензия!');
         }

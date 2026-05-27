@@ -1,7 +1,7 @@
 import axios from 'axios';
 import async_state from '../state/async_state';
 import state from '../state/state';
-import { deviceId } from './api.config';
+// import { deviceId } from './api.config';
 import axiosRetry from 'axios-retry';
 
 // старое

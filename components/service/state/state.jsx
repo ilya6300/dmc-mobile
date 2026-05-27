@@ -25,9 +25,9 @@ class State {
   pingIndicator = '#929090e6';
   pingBorder = '#6c6c6ce6';
   dm = '';
-  licensing = true; // лицензия есть
+  subscriptionType = 0; // 0 - нет лицензии, 1- есть (стандарт)
   isLoggerReady = false; // проверка на загружен ли модуль логирования
-  visibleSetting = false // показывать настройки печати
+  visibleSetting = false; // показывать настройки печати
 
   appActive = true; // приложение активно и не свёрнуто
 

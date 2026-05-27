@@ -164,17 +164,23 @@ const App = observer(() => {
       await async_state.getStoreDataStart('log_ID', 0);
 
       // 2. Получаем ID устройства
-      await getDevice();
+      const deviceInfo = await DeviceInfo.getAndroidId();
+      state.setParameters('device_id', deviceInfo);
+      // await getDevice(deviceInfo);
 
       // 3. Инициализируем логи (теперь log_ID точно загружен)
       await loggerInit();
       // 4 Задержка
 
       await new Promise(resolve => setTimeout(resolve, 500));
-      // 5.  проверяем сервер и переходим на страницы
-      await getStartPage();
+
       // Применяем настройки
       await async_state.checkSettings();
+      // 5. Проверяем лицензию
+      await apiRequest.getHandOverClientID();
+      // 6.  проверяем сервер и переходим на страницы
+      await getStartPage();
+
       // Проверяем свободный шаблон и  принтер
       state_template.getListTemplates();
       state_printing.getListPrinter();
@@ -182,12 +188,9 @@ const App = observer(() => {
     init();
   }, []);
 
+  // const getDevice = async deviceInfo => {
 
-  const getDevice = async () => {
-    const deviceInfo = await DeviceInfo.getAndroidId();
-    state.setParameters('device_id', deviceInfo);
-    await apiRequest.getHandOverClientID();
-  };
+  // };
 
   useEffect(() => {
     getStartPage();
@@ -254,9 +257,9 @@ const App = observer(() => {
     }
   };
 
-  if (!state.licensing) {
-    return <NotFoundLicenging />;
-  }
+  // if (!state.licensing) {
+  //   return <NotFoundLicenging />;
+  // }
   if (!async_state._loaded || state_template.list_templates === null) {
     return <LoadingPage />;
   } else if (async_state._loaded && !state_funcional.visible_start_select) {

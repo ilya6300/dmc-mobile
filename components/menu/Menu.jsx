@@ -6,10 +6,11 @@ import {
   ScrollView,
 } from 'react-native';
 import React from 'react';
-import { blackBack, whiteBack } from '../../style/var_style';
+import { blackBack, my_lite_grey, whiteBack } from '../../style/var_style';
 import state from '../service/state/state';
 import async_state from '../service/state/async_state';
 import { observer } from 'mobx-react-lite';
+import routing from '../service/routing/routing';
 
 export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
   const collectionMenu = async_state.debug_mode
@@ -226,18 +227,49 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
                 (async_state._1с && c.event === '_1с') ||
                 (c.event !== 'debug' && c.event !== '_1с'),
             )
-            .map(c => (
-              <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
-                <Text
-                  style={[
-                    styles.itemMenu,
-                    { color: !async_state.black_theme ? blackBack : whiteBack },
-                  ]}
-                >
-                  {c.name}
-                </Text>
-              </TouchableOpacity>
-            ))}
+            .map(c =>
+              routing.pages.find(
+                page =>
+                  page.path === c.event &&
+                  state.subscriptionType >= page.subscription,
+              ) ? (
+                <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
+                  <Text
+                    style={[
+                      styles.itemMenu,
+                      {
+                        color: !async_state.black_theme ? blackBack : whiteBack,
+                      },
+                    ]}
+                  >
+                    {c.name}
+                  </Text>
+                </TouchableOpacity>
+              ) : (
+                <View key={c.id} onPress={null}>
+                  <Text
+                    style={[
+                      {
+                        color: !async_state.black_theme ? blackBack : whiteBack,
+                      },
+                      styles.itemMenuNoSubscription,
+                    ]}
+                  >
+                    {c.name}
+                  </Text>
+                  <Text
+                    style={[
+                      {
+                        color: !async_state.black_theme ? blackBack : whiteBack,
+                      },
+                      styles.itemMenuNoSubscriptionInfo,
+                    ]}
+                  >
+                    Нет лицензии
+                  </Text>
+                </View>
+              ),
+            )}
     </ScrollView>
   );
 });
@@ -251,10 +283,18 @@ const styles = StyleSheet.create({
     height: state.hDisplay * 1,
   },
   itemMenu: {
-    marginBottom: 12,
+    // marginBottom: 12,
+    height: 40,
     fontSize: 24,
   },
-  aggr_container: {
-    gap: 18,
+  itemMenuNoSubscription: { height: 30, fontSize: 24, color: my_lite_grey },
+  itemMenuNoSubscriptionInfo: {
+    height: 15,
+    fontSize: 10,
+    color: my_lite_grey,
+    paddingLeft: 2,
   },
+  // aggr_container: {
+  //   gap: 18,
+  // },
 });
