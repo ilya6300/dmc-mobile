@@ -20,7 +20,7 @@ import state from '../service/state/state';
 import { MyText } from '../UI/MyText';
 import { observer } from 'mobx-react-lite';
 import state_funcional from '../service/state/state_funcional';
-import { mastBlue } from '../../style/var_style';
+import { mastBlue, my_lite_grey } from '../../style/var_style';
 import Version from '../version/Version';
 import PublicCss from '../../style/PublicCss';
 import state_version from '../service/state/state_version';
@@ -198,6 +198,10 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     setAutoOpenSettings(true);
   };
 
+  const NoSubscription = () => {
+    return <Text style={styles.itemNoSubscription}>Нет лицензии</Text>;
+  };
+
   if (!listVivible) {
     return (
       <View style={PublicCss.styles.containerAgregationTop}>
@@ -206,16 +210,19 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
             <Button onPress={checkConnection} title="Проверка связи" />
           </View>
           {/* <Pressable onPress={() => setListVisible(!listVivible)}> */}
+
           <View style={styles.btnConnect}>
             <Button
               onPress={() => setListVisible(!listVivible)}
               title="Список исправлений по версиям"
+              disabled={state.subscriptionType < 1}
             />
           </View>
           <View style={styles.btnConnect}>
             <Button
               title="Изменить стартовую страницу"
               onPress={() => state_funcional.setVisibleSelectFlag(true)}
+              disabled={state.subscriptionType < 1}
             />
           </View>
           {/* <Text style={styles.subMenu}>О версиях</Text> */}
@@ -237,72 +244,113 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   />
                 ))}
                 <SubMenuSetting body="Настройки сканирования" />
-                <SwiftSettingComponent
-                  async_name="check_structure_dm"
-                  name="Проверять структуру кода"
-                />
-                <SwiftSettingComponent
-                  async_name="scan_camera"
-                  name="Использовать камеру для сканирования"
-                />
-                <SwiftSettingComponent
-                  async_name="auto_camera"
-                  name="Автоматическое считывание через камеру"
-                />
+                {state.subscriptionType >= 1 ? (
+                  <>
+                    <SwiftSettingComponent
+                      async_name="check_structure_dm"
+                      name="Проверять структуру кода"
+                    />
+                    <SwiftSettingComponent
+                      async_name="scan_camera"
+                      name="Использовать камеру для сканирования"
+                    />
+                    <SwiftSettingComponent
+                      async_name="auto_camera"
+                      name="Автоматическое считывание через камеру"
+                    />
+                  </>
+                ) : (
+                  <NoSubscription />
+                )}
+
                 <SubMenuSetting body="Настройки заданий" />
-                <SwiftSettingComponent
-                  async_name="auto_task_complite"
-                  name="Автоматически завершать задание"
-                />
-                <SwiftSettingComponent
-                  async_name="mode_scan_to_print_status"
-                  name="Разрешить сериализацию, если статус задания готов к печати или идёт печать"
-                />
+
+                {state.subscriptionType >= 1 ? (
+                  <>
+                    <SwiftSettingComponent
+                      async_name="auto_task_complite"
+                      name="Автоматически завершать задание"
+                    />
+                    <SwiftSettingComponent
+                      async_name="mode_scan_to_print_status"
+                      name="Разрешить сериализацию, если статус задания готов к печати или идёт печать"
+                    />
+                  </>
+                ) : (
+                  <NoSubscription />
+                )}
+
                 <SubMenuSetting body="Настройки агрегирования" />
-                <SwiftSettingComponent
-                  async_name="control_print_aggregation"
-                  name="Контролировать печать агрегата"
-                />
-                <SwiftSettingComponent
-                  style={{ height: 'fit-content', marginBottom: 15 }}
-                  async_name="mode_scan_unit"
-                  name={
-                    async_state.mode_scan_unit
-                      ? 'Режим работы c отсканированными кодами'
-                      : 'Режим работы с не отсканированными кодами'
-                  }
-                />
-                <SwiftSettingComponent
-                  async_name="check_modal_speed_aggr"
-                  name="Контроль изменений при быстром изменении агрегата"
-                />
-                <SwiftSettingComponent
-                  async_name="aggr_60_80"
-                  name="Разрешить изменять агрегат введённых в оборот и нанесённых (не для быстрого)"
-                />
-                <SwiftSettingComponent
-                  async_name="aggr_tipografiya"
-                  name="Разрешить типографские коды агрегата"
-                />
-                <SwiftSettingComponent
-                  async_name="package_weight_controll"
-                  name="Отображать поле ввода веса поддона"
-                />
+                {state.subscriptionType >= 1 ? (
+                  <>
+                    <SwiftSettingComponent
+                      async_name="control_print_aggregation"
+                      name="Контролировать печать агрегата"
+                    />
+                    <SwiftSettingComponent
+                      style={{ height: 'fit-content', marginBottom: 15 }}
+                      async_name="mode_scan_unit"
+                      name={
+                        async_state.mode_scan_unit
+                          ? 'Режим работы c отсканированными кодами'
+                          : 'Режим работы с не отсканированными кодами'
+                      }
+                    />
+                    <SwiftSettingComponent
+                      async_name="check_modal_speed_aggr"
+                      name="Контроль изменений при быстром изменении агрегата"
+                    />
+                    <SwiftSettingComponent
+                      async_name="aggr_60_80"
+                      name="Разрешить изменять агрегат введённых в оборот и нанесённых (не для быстрого)"
+                    />
+                    <SwiftSettingComponent
+                      async_name="aggr_tipografiya"
+                      name="Разрешить типографские коды агрегата"
+                    />
+                    <SwiftSettingComponent
+                      async_name="package_weight_controll"
+                      name="Отображать поле ввода веса поддона"
+                    />
+                  </>
+                ) : (
+                  <NoSubscription />
+                )}
                 <SubMenuSetting body="Настройки наборов" />
-                <SwiftSettingComponent
-                  async_name="control_print_sets"
-                  name="Контролировать печать наборов"
-                />
+                {state.subscriptionType >= 1 ? (
+                  <>
+                    <SwiftSettingComponent
+                      async_name="control_print_sets"
+                      name="Контролировать печать наборов"
+                    />
+                  </>
+                ) : (
+                  <NoSubscription />
+                )}
+
                 <SubMenuSetting body="Настройки приложения" />
-                <OldPrinter />
-                <SwiftSettingComponent
-                  async_name="template_free"
-                  name="Использовать свободный шаблон при агрегирование"
-                />
-                <SwiftSettingComponent
-                  async_name="printer_free"
-                  name="Использовать свободный принтер при агрегирование"
-                />
+                {state.subscriptionType >= 1 ? (
+                  <>
+                    <OldPrinter />
+                    <SwiftSettingComponent
+                      async_name="template_free"
+                      name="Использовать свободный шаблон при агрегирование"
+                    />
+                    <SwiftSettingComponent
+                      async_name="printer_free"
+                      name="Использовать свободный принтер при агрегирование"
+                    />
+                    <SwiftSettingComponent
+                      async_name="debug_mode"
+                      name="Режим отладки"
+                    />
+                    <SwiftSettingComponent
+                      async_name="big_font_my_text"
+                      name="Увеличить шрифт"
+                    />
+                  </>
+                ) : null}
+
                 <Modal
                   onRequestClose={() => {
                     setModalTheme(!modalTheme);
@@ -351,14 +399,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                 ) : (
                   <></>
                 )}
-                <SwiftSettingComponent
-                  async_name="debug_mode"
-                  name="Режим отладки"
-                />
-                <SwiftSettingComponent
-                  async_name="big_font_my_text"
-                  name="Увеличить шрифт"
-                />
+
                 {/* <SwiftSettingComponent
                   async_name="allow_sleep"
                   name="Разрешить уходить в сон"
@@ -482,4 +523,9 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   mb: { marginBottom: 15 },
+  itemNoSubscription: {
+    fontSize: 16,
+    marginBottom: 15,
+    color: my_lite_grey,
+  },
 });

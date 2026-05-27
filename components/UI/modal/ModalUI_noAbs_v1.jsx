@@ -10,6 +10,7 @@ import {
   whiteBack,
 } from '../../../style/var_style';
 import async_state from '../../service/state/async_state';
+import PublicCss from '../../../style/PublicCss';
 
 const ModalUI_noAbs_v1 = props => {
   return (
@@ -44,18 +45,11 @@ export default ModalUI_noAbs_v1;
 
 const styles = StyleSheet.create({
   modalContainer: {
-    height: state.hDisplay,
-    width: state.wDisplay,
-    // alignItems: 'center',
-    // justifyContent: 'center',
-    gap: 20,
-    zIndex: 9999,
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    top: 0,
-    // padding: 10
+    height: PublicCss.getHeightChildren(),
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 50,
   },
   btnContainer: {
     width: '100%',

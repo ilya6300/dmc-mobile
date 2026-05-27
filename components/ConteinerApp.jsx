@@ -11,6 +11,7 @@ import { blackBack, mastBlue, tasksGreen, whiteBack } from '../style/var_style';
 import state from './service/state/state';
 import { ModalMessage } from './UI/ModalMessage';
 import { observer } from 'mobx-react-lite';
+import { DeviceInfoComponent } from './device/DeviceInfo';
 import { ModalserverPing } from './UI/ModalserverPing';
 import async_state from './service/state/async_state';
 import { CheckStructureDM } from './scanning/CheckStructureDM';
@@ -106,8 +107,8 @@ export const ConteinerApp = observer(props => {
           <></>
         )} */}
       </View>
-
-      <View
+      <DeviceInfoComponent />
+      {/* <View
         style={[
           styles.containerIDClient,
           { backgroundColor: !async_state.black_theme ? whiteBack : blackBack },
@@ -132,7 +133,7 @@ export const ConteinerApp = observer(props => {
             ))}
           </ModalUI_v1>
         ) : null}
-      </View>
+      </View> */}
     </View>
   );
 });
@@ -183,11 +184,8 @@ const styles = StyleSheet.create({
   },
 
   childrenContainer: {
-    flex: 1,
-    width: '100%',
     position: 'relative',
-    height: state.hDisplay * 0.89,
-    padding: 2,
+    height: PublicCss.getHeightChildren(),
   },
 
   containerIDClient: {

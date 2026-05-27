@@ -48,44 +48,39 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
     return (
       <View
         style={
-          !async_state.scan_camera
-            ? PublicCss.styles.flex1
-            : PublicCss.styles.flex1Cam
+          // !async_state.scan_camera
+            // ? 
+            PublicCss.styles.flex1
+            // : PublicCss.styles.flex1Cam
         }
       >
-        {!state_status.status_printer.error ? (
-          <>
-            <MyText style={styles.infoTextHeader}>
-              Контрольное окно печати агрегата
-            </MyText>
-            <MyText>
-              host принтера:
-              {state_aggregation.aggregationCollection.printing_date !== null
-                ? `${state_aggregation.aggregationCollection.printing_date.setting_printer.host} порт принтера ${async_state.port_print_station}`
-                : 'не удалось получить принтер'}
-            </MyText>
-            <MyText style={styles.infoText}>
-              Тип принтера:
-              {
-                state_aggregation.aggregationCollection.printing_date
-                  ?.setting_printer.type_printer
-              }
-            </MyText>
-            <MyText style={styles.infoText}>
-              Шаблон печати:{' '}
-              {state_aggregation.aggregationCollection.printing_date
-                ?.template_str?.template
-                ? state_aggregation.aggregationCollection.printing_date?.template_str?.template.slice(
-                    0,
-                    50,
-                  )
-                : ''}
-              ...
-            </MyText>
-          </>
-        ) : (
-          <></>
-        )}
+        <MyText style={styles.infoTextHeader}>
+          Контрольное окно печати агрегата
+        </MyText>
+        <MyText>
+          host принтера:
+          {state_aggregation.aggregationCollection.printing_date !== null
+            ? `${state_aggregation.aggregationCollection.printing_date.setting_printer.host} порт принтера ${async_state.port_print_station}`
+            : 'не удалось получить принтер'}
+        </MyText>
+        <MyText style={styles.infoText}>
+          Тип принтера:
+          {
+            state_aggregation.aggregationCollection.printing_date
+              ?.setting_printer.type_printer
+          }
+        </MyText>
+        <MyText style={styles.infoText}>
+          Шаблон печати:{' '}
+          {state_aggregation.aggregationCollection.printing_date?.template_str
+            ?.template
+            ? state_aggregation.aggregationCollection.printing_date?.template_str?.template.slice(
+                0,
+                50,
+              )
+            : ''}
+          ...
+        </MyText>
 
         <MyText style={styles.infoText}>
           Этикетка агрегата отправлена на печать. Проверьте, пожалуйста, принтер
@@ -93,7 +88,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
         </MyText>
         <BtnStyle
           onPress={() => state_aggregation.printCodeAggregation(lvl)}
-          title="Распечатать повторно"
+          title="Распечатать"
           style={{ width: state.wDisplay * 0.6 }}
         />
         {/* <Button
@@ -122,7 +117,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
   });
   if (!async_state.aggr_tipografiya) {
     return (
-       <View style={PublicCss.styles.flex1}>
+      <View style={PublicCss.styles.flex1}>
         {async_state.scan_camera ? (
           <QRScan aggregat_check_print={true} scanFunc={completePrinting}>
             <CompleteInfo />
@@ -258,7 +253,7 @@ const styles = StyleSheet.create({
   infoText: {
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
     borderRadius: 8,
-    fontSize: 16,
+    fontSize: 15,
   },
   imgPrintContainer: {
     // display: 'flex',

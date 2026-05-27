@@ -16,6 +16,11 @@ class PublicCss {
     return state.wDisplay * 0.15;
   }
 
+  getHeightChildren = () => {
+    const height = state.hDisplay - 35 - 35 - 30 - 22; // 35 header, 35 footer, 30 menu, 22 - запас
+    return height;
+  };
+
   get styles() {
     return StyleSheet.create({
       modalContainer: {
@@ -64,14 +69,11 @@ class PublicCss {
         backgroundColor: async_state.black_theme ? 'black' : 'white',
       },
       containerAgregation: {
-        // flex: 1,
-        height: state.hDisplay * 0.7,
+        flex: 1,
         width: state.wDisplay,
         padding: 5,
-        gap: state.hDisplay * 0.002,
+        gap: state.hDisplay * 0.003,
         top: state.hDisplay * 0.05,
-        justifyContent: 'space-between',
-        // alignItems: 'space-between',
       },
       containerScrollView: {
         height: 'auto',
@@ -121,8 +123,8 @@ class PublicCss {
       flex1: {
         height:
           state_aggregation.type_aggretion !== 'serialization'
-            ? state.hDisplay * 0.74
-            : state.hDisplay * 0.724,
+            ? state.hDisplay * 0.69
+            : state.hDisplay * 0.65,
         justifyContent: 'space-between',
       },
       flex1Cam: {
@@ -218,6 +220,12 @@ class PublicCss {
         width: 15,
         height: 15,
         borderRadius: 50,
+      },
+      posiRelative: {
+        position: 'relative',
+      },
+      posiAbsolute: {
+        position: 'absolute',
       },
     });
   }

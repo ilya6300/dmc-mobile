@@ -230,8 +230,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
             .map(c =>
               routing.pages.find(
                 page =>
-                  page.path === c.event &&
-                  state.subscriptionType >= page.subscription,
+                  (page.path === c.event &&
+                    state.subscriptionType >= page.subscription) ||
+                  // state.subscriptionType >= 0)
+                  ('agregation' === c.event && state.subscriptionType >= 1) ||
+                  ('sets' === c.event && state.subscriptionType >= 1),
               ) ? (
                 <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
                   <Text
