@@ -13,7 +13,7 @@ class apiRequest1c {
       )}&doc_enddate=${state_1c.transformDate(state_1c.dateEnd)}`,
     );
     if (res) {
-      state_1c.setParameters('documents_1c', res.data.docs);
+      state_1c.createStructureListDoc1C(res.data.docs);
     }
   };
 

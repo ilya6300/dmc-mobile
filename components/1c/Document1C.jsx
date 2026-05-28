@@ -1,4 +1,12 @@
-import { View, Text, Button, ScrollView, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  Button,
+  ScrollView,
+  StyleSheet,
+  Image,
+  Pressable,
+} from 'react-native';
 import React, { useEffect, useLayoutEffect, useState } from 'react';
 import PublicCss from '../../style/PublicCss';
 import { MyText } from '../UI/MyText';
@@ -16,6 +24,7 @@ import { CountCodeBar1C } from './CountCodeBar1C';
 import { ListGroupCode } from './ListGroupCode';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import ModalUI_noAbs_v1 from '../UI/modal/ModalUI_noAbs_v1';
+import state_assets from '../service/state/state_assets';
 // import {hideNavigationBar} from 'react-native-navigation-bar-color';
 
 export const Document1C = observer(() => {
@@ -71,9 +80,14 @@ export const Document1C = observer(() => {
       borderRadius: 4,
       marginBottom: 2,
     },
+    btnRemoveList: {
+      height: 35,
+      width: 35,
+    },
   });
 
   const [exitQuery, setExitQuery] = useState(false);
+  const [exitStatus, setExitStatus] = useState(30);
 
   const updateStatusDocument = async status => {
     await apiRequest1c.postDocument1C({
@@ -81,6 +95,11 @@ export const Document1C = observer(() => {
       tsd_uid: state.device_id,
       doc_status: status,
     });
+  };
+
+  const setExitQueryFunc = status => {
+    setExitStatus(status);
+    setExitQuery(true);
   };
 
   const [clsMsg, setClsMsg] = useState('');
@@ -260,7 +279,11 @@ export const Document1C = observer(() => {
       <ModalUI_noAbs_v1
         ok={closedDocument1C}
         cancel={() => setExitQuery(false)}
-        text="Вы уверены, что хотите завершить работу с документом?"
+        text={
+          exitStatus === 30
+            ? 'Вы уверены, что хотите прервать работу с документом и вернуться к нему позже?'
+            : 'Вы уверены, что хотите завершить работу с документом на данном устройстве?'
+        }
       />
     );
   }
@@ -273,14 +296,31 @@ export const Document1C = observer(() => {
         <BackHandlerComponent />
         <View style={PublicCss.styles.btnContainer_sb}>
           <BtnStyle
-            title="Выход"
-            style={{ width: 120 }}
-            onPress={() => setExitQuery(true)}
+            title="Завершить"
+            style={{ width: 110 }}
+            onPress={() => setExitQueryFunc(60)}
           />
           <BtnStyle
-            title={!visibleModalDelete ? 'Удалить коды' : 'Закр. удал.'}
+            title="Прервать"
+            style={{ width: 110 }}
+            onPress={() => setExitQueryFunc(30)}
+          />
+          {/* <BtnStyle
+            title={!visibleModalDelete ? 'Удал. коды' : 'Закр. удал.'}
             color={error}
-            style={{ width: 130 }}
+            style={{ width: 105 }}
+            onPress={() => setVisibleModalDelete(!visibleModalDelete)}
+          /> */}
+          {/* <Pressable onPress={() => setVisibleModalDelete(!visibleModalDelete)}>
+            <Image
+              style={styles.btnRemoveList}
+              source={state_assets.iconRemoveList}
+            />
+          </Pressable> */}
+          <BtnStyle
+            title="Х"
+            style={{ width: 35 }}
+            color={error}
             onPress={() => setVisibleModalDelete(!visibleModalDelete)}
           />
         </View>

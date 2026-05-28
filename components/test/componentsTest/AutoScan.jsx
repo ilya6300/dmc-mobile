@@ -12,7 +12,7 @@ import state from '../../service/state/state';
 import { SelectedBtn } from './SelectedBtn';
 
 export const AutoScan = ({ onScan }) => {
-  // return;
+  return;
   const [typeBD, setTypeeBD] = useState(stateDebug.typeBD);
   const [valueLvl, setValueLvl] = useState(stateDebug.lvl_auto_scan);
   const [valueTypeCode, setValueTypeCode] = useState(

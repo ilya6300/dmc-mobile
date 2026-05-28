@@ -1,7 +1,13 @@
 import { StyleSheet } from 'react-native';
 import state from '../components/service/state/state';
 import async_state from '../components/service/state/async_state';
-import { error, mastBlue, tasksGreen, whiteBack } from './var_style';
+import {
+  error,
+  mastBlue,
+  my_lite_grey,
+  tasksGreen,
+  whiteBack,
+} from './var_style';
 import { makeAutoObservable, computed } from 'mobx';
 import state_aggregation from '../components/service/state/state_aggregation';
 
@@ -137,6 +143,16 @@ class PublicCss {
       taskContainer: {
         marginBottom: 8,
         backgroundColor: tasksGreen,
+        paddingLeft: 8,
+        paddingRight: 8,
+        paddingBottom: 12,
+        paddingTop: 12,
+        gap: 3,
+        borderRadius: 15,
+      },
+      taskContainerDisable: {
+        marginBottom: 8,
+        backgroundColor: my_lite_grey,
         paddingLeft: 8,
         paddingRight: 8,
         paddingBottom: 12,

@@ -164,6 +164,19 @@ class state1C {
     // );
   };
 
+  createStructureListDoc1C = async _data => {
+    const data = _data;
+    for (const item of data) {
+      const tsdID = item.tsd.find(tsd => tsd.id === state.device_id);
+      if (tsdID) {
+        item.tsd_status_client = tsdID.status;
+      } else {
+        item.tsd_status_client = 'in_work';
+      }
+    }
+    this.setParameters('documents_1c', data);
+  };
+
   transformDate = date => {
     const d = date.toLocaleDateString().split('.');
     return `${d[2]}-${d[1]}-${d[0]}`;
