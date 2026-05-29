@@ -1269,22 +1269,12 @@ class apiRequest {
   getHandOverClientID = async () => {
     try {
       // return;
-      console.log('!getHandOverClientID 1', state.device_id);
       const res = await req(`clients/${state.device_id}`);
       if (res) {
-        console.log('!getHandOverClientID 2', res);
         console.log('есть данные');
         this.patchHandOverClientID();
       }
-      console.log('!getHandOverClientID 3', res);
     } catch (e) {
-      // if (e.status === 404) {
-      //   console.log('нет данных', e.status);
-      //   this.postHandOverClientID();
-      // }
-
-      console.error('getHandOverClientID config', e.config);
-      console.error('getHandOverClientID request', e.request);
       console.error('getHandOverClientID data', JSON.stringify(e));
     }
   };
@@ -1350,6 +1340,8 @@ class apiRequest {
           console.log('Лицензия найдена');
           state.setParameters('subscriptionType', 1);
         } else {
+          console.log('!ДЛЯ ТЕСТОВ прибавляем лицензию');
+          state.setParameters('subscriptionType', 1);
           console.log('Отсутствцет лицензия!');
         }
       }
