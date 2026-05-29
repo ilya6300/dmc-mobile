@@ -171,9 +171,10 @@ class state1C {
       if (tsdID) {
         item.tsd_status_client = tsdID.status;
       } else {
-        item.tsd_status_client = 'in_work';
+        item.tsd_status_client = 'none';
       }
     }
+    console.log('!data', data);
     this.setParameters('documents_1c', data);
   };
 

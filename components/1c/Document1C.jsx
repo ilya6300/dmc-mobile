@@ -99,6 +99,7 @@ export const Document1C = observer(() => {
 
   const setExitQueryFunc = status => {
     setExitStatus(status);
+
     setExitQuery(true);
   };
 
@@ -140,8 +141,10 @@ export const Document1C = observer(() => {
   }, [state_1c.groupList1C.find(el => el.name === 'pending').list]);
 
   const closedDocument1C = () => {
-    updateStatusDocument(60);
-    state_1c.setParameters('document_1c', null);
+    updateStatusDocument(exitStatus);
+    setTimeout(() => {
+      state_1c.setParameters('document_1c', null);
+    }, 500);
   };
 
   const ModalDelete = () => {
@@ -305,18 +308,6 @@ export const Document1C = observer(() => {
             style={{ width: 110 }}
             onPress={() => setExitQueryFunc(30)}
           />
-          {/* <BtnStyle
-            title={!visibleModalDelete ? 'Удал. коды' : 'Закр. удал.'}
-            color={error}
-            style={{ width: 105 }}
-            onPress={() => setVisibleModalDelete(!visibleModalDelete)}
-          /> */}
-          {/* <Pressable onPress={() => setVisibleModalDelete(!visibleModalDelete)}>
-            <Image
-              style={styles.btnRemoveList}
-              source={state_assets.iconRemoveList}
-            />
-          </Pressable> */}
           <BtnStyle
             title="Х"
             style={{ width: 35 }}

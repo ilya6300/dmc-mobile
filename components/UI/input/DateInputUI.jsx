@@ -1,13 +1,13 @@
-import { View, Text, StyleSheet, Button } from 'react-native';
+import { View, Button } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import DatePicker from 'react-native-date-picker';
 import PublicCss from '../../../style/PublicCss';
-// import {Button} from '@rneui/themed';
-import { tasksGreen } from '../../../style/var_style';
 import state_1c from '../../service/state/state_1c';
 import apiRequest1c from '../../service/api/api.request.1c';
+import { BtnStyle } from '../buttons/BtnStyle';
+import state from '../../service/state/state';
 
-export const DateInputUI = props => {
+export const DateInputUI = () => {
   const [dateStart, setDateStart] = useState('');
   const [dateEnd, setDateEnd] = useState('');
 
@@ -50,44 +50,17 @@ export const DateInputUI = props => {
 
   return (
     <View>
-      {/* <Button title="Open" onPress={() => setOpen(true)} />
-      <DatePicker
-        modal
-        open={open}
-        date={date}
-        onConfirm={date => {
-          setOpen(false);
-          setDate(date);
-        }}
-        onCancel={() => {
-          setOpen(false);
-        }}
-      /> */}
-
       <View style={PublicCss.styles.btnContainer_sb}>
-        {/* <Button
-          buttonStyle={{
-            backgroundColor: tasksGreen,
-          }}
-          titleStyle={{
-            fontSize: 13,
-          }}
+        <BtnStyle
           title={`с ${dateStart}`}
           onPress={() => setOpenStart(true)}
+          style={{ width: state.wDisplay * 0.4 }}
         />
-
-        <Button
-          buttonStyle={{
-            backgroundColor: tasksGreen,
-          }}
-          titleStyle={{
-            fontSize: 13,
-          }}
+        <BtnStyle
           title={`по ${dateEnd}`}
           onPress={() => setOpenEnd(true)}
-        /> */}
-        <Button title={`с ${dateStart}`} onPress={() => setOpenStart(true)} />
-        <Button title={`по ${dateEnd}`} onPress={() => setOpenEnd(true)} />
+          style={{ width: state.wDisplay * 0.4 }}
+        />
       </View>
       <DatePicker
         modal
@@ -108,9 +81,3 @@ export const DateInputUI = props => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  // btnDate: {
-  //   fontSize: 10,
-  // },
-});

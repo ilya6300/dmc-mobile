@@ -1,5 +1,5 @@
-import { View, Text } from 'react-native';
-import React, { useEffect, useLayoutEffect } from 'react';
+import { View, Text, Switch } from 'react-native';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import PublicCss from '../../style/PublicCss';
 import apiRequest1c from '../service/api/api.request.1c';
 import { observer } from 'mobx-react-lite';
@@ -45,15 +45,40 @@ export const Component1C = observer(() => {
     getDocumets();
   }, []);
 
+  const [endVisible, setEndVisible] = useState(false);
+  const [messageEndVisible, setMessageEndVisible] = useState(
+    'Показать завершённые',
+  );
+
+  const changeVisibleEndDocs = () => {
+    if (!endVisible) {
+      setEndVisible(true);
+      setMessageEndVisible('Cкрыть завершённые');
+    } else {
+      setEndVisible(false);
+      setMessageEndVisible('Показать завершённые');
+    }
+  };
+
   if (state_1c.dateStart !== null) {
     if (state_1c.document_1c === null) {
       return (
-        <View style={PublicCss.styles.containerPosiTop}>
+        <View style={PublicCss.styles.containerAgregation}>
           <DateInputUI />
+          <View style={PublicCss.styles.btnContainer_sb}>
+            <MyText>{messageEndVisible}</MyText>
+            <Switch
+              thumbColor={endVisible ? '#2196f3' : '#f4f3f4'}
+              trackColor={endVisible ? '#767577' : '#81b0ff'}
+              onValueChange={changeVisibleEndDocs}
+              value={endVisible}
+            />
+          </View>
           {state_1c.documents_1c.length !== 0 ? (
             <ListDocument1c
               onRefresh={() => getDocumets()}
               viewDocument={viewDocument}
+              endVisible={endVisible}
             />
           ) : (
             <GrayInfo text="Нет документов за выбранный период" />
