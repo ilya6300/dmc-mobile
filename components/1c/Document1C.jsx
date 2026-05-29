@@ -1,9 +1,17 @@
-import { View, Text, Button, ScrollView, StyleSheet } from 'react-native';
-import React, { useLayoutEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  Button,
+  ScrollView,
+  StyleSheet,
+  Image,
+  Pressable,
+} from 'react-native';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import PublicCss from '../../style/PublicCss';
 import { MyText } from '../UI/MyText';
 import state_1c from '../service/state/state_1c';
-import { error, tasksGreen } from '../../style/var_style';
+import { error, my_lite_grey, tasksGreen } from '../../style/var_style';
 import { observer } from 'mobx-react-lite';
 import { ListCardDocument } from './ListCardDocument';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
@@ -13,10 +21,23 @@ import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import apiRequest1c from '../service/api/api.request.1c';
 import state from '../service/state/state';
 import { CountCodeBar1C } from './CountCodeBar1C';
+import { ListGroupCode } from './ListGroupCode';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
+import ModalUI_noAbs_v1 from '../UI/modal/ModalUI_noAbs_v1';
+import state_assets from '../service/state/state_assets';
 // import {hideNavigationBar} from 'react-native-navigation-bar-color';
 
 export const Document1C = observer(() => {
   const styles = StyleSheet.create({
+    containerAgregation: {
+      height: '100%',
+      // height: PublicCss.getHeightChildren(),
+      width: state.wDisplay,
+      padding: 5,
+      // gap: state.hDisplay * 0.003,
+      // top: state.hDisplay * 0.05,
+      justifyContent: 'space-between',
+    },
     scrollContainerComment: {
       maxHeight: state.hDisplay * 0.11,
       borderWidth: state_1c.document_1c_comment.length > 50 ? 1 : 0,
@@ -28,9 +49,10 @@ export const Document1C = observer(() => {
       marginBottom: 5,
     },
     scrollContainerError: {
-      maxHeight: state.hDisplay * 0.15,
-      borderWidth: state.scan_message.length > 70 ? 1 : 0,
-      borderColor: error,
+      minHeight: state.hDisplay * 0.13,
+      maxHeight: state.hDisplay * 0.13,
+      borderWidth: state?.scan_message?.length > 70 ? 1 : 0,
+      // borderColor: clsMsg,
       borderRadius: 8,
       paddingTop: 3,
       paddingLeft: 5,
@@ -42,7 +64,9 @@ export const Document1C = observer(() => {
     },
     deleteListContainer: {
       marginTop: 10,
-      height: state.hDisplay * 0.4,
+      minHeight: state.hDisplay * 0.243,
+      maxHeight: state.hDisplay * 0.243,
+      // flexGrow: 0, // Запрещает компоненту жадно расширяться
     },
     deleteRow: {
       color: 'white',
@@ -56,7 +80,14 @@ export const Document1C = observer(() => {
       borderRadius: 4,
       marginBottom: 2,
     },
+    btnRemoveList: {
+      height: 35,
+      width: 35,
+    },
   });
+
+  const [exitQuery, setExitQuery] = useState(false);
+  const [exitStatus, setExitStatus] = useState(30);
 
   const updateStatusDocument = async status => {
     await apiRequest1c.postDocument1C({
@@ -64,6 +95,12 @@ export const Document1C = observer(() => {
       tsd_uid: state.device_id,
       doc_status: status,
     });
+  };
+
+  const setExitQueryFunc = status => {
+    setExitStatus(status);
+
+    setExitQuery(true);
   };
 
   const [clsMsg, setClsMsg] = useState('');
@@ -74,9 +111,40 @@ export const Document1C = observer(() => {
     state_1c.resetGroupList1C();
     updateStatusDocument(30);
   }, []);
+
+  const checkStatusCodeFunc = async () => {
+    try {
+      const arrayPending = state_1c.groupList1C.find(
+        el => el.name === 'pending',
+      );
+      const reqInterval = setInterval(async () => {
+        if (arrayPending.length === 0) return clearInterval(reqInterval);
+        if (arrayPending) {
+          if (arrayPending.list.length !== 0) {
+            arrayPending.list.forEach(async el => {
+              await apiRequest1c.checkStatusCode(el);
+            });
+          }
+        }
+      }, 3000);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  useEffect(() => {
+    if (
+      state_1c.groupList1C.find(el => el.name === 'pending').list.length !== 0
+    ) {
+      checkStatusCodeFunc();
+    }
+  }, [state_1c.groupList1C.find(el => el.name === 'pending').list]);
+
   const closedDocument1C = () => {
-    updateStatusDocument(20);
-    state_1c.setParameters('document_1c', null);
+    updateStatusDocument(exitStatus);
+    setTimeout(() => {
+      state_1c.setParameters('document_1c', null);
+    }, 500);
   };
 
   const ModalDelete = () => {
@@ -89,8 +157,17 @@ export const Document1C = observer(() => {
           ))}
         </ScrollView>
         <View style={PublicCss.styles.btnContainer_sb}>
-          <Button title="Очистить список" onPress={() => setDeleteData([])} />
-          <Button title="  Удалить марки  " color={error} />
+          <BtnStyle
+            title="Очист. список на удал."
+            style={{ width: state.wDisplay * 0.45 }}
+            onPress={() => setDeleteData([])}
+          />
+          <BtnStyle
+            title="Удалить отск. марки"
+            color={error}
+            style={{ width: state.wDisplay * 0.45 }}
+            onPress={deleteCodes}
+          />
         </View>
       </>
     );
@@ -107,11 +184,12 @@ export const Document1C = observer(() => {
 
         {!visibleModalDelete ? (
           <>
-            <ScrollView style={styles.scrollContainerError}>
+            <ScrollView
+              style={[styles.scrollContainerError, { borderColor: clsMsg }]}
+            >
               <Text style={{ color: clsMsg }}>{state.scan_message}</Text>
               <View style={styles.MyPadding}></View>
             </ScrollView>
-            {/* <Text style={{ color: clsMsg }}>{state.scan_message}</Text> */}
             <ListCardDocument />
           </>
         ) : (
@@ -126,8 +204,9 @@ export const Document1C = observer(() => {
       state_1c.document_1c.doc_uid,
       dm_id.dm,
     );
+    console.log('!scanFuncAdd', res);
     if (res.result) {
-      state_1c.updateCountDocument1C(res.mark_info);
+      state_1c.updateCountDocument1C(res);
       state_1c.updateGroupList1C({
         code: dm_id.dm,
         name: 'secuccesse', //secuccesse, padding, confirm
@@ -135,15 +214,18 @@ export const Document1C = observer(() => {
       setClsMsg(tasksGreen);
     }
     // Временное решение нет в бд 1С
-    const codeNotFound = res.message.includes('не найден в базе 1с');
+    // const codeNotFound = res.message.includes('не найден в базе 1с', res);
     //
-    if (codeNotFound) {
-      state_1c.updateGroupList1C({
-        code: dm_id.dm,
-        name: 'pending', //secuccesse, pending, confirm
-      });
-    }
-    if (!res.result && !codeNotFound) {
+    if (!res.result && res?.apply_to_download) {
+      // state_1c.updateGroupList1C({
+      //   code: dm_id.dm,
+      //   name: 'pending', //secuccesse, pending, confirm
+      // });
+      setClsMsg(my_lite_grey);
+    } else if (
+      !res.result &&
+      (!res?.apply_to_download || res?.apply_to_download === false)
+    ) {
       setClsMsg(error);
     }
   };
@@ -152,38 +234,99 @@ export const Document1C = observer(() => {
     setDeleteData(prev => [...prev, dm_id]);
   };
 
+  const deleteCodes = async () => {
+    try {
+      for (const code of deleteData) {
+        await apiRequest1c.deleteDM1CID(code);
+      }
+      setDeleteData([]);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   const scanFunc = async dm_id => {
     if (!visibleModalDelete) {
-      await scanFuncAdd(dm_id);
+      let scanAllowed = true;
+      const checkDubleCodeArrays = state_1c.groupList1C.filter(
+        a => a.name === 'secuccesse' || a.name === 'pending',
+      );
+      for (const item of checkDubleCodeArrays) {
+        const codeID = item.list.find(i => i.code === dm_id.dm);
+        if (codeID) {
+          scanAllowed = false;
+          break;
+        }
+      }
+      if (scanAllowed) {
+        await scanFuncAdd(dm_id);
+      } else {
+        state.visibleMessageServer(true, 'Код был отсканирован ранее', 'error');
+      }
     } else {
+      const codeID = deleteData.find(code => code === dm_id.dm);
+      if (codeID) {
+        return state.visibleMessageServer(
+          true,
+          'Код был отсканирован ранее и уже помечен на удаление',
+          'error',
+        );
+      }
       await scanFuncDelete(dm_id.dm);
     }
   };
 
-  return (
-    <View style={PublicCss.styles.containerPosiTop}>
-      <BackHandlerComponent />
-      <View style={PublicCss.styles.btnContainer_sb}>
-        <Button title="         Выход         " onPress={closedDocument1C} />
-        <Button
-          color={error}
-          title={
-            !visibleModalDelete ? '  Удалить марки  ' : '       Отмена        '
-          }
-          onPress={() => setVisibleModalDelete(!visibleModalDelete)}
-        />
-      </View>
-      {async_state.scan_camera ? (
-        <QRScan scanFunc={scanFunc}>
-          <InfoComponentRender />
-        </QRScan>
-      ) : (
-        <View>
-          <BroadcastReceiverScaner scanFunc={scanFunc} />
-          <InfoComponentRender />
+  // Вопрос на выход из документа 1С
+  if (exitQuery) {
+    return (
+      <ModalUI_noAbs_v1
+        ok={closedDocument1C}
+        cancel={() => setExitQuery(false)}
+        text={
+          exitStatus === 30
+            ? 'Вы уверены, что хотите прервать работу с документом и вернуться к нему позже?'
+            : 'Вы уверены, что хотите завершить работу с документом на данном устройстве?'
+        }
+      />
+    );
+  }
+
+  if (state_1c.groupList1C.find(g => g.active)) {
+    return <ListGroupCode />;
+  } else {
+    return (
+      <View style={styles.containerAgregation}>
+        <BackHandlerComponent />
+        <View style={PublicCss.styles.btnContainer_sb}>
+          <BtnStyle
+            title="Завершить"
+            style={{ width: 110 }}
+            onPress={() => setExitQueryFunc(60)}
+          />
+          <BtnStyle
+            title="Прервать"
+            style={{ width: 110 }}
+            onPress={() => setExitQueryFunc(30)}
+          />
+          <BtnStyle
+            title="Х"
+            style={{ width: 35 }}
+            color={error}
+            onPress={() => setVisibleModalDelete(!visibleModalDelete)}
+          />
         </View>
-      )}
-      <CountCodeBar1C />
-    </View>
-  );
+        {async_state.scan_camera ? (
+          <QRScan scanFunc={scanFunc}>
+            <InfoComponentRender />
+          </QRScan>
+        ) : (
+          <View>
+            <BroadcastReceiverScaner scanFunc={scanFunc} />
+            <InfoComponentRender />
+          </View>
+        )}
+        <CountCodeBar1C />
+      </View>
+    );
+  }
 });

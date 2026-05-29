@@ -1,4 +1,4 @@
-import { View, Text, Image } from 'react-native';
+import { View, Text, Image, Pressable } from 'react-native';
 import { observer } from 'mobx-react-lite';
 import { MyText } from '../UI/MyText';
 import React from 'react';
@@ -10,26 +10,25 @@ export const CountCodeBar1C = observer(() => {
   if (state_1c.groupList1C === null) return;
   return (
     <View style={PublicCss.styles.btnContainer}>
-      {/* <View style={PublicCss.styles.flxRow}>
-        <MyText>118</MyText>
-        <Image source={state_assets.iconSecuccesse} />
-      </View>
-      <View style={PublicCss.styles.flxRow}>
-        <MyText>12</MyText>
-        <Image source={state_assets.iconPendingYellow} />
-      </View>
-      <View style={PublicCss.styles.flxRow}>
-        <MyText>3</MyText>
-        <Image source={state_assets.iconDatamatrixYellow} />
-      </View> */}
       {state_1c.groupList1C.map(code =>
         code?.list.length !== 0 ? (
-          <View style={PublicCss.styles.flxRow}>
-            <MyText>{code?.list.length}</MyText>
+          <Pressable
+            key={code.name}
+            style={PublicCss.styles.flxRow}
+            onPress={() => state_1c.updateActiveGroupList1C(code.name)}
+          >
+            <MyText style={{ fontSize: 20 }}>{code?.list.length}</MyText>
             <Image source={code.icon} />
-          </View>
+          </Pressable>
         ) : (
-          <></>
+          <Pressable
+            key={code.name}
+            style={PublicCss.styles.flxRow}
+            onPress={null}
+          >
+            <MyText style={{ fontSize: 20 }}>0</MyText>
+            <Image source={code.icon} />
+          </Pressable>
         ),
       )}
     </View>
