@@ -71,9 +71,9 @@ class PublicCss {
       containerAgregation: {
         flex: 1,
         width: state.wDisplay,
-        padding: 5,
+        padding: 3,
         gap: state.hDisplay * 0.003,
-        top: state.hDisplay * 0.05,
+        // top: state.hDisplay * 0.05,
       },
       containerScrollView: {
         height: 'auto',

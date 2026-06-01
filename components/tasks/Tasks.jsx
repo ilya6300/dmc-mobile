@@ -150,6 +150,6 @@ export default Tasks;
 const styles = StyleSheet.create({
   containerTasks: {
     flex: 1,
-    gap: 20,
+    gap: 5,
   },
 });

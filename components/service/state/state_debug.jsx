@@ -32,6 +32,7 @@ class stateDebug {
   };
 
   addRowDebugAction = async (name, message, color) => {
+    console.log(message);
     // const date = new Date();
     // this.list_debug = [
     //   ...this.list_debug,

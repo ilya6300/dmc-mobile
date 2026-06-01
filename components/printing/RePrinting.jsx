@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     marginTop: 25,
   },
   containerReList: {
-    gap: 20,
+    gap: 10,
     width: '100%',
   },
   listPrinter: {},

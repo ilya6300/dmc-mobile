@@ -176,21 +176,40 @@ class stateVariable {
         )
           return '';
         const array = Array.from({ length: 50 }, (v, k) => k);
-        if (state_aggregation.aggregationCollection.product.includes(`\n`)) {
-          const bodyProducs =
-            state_aggregation.aggregationCollection.product.split(`\n`);
-          array.map(i => {
-            if (!bodyProducs[i]) return;
-            this.checkVariable(`product${i}`, bodyProducs[i]);
-          });
-        } else {
-          if (this.checkLifeVariable('product0')) {
-            this.checkVariable(
-              `product0`,
-              state_aggregation.aggregationCollection.product,
+        // if (state_aggregation.aggregationCollection.product.includes(`\n`)) {
+        //   console.log('!getProduct 1');
+        const bodyProducs =
+          state_aggregation.aggregationCollection.product.split(`\n`);
+        array.map(i => {
+          const _variable =
+            state_aggregation.aggregationCollection.printing_date.template_str.template.includes(
+              `product${i}`,
             );
+          if (!_variable) return;
+          // console.log(
+          //   '!array.map',
+          //   i,
+          //   bodyProducs[i],
+          //   state_aggregation.aggregationCollection.printing_date.template_str.template.includes(
+          //     `product${i}`,
+          //   ),
+          //   bodyProducs,
+          // );
+          if (!bodyProducs[i]) {
+            this.checkVariable(`product${i}`, '');
+          } else {
+            this.checkVariable(`product${i}`, bodyProducs[i]);
           }
-        }
+        });
+        // } else {
+        //   console.log('!getProduct 2');
+        //   if (this.checkLifeVariable('product0')) {
+        //     this.checkVariable(
+        //       `product0`,
+        //       state_aggregation.aggregationCollection.product,
+        //     );
+        //   }
+        // }
         if (this.checkLifeVariable('product')) {
           this.checkVariable(
             'product',
