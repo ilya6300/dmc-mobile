@@ -1,7 +1,13 @@
 import { StyleSheet } from 'react-native';
 import state from '../components/service/state/state';
 import async_state from '../components/service/state/async_state';
-import { error, mastBlue, tasksGreen, whiteBack } from './var_style';
+import {
+  error,
+  mastBlue,
+  my_lite_grey,
+  tasksGreen,
+  whiteBack,
+} from './var_style';
 import { makeAutoObservable, computed } from 'mobx';
 import state_aggregation from '../components/service/state/state_aggregation';
 
@@ -15,6 +21,11 @@ class PublicCss {
   get fs5() {
     return state.wDisplay * 0.15;
   }
+
+  getHeightChildren = () => {
+    const height = state.hDisplay - 35 - 35 - 30; // 35 header, 35 footer, 30 menu
+    return height;
+  };
 
   get styles() {
     return StyleSheet.create({
@@ -64,14 +75,11 @@ class PublicCss {
         backgroundColor: async_state.black_theme ? 'black' : 'white',
       },
       containerAgregation: {
-        // flex: 1,
-        height: state.hDisplay * 0.7,
+        flex: 1,
         width: state.wDisplay,
         padding: 5,
-        gap: state.hDisplay * 0.002,
-        top: state.hDisplay * 0.05,
-        justifyContent: 'space-between',
-        // alignItems: 'space-between',
+        gap: state.hDisplay * 0.003,
+        // top: state.hDisplay * 0.05,
       },
       containerScrollView: {
         height: 'auto',
@@ -142,6 +150,16 @@ class PublicCss {
         gap: 3,
         borderRadius: 15,
       },
+      // taskContainerDisable: {
+      //   marginBottom: 8,
+      //   backgroundColor: my_lite_grey,
+      //   paddingLeft: 8,
+      //   paddingRight: 8,
+      //   paddingBottom: 12,
+      //   paddingTop: 12,
+      //   gap: 3,
+      //   borderRadius: 15,
+      // },
       taskItemBody: {
         backgroundColor: whiteBack,
         borderTopLeftRadius: 5,
@@ -218,6 +236,12 @@ class PublicCss {
         width: 15,
         height: 15,
         borderRadius: 50,
+      },
+      posiRelative: {
+        position: 'relative',
+      },
+      posiAbsolute: {
+        position: 'absolute',
       },
     });
   }

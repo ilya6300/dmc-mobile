@@ -12,6 +12,7 @@ class checkDM {
     error: null,
     isError: false,
     alienTask: false,
+    status: 0,
   };
   updateResult = async message => {
     state.setScanAllowed(true);
@@ -26,6 +27,24 @@ class checkDM {
       error,
     );
     this.result.isError = true;
+  };
+
+  checkStatusCodeAddGroup = code => {
+    if (
+      state_aggregation.aggregationCollection.group?.length !== 0 
+    ) {
+      console.log(
+        '!checkStatusCodeAddGroup 1',
+        state_aggregation.aggregationCollection.group,
+        code.status,
+      );
+      if (
+        code.status !== state_aggregation.aggregationCollection.group[0].status
+      ) {
+        return false;
+      }
+    }
+    return true;
   };
 
   resetResultCheckDM = () => {
@@ -108,7 +127,10 @@ class checkDM {
         }
       }
       const code = this.result._dm;
-
+      // Проверка на то, что в состав кода агрегата добавляются коды в одно и том же статусе
+      if (!this.checkStatusCodeAddGroup(code)) {
+        return state_status.writeErrorCode(21, '');
+      }
       if (code?.unit_id) {
         code.dm = code.unit_id;
       } else {

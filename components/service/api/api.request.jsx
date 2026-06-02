@@ -1148,7 +1148,6 @@ class apiRequest {
 
   // Получить юникодшаблона
   getCodeTemplate = async (id, printer, type) => {
-    console.log('!getCodeTemplate', id, printer, type);
     if (!type) return;
     try {
       const res = await reqPrinter.post('printing/str_template', {

@@ -59,7 +59,6 @@ const writeErrorResponse = res => {
   if (res.code === 'ERR_NETWORK') {
     console.error('Ошибка обмена с сервером.');
   } else {
-    console.log('!res?.config?.url', res.status, res.config.url);
     if (
       res?.config?.url.includes('aggregate/unit_id?unit_id=') &&
       res?.status === 404
@@ -76,7 +75,6 @@ const writeErrorResponse = res => {
     if (res?.message) {
       state.visibleMessageServer(false, res.message);
     }
-    console.log('!res', JSON.stringify(res));
     console.error(
       'Ошибка по API-запросу - ',
       `${res?.config?.baseURL}${res?.config?.url}. Метод: ${res?.config.method}`,
