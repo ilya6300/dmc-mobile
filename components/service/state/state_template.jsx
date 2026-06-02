@@ -44,6 +44,7 @@ class stateTemplates {
 
   selectedTemplate = async t => {
     try {
+      console.log('!selectedTemplate 1')
       // return console.log(t, this.lang_printer_attach);
       let dateTemplate = JSON.parse(async_state.template_reprinting);
       if (t.template.includes('labeleditor_')) {

@@ -945,6 +945,33 @@ class apiRequest {
             ? 'ser0'
             : 'aggr';
 
+        console.log(
+          '!123213',
+          {
+            status: 30,
+            weight:
+              parent === 1 &&
+              state_aggregation.type_aggretion === 'serialization'
+                ? state_aggregation.weight_parent
+                : state_aggregation.weight,
+            number_in_task:
+              typeAggregate === 'ser1'
+                ? state_aggregation.structure_list_aggregation[1].verified + 1
+                : typeAggregate === 'ser0'
+                ? state_aggregation.structure_list_aggregation[0].verified + 1
+                : state_aggregation.structure_list_aggregation[
+                    state_aggregation.aggregationCollection.level
+                  ].verified + 1,
+            dm_91: dm_91,
+            dm_92: dm_92,
+          },
+          'number ',
+          state_aggregation.structure_list_aggregation[
+            state_aggregation.aggregationCollection.level
+          ].verified,
+          'weight',
+          state_aggregation.weight,
+        );
         await this.upDateAggregationID(checkAggrIDinBD.unit_id, {
           status: 30,
           weight:
@@ -1121,6 +1148,8 @@ class apiRequest {
 
   // Получить юникодшаблона
   getCodeTemplate = async (id, printer, type) => {
+    console.log('!getCodeTemplate', id, printer, type);
+    if (!type) return;
     try {
       const res = await reqPrinter.post('printing/str_template', {
         template: {
@@ -1167,7 +1196,7 @@ class apiRequest {
 
   crptStatus = async id => {
     try {
-      const res = await req(`crpt_code_status/?code=${encodeURIComponent(id)}`);
+      const res = await req(`crpt_code_status?code=${encodeURIComponent(id)}`);
       if (res) {
         return res.data.data[`${id}`][0];
       }

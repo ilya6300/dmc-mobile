@@ -288,6 +288,7 @@ class stateAggregation {
           0,
         );
       }
+      console.log('!addDMGroup', this.aggregationCollection.group, this.weight);
     } catch (e) {
       console.error('addDMGroup', e, el, tail);
     }
