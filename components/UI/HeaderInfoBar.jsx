@@ -5,6 +5,7 @@ import async_state from '../service/state/async_state';
 import { blackBack, error, tasksGreen, whiteBack } from '../../style/var_style';
 import { MyText } from './MyText';
 import { LiveClock } from '../UI/widget/LiveClock';
+import state from '../service/state/state';
 
 export const HeaderInfoBar = observer(() => {
   const [listBar, setListBar] = useState(null);
@@ -132,9 +133,9 @@ const styles = StyleSheet.create({
     backgroundColor: !async_state.black_theme ? whiteBack : blackBack,
     borderWidth: 1,
     borderStyle: 'solid',
-    left: 0,
+    right: 0 - state.wDisplay * 0.25,
     top: 55,
-    width: '100%',
+    width: state.wDisplay * 0.88,
     borderRadius: 3,
   },
 });

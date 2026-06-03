@@ -70,7 +70,7 @@ export const ConteinerApp = observer(props => {
           </Text>
         </View>
       ) : (
-        <></>
+        <View style={styles.barHeaderHeight}></View>
       )}
       {/* Компонент оповещения модального окна */}
       {state.server_msg_modal ? <ModalMessage /> : <></>}
@@ -90,7 +90,7 @@ export const ConteinerApp = observer(props => {
       )}
       <View style={styles.childrenContainer}>{props.children}</View>
       {state.server_ping !== 0 ? <ModalserverPing /> : <></>}
-      <View
+      {/* <View
         style={[
           styles.footerApp,
           {
@@ -98,14 +98,14 @@ export const ConteinerApp = observer(props => {
             color: async_state.black_theme ? whiteBack : blackBack,
           },
         ]}
-      >
-        {/* проверка структуры кода */}
-        {/* {state.structureDm.flag && state.structureDm.dm !== null ? (
+      > */}
+      {/* проверка структуры кода */}
+      {/* {state.structureDm.flag && state.structureDm.dm !== null ? (
           <CheckStructureDM />
         ) : (
           <></>
         )} */}
-      </View>
+      {/* </View> */}
 
       <View
         style={[
@@ -145,7 +145,6 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 10,
     position: 'relative',
-    // width: state.wDisplay,
   },
   menuElContainer: {
     width: 30,
@@ -194,8 +193,6 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    // paddingRight: 3,
-    // zIndex: 11,
     alignItems: 'center',
     position: 'relative',
     zIndex: 9999,
@@ -205,5 +202,8 @@ const styles = StyleSheet.create({
   },
   messageText: {
     color: tasksGreen,
+  },
+  barHeaderHeight: {
+    height: 23,
   },
 });

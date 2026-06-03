@@ -31,12 +31,14 @@ class checkDM {
 
   checkStatusCodeAddGroup = code => {
     if (
-      state_aggregation.aggregationCollection.group?.length !== 0 
+      state_aggregation.aggregationCollection.group?.length !== 0 &&
+      state_aggregation.agregationLoading
     ) {
       console.log(
         '!checkStatusCodeAddGroup 1',
         state_aggregation.aggregationCollection.group,
         code.status,
+        code,
       );
       if (
         code.status !== state_aggregation.aggregationCollection.group[0].status

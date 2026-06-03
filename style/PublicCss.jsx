@@ -23,7 +23,7 @@ class PublicCss {
   }
 
   getHeightChildren = () => {
-    const height = state.hDisplay - 35 - 35 - 30; // 35 header, 35 footer, 30 menu
+    const height = state.hDisplay - 35 - 35 - 30 - 24; // 35 header, 35 footer, 30 menu
     return height;
   };
 
