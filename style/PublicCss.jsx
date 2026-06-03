@@ -17,7 +17,7 @@ class PublicCss {
   }
 
   getHeightChildren = () => {
-    const height = state.hDisplay - 35 - 35 - 30 - 22; // 35 header, 35 footer, 30 menu, 22 - запас
+    const height = state.hDisplay - 35 - 35 - 30 - 46; // 35 header, 35 footer, 30 menu, 22 - запас
     return height;
   };
 
@@ -69,10 +69,11 @@ class PublicCss {
         backgroundColor: async_state.black_theme ? 'black' : 'white',
       },
       containerAgregation: {
-        flex: 1,
+        height: 'auto',
         width: state.wDisplay,
         padding: 3,
         gap: state.hDisplay * 0.003,
+        justifyContent: 'space-between',
         // top: state.hDisplay * 0.05,
       },
       containerScrollView: {

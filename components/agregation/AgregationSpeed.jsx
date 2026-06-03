@@ -213,7 +213,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   const addParentControl = async () => {
     scanSeccess(`Код ${valueDM.dm} добавлен в агрегат`);
     state_aggregation.addDMGroup(
-      { dm: valueDM.dm, check: true, new: true },
+      { dm: valueDM.dm, check: true, new: true, status: valueDM.status },
       valueDM.tail,
     );
     await updateParent(valueDM.dm, agrCode);

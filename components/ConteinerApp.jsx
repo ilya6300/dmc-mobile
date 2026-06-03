@@ -38,7 +38,7 @@ export const ConteinerApp = observer(props => {
         { backgroundColor: !async_state.black_theme ? whiteBack : blackBack },
       ]}
     >
-      {!props.active ? <HeaderInfoBar /> : <></>}
+      {!props.active ? <HeaderInfoBar /> : null}
       {/* Изменяет полоску бар вверху андроида */}
       <StatusBar hidden={!state.status_bar.visible} />
       {state.status_bar.visible ? (
@@ -71,12 +71,12 @@ export const ConteinerApp = observer(props => {
           </Text>
         </View>
       ) : (
-        <></>
+        <View style={styles.barHeaderHeight}></View>
       )}
       {/* Компонент оповещения модального окна */}
-      {state.server_msg_modal ? <ModalMessage /> : <></>}
+      {state.server_msg_modal ? <ModalMessage /> : null}
       {/* Функция повтора */}
-      {state.retry.modal ? <ModalRetryFunction /> : <></>}
+      {state.retry.modal ? <ModalRetryFunction /> : null}
       {/* Модальное окно предупреждающая, что настройки линии некорректны и предлагаем включить работу с заранее напечатанными кодами */}
       {state_aggregation.modal_no_line_aggregate ? (
         <View style={PublicCss.styles.containerAgregation}>
@@ -86,11 +86,9 @@ export const ConteinerApp = observer(props => {
             cancel={state_aggregation.closedtypografyMode}
           />
         </View>
-      ) : (
-        <></>
-      )}
+      ) : null}
       <View style={styles.childrenContainer}>{props.children}</View>
-      {state.server_ping !== 0 ? <ModalserverPing /> : <></>}
+      {state.server_ping !== 0 ? <ModalserverPing /> : null}
       <View
         style={[
           styles.footerApp,
@@ -104,36 +102,10 @@ export const ConteinerApp = observer(props => {
         {/* {state.structureDm.flag && state.structureDm.dm !== null ? (
           <CheckStructureDM />
         ) : (
-          <></>
+          null
         )} */}
       </View>
       <DeviceInfoComponent />
-      {/* <View
-        style={[
-          styles.containerIDClient,
-          { backgroundColor: !async_state.black_theme ? whiteBack : blackBack },
-        ]}
-      >
-        <PingServer setModalStatistics={setModalStatistics} />
-        {modalStatistics ? (
-          <ModalUI_v1
-            flag={modalStatistics}
-            setFlag={setModalStatistics}
-            height={state.hDisplay * 0.95}
-          >
-            <ScrollView style={styles.messageTextContainer}>
-              <Text style={styles.messageText}>{message}</Text>
-            </ScrollView>
-            {state_diagostik.port_list.map(port => (
-              <PortStatisticsItem
-                port={port}
-                message={message}
-                setMessage={setMessage}
-              />
-            ))}
-          </ModalUI_v1>
-        ) : null}
-      </View> */}
     </View>
   );
 });
@@ -171,8 +143,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 30,
-    marginTop: 20,
+    height: 50,
+    marginTop: 10,
   },
   title: {
     fontSize: 25,
@@ -203,5 +175,8 @@ const styles = StyleSheet.create({
   },
   messageText: {
     color: tasksGreen,
+  },
+  barHeaderHeight: {
+    height: 23,
   },
 });

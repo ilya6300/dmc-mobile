@@ -80,6 +80,15 @@ export const AgregationStart = observer(({ setLocation }) => {
       if (state.server_status !== 200) {
         return;
       }
+      if (
+        state_aggregation.aggregationCollection.error_state &&
+        state_aggregation.type_aggretion !== 'check'
+      ) {
+        return state.visibleMessageServer(
+          false,
+          'Нельзя взять задание в работу, если задание содержит ошибки!',
+        );
+      }
       // проверка на набор
       if (state_aggregation.aggregationCollection.type_product === 'BUNDLE') {
         return state.visibleMessageServer(true, 'Изменять наборы запрещено!');
@@ -109,12 +118,23 @@ export const AgregationStart = observer(({ setLocation }) => {
           return setAllowedPatchClosedTaskFlag(true);
         } else {
           return state.visibleMessageServer(
-            true,
+            false,
             'Задание завершено, работа с агрегатом запрещена. Если хотите изменить текущий агрегат, включите настройку позволяющею изменять коды уже введённые в оборот и воспользуйтесь "Изменением агрегата"',
           );
         }
       }
-
+      // Проверка на статус задания не 16 и 17
+      if (
+        (state_task.task_status === 16 &&
+          state_aggregation.type_aggretion !== 'check') ||
+        (state_task.task_status === 17 &&
+          state_aggregation.type_aggretion !== 'check')
+      ) {
+        return state.visibleMessageServer(
+          false,
+          'Нельзя взять задание в работу, если в задание отрправляются агрегаты в ЧЗ',
+        );
+      }
       if (state_aggregation.aggr_dm_status === false) {
         return state.setScanAllowed(false);
       } else {

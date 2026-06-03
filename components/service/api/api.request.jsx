@@ -1121,6 +1121,7 @@ class apiRequest {
 
   // Получить юникодшаблона
   getCodeTemplate = async (id, printer, type) => {
+    if (!type) return;
     try {
       const res = await reqPrinter.post('printing/str_template', {
         template: {
@@ -1167,7 +1168,7 @@ class apiRequest {
 
   crptStatus = async id => {
     try {
-      const res = await req(`crpt_code_status/?code=${encodeURIComponent(id)}`);
+      const res = await req(`crpt_code_status?code=${encodeURIComponent(id)}`);
       if (res) {
         return res.data.data[`${id}`][0];
       }

@@ -61,7 +61,13 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const addOk = (dm_id, tail, res) => {
     scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
     state_aggregation.addDMGroup(
-      { dm: dm_id, check: true, new: true, weight: res?._dm?.weight },
+      {
+        dm: dm_id,
+        check: true,
+        new: true,
+        weight: res?._dm?.weight,
+        status: res?._dm?.status,
+      },
       tail,
     );
     state.setScanAllowed(true);
@@ -298,9 +304,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
             funcOk={() => addDmAlienTask(valueDm)}
             setModalTadkCkeckFlag={setModalTadkCkeckFlag}
           />
-        ) : (
-          null
-        )}
+        ) : null}
 
         <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
         {state_aggregation?.weight !== 0 ? (
@@ -309,15 +313,11 @@ export const Agregation = observer(({ setAgregationNew }) => {
               Вес: {state_aggregation?.weight.toLocaleString('ru-RU')} г.
             </MyText>
           </View>
-        ) : (
-          null
-        )}
+        ) : null}
         {async_state.package_weight_controll &&
         state_aggregation.aggregationCollection.level !== 0 ? (
           <InputBruttoPackage />
-        ) : (
-          null
-        )}
+        ) : null}
 
         <ProgressBarSeccess
           counter={state_aggregation.aggregation_counter}
@@ -359,9 +359,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
             ok={() => addOk(valueDm.dm, undefined, resultDM?.weight)}
             cancel={cancel6080}
           />
-        ) : (
-          null
-        )}
+        ) : null}
         {!state_aggregation.modal_printer_flag ? (
           <View style={styles.buttonContainerSerialization}>
             <BtnStyle
@@ -383,9 +381,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
                 onPress={() => setFinishedProgreeFlag(true)}
                 disabled={state.visibleSetting}
               />
-            ) : (
-              null
-            )}
+            ) : null}
 
             <BtnStyle
               title="Прервать"

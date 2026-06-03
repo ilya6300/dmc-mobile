@@ -59,6 +59,22 @@ const writeErrorResponse = res => {
   if (res.code === 'ERR_NETWORK') {
     console.error('Ошибка обмена с сервером.');
   } else {
+    if (
+      res?.config?.url.includes('aggregate/unit_id?unit_id=') &&
+      res?.status === 404
+    ) {
+      return;
+    }
+    if (res?.config?.url.includes('crpt_code_status?code=')) {
+      return console.error(
+        'Не удалось получить статус в ЦРПТ кода',
+        res?.config?.url.replace('crpt_code_status?code=', ''),
+        '',
+      );
+    }
+    if (res?.message) {
+      state.visibleMessageServer(false, res.message);
+    }
     console.error(
       'Ошибка по API-запросу - ',
       `${res?.config?.baseURL}${res?.config?.url}. Метод: ${res?.config.method}`,

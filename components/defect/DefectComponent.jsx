@@ -387,9 +387,9 @@ const styles = StyleSheet.create({
   },
   infoContainer: {
     color: 'white',
-    // backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
-    // flex: 1,
     width: '100%',
+    height: '94%',
+    gap: 10,
     height: '98%',
     gap: 3,
     justifyContent: 'center',

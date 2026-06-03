@@ -281,12 +281,12 @@ class stateAggregation {
       ];
       if (tail) {
         await this.checkWeight(tail);
-      }
-      if (this.type_aggretion !== 'serialization') {
-        this.weight = this.aggregationCollection.group.reduce(
-          (sum, item) => sum + item.weight,
-          0,
-        );
+        if (this.type_aggretion !== 'serialization') {
+          this.weight = this.aggregationCollection.group.reduce(
+            (sum, item) => sum + item.weight,
+            0,
+          );
+        }
       }
     } catch (e) {
       console.error('addDMGroup', e, el, tail);
@@ -377,6 +377,7 @@ class stateAggregation {
           `?size=1&number=0&tasks=${encodeURIComponent(taskID)}`,
         ),
       ]);
+      // Сохраняем статус задания
       state_task.setParameters('task_status', resTask.status);
       if (resTask) {
         // Обновляем состояние задачи
@@ -434,6 +435,7 @@ class stateAggregation {
           marking_system: resTask.marking_system,
           crpt_inn: product.crpt_inn,
           currentDimension: resSize[0].dimensions[currentLevel],
+          error_state: resTask.error_state,
         };
         this.all_product = product;
         // Проверяем, есть ли данные в resSize
@@ -561,6 +563,7 @@ class stateAggregation {
             dm: a.dm,
             check: false,
             new: false,
+            status: a.status,
           }));
           this.aggregationCollection.gtin = resAggregateList[0].gtin;
         } else {
@@ -571,6 +574,7 @@ class stateAggregation {
               check: false,
               new: false,
               weight: a.weight,
+              status: a.status,
             }));
           }
         }
@@ -579,7 +583,12 @@ class stateAggregation {
         if (this.type_aggretion !== 'serialization') {
           const dm = resLevel.dm !== undefined ? resLevel.dm : resLevel.unit_id;
           this.addDMGroup(
-            { dm, check: true, weight: resLevel.weight || 0 },
+            {
+              dm,
+              check: true,
+              weight: resLevel.weight || 0,
+              status: resLevel.status,
+            },
             info,
           );
           console.log(

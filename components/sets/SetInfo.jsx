@@ -8,11 +8,13 @@ import { ItemCheckDm } from '../agregation/ItemCheckDm';
 import { observer } from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
 import PublicCss from '../../style/PublicCss';
+import state from '../service/state/state';
 
 export const SetsInfo = observer(({ message, clsMsg }) => {
   if (state_sets.setCollection.gtin !== null) {
     return (
       <View style={styles.containerListAgregate}>
+        <MyText>Набор будет собран автоматически, после полной сборки</MyText>
         <MyText
           style={{
             fontSize: 19,
@@ -62,6 +64,6 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
 const styles = StyleSheet.create({
   containerListAgregate: {
     flex: 1,
-    width: '100%',
+    width: state.wDisplay * 0.96,
   },
 });

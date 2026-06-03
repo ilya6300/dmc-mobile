@@ -186,30 +186,12 @@ class stateVariable {
               `product${i}`,
             );
           if (!_variable) return;
-          // console.log(
-          //   '!array.map',
-          //   i,
-          //   bodyProducs[i],
-          //   state_aggregation.aggregationCollection.printing_date.template_str.template.includes(
-          //     `product${i}`,
-          //   ),
-          //   bodyProducs,
-          // );
           if (!bodyProducs[i]) {
             this.checkVariable(`product${i}`, '');
           } else {
             this.checkVariable(`product${i}`, bodyProducs[i]);
           }
         });
-        // } else {
-        //   console.log('!getProduct 2');
-        //   if (this.checkLifeVariable('product0')) {
-        //     this.checkVariable(
-        //       `product0`,
-        //       state_aggregation.aggregationCollection.product,
-        //     );
-        //   }
-        // }
         if (this.checkLifeVariable('product')) {
           this.checkVariable(
             'product',

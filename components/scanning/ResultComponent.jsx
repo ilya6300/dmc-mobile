@@ -7,6 +7,7 @@ import auto_test_state from '../service/state/auto_test_state';
 import { AggrResultStructura } from './AggrResultStructura';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state from '../service/state/state';
+import PublicCss from '../../style/PublicCss';
 
 export const ResultComponent = observer(
   ({ setModalInfo, result, setDMFlag }) => {
@@ -23,7 +24,7 @@ export const ResultComponent = observer(
       setModalInfo(false);
     };
     return (
-      <View style={styles.resultContainerScanning}>
+      <View style={PublicCss.styles.containerAgregation}>
         <ScrollView style={styles.infoContainer}>
           <MyText style={styles.textMargin}>
             <AggrResultStructura result={result} />
