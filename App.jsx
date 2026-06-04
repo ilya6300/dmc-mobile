@@ -266,7 +266,7 @@ const App = observer(() => {
     return (
       <View style={styles.loadContainer}>
         {/* Блокировка ухода в сон */}
-        {/* {!async_state.allow_sleep ? <KeepAwake /> : <></>} */}
+        {/* {!async_state.allow_sleep ? <KeepAwake /> : null} */}
 
         {/* Новая версия */}
         <ConteinerApp name={location} onPress={handlerMenu} active={menu}>
@@ -277,35 +277,35 @@ const App = observer(() => {
               setsMenu={setsMenu}
             />
           ) : (
-            <></>
+            null
           )}
           {routing.pages.find(p => p.path === 'setting' && p.active) &&
           !menu ? (
             <Setting />
           ) : (
-            <></>
+            null
           )}
           {routing.pages.find(p => p.path === 'info' && p.active) && !menu ? (
             <DMInfo />
           ) : (
-            <></>
+            null
           )}
           {routing.pages.find(p => p.path === 'tasks' && p.active) && !menu ? (
             <Tasks />
           ) : (
-            <></>
+            null
           )}
           {routing.pages.find(p => p.path === 'printing' && p.active) &&
           !menu ? (
             <RePrinting />
           ) : (
-            <></>
+            null
           )}
           {routing.pages.find(p => p.path === 'attachments' && p.active) &&
           !menu ? (
             <PrintingAttachments />
           ) : (
-            <></>
+            null
           )}
           {routing.pages.find(
             p =>
@@ -316,13 +316,13 @@ const App = observer(() => {
           ) && !menu ? (
             <AgregationStart setLocation={setLocation} />
           ) : (
-            <></>
+            null
           )}
           {routing.pages.find(p => p.path === 'agregationAttach' && p.active) &&
           !menu ? (
             <CheckAttach />
           ) : (
-            <></>
+            null
           )}
           {routing.pages.find(
             p =>
@@ -332,41 +332,41 @@ const App = observer(() => {
           ) && !menu ? (
             <SetsStart setLocation={setLocation} />
           ) : (
-            <></>
+            null
           )}
           {routing.pages.find(p => p.path === 'defect' && p.active) && !menu ? (
             <DefectComponent />
           ) : (
-            <></>
+            null
           )}
           {routing.pages.find(p => p.path === 'debug' && p.active) && !menu ? (
             <DebugPage />
           ) : (
-            <></>
+            null
           )}
           {routing.pages.find(p => p.path === 'diag_net' && p.active) &&
           !menu ? (
             <DiagnosticNet />
           ) : (
-            <></>
+            null
           )}
           {routing.pages.find(p => p.path === 'write_off' && p.active) &&
           !menu ? (
             <WriteOff />
           ) : (
-            <></>
+            null
           )}
 
           {/* {_1c && !menu ? (
             <Component1C setHeaderVisible={setHeaderVisible} />
           ) : (
-            <></>
+            null
           )} */}
 
           {routing.pages.find(p => p.path === '_1с' && p.active) && !menu ? (
             <Component1C />
           ) : (
-            <></>
+            null
           )}
         </ConteinerApp>
       </View>
@@ -382,6 +382,6 @@ const styles = StyleSheet.create({
   loadContainer: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
+    // justifyContent: 'center',
   },
 });

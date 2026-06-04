@@ -204,7 +204,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
 
   if (!listVivible) {
     return (
-      <View style={PublicCss.styles.containerAgregationTop}>
+      <View style={PublicCss.styles.containerAgregation}>
         <ScrollView style={styles.ScrollView}>
           <View style={styles.btnConnect}>
             <Button onPress={checkConnection} title="Проверка связи" />

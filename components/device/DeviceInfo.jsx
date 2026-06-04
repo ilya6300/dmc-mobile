@@ -16,6 +16,8 @@ import {
 import { ModalUI_v1 } from '../UI/modal/ModalUI_v1';
 import state_diagostik from '../service/state/state_diagostik';
 import { PortStatisticsItem } from './PortStatisticsItem';
+import { HeaderInfoBar } from '../UI/HeaderInfoBar';
+import { LiveClock } from '../UI/widget/LiveClock';
 
 export const DeviceInfoComponent = observer(() => {
   const [modalStatistics, setModalStatistics] = useState(false);
@@ -27,6 +29,7 @@ export const DeviceInfoComponent = observer(() => {
         { backgroundColor: !async_state.black_theme ? whiteBack : blackBack },
       ]}
     >
+      <LiveClock />
       <PingServer setModalStatistics={setModalStatistics} />
       {modalStatistics ? (
         <ModalUI_v1
@@ -45,9 +48,7 @@ export const DeviceInfoComponent = observer(() => {
             />
           ))}
         </ModalUI_v1>
-      ) : (
-        <></>
-      )}
+      ) : null}
     </View>
   );
 });
@@ -56,12 +57,13 @@ const styles = StyleSheet.create({
   containerIDClient: {
     width: '100%',
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
     // paddingLeft: 10,
     paddingRight: 3,
     zIndex: 11,
-    alignItems: 'center',
+    // alignItems: 'center',
     position: 'relative',
+    height: 33,
   },
   messageTextContainer: {
     height: state.hDisplay * 0.05,

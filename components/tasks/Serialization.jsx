@@ -745,8 +745,7 @@ export const Serialization = observer(
         <NoCompectCheck
           completeAggrigate={() => completeAggrigateNoComplect(undefined)}
           continueAgregation={() => setQueryNoComplete(false)}
-          info={`${state_aggregation.aggregation_counter} из 
-            ${state_aggregation.aggregationCollection?.size}`}
+          info={`${state_aggregation.aggregation_counter} из ${state_aggregation.aggregationCollection?.size}`}
         />
       );
     }
@@ -759,8 +758,7 @@ export const Serialization = observer(
             )
           }
           continueAgregation={closedParentNoComplete}
-          info={`${state_aggregation.aggregationCollection?.groupParent.length} из 
-            ${state_aggregation.structure_list_aggregation[1]?.size}`}
+          info={`${state_aggregation.aggregationCollection?.groupParent.length} из ${state_aggregation.structure_list_aggregation[1]?.size}`}
         />
       );
     }
@@ -934,6 +932,8 @@ const styles = StyleSheet.create({
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
     padding: 5,
     borderRadius: 8,
+    height: 50,
+    width: state.wDisplay * 0.96,
   },
   taskSerializationText: {
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',

@@ -13,6 +13,7 @@ import auto_test_state from '../state/auto_test_state';
 import state_write_off from '../state/state_write_off';
 import state_version from '../state/state_version';
 import stateDebug from '../../test/state.debug';
+import state_printing from '../state/state_printing';
 
 class apiRequest {
   testServer = async () => {
@@ -1126,7 +1127,7 @@ class apiRequest {
       const res = await reqPrinter.post('printing/str_template', {
         template: {
           id_template: Number(id),
-          is_update: false,
+          is_update: state_printing.template_is_update,
         },
         setting_printer: {
           host: printer.ip !== undefined ? printer.ip : printer.host,

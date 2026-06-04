@@ -12,6 +12,7 @@ import state_scan_code from '../service/state/state_scan_code';
 import PublicCss from '../../style/PublicCss';
 import state_status from '../service/state/state_status';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
+import state_printing from '../service/state/state_printing';
 
 export const ModalPrinting = observer(({ completePrinting, lvl }) => {
   const [queryTipografiya, setQueryTipografiya] = useState(false);
@@ -19,6 +20,11 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
 
   const completePrintingYes = async () => {
     await completePrinting(scanAggr, lvl);
+  };
+
+  const rePrinting = () => {
+    state_printing.setParameters('template_is_update', true);
+    state_aggregation.printCodeAggregation(lvl);
   };
 
   const scanFuncTipografiya = async aggr_id => {
@@ -49,9 +55,9 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
       <View
         style={
           // !async_state.scan_camera
-            // ? 
-            PublicCss.styles.flex1
-            // : PublicCss.styles.flex1Cam
+          // ?
+          PublicCss.styles.flex1
+          // : PublicCss.styles.flex1Cam
         }
       >
         <MyText style={styles.infoTextHeader}>
@@ -87,7 +93,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
           и подтвердите, что этикетка успешно распечатана.
         </MyText>
         <BtnStyle
-          onPress={() => state_aggregation.printCodeAggregation(lvl)}
+          onPress={rePrinting}
           title="Распечатать"
           style={{ width: state.wDisplay * 0.6 }}
         />

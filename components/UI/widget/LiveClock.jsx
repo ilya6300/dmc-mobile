@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { mastBlue } from '../../../style/var_style';
+import state_version from '../../service/state/state_version';
 
 export const LiveClock = () => {
   const [time, setTime] = useState('');
@@ -20,15 +21,18 @@ export const LiveClock = () => {
       // Это убирает визуальное "отставание" и синхронизирует часы с системой
       const delay = 1000 - (now.getMilliseconds() % 1000) + 10;
       timerId = setTimeout(tick, delay);
-
-   };
+    };
 
     tick(); // Первый запуск
 
     return () => clearTimeout(timerId);
   }, []);
 
-  return <Text style={styles.liveTime}>{time}</Text>;
+  return (
+    <Text style={styles.liveTime}>
+      {time} ({state_version.version_app})
+    </Text>
+  );
 };
 
 const styles = StyleSheet.create({

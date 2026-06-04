@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   w100: {
-    width: state.wDisplay * 0.96,
-    marginTop: 5,
+    // width: state.wDisplay * 0.96,
+    marginTop: 3,
   },
   positionAbs: {
     zIndex: 99,

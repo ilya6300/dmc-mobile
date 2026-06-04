@@ -6,6 +6,7 @@ import { blackBack, mastBlue, whiteBack } from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
 import { observer } from 'mobx-react-lite';
 import state_template from '../service/state/state_template';
+import PublicCss from '../../style/PublicCss';
 
 const ListTemplates = observer(props => {
   const styles = StyleSheet.create({
@@ -59,7 +60,6 @@ const ListTemplates = observer(props => {
   };
 
   useLayoutEffect(() => {
-
     getListTemplate();
     const asyncTemplate = JSON.parse(async_state.template_reprinting);
     if (asyncTemplate.name === null) {
@@ -113,7 +113,7 @@ const ListTemplates = observer(props => {
 
   if (async_state.printer_reprinting === '{"name":null}') return;
   return (
-    <View>
+    <View style={PublicCss.styles.w100}>
       <View>
         {async_state.template_reprinting === '{"name":null}' ? (
           <MyText

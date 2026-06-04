@@ -284,7 +284,7 @@ export const CheckAttach = observer(() => {
                         lineHeight:
                           l.data === '|'
                             ? calculationHeigth(100)
-                            : calculationHeigth(22),
+                            : calculationHeigth(40),
                       },
                     ]}
                     onPress={() =>
@@ -325,7 +325,7 @@ export const CheckAttach = observer(() => {
                         fontSize: 40,
                         lineHeight:
                           l.data === '|'
-                            ? calculationHeigth(100)
+                            ? calculationHeigth(state.wDisplay * 0.12)
                             : calculationHeigth(22),
                       },
                     ]}

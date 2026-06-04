@@ -10,6 +10,7 @@ import state_sets from './state_sets';
 import state_task from './state_task';
 import state_scan_code from './state_scan_code';
 import state_status from './state_status';
+import state_printing from './state_printing';
 
 class stateAggregation {
   constructor() {
@@ -503,6 +504,7 @@ class stateAggregation {
     this.resetCountAggr();
     this.resetaggregationCollection();
     this.data_kigu = null;
+    state_printing.setParameters('template_is_update', true);
     try {
       const [resLevel, resAggregateList] = await Promise.all([
         apiRequest.getAggregateLevel(agrid),
@@ -705,6 +707,8 @@ class stateAggregation {
       }
     } catch (e) {
       console.error('getTemplate', e);
+    } finally {
+      state_printing.setParameters('template_is_update', false);
     }
   };
 

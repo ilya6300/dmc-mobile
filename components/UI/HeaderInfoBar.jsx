@@ -90,25 +90,23 @@ export const HeaderInfoBar = observer(() => {
             </MyText>
           ))}
       </View>
-      <LiveClock />
+      {/* <LiveClock /> */}
     </View>
   );
 });
 
 const styles = StyleSheet.create({
   barConteiner: {
+    zIndex: 1000,
     position: 'absolute',
     top: 5,
     width: '100%',
     gap: 10,
-
-    // left: 75,
-    // alignItems: 'center',
+    paddingRight: 5,
     justifyContent: 'flex-end',
     flexDirection: 'row',
   },
   barConteinerPressable: {
-    // width: '100%',
     position: 'relative',
     alignItems: 'center',
     gap: 10,
@@ -125,7 +123,6 @@ const styles = StyleSheet.create({
   },
   barTextInfo: {
     position: 'absolute',
-    zIndex: 999,
     paddingTop: 5,
     paddingBottom: 5,
     paddingLeft: 8,
@@ -133,11 +130,10 @@ const styles = StyleSheet.create({
     backgroundColor: !async_state.black_theme ? whiteBack : blackBack,
     borderWidth: 1,
     borderStyle: 'solid',
-    left: 0,
-    right: 0 - state.wDisplay * 0.25,
-    top: 55,
+    right: 0,
+    top: 35,
     width: '100%',
-    width: state.wDisplay * 0.88,
+    width: state.wDisplay * 0.95,
     borderRadius: 3,
   },
 });

@@ -17,6 +17,7 @@ import checkDm from './check.dm';
 import state_task from '../service/state/state_task';
 import state_status from '../service/state/state_status';
 import ModalUI_noAbs_v1 from '../UI/modal/ModalUI_noAbs_v1';
+import PublicCss from '../../style/PublicCss';
 
 export const AgregationStart = observer(({ setLocation }) => {
   const [agregationNew, setAgregationNew] = useState(false);
@@ -232,7 +233,7 @@ export const AgregationStart = observer(({ setLocation }) => {
     !_agregationSpeed
   ) {
     return (
-      <View style={styles.containerAgregation}>
+      <View style={PublicCss.styles.containerAgregation}>
         {state.modal_60_80 ? (
           <Modal6080on ok={allow6080} cancel={cancel6080} />
         ) : null}

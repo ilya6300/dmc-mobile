@@ -7,6 +7,7 @@ import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import state_printing from '../service/state/state_printing';
 import { observer } from 'mobx-react-lite';
+import PublicCss from '../../style/PublicCss';
 
 export const ListPrinters = observer(props => {
   const styles = StyleSheet.create({
@@ -87,7 +88,7 @@ export const ListPrinters = observer(props => {
     }
   }, []);
   return (
-    <View>
+    <View style={PublicCss.styles.w100}>
       <View>
         {async_state.printer_reprinting === '{"name":null}' ? (
           <MyText

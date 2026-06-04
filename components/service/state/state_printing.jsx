@@ -8,6 +8,7 @@ class statePrinting {
   }
 
   listPrintersFlag = false;
+  template_is_update = true;
 
   priners = [
     {

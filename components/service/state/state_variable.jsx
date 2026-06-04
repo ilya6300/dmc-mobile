@@ -84,7 +84,7 @@ class stateVariable {
         const y = String(d.getFullYear()).slice(2);
         const m = (d.getMonth() + 1).toString().padStart(2, '0');
         const day = d.getDate().toString().padStart(2, '0');
-        const createStringDate = `${y}.${m}.${day}`;
+        const createStringDate = `${y}${m}${day}`;
         return createStringDate;
       };
       // ММ.ДД.ГГ

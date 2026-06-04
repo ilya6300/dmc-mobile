@@ -190,8 +190,8 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
   return (
     <ScrollView
       style={[
-        styles.containerMenu,
         { backgroundColor: !async_state.black_theme ? whiteBack : blackBack },
+        styles.containerMenu,
       ]}
     >
       {aggregateMenu
@@ -280,10 +280,14 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
 const styles = StyleSheet.create({
   containerMenu: {
     zIndex: 99,
-    paddingLeft: 15,
-    paddingRight: 20,
+    // paddingLeft: 15,
+    paddingTop: 10,
+    // marginTop: -20,
+    // paddingRight: 20,
+    paddingLeft: 10,
+    paddingRight: 10,
     width: state.wDisplay,
-    height: state.hDisplay * 1,
+    height: state.hDisplay * 0.9,
   },
   itemMenu: {
     // marginBottom: 12,

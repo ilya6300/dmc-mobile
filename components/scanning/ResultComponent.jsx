@@ -59,9 +59,7 @@ export const ResultComponent = observer(
                 {new Date(result.dateSer).toLocaleDateString()}
               </Text>
             </MyText>
-          ) : (
-            <></>
-          )}
+          ) : null}
           <MyText style={styles.textMargin}>
             Дата эмиссии:{' '}
             <Text style={styles.textResult}>
@@ -85,7 +83,7 @@ export const ResultComponent = observer(
         <BtnStyle
           onPress={closeResultContainer}
           title="Закрыть"
-          style={{ width: state.wDisplay * 0.55 }}
+          style={{ width: state.wDisplay * 0.9 }}
         />
       </View>
     );
@@ -94,18 +92,19 @@ export const ResultComponent = observer(
 
 const styles = StyleSheet.create({
   resultContainerScanning: {
-    flex: 1,
+    // flex: 1,
     justifyContent: 'space-between',
-    paddingBottom: 40,
+    // paddingBottom: 40,
     width: '100%',
   },
   infoContainer: {
-    marginTop: 10,
-    marginBottom: 10,
+    // paddingTopTop: 20,
+    // marginBottom: 10,
     fontSize: 17,
+    height: '90%',
   },
   textMargin: {
-    marginBottom: 10,
+    marginBottom: 8,
   },
   textResult: {
     fontWeight: '700',

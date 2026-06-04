@@ -17,8 +17,23 @@ class PublicCss {
   }
 
   getHeightChildren = () => {
-    const height = state.hDisplay - 35 - 35 - 30 - 46; // 35 header, 35 footer, 30 menu, 22 - запас
-    return height;
+    // Если кнопка меню видна
+    if (state.status_bar.visible) {
+      const height = state.hDisplay - 35 - 20;
+      return height;
+    } else {
+      const height = state.hDisplay - 35 - 20;
+      return height;
+    }
+  };
+
+  getPaddingChildren = () => {
+    // Если кнопка меню видна
+    if (state.status_bar.visible) {
+      return 50;
+    } else {
+      return 0;
+    }
   };
 
   get styles() {
@@ -69,12 +84,17 @@ class PublicCss {
         backgroundColor: async_state.black_theme ? 'black' : 'white',
       },
       containerAgregation: {
-        height: 'auto',
         width: state.wDisplay,
+        paddingLeft: 10,
+        paddingRight: 10,
         padding: 3,
-        gap: state.hDisplay * 0.003,
+        paddingTop: 5,
+        height: '100%',
+        // gap: state.hDisplay * 0.003,
         justifyContent: 'space-between',
-        // top: state.hDisplay * 0.05,
+        // height: this.getHeightChildren() - 40,
+        alignItems: 'center',
+        alignContent: 'center',
       },
       containerScrollView: {
         height: 'auto',
@@ -111,8 +131,8 @@ class PublicCss {
         paddingRight: 15,
       },
       listContainer: {
-        flex: 1,
-        width: state.wDisplay,
+        // flex: 1,
+        // width: state.wDisplay,
         gap: 5,
       },
       hd7: {
