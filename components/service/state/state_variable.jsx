@@ -177,7 +177,6 @@ class stateVariable {
           return '';
         const array = Array.from({ length: 50 }, (v, k) => k);
         // if (state_aggregation.aggregationCollection.product.includes(`\n`)) {
-        //   console.log('!getProduct 1');
         const bodyProducs =
           state_aggregation.aggregationCollection.product.split(`\n`);
         array.map(i => {

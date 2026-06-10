@@ -97,7 +97,7 @@ export const HeaderInfoBar = observer(() => {
 
 const styles = StyleSheet.create({
   barConteiner: {
-    zIndex: 1000,
+    zIndex: 998,
     position: 'absolute',
     top: 5,
     width: '100%',

@@ -210,9 +210,6 @@ const SetNew = observer(({ setNewSet }) => {
         async_state.scan_camera ? (
           <View style={PublicCss.styles.listContainer}>
             <QRScan scanFunc={checkDM}>
-              <MyText>
-                Набор будет собран автоматически, после полной сборки
-              </MyText>
               <SetsInfo message={message} clsMsg={clsMsg} />
             </QRScan>
           </View>
@@ -220,9 +217,6 @@ const SetNew = observer(({ setNewSet }) => {
           <View style={PublicCss.styles.listContainer}>
             <BroadcastReceiverScaner scanFunc={checkDM} />
 
-            <MyText>
-              Набор будет собран автоматически, после полной сборки
-            </MyText>
             <SetsInfo message={message} clsMsg={clsMsg} />
           </View>
         )

@@ -228,16 +228,22 @@ class stateScanCode {
     //   `01${state_aggregation.aggregationCollection.gtin}.*.*`,
     // );
     try {
+      // проверяем не штучный ли это код
+      const resDM = await apiRequest.dmInfo(aggr_id.dm);
+      if (resDM && JSON.stringify(resDM) !== '{}') {
+        return state.visibleMessageServer(
+          false,
+          'Вы отсканировали код, который является штучным кодом',
+        );
+      }
+      // проверяем есть ли в БД
       const res = await apiRequest.getAggregationID(aggr_id.dm);
-      // есть в БД
-
       if (res) {
         if (res.status > 20) {
-          state.visibleMessageServer(
+          return state.visibleMessageServer(
             false,
             `Агрегат - ${res.unit_id} уже верифицирован.`,
           );
-          return;
         }
         const l = await state_aggregation.getLineID(lvl);
         if (l) {
@@ -260,16 +266,10 @@ class stateScanCode {
               );
               return;
             }
-            // state_aggregation.tasks.dimensions[0]
           }
         }
       }
-      // if (regDM.test(aggr_id.dm) && aggr_id.dm.length < 18) {
       if (aggr_id.dm.length < 18) {
-        // console.error(
-        //   `Контрольное окно печати с типографскими кодами агрегата. Ошибка!`,
-        //   `Отсканированый код - ${aggr_id.dm}. Не соответствует формату кода агрегации.`,
-        // );
         state.visibleMessageServer(
           false,
           `Отсканированый код - ${aggr_id.dm}. Не соответствует формату кода агрегации.`,

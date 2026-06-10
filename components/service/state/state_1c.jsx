@@ -126,13 +126,11 @@ class state1C {
   };
 
   updateCountDocument1C = prod => {
-    console.log('!updateCountDocument1C', prod, this.document_1c.doc_products);
     for (const product of prod.counters) {
       const productID = this.document_1c.doc_products.find(
         p => p.product_uid === product.product_uid,
       );
       if (productID) {
-        console.log('!productID', productID);
         // Флаг сортировки
         const sortFlag =
           productID.product_scan_count !== product.product_scan_count;
@@ -174,7 +172,6 @@ class state1C {
         item.tsd_status_client = 'none';
       }
     }
-    console.log('!data', data);
     this.setParameters('documents_1c', data);
   };
 

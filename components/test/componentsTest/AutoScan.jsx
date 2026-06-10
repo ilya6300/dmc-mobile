@@ -12,13 +12,12 @@ import state from '../../service/state/state';
 import { SelectedBtn } from './SelectedBtn';
 
 export const AutoScan = ({ onScan }) => {
-  // return;
+  return;
   const [typeBD, setTypeeBD] = useState(stateDebug.typeBD);
   const [valueLvl, setValueLvl] = useState(stateDebug.lvl_auto_scan);
   const [valueTypeCode, setValueTypeCode] = useState(
     stateDebug.type_code_auto_scan,
   );
-
 
   const [valueTaskID, setValueTaskID] = useState(stateDebug.test_taskid);
   const [valueNumberScanCode, setValueNumberScanCode] = useState(
@@ -397,7 +396,7 @@ export const AutoScan = ({ onScan }) => {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 20,
+    bottom: 100,
     justifyContent: 'space-evenly',
     flexDirection: 'row',
     alignItems: 'center',

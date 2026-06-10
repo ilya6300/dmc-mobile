@@ -44,6 +44,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   const addOk = dm => {
     try {
       scanSeccess(`КМ ${dm.dm} добавлен в агрегат`);
+      console.log('!addOk speed', dm);
       state_aggregation.addDMGroup(
         { dm: dm.dm_id ? dm.dm_id : dm.dm, check: true, new: true },
         dm.tail,
@@ -57,16 +58,14 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
 
   const AgregateInfo = observer(() => {
     return (
-      <View style={styles.containerAgregateInfo}>
+      <>
         <BackHandlerComponent />
         {!state_aggregation.save_ignor_tasks && modalTadkCkeckFlag ? (
           <IgnorTasksModal
             funcOk={() => checkDMnextAdd(valueDM)}
             setModalTadkCkeckFlag={setModalTadkCkeckFlag}
           />
-        ) : (
-          <></>
-        )}
+        ) : null}
         <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
         <ProgressBarSeccess
           counter={state_aggregation.aggregationCollection.group.length}
@@ -79,7 +78,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
         </ProgressBarSeccess>
         <MyText style={{ color: clsMsg }}>{message}</MyText>
         <ListChecAgrDm height={state.hDisplay * 0.55} />
-      </View>
+      </>
     );
   });
 
@@ -178,8 +177,9 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
       }
 
       const res = await checkNewDM(dm_id.dm);
+      console.log('!res', res);
       dm_id.dm = res._dm.dm;
-      setValueDM(dm_id);
+      setValueDM(res._dm);
       if (state_status.status_dm.error) return state.setScanAllowed(true);
       if (async_state.check_modal_speed_aggr) {
         setMessageModal(
@@ -211,6 +211,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   };
 
   const addParentControl = async () => {
+    console.log('!addParentControl', valueDM);
     scanSeccess(`Код ${valueDM.dm} добавлен в агрегат`);
     state_aggregation.addDMGroup(
       { dm: valueDM.dm, check: true, new: true, status: valueDM.status },
@@ -298,39 +299,37 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     <View style={PublicCss.styles.containerAgregation}>
       {state.modal_60_80 && state_aggregation.status_scan_dm >= 60 ? (
         <Modal6080on ok={moda6080Ok} cancel={cancel6080} />
-      ) : (
-        <></>
-      )}
-      <BtnStyle
-        title="Выйти"
-        style={{ width: state.wDisplay * 0.4 }}
-        onPress={closedFinishedModal}
-      />
-      {flagMessageModal || removeFlagModal ? <ModalCheck /> : <></>}
-      <Text style={{ color: !async_state.black_theme ? 'black' : 'white' }}>
-        Агрегация {state_aggregation.aggregationCollection.aggr_gtin}. Задание
-        {state_aggregation.aggregationCollection.task}
-      </Text>
-
+      ) : null}
+      <View style={PublicCss.styles.infoList1}>
+        <BtnStyle
+          title="Выйти"
+          style={{ width: state.wDisplay * 0.4 }}
+          onPress={closedFinishedModal}
+        />
+        {flagMessageModal || removeFlagModal ? <ModalCheck /> : null}
+        <MyText>
+          Агрегат {state_aggregation.aggregationCollection.aggr_gtin}
+        </MyText>
+        <MyText>
+          Задание
+          {state_aggregation.aggregationCollection.task}
+        </MyText>
+      </View>
       {async_state.scan_camera && !state_aggregation.modal_printer_flag ? (
         <>
           {state.loadingPage ? (
             <QRScan scanFunc={checkDM}>
               <AgregateInfo />
             </QRScan>
-          ) : (
-            <></>
-          )}
+          ) : null}
         </>
       ) : (
-        <View style={{ height: '85%' }}>
+        <>
           {!state_aggregation.modal_printer_flag ? (
             <BroadcastReceiverScaner scanFunc={checkDM} />
-          ) : (
-            <></>
-          )}
+          ) : null}
           <AgregateInfo />
-        </View>
+        </>
       )}
     </View>
   );

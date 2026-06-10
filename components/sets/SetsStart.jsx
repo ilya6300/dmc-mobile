@@ -43,7 +43,7 @@ export const SetsStart = observer(() => {
           if (state_aggregation.aggregationCollection.group.length === 0) {
             return state.visibleMessageServer(
               true,
-              'Код набора не имеет вложений или собран некорректно',
+              'Запрещено отбраковывать код набора',
             );
           }
 

@@ -56,6 +56,7 @@ export const ListTemplatesFree = observer(props => {
     namePrinter: {
       fontSize: 16,
       color: mastBlue,
+      width: '100%',
     },
     namePrintingContainer: {
       flexDirection: 'row',

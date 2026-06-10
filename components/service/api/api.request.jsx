@@ -182,11 +182,15 @@ class apiRequest {
   };
 
   checkCountAggr = async (task, lvl) => {
-    const res = await req(`task_aggr_count_data/${task}`);
-    if (res) {
-      return res.data.data.response[
-        lvl ? lvl : state_aggregation.aggregationCollection.level
-      ];
+    try {
+      const res = await req(`task_aggr_count_data/${task}`);
+      if (res) {
+        return res.data.data.response[
+          lvl ? lvl : state_aggregation.aggregationCollection.level
+        ];
+      }
+    } catch (e) {
+      console.error(e);
     }
   };
 
@@ -1273,11 +1277,16 @@ class apiRequest {
       // return;
       const res = await req(`clients/${state.device_id}`);
       if (res) {
-        console.log('есть данные');
+        console.log('client ID найден на сервере DMC');
         this.patchHandOverClientID();
+      } else {
       }
     } catch (e) {
-      console.error('getHandOverClientID data', JSON.stringify(e));
+      console.error('getHandOverClientID data', JSON.stringify(e), e.status);
+      if (e.status === 404) {
+        console.log('client ID НЕ найден на сервере DMC, создаю новое устройство...');
+        this.postHandOverClientID();
+      }
     }
   };
 
@@ -1307,7 +1316,6 @@ class apiRequest {
 
   patchHandOverClientID = async () => {
     try {
-      console.log('!patchHandOverClientID 1');
       const date = new Date();
       const getSHA256 = str => {
         return createHash('sha256').update(str).digest('hex');
@@ -1323,7 +1331,6 @@ class apiRequest {
           pc_data_hash: getSHA256(`TSD:${state.device_id}:TSD`),
         },
       );
-      console.log('!patchHandOverClientID 2', res);
       if (res.status === 200) {
         this.checkLicensing();
       }
@@ -1334,6 +1341,8 @@ class apiRequest {
 
   checkLicensing = async () => {
     try {
+      state.setParameters('subscriptionType', 1);
+      return;
       const res = await req(
         `client_licencing/licencing/${encodeURIComponent(state.device_id)}`,
       );

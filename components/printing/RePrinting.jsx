@@ -215,11 +215,11 @@ const RePrinting = observer(() => {
         async_name="template_free"
       />
       {async_state.template_free ? (
-        <ListTemplatesFree height={state.hDisplay * 0.55} />
+        <ListTemplatesFree height={state.hDisplay * 0.6} />
       ) : (
-        <></>
+        null
       )}
-      <ListPrinters height={state.hDisplay * 0.55} />
+      <ListPrinters height={state.hDisplay * 0.63} />
       {!defineVisible ? (
         <View style={styles.containerRe}>
           {async_state.scan_camera ? (

@@ -164,6 +164,14 @@ export const DefectComponent = () => {
 
   const updateParentCode = async () => {
     const res = await apiRequest.getAggregationID(dmValue.parent);
+
+    const taskRes = await apiRequest.getTask(res.taskid);
+    if (taskRes.product.type === 'BUNDLE') {
+      return state.visibleMessageServer(
+        false,
+        'Запрещено отбраковывать код набора',
+      );
+    }
     if (res) {
       state_aggregation.updateItemAggregationCollection('level', res.level);
 
@@ -177,7 +185,7 @@ export const DefectComponent = () => {
   const QueryThisOrParrent = () => {
     return (
       <View style={styles.infoContainer}>
-        <MyText style={styles.infoText}>
+        <MyText>
           Вы хотите отбраковать текущий код -{' '}
           <Text style={styles.textDMValue}>{dmValue.dm}</Text> или его агрегат{' '}
           <Text style={styles.textDMValue}>{dmValue.parent}</Text>?
@@ -207,7 +215,6 @@ export const DefectComponent = () => {
   const scanDefected = async dm_id => {
     try {
       let res = await apiRequest.dmInfo(dm_id.dm);
-
       if (JSON.stringify(res) !== '{}' && res !== undefined) {
         if (res.status === 50) {
           return state.visibleMessageServer(true, 'Уже отбракован');
@@ -231,6 +238,13 @@ export const DefectComponent = () => {
         if (resAggr) {
           if (resAggr.status === 50) {
             return state.visibleMessageServer(true, 'Уже отбракован');
+          }
+          const taskRes = await apiRequest.getTask(resAggr.taskid);
+          if (taskRes.product.type === 'BUNDLE') {
+            return state.visibleMessageServer(
+              false,
+              'Запрещено отбраковывать код набора',
+            );
           }
           state_aggregation.updateItemAggregationCollection(
             'task',
@@ -259,14 +273,12 @@ export const DefectComponent = () => {
   const DefectedAggrComponent = () => {
     return (
       <View style={styles.infoContainer}>
-        <MyText style={styles.infoText}>
-          Что вы хотите сделать с агрегатом?
-        </MyText>
+        <MyText>Что вы хотите сделать с агрегатом?</MyText>
         <Text style={styles.textDMValue}>{dmValue.dm}</Text>
         {/* Если уровень 0 */}
         {aggregate.level === 0 ? (
           <>
-            <MyText style={styles.infoText}>
+            <MyText>
               Отбракововать этот код агрегата, но не отбраковывать вложения
             </MyText>
             <Button
@@ -274,9 +286,7 @@ export const DefectComponent = () => {
               color={error}
               onPress={() => defectedAggrNew(false)}
             />
-            <MyText style={styles.infoText}>
-              Отбракововать этот код агрегата и его вложения
-            </MyText>
+            <MyText>Отбракововать этот код агрегата и его вложения</MyText>
             <Button
               title="Отбр. агрегат и вложения"
               color={error}
@@ -285,7 +295,7 @@ export const DefectComponent = () => {
           </>
         ) : (
           <>
-            <MyText style={styles.infoText}>
+            <MyText>
               Отбракововать этот код агрегата, но не отбраковывать вложения
             </MyText>
             <Button
@@ -293,7 +303,7 @@ export const DefectComponent = () => {
               color={error}
               onPress={defectedAggr}
             />
-            <MyText style={styles.infoText}>
+            <MyText>
               Отбракововать этот код и всю цепочку агрегатов, но не
               отбраковывать штучные коды
             </MyText>
@@ -302,7 +312,7 @@ export const DefectComponent = () => {
               color={error}
               onPress={() => defectedAggrNew(false)}
             />
-            <MyText style={styles.infoText}>
+            <MyText>
               Отбракововать этот код и всю цепочку, включая штучные коды
             </MyText>
             <Button
@@ -326,7 +336,7 @@ export const DefectComponent = () => {
   const DefectedDMCompoent = () => {
     return (
       <View style={styles.infoContainer}>
-        <MyText style={styles.infoText}>Пометить как брак?</MyText>
+        <MyText>Пометить как брак?</MyText>
         <Text style={styles.textDMValue}>{dmValue.dm}</Text>
         <View style={styles.buttonContainerSerialization}>
           <Button title="Отбраковать" color={error} onPress={defectedDM} />
@@ -394,9 +404,9 @@ const styles = StyleSheet.create({
     gap: 3,
     justifyContent: 'center',
   },
-  infoText: {
-    fontSize: 17,
-  },
+  // infoText: {
+  //   fontSize: 17,
+  // },
   textDMValue: {
     color: mastBlue,
     fontSize: 16,

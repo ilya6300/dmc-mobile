@@ -1,6 +1,6 @@
-import { Button } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import state_aggregation from '../../service/state/state_aggregation';
+import { BtnStyle } from './BtnStyle';
 
 export const BtnTimer = props => {
   const [time, setTime] = useState(props.time);
@@ -24,10 +24,11 @@ export const BtnTimer = props => {
   }, [time]);
 
   return (
-    <Button
+    <BtnStyle
       disabled={time !== 0}
       title={`${props.title} ${time !== 0 ? time : ''}`}
       onPress={time === 0 ? onPressFunc : null}
+      style={props.style}
     />
   );
 };

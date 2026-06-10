@@ -391,7 +391,12 @@ export const Agregation = observer(({ setAgregationNew }) => {
             />
           </View>
         ) : (
-          <BtnTimer title="Вернуться" onPress={closedModalControl} time={15} />
+          <BtnTimer
+            title="Вернуться"
+            onPress={closedModalControl}
+            time={15}
+            style={{ width: '100%', marginTop: 3 }}
+          />
         )}
         <ModeAggregatePrinter height={state.hDisplay * 0.5} />
         {!state_aggregation.modal_printer_flag ? (

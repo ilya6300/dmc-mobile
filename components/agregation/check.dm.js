@@ -30,6 +30,12 @@ class checkDM {
   };
 
   checkStatusCodeAddGroup = code => {
+    console.log(
+      '!code 21',
+      code,
+      state_aggregation.aggregationCollection.group?.length,
+      state_aggregation.aggregationCollection.group,
+    );
     if (
       state_aggregation.aggregationCollection.group?.length !== 0 &&
       state_aggregation.agregationLoading
@@ -130,6 +136,7 @@ class checkDM {
       const code = this.result._dm;
 
       // Проверка на то, что в состав кода агрегата добавляются коды в одно и том же статусе
+
       if (!this.checkStatusCodeAddGroup(code)) {
         return state_status.writeErrorCode(21, '');
       }
@@ -156,7 +163,7 @@ class checkDM {
       // Для сбора агрегации 0 уровня, чтобы не добавлялись агрегаты 0 уровня
       if (
         state_aggregation.aggregationCollection.level === 0 &&
-        code.level === 0 &&
+        code.level >= 0 &&
         !boolean &&
         state_aggregation.agregationLoading
       ) {

@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     // gap: 20,
     // position: 'absolute',
-    bottom: 5,
+    // bottom: 5,
   },
   indicatorAllContainer: {
     display: 'flex',

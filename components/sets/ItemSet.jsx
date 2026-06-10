@@ -4,6 +4,7 @@ import { observer } from 'mobx-react-lite';
 import { tasksGreen, whiteBack } from '../../style/var_style';
 import state from '../service/state/state';
 import apiRequest from '../service/api/api.request';
+import PublicCss from '../../style/PublicCss';
 
 // Моё
 // export const ItemSet = observer(props => {
@@ -149,7 +150,8 @@ export const ItemSet = observer(props => {
       style={({ pressed }) => [
         styles.card,
         { borderLeftColor: currentStatus.color, width: state.wDisplay * 0.9 },
-        pressed && styles.cardPressed,
+        // pressed && styles.cardPressed,
+        PublicCss.styles.containerTasksList,
       ]}
       onPress={() => props.assemblySet(props.t)}
     >

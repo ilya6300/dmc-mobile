@@ -32,7 +32,6 @@ class apiRequest1c {
   postDocument1C = async data => {
     try {
       const res = await req1C.patch(`doc`, data);
-      console.log('!postDocument1C', res);
       if (res) {
         return res.data;
       } else {
@@ -48,7 +47,6 @@ class apiRequest1c {
       const res = await req1C(
         `mark?doc_uid=${doc_uid}&dm=${encodeURIComponent(dm)}`,
       );
-      console.log('!getDM1CID', res);
       if (res?.status === 200) {
         audio_state.soundSeccess();
         state.setParameters('scan_message', `${dm} добавлен в документ`);
@@ -88,7 +86,6 @@ class apiRequest1c {
             dmcsrv: `${async_state.server}:${async_state.port}`,
           });
           if (_res) {
-            console.log('! _res 1', _res);
             state_1c.updateGroupList1C({
               name: 'pending',
               code: dm,
@@ -96,7 +93,6 @@ class apiRequest1c {
             });
             return _res;
           } else {
-            console.log('! _res 2', _res);
             // ???? Не срабатывает????
             state_1c.updateGroupList1C({
               name: 'arhive',
@@ -142,12 +138,10 @@ class apiRequest1c {
   };
 
   checkStatusCode = async code => {
-    console.log('!checkStatusCode 1');
     try {
       const res = await req1C(
         `mark_status?dm=${encodeURIComponent(code.code)}`,
       );
-      console.log('!res checkStatusCode', res);
       // Лист ожидания
       const pendingGroup = state_1c.groupList1C.find(g => g.name === 'pending');
       // Лист архива

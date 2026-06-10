@@ -129,6 +129,8 @@ class PublicCss {
         backgroundColor: async_state.black_theme ? 'black' : 'white',
         paddingLeft: 15,
         paddingRight: 15,
+        width: '100%',
+        height: state.hDisplay,
       },
       listContainer: {
         // flex: 1,
@@ -247,6 +249,17 @@ class PublicCss {
       },
       posiAbsolute: {
         position: 'absolute',
+      },
+      infoList1: {
+        gap: 3,
+        width: '100%',
+        marginBottom: 3,
+      },
+      containerTasksList: {
+        flex: 1,
+        gap: 5,
+        width: state.wDisplay * 0.9,
+        maxWidth: 380,
       },
     });
   }

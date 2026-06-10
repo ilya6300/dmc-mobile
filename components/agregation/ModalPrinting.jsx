@@ -149,7 +149,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
             <CompleteInfoTipografiya />
           </QRScan>
         ) : (
-          <View>
+          <View style={styles.containerModalPrint}>
             <BroadcastReceiverScaner
               aggregat_check_print={true}
               scanFunc={scanFuncTipografiya}
@@ -230,8 +230,9 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
 const styles = StyleSheet.create({
   containerModalPrint: {
     width: '100%',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     zIndex: 199,
+    minHeight: state.hDisplay * 0.8,
     paddingLeft: 2,
     paddingRight: 2,
     gap: state.hDisplay * 0.01,
@@ -241,7 +242,7 @@ const styles = StyleSheet.create({
     top: 30,
     gap: 1,
     display: 'flex',
-    justifyContent: 'space-around',
+    // justifyContent: 'space-around',
     // height: '100%',
     // height: state.hDisplay * 0.9
   },

@@ -1,21 +1,29 @@
-import {Text} from 'react-native';
+import { Text } from 'react-native';
 import React from 'react';
 import async_state from '../service/state/async_state';
-import {blackBack, whiteBack} from '../../style/var_style';
+import { blackBack, whiteBack } from '../../style/var_style';
+import state from '../service/state/state';
 
 export const MyText = props => {
+  const adaptiveText = {
+    normal: state.wDisplay * 0.045,
+    big: 17,
+  };
   return (
     <Text
       style={[
         {
           color: !async_state.black_theme ? blackBack : whiteBack,
-          fontSize: !async_state.big_font_my_text ? 14 : 17,
+          fontSize: !async_state.big_font_my_text
+            ? adaptiveText.normal
+            : adaptiveText.big,
         },
         props.style,
       ]}
       onPress={props.onPress}
       onPressIn={props.onPressIn}
-      onPressOut={props.onPressOut}>
+      onPressOut={props.onPressOut}
+    >
       {props.children}
     </Text>
   );

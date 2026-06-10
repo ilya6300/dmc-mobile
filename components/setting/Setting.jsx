@@ -387,18 +387,16 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     </Pressable>
                   </Pressable>
                 </Modal>
-                <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" />
-                {async_state._1с ? (
-                  connection1C.map(parameter => (
-                    <OptionsComponent
-                      parameter={parameter}
-                      key={parameter.id}
-                      showInput={showInput}
-                    />
-                  ))
-                ) : (
-                  <></>
-                )}
+                {/* <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" /> */}
+                {async_state._1с
+                  ? connection1C.map(parameter => (
+                      <OptionsComponent
+                        parameter={parameter}
+                        key={parameter.id}
+                        showInput={showInput}
+                      />
+                    ))
+                  : null}
 
                 {/* <SwiftSettingComponent
                   async_name="allow_sleep"
@@ -439,9 +437,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                 </View>
               </View>
             )
-          ) : (
-            <></>
-          )}
+          ) : null}
         </ScrollView>
       </View>
     );

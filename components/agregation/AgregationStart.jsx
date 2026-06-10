@@ -133,7 +133,7 @@ export const AgregationStart = observer(({ setLocation }) => {
       ) {
         return state.visibleMessageServer(
           false,
-          'Нельзя взять задание в работу, если в задание отрправляются агрегаты в ЧЗ',
+          'Нельзя взять задание в работу, если в задании отправляются агрегаты в ЧЗ',
         );
       }
       if (state_aggregation.aggr_dm_status === false) {

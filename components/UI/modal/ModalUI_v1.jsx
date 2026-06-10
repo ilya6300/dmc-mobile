@@ -46,34 +46,27 @@ export const ModalUI_v1 = observer(({ children, flag, setFlag, height }) => {
     },
   });
 
-  if (!flag) return null; // Если не активно, вообще ничего не рендерим
   return (
-    <View
-      style={styles.rootOverlay}
-      pointerEvents="box-none" // ВАЖНО: пропускает клики сквозь прозрачную зону
+    <Modal
+      transparent={true}
+      visible={flag}
+      onRequestClose={() => setFlag(false)}
+      animationType="none" // Анимацию вы контролируете сами через Animated.View
     >
-      <Animated.View
-        {...panResponder.panHandlers}
-        style={[
-          styles.animatedWrapper,
-          { height: height, transform: [{ translateY: transleteY }] },
-        ]}
-      >
-        <Pressable
-          onPress={() => {
-            setFlag(false);
-          }}
-          // style={styles.modalContainer}
+      <View style={styles.rootOverlay}>
+        <Animated.View
+          {...panResponder.panHandlers}
+          style={[
+            styles.animatedWrapper,
+            { height: height, transform: [{ translateY: transleteY }] },
+          ]}
         >
-          <Pressable
-            // {...panResponder.panHandlers}
-            style={[styles.modalVisibleContainer, { height: height }]}
-          >
+          <Pressable style={[styles.modalVisibleContainer, { height: height }]}>
             {children}
           </Pressable>
-        </Pressable>
-      </Animated.View>
-    </View>
+        </Animated.View>
+      </View>
+    </Modal>
   );
 });
 
@@ -82,15 +75,17 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject, // Растягиваем на весь экран
     zIndex: 9999,
     justifyContent: 'flex-end', // Прижимаем контент к низу
+    pointerEvents: "box-none"
   },
   animatedWrapper: {
     zIndex: 9998,
-    width: state.wDisplay * 0.95,
+    width: state.wDisplay,
     alignItems: 'center',
+    bottom: 0,
   },
   modalVisibleContainer: {
     zIndex: 9998,
-    width: '100%',
+    width: state.wDisplay,
     backgroundColor: '#000000cb',
     justifyContent: 'center',
     gap: state.hDisplay * 0.02,

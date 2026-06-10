@@ -570,6 +570,7 @@ class stateAggregation {
           this.aggregationCollection.gtin = resAggregateList[0].gtin;
         } else {
           const aggr_res = await apiRequest.getAllAggregates(agrid);
+          console.log('!aggr_res', aggr_res, this.aggregationCollection.group);
           if (aggr_res) {
             this.aggregationCollection.group = aggr_res.map(a => ({
               dm: a.unit_id,
@@ -1049,13 +1050,12 @@ class stateAggregation {
         this.aggregationCollection.aggr_dm.replace(state.reg_x_tail, ''),
         parent,
       );
-
       const getCountAgg = await apiRequest.checkCountAggr(
         this.aggregationCollection.task,
         parent,
       );
-      this.weight = 0;
       if (getCountAgg) {
+        this.weight = 0;
         if (propsObj && propsObj?.type === 'sets') {
           await apiRequest.updateCountTask(this.aggregationCollection.task, {
             verified: getCountAgg.verified + 1,
@@ -1075,7 +1075,6 @@ class stateAggregation {
             parent,
           );
         }
-
         if (patchRes) {
           this.setCompleteSizeAggregation(parent, patchRes.data.data.verified);
           if (state_sets.type_sets === 'new') {
@@ -1094,6 +1093,14 @@ class stateAggregation {
           }, 20);
         }
         return true;
+      } else {
+        state.visibleMessageServer(
+          false,
+          'Ошибка! Не удалось получить счётчики агрегации в задание! Дальнейшая работа невозможна! Проверьте счётчики в задание или обратитесь в техническую поддержку!',
+        );
+        console.error(
+          `Ошибка! Не удалось получить счётчики агрегации c индексом - ${this.aggregationActive.activeLvl} в задание! Дальнейшая работа невозможна!`,
+        );
       }
     } catch (e) {
       console.error('nextAggregation', e);
@@ -1108,10 +1115,8 @@ class stateAggregation {
     } else {
       code = await apiRequest.getAggregationID(dm_id);
     }
-
     // Высчитываем фиксированную дельту веса один раз
     const deltaWeight = code.weight;
-
     // 2. Запускаем внутреннюю рекурсивную функцию для прохода по дереву вверх
     const updateChain = async currentParentId => {
       const parent = await apiRequest.getAggregationID(currentParentId);
@@ -1120,22 +1125,18 @@ class stateAggregation {
       const newWeight = increment
         ? parent.weight + deltaWeight
         : parent.weight - deltaWeight;
-
       // Обновляем вес
       const res = await apiRequest.upDateAggregationID(parent.unit_id, {
         weight: newWeight,
       });
-
       if (res) {
         const updatedParent = await apiRequest.getAggregationID(parent.unit_id);
-
         // Если есть родитель выше — идем дальше, передавая ТОЛЬКО id нового родителя
         if (updatedParent && updatedParent.parent_id) {
           await updateChain(updatedParent.parent_id); // Обязательный await
         }
       }
     };
-
     // Запуск цепочки обновлений для первого родителя
     await updateChain(parent_id);
   };

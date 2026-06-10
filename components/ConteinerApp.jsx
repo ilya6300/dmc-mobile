@@ -54,6 +54,7 @@ export const ConteinerApp = observer(props => {
     },
     headerContainer: {
       width: '100%',
+      top: 1,
       // opacity: 0.5,
       // elevation: 8,
       position: 'absolute',
@@ -110,11 +111,11 @@ export const ConteinerApp = observer(props => {
     // Плавная градиентная тень на чистом CSS (кроссплатформенная)
     headerShadow: {
       position: 'absolute',
-      bottom: -20.5, // Выносим тень строго под сплошную границу хедера
+      bottom: -18.5, // Выносим тень строго под сплошную границу хедера
       left: 0,
       right: 0,
       width: state.wDisplay,
-      height: 25, // Высота (длина) самого перехода
+      height: 24, // Высота (длина) самого перехода
       zIndex: 999,
     },
     shadowLine: {
@@ -126,212 +127,212 @@ export const ConteinerApp = observer(props => {
   // const [modalStatistics, setModalStatistics] = useState(false);
   // const [message, setMessage] = useState('');
 
-  const HeaderShodow = () => {
-    return (
-      <View style={styles.headerShadow}>
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 20,
-              backgroundColor: `rgba(${baseColor}, 0.05)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 19,
-              backgroundColor: `rgba(${baseColor}, 0.10)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 18,
-              backgroundColor: `rgba(${baseColor}, 0.15)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 17,
-              backgroundColor: `rgba(${baseColor}, 0.20)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 16,
-              backgroundColor: `rgba(${baseColor}, 0.25)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 15,
-              backgroundColor: `rgba(${baseColor}, 0.30)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 14,
-              backgroundColor: `rgba(${baseColor}, 0.35)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 13,
-              backgroundColor: `rgba(${baseColor}, 0.4)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 12,
-              backgroundColor: `rgba(${baseColor}, 0.45)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 11,
-              backgroundColor: `rgba(${baseColor}, 0.5)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 10,
-              backgroundColor: `rgba(${baseColor}, 0.55)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 9,
-              backgroundColor: `rgba(${baseColor}, 0.6)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 8,
-              backgroundColor: `rgba(${baseColor}, 0.65)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 7,
-              backgroundColor: `rgba(${baseColor}, 0.7)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 6,
-              backgroundColor: `rgba(${baseColor}, 0.75)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 5,
-              backgroundColor: `rgba(${baseColor}, 0.8)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 4,
-              backgroundColor: `rgba(${baseColor}, 0.85)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 3,
-              backgroundColor: `rgba(${baseColor}, 0.9)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 2,
-              backgroundColor: `rgba(${baseColor}, 0.95)`,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.shadowLine,
-            {
-              height: 1,
-              top: 1,
-              backgroundColor: `rgba(${baseColor})`,
-            },
-          ]}
-        />
-      </View>
-    );
-  };
+  // const HeaderShodow = () => {
+  //   return (
+  //     <View style={styles.headerShadow}>
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 20,
+  //             backgroundColor: `rgba(${baseColor}, 0.05)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 19,
+  //             backgroundColor: `rgba(${baseColor}, 0.10)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 18,
+  //             backgroundColor: `rgba(${baseColor}, 0.15)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 17,
+  //             backgroundColor: `rgba(${baseColor}, 0.20)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 16,
+  //             backgroundColor: `rgba(${baseColor}, 0.25)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 15,
+  //             backgroundColor: `rgba(${baseColor}, 0.30)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 14,
+  //             backgroundColor: `rgba(${baseColor}, 0.35)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 13,
+  //             backgroundColor: `rgba(${baseColor}, 0.4)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 12,
+  //             backgroundColor: `rgba(${baseColor}, 0.45)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 11,
+  //             backgroundColor: `rgba(${baseColor}, 0.5)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 10,
+  //             backgroundColor: `rgba(${baseColor}, 0.55)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 9,
+  //             backgroundColor: `rgba(${baseColor}, 0.6)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 8,
+  //             backgroundColor: `rgba(${baseColor}, 0.65)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 7,
+  //             backgroundColor: `rgba(${baseColor}, 0.7)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 6,
+  //             backgroundColor: `rgba(${baseColor}, 0.75)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 5,
+  //             backgroundColor: `rgba(${baseColor}, 0.8)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 4,
+  //             backgroundColor: `rgba(${baseColor}, 0.85)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 3,
+  //             backgroundColor: `rgba(${baseColor}, 0.9)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 2,
+  //             backgroundColor: `rgba(${baseColor}, 0.95)`,
+  //           },
+  //         ]}
+  //       />
+  //       <View
+  //         style={[
+  //           styles.shadowLine,
+  //           {
+  //             height: 1,
+  //             top: 1,
+  //             backgroundColor: `rgba(${baseColor})`,
+  //           },
+  //         ]}
+  //       />
+  //     </View>
+  //   );
+  // };
 
   return (
     <View
@@ -374,7 +375,7 @@ export const ConteinerApp = observer(props => {
             </Text>
           </View>
           {/* Имитация размытой тени/перехода через каскад слоев */}
-          <HeaderShodow />
+          {/* <HeaderShodow /> */}
         </View>
       ) : (
         <View style={styles.barHeaderHeight}></View>

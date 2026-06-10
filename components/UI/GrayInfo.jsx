@@ -3,8 +3,22 @@ import React from 'react';
 import async_state from '../service/state/async_state';
 import { whiteBack } from '../../style/var_style';
 import PublicCss from '../../style/PublicCss';
+import state from '../service/state/state';
 
 export const GrayInfo = props => {
+  const adaptiveText = {
+    normal: state.wDisplay * 0.06,
+    big: 17,
+  };
+  const styles = StyleSheet.create({
+    infoText: {
+      fontSize: adaptiveText.normal,
+      fontWeight: 600,
+      letterSpacing: 1.01,
+      fontFamily: 'Arial',
+    },
+  });
+
   return (
     <Text
       style={[
@@ -17,12 +31,3 @@ export const GrayInfo = props => {
     </Text>
   );
 };
-
-const styles = StyleSheet.create({
-  infoText: {
-    fontSize: 20,
-    fontWeight: 600,
-    letterSpacing: 1.01,
-    fontFamily: 'Arial',
-  },
-});

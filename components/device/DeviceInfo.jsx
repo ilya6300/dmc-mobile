@@ -18,6 +18,7 @@ import state_diagostik from '../service/state/state_diagostik';
 import { PortStatisticsItem } from './PortStatisticsItem';
 import { HeaderInfoBar } from '../UI/HeaderInfoBar';
 import { LiveClock } from '../UI/widget/LiveClock';
+import PublicCss from '../../style/PublicCss';
 
 export const DeviceInfoComponent = observer(() => {
   const [modalStatistics, setModalStatistics] = useState(false);
@@ -47,6 +48,7 @@ export const DeviceInfoComponent = observer(() => {
               setMessage={setMessage}
             />
           ))}
+          <View style={PublicCss.styles.p3} />
         </ModalUI_v1>
       ) : null}
     </View>
@@ -58,10 +60,11 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    // paddingLeft: 10,
+    paddingLeft: 8,
+    paddingRight: 8,
     paddingRight: 3,
-    zIndex: 11,
-    // alignItems: 'center',
+    zIndex: 9999,
+    alignItems: 'center',
     position: 'relative',
     height: 33,
   },

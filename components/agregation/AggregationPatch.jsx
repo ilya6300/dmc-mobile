@@ -181,7 +181,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
 
   const AgregateInfo = observer(() => {
     return (
-      <View style={styles.containerAgregateInfo}>
+      <>
         <BackHandlerComponent />
         {!state_aggregation.save_ignor_tasks && modalTadkCkeckFlag ? (
           <IgnorTasksModal
@@ -205,7 +205,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
         </ProgressBarSeccess>
         <MyText style={{ color: clsMsg }}>{message}</MyText>
         <ListChecAgrDm height={state.hDisplay * 0.5} />
-      </View>
+      </>
     );
   });
 
@@ -292,11 +292,13 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   };
   const responsHandler = async dm_id => {
     scanSeccess(`КМ ${dm_id.dm} добавлен в агрегат`);
+    console.log('!dm_id', dm_id);
     state_aggregation.addDMGroup(
       {
         dm: dm_id.dm,
         check: !async_state.mode_scan_unit ? true : false,
         new: true,
+        status: dm_id.status,
       },
       dm_id.tail,
     );
@@ -436,28 +438,32 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
         {state.modal_60_80 ? (
           <Modal6080on ok={moda6080Ok} cancel={cancel6080} />
         ) : null}
-        <View style={styles.buttonContainerSerialization}>
-          <BtnStyle
-            title="Действия"
-            color={tasksGreen}
-            style={{ width: state.wDisplay * 0.4 }}
-            onPress={finished}
-          />
+        <View style={PublicCss.styles.infoList1}>
+          <View style={PublicCss.styles.btnContainer_sb}>
+            <BtnStyle
+              title="Действия"
+              color={tasksGreen}
+              style={{ width: state.wDisplay * 0.4 }}
+              onPress={finished}
+            />
 
-          <BtnStyle
-            title="Выйти"
-            style={{ width: state.wDisplay * 0.4 }}
-            onPress={closedFinishedModal}
+            <BtnStyle
+              title="Выйти"
+              style={{ width: state.wDisplay * 0.4 }}
+              onPress={closedFinishedModal}
+            />
+          </View>
+          <ModeAgregationComponent
+            swiftModeAggr={() => setModalSwiftFlag(true)}
           />
+          <MyText>
+            Агрегат {state_aggregation.aggregationCollection.aggr_gtin}
+          </MyText>
+          <MyText>
+            Задание
+            {state_aggregation.aggregationCollection.task}
+          </MyText>
         </View>
-        <ModeAgregationComponent
-          swiftModeAggr={() => setModalSwiftFlag(true)}
-        />
-        <Text style={{ color: !async_state.black_theme ? 'black' : 'white' }}>
-          Агрегация {state_aggregation.aggregationCollection.aggr_gtin}. Задание
-          {state_aggregation.aggregationCollection.task}
-        </Text>
-
         {async_state.scan_camera && !state_aggregation.modal_printer_flag ? (
           <>
             {state.loadingPage ? (
@@ -467,12 +473,12 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             ) : null}
           </>
         ) : (
-          <View>
+          <>
             {!state_aggregation.modal_printer_flag ? (
               <BroadcastReceiverScaner scanFunc={checkDM} />
             ) : null}
             <AgregateInfo />
-          </View>
+          </>
         )}
         <Modal
           transparent={true}

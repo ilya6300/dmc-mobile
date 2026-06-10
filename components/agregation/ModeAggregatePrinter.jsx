@@ -8,6 +8,7 @@ import { observer } from 'mobx-react-lite';
 import { MyText } from '../UI/MyText';
 import state from '../service/state/state';
 import PublicCss from '../../style/PublicCss';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
 
 export const ModeAggregatePrinter = observer(props => {
   // const [visibleSetting, setVisibleSetting] = useState(false);
@@ -50,7 +51,7 @@ export const ModeAggregatePrinter = observer(props => {
   return (
     <View style={styles.freePrinterInfoContainer}>
       <View style={styles.w100}>
-        <Button title={nameBtnVisibleSetting} onPress={changeVisibleSetting} />
+        <BtnStyle title={nameBtnVisibleSetting} onPress={changeVisibleSetting} />
       </View>
       {!state.visibleSetting ? null : (
         <View style={styles.positionAbs}>
