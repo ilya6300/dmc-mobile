@@ -8,6 +8,7 @@ import state_diagostik from './state_diagostik';
 import routing from '../routing/routing';
 import { loggerInit } from '../../../App';
 import state from './state';
+import { req1C } from '../api/api.config1C';
 
 class asyncState {
   constructor() {
@@ -82,6 +83,7 @@ class asyncState {
   };
 
   getStoreData = async (name, value) => {
+    console.log('!checkSettings 0');
     this[`${name}`] = value;
     console.log(`Изменение настроек ${name} на ${value}`);
 
@@ -89,14 +91,22 @@ class asyncState {
     if (name === 'aggr_tipografiya' && value === true) {
       await AsyncStorage.setItem('control_print_aggregation', 'true');
       this.control_print_aggregation = true;
+      await AsyncStorage.setItem('control_print_sets', 'true');
+      this.control_print_sets = true;
     }
-    if (name === 'control_print_aggregation' && value === false) {
+    if (
+      (name === 'control_print_aggregation' && value === false) ||
+      (name === 'control_print_sets' && value === false)
+    ) {
       await AsyncStorage.setItem('aggr_tipografiya', 'false');
       this.aggr_tipografiya = false;
     }
+
+    console.log('!checkSettings 1');
     await this.setUrlServer();
     await this.setUrlAggregation();
     await this.setUrlPrinter();
+    await this.setUrl1C();
   };
 
   setUrlServer = async () => {
@@ -114,8 +124,15 @@ class asyncState {
     reqPrinter.defaults.baseURL = this.url_printer;
   };
 
+  setUrl1C = async () => {
+    this.url_1c = `http://${this._1с_url}:${this._1с_port}/${this._1с_name_bd}/hs/mobile/v1/`;
+    req1C.defaults.baseURL = this.url_1c;
+    console.log('!res', this.url_1c, req1C.defaults.baseURL);
+  };
+
   url = '';
   url_aggr = '';
+  url_1c = '';
   url_printer = '';
   _loaded = false;
   server = '';
@@ -169,6 +186,7 @@ class asyncState {
         'template_reprinting',
         JSON.stringify({ name: null }),
       );
+
       await this.getStoreDataStart('tsd', 'Имя ТСД');
       await this.getStoreDataStart('scan_camera', false);
       await this.getStoreDataStart('auto_camera', false);
@@ -200,6 +218,9 @@ class asyncState {
       await this.setUrlServer();
       await this.setUrlAggregation();
       await this.setUrlPrinter();
+
+      await this.setUrl1C();
+
       await this.getStoreTheme();
       await state_template.getListTemplates();
       await apiRequest.getWriteOffEvent();

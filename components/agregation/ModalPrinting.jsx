@@ -1,16 +1,14 @@
-import { View, StyleSheet, Button, Image, Text } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import React, { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
 import { MyText } from '../UI/MyText';
 import state from '../service/state/state';
-import apiRequest from '../service/api/api.request';
 import state_aggregation from '../service/state/state_aggregation';
 import QRScan from '../scanning/QRScan';
 import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import state_scan_code from '../service/state/state_scan_code';
 import PublicCss from '../../style/PublicCss';
-import state_status from '../service/state/state_status';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state_printing from '../service/state/state_printing';
 
@@ -42,13 +40,6 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
       console.error('Ошибка при сканирование типографского кода', e);
     }
   };
-
-  // const repetPrinting = async () => {
-  //   state.setPrintingInProgress(true);
-  //   await apiRequest.tsdPrinting(
-  //     state_aggregation.aggregationCollection.printing_date,
-  //   );
-  // };
 
   const CompleteInfo = observer(() => {
     return (
@@ -121,6 +112,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
       </View>
     );
   });
+
   if (!async_state.aggr_tipografiya) {
     return (
       <View style={PublicCss.styles.flex1}>
@@ -160,6 +152,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
       </View>
     );
   }
+
   if (async_state.aggr_tipografiya && queryTipografiya) {
     return (
       <View style={styles.containerModalPrint}>
@@ -225,6 +218,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
       </View>
     );
   }
+  
 });
 
 const styles = StyleSheet.create({

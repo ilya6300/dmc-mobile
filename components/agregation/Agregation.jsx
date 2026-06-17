@@ -141,36 +141,16 @@ export const Agregation = observer(({ setAgregationNew }) => {
       ) {
         state.setScanAllowed(true);
         scanError('Агрегат полностью собран');
-        // state.visibleMessageServer(true, 'Агрегат полностью собран');
       }
+
       if (dmID) {
-        if (dmID.check) {
-          audio_state.soundError();
-          setClsMsg(my_lite_grey);
-          state.setScanAllowed(true);
-          return setMessage(`КМ ${dmID.dm} уже в списке!`);
-          // return scanSeccess(`КМ ${dmID.dm} уже в списке!`);
-        }
+        audio_state.soundError();
+        setClsMsg(my_lite_grey);
+        state.setScanAllowed(true);
+        return setMessage(`КМ ${dmID.dm} уже в списке!`);
+      } else {
+        checkDMnextAdd(dm_id);
       }
-      checkDMnextAdd(dm_id);
-      // const res = await checkDm.checkResultCodeAggregate(dm_id.dm);
-      // if (!state_status.status_dm.error) {
-      //   if (
-      //     state_aggregation.ignor_tasks &&
-      //     state_aggregation.save_ignor_tasks
-      //   ) {
-      //     addOk(dm_id.dm, dm_id.tail, res);
-      //   } else if (
-      //     state_aggregation.ignor_tasks &&
-      //     !state_aggregation.save_ignor_tasks
-      //   ) {
-      //     setModalTadkCkeckFlag(true);
-      //   } else {
-      //     addOk(dm_id.dm, dm_id.tail, res);
-      //   }
-      // } else {
-      //   scanError();
-      // }
     } catch (e) {
       console.error(e);
     } finally {
@@ -373,7 +353,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
               }
             />
 
-            {!state_aggregation.aggregationCollection.inWork ? (
+            {/* {!state_aggregation.aggregationCollection.inWork ? (
               <BtnStyle
                 title="Завершить"
                 color={tasksGreen}
@@ -381,7 +361,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
                 onPress={() => setFinishedProgreeFlag(true)}
                 disabled={state.visibleSetting}
               />
-            ) : null}
+            ) : null} */}
 
             <BtnStyle
               title="Прервать"

@@ -20,15 +20,18 @@ import state_scan_code from '../service/state/state_scan_code';
 import { ModeAggregatePrinter } from '../agregation/ModeAggregatePrinter';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
+import { TipografiyaAggrInfo } from '../agregation/TipografiyaAggrInfo';
 
 const SetNew = observer(({ setNewSet }) => {
   const [message, setMessage] = useState('');
   const [clsMsg, setClsMsg] = useState('');
+  const [queryAggrTypografiya, setQueryAggrTypografiya] = useState(false);
 
   useLayoutEffect(() => {
     apiRequest.updateTask(state_aggregation.aggregationCollection.task, {
       status: 61,
     });
+    setQueryAggrTypografiya(async_state.aggr_tipografiya);
     state_aggregation.setParameters('reprint', false);
     state.setStatusBar(false);
     console.log(
@@ -183,6 +186,11 @@ const SetNew = observer(({ setNewSet }) => {
     }
   };
 
+  if (queryAggrTypografiya) {
+    return (
+      <TipografiyaAggrInfo setQueryAggrTypografiya={setQueryAggrTypografiya} />
+    );
+  }
   return (
     <View style={PublicCss.styles.containerAgregation}>
       <BackHandlerComponent />

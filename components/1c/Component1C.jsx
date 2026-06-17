@@ -10,6 +10,7 @@ import async_state from '../service/state/async_state';
 import { MyText } from '../UI/MyText';
 import { Document1C } from './Document1C';
 import { GrayInfo } from '../UI/GrayInfo';
+import { SwitchBtn } from '../UI/buttons/SwitchBtn';
 
 export const Component1C = observer(() => {
   const getDate = async () => {
@@ -68,11 +69,10 @@ export const Component1C = observer(() => {
             <DateInputUI />
             <View style={PublicCss.styles.btnContainer_sb}>
               <MyText>{messageEndVisible}</MyText>
-              <Switch
-                thumbColor={endVisible ? '#2196f3' : '#f4f3f4'}
-                trackColor={endVisible ? '#767577' : '#81b0ff'}
+
+              <SwitchBtn
                 onValueChange={changeVisibleEndDocs}
-                value={endVisible}
+                active={endVisible}
               />
             </View>
           </View>

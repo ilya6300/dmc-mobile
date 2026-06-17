@@ -6,7 +6,7 @@ import state from '../service/state/state';
 
 export const MyText = props => {
   const adaptiveText = {
-    normal: state.wDisplay * 0.045,
+    normal: state.wDisplay * 0.053,
     big: 17,
   };
   return (

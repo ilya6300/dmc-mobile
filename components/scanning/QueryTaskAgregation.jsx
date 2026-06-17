@@ -104,17 +104,17 @@ export const QueryTaskAgregation = observer(
       return (
         <View style={PublicCss.styles.containerAgregation}>
           <View style={{ gap: 15 }}>
-            {state_aggregation.structure_list_aggregation.length > 1 ? (
-              <MyText>
-                Вы хотите произвести агрегацию во время сериализации? Выберите
-                упаковку, до какого уровня будет происходит агрегация
-              </MyText>
-            ) : (
-              <MyText>
-                Вы хотите произвести агрегацию во время сериализации? Нажмите -
-                "Агрегировать"
-              </MyText>
-            )}
+            {/* {state_aggregation.structure_list_aggregation.length > 1 ? ( */}
+            <MyText>
+              Вы хотите произвести агрегацию во время сериализации? Выберите
+              упаковку, до какого уровня будет происходит агрегация
+            </MyText>
+            {/* // ) : (
+            //   <MyText>
+            //     Вы хотите произвести агрегацию во время сериализации? Нажмите -
+            //     "Агрегировать"
+            //   </MyText>
+            // )} */}
             <MyText>
               Если у Вас процесс агрегации это отдельная процедура, выберите -
               "Нет"

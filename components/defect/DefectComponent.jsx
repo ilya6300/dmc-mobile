@@ -114,7 +114,7 @@ export const DefectComponent = () => {
       if (dmValue.parent !== null && dmValue.parent !== '') {
         return state.visibleMessageServer(
           true,
-          'Нельзя отбраковать код, который находится в агрегате! Сперва проведите изъятие через быстрое или обычное изменение агрегата',
+          'Нельзя отбраковать код, который находится в агрегате! Предварительно проведите изъятие через быстрое или обычное изменение агрегата',
         );
       }
       if (/PREAGGR_/.test(dmValue.dm)) {
@@ -174,7 +174,6 @@ export const DefectComponent = () => {
     }
     if (res) {
       state_aggregation.updateItemAggregationCollection('level', res.level);
-
       setAggregate(res);
       setDmValue({ ...dmValue, dm: res.unit_id, parent: res.parent_id });
       setAggrDefected(true);

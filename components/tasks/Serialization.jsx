@@ -587,7 +587,6 @@ export const Serialization = observer(
                               )}...`
                             : state_aggregation.structure_list_aggregation[0]
                                 ?.name}
-                          
                         </MyText>
                       </View>
                       <View style={PublicCss.styles.w100}>
@@ -623,7 +622,6 @@ export const Serialization = observer(
                               )}...`
                             : state_aggregation.structure_list_aggregation[0]
                                 ?.name}{' '}
-                         
                         </MyText>
                       </View>
                       <View style={styles.taskSerializationTextAmount}>
@@ -677,7 +675,6 @@ export const Serialization = observer(
                                 )}...`
                               : state_aggregation.structure_list_aggregation[1]
                                   ?.name}
-                            
                           </MyText>
                         </View>
                         <View>

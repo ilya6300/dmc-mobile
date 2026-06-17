@@ -11,6 +11,7 @@ export const HeaderInfoBar = observer(() => {
   const [listBar, setListBar] = useState(null);
 
   const changeListBar = i => {
+    console.log('!ssssss');
     setListBar(list =>
       list.map(bar => {
         bar.activeInfo = bar.name === i.name ? !bar.activeInfo : bar.activeInfo;
@@ -99,15 +100,17 @@ const styles = StyleSheet.create({
   barConteiner: {
     zIndex: 998,
     position: 'absolute',
-    top: 5,
-    width: '100%',
+    top: 3,
+    // width: '100%',
+    right: 20,
     gap: 10,
-    paddingRight: 5,
-    justifyContent: 'flex-end',
+    // paddingRight: 5,
+    // justifyContent: 'flex-end',
     flexDirection: 'row',
   },
   barConteinerPressable: {
     position: 'relative',
+    zIndex: 1001,
     alignItems: 'center',
     gap: 10,
     flexDirection: 'row',

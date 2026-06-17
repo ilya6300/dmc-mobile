@@ -30,21 +30,10 @@ class checkDM {
   };
 
   checkStatusCodeAddGroup = code => {
-    console.log(
-      '!code 21',
-      code,
-      state_aggregation.aggregationCollection.group?.length,
-      state_aggregation.aggregationCollection.group,
-    );
     if (
       state_aggregation.aggregationCollection.group?.length !== 0 &&
       state_aggregation.agregationLoading
     ) {
-      console.log(
-        '!checkStatusCodeAddGroup 1',
-        state_aggregation.aggregationCollection.group,
-        code.status,
-      );
       if (
         code.status !== state_aggregation.aggregationCollection.group[0].status
       ) {
@@ -134,7 +123,12 @@ class checkDM {
         }
       }
       const code = this.result._dm;
-
+      if (code.status < 30) {
+        return state_status.writeErrorCode(22, '');
+      }
+      if (code.status === 50) {
+        return state_status.writeErrorCode(7, '');
+      }
       // Проверка на то, что в состав кода агрегата добавляются коды в одно и том же статусе
 
       if (!this.checkStatusCodeAddGroup(code)) {
@@ -206,11 +200,9 @@ class checkDM {
       if (code.status < 30) {
         return state_status.writeErrorCode(3, code.status);
       }
-      if (code.status === 50) {
-        return state_status.writeErrorCode(7, '');
-      }
+
       if (
-        code.status > 30 &&
+        code.status !== 30 &&
         code.status !== 70 &&
         !async_state.aggr_60_80 &&
         !state_aggregation.agregationLoading
@@ -248,9 +240,9 @@ class checkDM {
           return state_status.writeErrorCode(19, dm_id);
         }
       }
-      if (code.status === 50) {
-        return state_status.writeErrorCode(7, code.status);
-      }
+      // if (code.status === 50) {
+      //   return state_status.writeErrorCode(7, code.status);
+      // }
 
       if (
         code.status > 30 &&

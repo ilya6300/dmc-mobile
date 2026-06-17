@@ -5,6 +5,7 @@ import { observer } from 'mobx-react-lite';
 import { mastBlue } from '../../../style/var_style';
 import async_state from '../../service/state/async_state';
 import PublicCss from '../../../style/PublicCss';
+import { SwitchBtn } from './SwitchBtn';
 
 export const RadioBtn_v1 = observer(props => {
   return (
@@ -27,12 +28,7 @@ export const RadioBtn_v1 = observer(props => {
       >
         {props.value}
       </MyText>
-      <Switch
-        thumbColor={props.active ? '#2196f3' : '#f4f3f4'}
-        trackColor={props.active ? '#767577' : '#81b0ff'}
-        onValueChange={props.onValueChange}
-        value={props.active}
-      />
+      <SwitchBtn onValueChange={props.onValueChange} active={props.active} />
     </Pressable>
   );
 });

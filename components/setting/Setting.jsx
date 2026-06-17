@@ -80,13 +80,13 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
       nameStorage: 'port_print_station',
       placeholder: 'Введите порт сервиса печати',
     },
-    {
-      id: 4,
-      name: 'Имя ТСД',
-      body: 'Имя ТСД',
-      nameStorage: 'tsd',
-      placeholder: 'Введите имя ТСД',
-    },
+    // {
+    //   id: 4,
+    //   name: 'Имя ТСД',
+    //   body: 'Имя ТСД',
+    //   nameStorage: 'tsd',
+    //   placeholder: 'Введите имя ТСД',
+    // },
   ]);
 
   const [connection1C, setConnection1C] = useState([
@@ -156,7 +156,8 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     } catch (e) {
       console.error(e);
     } finally {
-      async_state.setUrlServer();
+      await async_state.setUrlServer();
+      await async_state.setUrl1C();
     }
   };
   const changeOptions = async e => {
@@ -183,6 +184,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
       setConnectionParameters(connectionParameters);
     }
     const paramet1CrID = connection1C.find(p => p.nameStorage === idInpt);
+    console.log('!paramet1CrID', paramet1CrID);
     if (paramet1CrID) {
       paramet1CrID.body = bodyInpt;
       await storeData(paramet1CrID.nameStorage, paramet1CrID.body);
@@ -387,7 +389,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     </Pressable>
                   </Pressable>
                 </Modal>
-                {/* <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" /> */}
+                <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" />
                 {async_state._1с
                   ? connection1C.map(parameter => (
                       <OptionsComponent
@@ -418,6 +420,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     style={styles.inpCls}
                     placeholder=""
                     onChangeText={changeOptions}
+                    // value={bodyInpt}
                     value={bodyInpt}
                   />
                   <View style={styles.btnContainer}>
@@ -457,6 +460,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
     flex: 1,
     alignItems: 'center',
+    paddingBottom: state.hDisplay * 0.4,
   },
   inpCls: {
     borderBottomWidth: 1,

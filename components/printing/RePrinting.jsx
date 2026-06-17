@@ -225,7 +225,7 @@ const RePrinting = observer(() => {
           {async_state.scan_camera ? (
             <QRScan scanFunc={scanDM}>
               <Text style={styles.scanInfo}>
-                Отсканируйте код агрегата для повторной печати этикетки
+                Отсканируйте код для повторной печати этикетки агрегата
               </Text>
             </QRScan>
           ) : (

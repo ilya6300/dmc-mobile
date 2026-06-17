@@ -22,10 +22,6 @@ export const TipografiyaAggrInfo = ({ setQueryAggrTypografiya }) => {
       />
 
       <View style={PublicCss.styles.btnContainer_sb}>
-        {/* <Button
-          onPress={() => setQueryAggrTypografiya(false)}
-          title="Продолжить"
-        /> */}
         <BtnStyle
           title="Продолжить"
           style={{ width: state.wDisplay * 0.4 }}
@@ -36,7 +32,6 @@ export const TipografiyaAggrInfo = ({ setQueryAggrTypografiya }) => {
           style={{ width: state.wDisplay * 0.4 }}
           onPress={modeTipogragiyaOff}
         />
-        {/* <Button onPress={modeTipogragiyaOff} title=" Отключить " /> */}
       </View>
     </View>
   );
