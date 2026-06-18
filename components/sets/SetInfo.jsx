@@ -20,13 +20,12 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
         <MyText
           style={{
             fontSize: 19,
-            marginTop: 5,
             textAlign: 'center',
           }}
         >
           {state_sets.setCollection.name}
         </MyText>
-        <Text style={{ color: clsMsg }}>{message}</Text>
+        <Text style={{ color: clsMsg, height: 50 }}>{message}</Text>
         {(state_sets.setCollection.counter !== state_sets.setCollection.size &&
           !async_state.aggr_tipografiya) ||
         async_state.aggr_tipografiya

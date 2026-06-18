@@ -72,7 +72,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
           size={state_aggregation.aggregationCollection.size}
         >
           <MyText style={styles.agregateText}>
-            Собрано {state_aggregation.aggregationCollection.group.length} из{' '}
+            Состав {state_aggregation.aggregationCollection.group.length} из{' '}
             {state_aggregation.aggregationCollection.size}
           </MyText>
         </ProgressBarSeccess>

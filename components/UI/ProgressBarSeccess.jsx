@@ -25,7 +25,7 @@ export const ProgressBarSeccess = observer(props => {
       style={{
         zIndex: 2,
         width: '100%',
-        height: 30,
+        height: 32,
         borderColor: !async_state.black_theme ? '#00000030' : '#d6d6d6c7',
         borderWidth: 1,
         borderStyle: 'solid',

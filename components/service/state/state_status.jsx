@@ -300,7 +300,7 @@ class stateStatus {
   showMessageStatusPrinter = () => {
     console.error(`${this.status_printer.message}`);
     return state.visibleMessageServer(
-      true,
+      false,
       `${this.status_printer.message}`,
       'error',
     );

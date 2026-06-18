@@ -57,7 +57,9 @@ const writeResponse = response => {
 // обработка ошибок с сервера
 const writeErrorResponse = res => {
   if (res.code === 'ERR_NETWORK') {
-    console.error('Ошибка обмена с сервером.');
+    const errorMsg = 'Ошибка обмена с сервером.';
+    console.error(errorMsg);
+    return state.visibleMessageServer(false, errorMsg, 'error');
   } else {
     if (
       res?.config?.url.includes('aggregate/unit_id?unit_id=') &&

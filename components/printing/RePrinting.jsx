@@ -23,29 +23,35 @@ const RePrinting = observer(() => {
 
   const defineDM = async dm_id => {
     //Определить вид КМ
+    let code = null;
     try {
-      const dm = await apiRequest.dmInfo(dm_id);
-      if (JSON.stringify(dm) !== '{}' && dm !== undefined) {
-        if (dm.aggregate === null) {
+      code = await apiRequest.dmInfo(dm_id);
+      const codeDM = code;
+      if (JSON.stringify(code) !== '{}' && code !== undefined) {
+        if (code.aggregate === null) {
           return state.visibleMessageServer(true, 'КМ не в агрегате');
         } else {
-          setDmState(dm);
+          setDmState(code);
           const data = {
-            dm: dm,
+            dm: code,
             type: 'dm',
             level: null,
           };
           return data;
         }
-      } else {
-        const aggr = await apiRequest.getAggregationID(dm_id);
-        setDmState(aggr);
+      }
+      code = await apiRequest.getAggregationID(dm_id);
+      if (JSON.stringify(code) !== '{}' && code !== undefined) {
+        setDmState(code);
         const data = {
-          dm: aggr,
+          dm: code,
           type: 'aggr',
-          level: aggr.level,
+          level: code.level,
         };
         return data;
+      }
+      if (JSON.stringify(codeDM) === '{}' && !code) {
+        return '{}';
       }
     } catch (e) {
       console.error(e);
@@ -62,7 +68,6 @@ const RePrinting = observer(() => {
 
       if (parent === null || parent === '') return;
       if (dmState.dm?.parent_id) {
-
         visibleLvl++;
       }
 
@@ -70,7 +75,11 @@ const RePrinting = observer(() => {
         const res = await apiRequest.getAggregationID(parent);
         if (res) {
           state_aggregation.updateStructureItemAggr(res.level, 'visible', true);
-          if (res.parent_id === null || res.parent_id === '' || res.status === 50) {
+          if (
+            res.parent_id === null ||
+            res.parent_id === '' ||
+            res.status === 50
+          ) {
             clearInterval(intervalID);
           } else {
             parent = res.parent_id;
@@ -90,9 +99,8 @@ const RePrinting = observer(() => {
     try {
       state_aggregation.resetStructurListAggr();
       const resDm = await defineDM(dm_id.dm);
-      console.log(resDm);
-      if (!resDm) return state.visibleMessageServer(true, 'Код не найден в БД');
-
+      if (resDm === '{}')
+        return state.visibleMessageServer(true, 'Код не найден в БД', 'error');
       if (resDm.dm.status === 50)
         return state.visibleMessageServer(
           true,
@@ -216,9 +224,7 @@ const RePrinting = observer(() => {
       />
       {async_state.template_free ? (
         <ListTemplatesFree height={state.hDisplay * 0.6} />
-      ) : (
-        null
-      )}
+      ) : null}
       <ListPrinters height={state.hDisplay * 0.63} />
       {!defineVisible ? (
         <View style={styles.containerRe}>
@@ -231,7 +237,7 @@ const RePrinting = observer(() => {
           ) : (
             <View>
               <BroadcastReceiverScaner scanFunc={scanDM} />
-              <GrayInfo text="Отсканируйте код агрегата для повторной печати этикетки" />
+              <GrayInfo text="Отсканируйте код для повторной печати этикетки агрегата" />
             </View>
           )}
         </View>

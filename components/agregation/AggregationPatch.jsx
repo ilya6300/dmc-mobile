@@ -195,7 +195,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
           size={state_aggregation.aggregationCollection.size}
         >
           <MyText style={styles.agregateText}>
-            Проверено{' '}
+            Состав{' '}
             {!async_state.mode_scan_unit
               ? state_aggregation.aggregation_counter
               : state_aggregation.aggregationCollection.group.length -

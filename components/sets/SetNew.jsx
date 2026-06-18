@@ -192,7 +192,7 @@ const SetNew = observer(({ setNewSet }) => {
     );
   }
   return (
-    <View style={PublicCss.styles.containerAgregation}>
+    <View style={[PublicCss.styles.containerAgregation, {}]}>
       <BackHandlerComponent />
 
       <View style={PublicCss.styles.btnContainer_sb}>

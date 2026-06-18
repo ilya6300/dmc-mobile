@@ -60,7 +60,7 @@ export const ModeAgregationComponent = observer(({swiftModeAggr}) => {
         <Text style={styles.i}>i</Text>
         <HoverModal />
       </Pressable>
-      <MyText>
+      <MyText style={{fontSize: 13}}>
         Изменение
         {async_state.mode_scan_unit
           ? ' отсканированных'
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     height: 30,
     display: 'flex',
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     justifyContent: 'space-between',
     marginTop: 5,
   },

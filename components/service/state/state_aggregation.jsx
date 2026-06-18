@@ -199,7 +199,7 @@ class stateAggregation {
     this.modal_printer_flag = boolean;
   };
 
-  setCompleteSizeAggregation = async (level, verified) => {
+  setCompleteSizeAggregation = (level, verified) => {
     this.structure_list_aggregation[level].verified = verified;
   };
 
@@ -207,7 +207,7 @@ class stateAggregation {
     this.aggregationCollection.complete_size_aggregat = count;
   };
 
-  resetCountAggr = async () => {
+  resetCountAggr = () => {
     this.aggregation_counter = 0;
   };
   clearGroupAggregation = () => {
@@ -225,9 +225,9 @@ class stateAggregation {
     );
   };
 
-  incrementCountAggr = async () => {
-    return (this.aggregation_counter = this.aggregation_counter + 1);
-  };
+  // incrementCountAggr = async () => {
+  //   return (this.aggregation_counter = this.aggregation_counter + 1);
+  // };
 
   editDMGroup = async dm_id => {
     const dmID = this.aggregationCollection.group.find(
@@ -326,7 +326,7 @@ class stateAggregation {
 
   filterNewAggregate = () => {
     this.aggregationCollection.group = this.aggregationCollection.group.filter(
-      dm => dm.new === true,
+      dm => dm?.new === true,
     );
   };
 
@@ -349,7 +349,7 @@ class stateAggregation {
           );
         return this.aggregationCollection.group;
       }
-    } catch {
+    } catch (e) {
       console.error(e);
     }
   };
@@ -408,6 +408,7 @@ class stateAggregation {
         this.aggregationCollection.status = this.tasks.status;
         // Обновляем aggregationCollection
         const { product, line, dimensions } = resTask;
+        const currentLevel = this.aggregationCollection.level;
         this.aggregationCollection = {
           ...this.aggregationCollection,
           gtin: product.gtin,
@@ -443,7 +444,7 @@ class stateAggregation {
         if (resSize.length === 0) {
           return null;
         }
-        const currentLevel = this.aggregationCollection.level;
+
         const currentDimension = resSize[0].dimensions[currentLevel];
         if (!currentDimension) return null;
         this.aggregationCollection.pack_ean13barcode =
@@ -759,7 +760,7 @@ class stateAggregation {
         // рефактор левел
         let count_lvl = lvl;
         while (l.lineID === undefined && count_lvl >= 0) {
-          l.lineID = line.aggregation_levels.find(l => l.level === count_lvl);
+          l.lineID = l.aggregation_levels.find(l => l.level === count_lvl);
           count_lvl = count_lvl - 1;
         }
       }
@@ -851,15 +852,8 @@ class stateAggregation {
     const aggtGTIN =
       this.aggregationCollection.dimensions[this.aggregationCollection.level]
         .gtin;
-    console.log(
-      '!getAggrGTIN',
-      aggtGTIN,
-      this.aggregationCollection,
-      this.aggregationCollection.dimensions,
-      this.aggregationCollection.dimensions[this.aggregationCollection.level],
-    );
-    if (aggtGTIN || aggtGTIN !== null) {
-      return aggtGTIN.padStart(14, '0');
+    if (aggtGTIN || (aggtGTIN !== null && aggtGTIN !== '')) {
+      return String(aggtGTIN).padStart(14, '0');
     } else {
       return this.aggregationCollection.gtin;
     }
