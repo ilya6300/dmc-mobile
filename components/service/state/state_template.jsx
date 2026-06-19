@@ -44,7 +44,7 @@ class stateTemplates {
 
   selectedTemplate = async t => {
     try {
-      // return console.log(t, this.lang_printer_attach);
+      console.log('!t',t);
       let dateTemplate = JSON.parse(async_state.template_reprinting);
       if (t.template.includes('labeleditor_')) {
         const templateID = t.template.replace(/labeleditor_/, '');
@@ -56,7 +56,7 @@ class stateTemplates {
                 ? JSON.parse(async_state.printer_reprinting).ip
                 : JSON.parse(async_state.printer_reprinting).host,
             //printer.ip !== undefined ? printer.ip : printer.host
-            port: 9100,
+            port: JSON.parse(async_state.printer_reprinting).port,
             type_printer: this.lang_printer_attach,
             number_labels: 1,
             printer_resolution: 300,

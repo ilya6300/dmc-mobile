@@ -14,10 +14,8 @@ import state_aggregation from '../service/state/state_aggregation';
 import state_scan_code from '../service/state/state_scan_code';
 import { RadioBtn_v1 } from '../UI/buttons/RadioBtn_v1';
 import state_template from '../service/state/state_template';
-import state_printing from '../service/state/state_printing';
-import { observer } from 'mobx-react';
 
-export const PrintingAttachments = observer(() => {
+export const PrintingAttachments = () => {
   const [listPrintersFlag, setlistPrintersFlag] = useState(false);
   useLayoutEffect(() => {
     state_scan_code.setParametrs('this_lvl', false);
@@ -50,7 +48,6 @@ export const PrintingAttachments = observer(() => {
       };
       state_aggregation.aggregationCollection.printing_date.template_str.template =
         JSON.parse(async_state.template_reprinting).template;
-      state_printing.setParameters('template_is_update', true);
       const res = await apiRequest.printingAttachments(dm_id.dm);
       if (res) {
         const freePrinter = JSON.parse(async_state.printer_reprinting);
@@ -74,6 +71,7 @@ export const PrintingAttachments = observer(() => {
             res[0].taskid,
           );
           if (resTask) {
+            console.log('!resTask', resTask, res);
             const resVar = await state_variable.writeVariable(0, barcode);
             // return clearInterval(intervalPrinting);
             if (resVar) {
@@ -150,7 +148,7 @@ export const PrintingAttachments = observer(() => {
             listPrintersFlag={listPrintersFlag}
             setlistPrintersFlag={setlistPrintersFlag}
           />
-          {!state_printing.listPrintersFlag ? (
+          {!listPrintersFlag ? (
             <ListTemplates
               height={state.hDisplay * 0.45}
               lang={printers.find(lang => lang.active)}
@@ -176,7 +174,7 @@ export const PrintingAttachments = observer(() => {
       </View>
     </View>
   );
-});
+};
 const styles = StyleSheet.create({
   containerRe: {
     // flex: 1,

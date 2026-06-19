@@ -65,11 +65,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
           name: 'Диагностика сети',
           event: 'diag_net',
         },
-        {
-          id: 10,
-          name: 'Списание',
-          event: 'write_off',
-        },
+        // {
+        //   id: 10,
+        //   name: 'Списание',
+        //   event: 'write_off',
+        // },
         {
           id: 19,
           name: '1С обмен',
@@ -124,11 +124,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
           name: 'Диагностика сети',
           event: 'diag_net',
         },
-        {
-          id: 10,
-          name: 'Списание',
-          event: 'write_off',
-        },
+        // {
+        //   id: 10,
+        //   name: 'Списание',
+        //   event: 'write_off',
+        // },
         {
           id: 19,
           name: '1С обмен',

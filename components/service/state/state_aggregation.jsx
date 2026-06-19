@@ -407,7 +407,9 @@ class stateAggregation {
         }
         this.aggregationCollection.status = this.tasks.status;
         // Обновляем aggregationCollection
+
         const { product, line, dimensions } = resTask;
+        console.log('!line', line);
         const currentLevel = this.aggregationCollection.level;
         this.aggregationCollection = {
           ...this.aggregationCollection,
@@ -438,6 +440,7 @@ class stateAggregation {
           crpt_inn: product.crpt_inn,
           currentDimension: resSize[0].dimensions[currentLevel],
           error_state: resTask.error_state,
+          line_name: line.name,
         };
         this.all_product = product;
         // Проверяем, есть ли данные в resSize
@@ -764,7 +767,8 @@ class stateAggregation {
           count_lvl = count_lvl - 1;
         }
       }
-      this.updateItemAggregationCollection('line_name', l.line.name);
+      console.log('!l', l);
+      // this.updateItemAggregationCollection('line_name', l.line.name);
       if (l.lineID) {
         let lang_printer = '';
         this.aggregationCollection.aggregation_components = l.lineID;
