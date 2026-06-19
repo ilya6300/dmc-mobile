@@ -176,21 +176,25 @@ export const Serialization = observer(
           task.use_printed_dm !== null &&
           JSON.stringify(dmScan) === '{}'
         ) {
-          const validateDM = String(dm_id.dm.match(/^01\d{14}21.*/));
-          const validateGTIN = String(dm_id.dm.match(/^01\d{14}/)).replace(
-            /^\d\d/,
-            '',
-          );
-          if (validateGTIN !== task?.product?.gtin) {
+          console.log('Сканирование типографского КМ');
+          console.log('!validateDM', dm_id);
+          const validate = state_scan_code.checkDmCode(dm_id);
+          // const validateDM = String(dm_id.dm.match(/^01\d{14}21.*/));
+          // const validateGTIN = String(dm_id.dm.match(/^01\d{14}/)).replace(
+          //   /^\d\d/,
+          //   '',
+          // );
+          if (validate.gtin !== task?.product?.gtin) {
             return state.visibleMessageServer(
               true,
               'Отсканированный gtin не соответвтует gtin задания',
               'error',
             );
           }
+          // return;
           if (
-            validateDM !== null &&
-            validateDM !== 'null' &&
+            validate.dm !== null &&
+            validate.dm !== 'null' &&
             dm_id.tail !== 'null'
           ) {
             const numberTail91 = String(dm_id.tail.match(/91.*/));
@@ -202,7 +206,7 @@ export const Serialization = observer(
             await checkDm.checkResultCodeDM(dm_id.dm, true);
             if (state_status.status_dm.error) {
               return scanError();
-              return state_status.showMessageStatusCode();
+              // return state_status.showMessageStatusCode();
             }
             dmScan = {
               status: 20,

@@ -25,6 +25,28 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
     state_aggregation.printCodeAggregation(lvl);
   };
 
+  const sliceTemplateText = () => {
+    if (
+      !state_aggregation.aggregationCollection.printing_date?.template_str
+        ?.template
+    )
+      return '';
+
+    // Ограничиваем до 4 переносов (максимум 5 строк)
+    const lines =
+      state_aggregation.aggregationCollection.printing_date?.template_str?.template.split(
+        '\n',
+      );
+    let result = lines.slice(0, 6).join('\n');
+
+    // Если строк больше 5 или символов больше 50 — обрезаем и добавляем троеточие
+    if (lines.length > 6 || result.length > 80) {
+      return result.slice(0, 80) + '...';
+    }
+
+    return result;
+  };
+
   const scanFuncTipografiya = async aggr_id => {
     try {
       setScanAggr(aggr_id);
@@ -68,15 +90,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
           }
         </MyText>
         <MyText style={styles.infoText}>
-          Шаблон печати:{' '}
-          {state_aggregation.aggregationCollection.printing_date?.template_str
-            ?.template
-            ? state_aggregation.aggregationCollection.printing_date?.template_str?.template.slice(
-                0,
-                50,
-              )
-            : ''}
-          ...
+          Шаблон печати: {sliceTemplateText()}
         </MyText>
 
         <MyText style={styles.infoText}>
@@ -218,7 +232,6 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
       </View>
     );
   }
-  
 });
 
 const styles = StyleSheet.create({

@@ -693,14 +693,11 @@ class apiRequest {
   codegenAggrSscc = async (lvl, glnBoolean) => {
     try {
       let gln = '';
-      console.log('glnBoolean code', glnBoolean);
       if (glnBoolean === 5) {
         gln = await this.getCrptOrganization(
           state_aggregation.aggregationCollection.crpt_inn,
         );
-        console.log('glnBoolean gln ответ', gln);
       }
-      console.log('glnBoolean gln', gln);
       const res = await reqAggr.post(
         `codegen/sscc?aggregation_level=${lvl}${
           glnBoolean === 2 ? '' : '&gln=' + gln

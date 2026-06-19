@@ -906,6 +906,10 @@ class stateVariable {
         this.checkVariable('brutto_weight_kg', getBruttoWeightGramm() / 1000);
       }
       if (this.checkLifeVariable('line_name')) {
+        console.log(
+          '!state_aggregation.aggregationCollection.line_name',
+          state_aggregation.aggregationCollection.line_name,
+        );
         this.checkVariable(
           'line_name',
           state_aggregation.aggregationCollection.line_name,

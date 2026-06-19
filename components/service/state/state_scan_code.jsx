@@ -221,6 +221,48 @@ class stateScanCode {
     return { status: 200 };
   };
 
+  checkDmCode = code => {
+    const validateDM = String(code.dm.match(/^01\d{14}21.*/));
+    const validateGTIN = String(code.dm.match(/^01\d{14}/)).replace(
+      /^\d\d/,
+      '',
+    );
+    const validateTail = String(code.tail.match(/.*/));
+    const isDM =
+      validateDM !== null &&
+      validateDM !== 'null' &&
+      validateGTIN !== null &&
+      validateGTIN !== 'null' &&
+      validateTail !== null &&
+      validateTail !== 'null';
+    return {
+      dm: validateDM,
+      gtin: validateGTIN,
+      tail: validateTail,
+      isDM: isDM,
+    };
+  };
+
+  checkDmCodeTipografiya = async code => {
+    // проверяем есть ли в БД
+    const resCode = await apiRequest.dmInfo(code.dm);
+    console.log('!controlScreenAggregateTipografiya 2', resCode);
+    const checkDM = this.checkDmCode(code);
+    console.log('!controlScreenAggregateTipografiya 3', checkDM);
+    console.log('!controlScreenAggregateTipografiya 5', code);
+    if (
+      (resCode && JSON.stringify(resCode) !== '{}') ||
+      (checkDM.gtin === state_aggregation.aggregationCollection.gtin &&
+        code.tail !== 'null')
+    ) {
+      state.visibleMessageServer(
+        false,
+        'Вы отсканировали код, который является штучным кодом',
+      );
+      return true;
+    }
+  };
+
   controlScreenAggregateTipografiya = async (aggr_id, lvl) => {
     // this.setParametrsTypeTipografiya('exists_aggr', false); // ????
 
@@ -229,13 +271,13 @@ class stateScanCode {
     // );
     try {
       // проверяем не штучный ли это код
-      const resDM = await apiRequest.dmInfo(aggr_id.dm);
-      if (resDM && JSON.stringify(resDM) !== '{}') {
-        return state.visibleMessageServer(
-          false,
-          'Вы отсканировали код, который является штучным кодом',
-        );
+      const resCodeDM = await this.checkDmCodeTipografiya(aggr_id);
+      console.log('!controlScreenAggregateTipografiya 1', resCodeDM);
+      if (resCodeDM) {
+        return;
       }
+      console.log('!controlScreenAggregateTipografiya 4');
+      // return;
       // проверяем есть ли в БД
       const res = await apiRequest.getAggregationID(aggr_id.dm);
       if (res) {
