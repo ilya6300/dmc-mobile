@@ -113,6 +113,15 @@ class stateVariable {
         return createStringDate;
       };
 
+      const convertorDateYYYYMM = date => {
+        // Скрок годности в yyyy-mm
+        const d = new Date(date);
+        const y = String(d.getFullYear());
+        const m = (d.getMonth() + 1).toString().padStart(2, '0');
+        const createStringDate = `${y}-${m}`;
+        return createStringDate;
+      };
+
       //expdate_month_name_yyyy mandate_month_name_yyyy
       const convertorMountNameGG = date => {
         const d = new Date(date);
@@ -554,7 +563,11 @@ class stateVariable {
         const l_Time = lifeTime();
         this.checkVariable('slifetime_mmddyy', convertorMMDDGG(l_Time));
       }
-
+      // expdate_yyyymm
+      if (this.checkLifeVariable('expdate_yyyymm')) {
+        const l_Time = lifeTime();
+        this.checkVariable('expdate_yyyymm', convertorDateYYYYMM(l_Time));
+      }
       // expdate_mm_dot_yyyy
       if (this.checkLifeVariable('expdate_mm_dot_yyyy')) {
         const l_Time = lifeTime();
