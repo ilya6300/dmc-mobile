@@ -319,84 +319,20 @@ export const AutoScan = ({ onScan }) => {
   if (!stateDebug.auto_scan_debug) return;
 
   if (listDataBD.find(el => el.active).name === 'arrayDebugBDDMC') {
-    // return <SelectedDMC />;
     return SelectedDMC(); // Просто вызов функции
   }
   if (listDataBD.find(el => el.active).name === 'arrayDebug1C') {
-    // return <Selected1C />;
     return Selected1C();
   }
   if (listDataBD.find(el => el.active).name === 'thisValue') {
-    // return <SelectedThisValue />;
     return SelectedThisValue();
   }
-  // return (
-  //   <View style={styles.container}>
-  //     <SelectedBtn
-  //       listDataVisible={listDataVisibleBD}
-  //       setListDataVisible={setListDataVisibleBD}
-  //       listData={listDataBD}
-  //       setListData={setListDataBD}
-  //       onChange={changeListData}
-  //       keyString="typeBD"
-  //       widthRow={50}
-  //     />
-  //     {listDataBD.find(el => el.active).name === 'arrayDebugBDDMC' ? (
-  //       <>
-  //         <TextInput
-  //           style={styles.inpt}
-  //           keyboardType="numeric"
-  //           placeholder="taskid"
-  //           value={valueTaskID}
-  //           onChangeText={e => onChangeTaskID(e, 'test_taskid', setValueTaskID)}
-  //         />
-  //         <TextInput
-  //           style={styles.inpt}
-  //           keyboardType="numeric"
-  //           placeholder="indx"
-  //           value={valueNumberScanCode}
-  //           onChangeText={e =>
-  //             onChangeTaskID(e, 'number_scan_code', setValueNumberScanCode)
-  //           }
-  //         />
-  //       </>
-  //     ) : (
-  //       <></>
-  //     )}
-  //     <SelectedBtn
-  //       listDataVisible={listTypeCodeVisible}
-  //       setListDataVisible={setListTypeCodeVisible}
-  //       listData={listDataTypeCode}
-  //       setListData={setListDataTypeCode}
-  //       onChange={changeListData}
-  //       keyString="type_code_auto_scan"
-  //       widthRow={70}
-  //     />
-  //     {listDataTypeCode.find(el => el.active).name === 'a' ? (
-  //       <SelectedBtn
-  //         listDataVisible={listLevelVisible}
-  //         setListDataVisible={setListLevelVisible}
-  //         listData={listLevel}
-  //         setListData={setListLevel}
-  //         onChange={changeListData}
-  //         keyString="lvl_auto_scan"
-  //         widthRow={25}
-  //       />
-  //     ) : (
-  //       <></>
-  //     )}
-
-  //     <TouchableOpacity style={styles.btn} onPress={scanCode}>
-  //       <Text>AutoScan</Text>
-  //     </TouchableOpacity>
-  //   </View>
-  // );
 };
 
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 150,
+    bottom: 115,
     justifyContent: 'space-evenly',
     flexDirection: 'row',
     alignItems: 'center',

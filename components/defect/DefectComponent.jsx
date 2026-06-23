@@ -12,7 +12,6 @@ import state from '../service/state/state';
 import state_aggregation from '../service/state/state_aggregation';
 import PublicCss from '../../style/PublicCss';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
-import checkDm from '../agregation/check.dm';
 
 export const DefectComponent = () => {
   const [dmDefected, setDmDefected] = useState(false);
@@ -23,9 +22,16 @@ export const DefectComponent = () => {
     parent: null,
     parent_update: false,
   });
+  const [countTask, setCountTask] = useState(null);
   const [aggregate, setAggregate] = useState(null);
   const [query, setQuery] = useState(false);
   const [dmFull, setDmFull] = useState(null);
+
+  // отображение счётчиков
+  const RenderCount = () => {
+    if (async_state.visible_count_view) return <View></View>;
+  };
+
 
   const defectedDM = async () => {
     if (dmValue.parent !== null && dmValue.parent !== '') {

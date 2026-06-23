@@ -165,6 +165,7 @@ class asyncState {
   package_weight_controll = false; // Флаг включающий видимость package_weight
   package_weight = 0; // Переменная для переменных печати brutto_weight_g и brutto_weight_kg.
   log_ID = 0; // добавляется к имени созданию логов
+  visible_count_view = false; // Показывать компонент счётчиков задания
 
   _1с = false; // Работа с 1С
   _1с_login = '';
@@ -208,6 +209,7 @@ class asyncState {
       await this.getStoreDataStart('check_structure_dm', true);
       await this.getStoreDataStart('allow_sleep', false);
       await this.getStoreDataStart('big_font_my_text', false);
+      await this.getStoreDataStart('visible_count_view', false);
       await this.getStoreDataStart('_1с', false);
       await this.getStoreDataStart('_1с_login', 'DMC');
       await this.getStoreDataStart('_1с_password', '504dybeL');

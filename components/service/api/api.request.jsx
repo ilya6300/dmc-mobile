@@ -177,6 +177,7 @@ class apiRequest {
   checkCountDM = async task => {
     const res = await req(`task_count_data/${task}`);
     if (res) {
+      console.log('!checkCountDM', res.data.data);
       return res.data.data;
     }
   };
@@ -185,6 +186,7 @@ class apiRequest {
     try {
       const res = await req(`task_aggr_count_data/${task}`);
       if (res) {
+        console.log('!checkCountAggr', res.data.data.response);
         return res.data.data.response[
           lvl ? lvl : state_aggregation.aggregationCollection.level
         ];
@@ -300,6 +302,7 @@ class apiRequest {
         obj,
       );
       if (res.status === 200) {
+        console.log('!patchAggrCount', res);
         return res;
       }
     } catch (e) {
@@ -311,7 +314,6 @@ class apiRequest {
     try {
       const res = await req.post('dm', obj);
       if (res) {
-        console.log('!postDM', res.data.data);
         return res.data.data;
       }
     } catch (e) {

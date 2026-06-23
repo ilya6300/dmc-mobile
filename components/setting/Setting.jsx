@@ -403,6 +403,10 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                       name="Использовать свободный принтер при агрегирование"
                     />
                     <SwiftSettingComponent
+                      async_name="visible_count_view"
+                      name="Включить отображение счётчиков при отбраковке"
+                    />
+                    <SwiftSettingComponent
                       async_name="debug_mode"
                       name="Режим отладки"
                     />
