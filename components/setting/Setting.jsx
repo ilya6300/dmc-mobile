@@ -13,6 +13,7 @@ import SubMenuSetting from './SubMenuSetting';
 import OptionsComponent from './OptionsComponent';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SwiftSettingComponent } from './SwiftSettingComponent';
+import { SwiftSettingComponentState } from './SwiftSettingComponentState';
 import { OldPrinter } from './OldPrinter';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
@@ -20,7 +21,12 @@ import state from '../service/state/state';
 import { MyText } from '../UI/MyText';
 import { observer } from 'mobx-react-lite';
 import state_funcional from '../service/state/state_funcional';
-import { mastBlue, my_lite_grey } from '../../style/var_style';
+import {
+  blackBack,
+  mastBlue,
+  my_lite_grey,
+  whiteBack,
+} from '../../style/var_style';
 import Version from '../version/Version';
 import PublicCss from '../../style/PublicCss';
 import state_version from '../service/state/state_version';
@@ -32,6 +38,60 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
   const [isLoadin, setIsLoading] = useState(false);
   const [modalTheme, setModalTheme] = useState(false);
   const [listVivible, setListVisible] = useState(false);
+
+  // PIN-код для закрытых настроек
+  const [pinModalVisible, setPinModalVisible] = useState(false);
+  const [pinInput, setPinInput] = useState('');
+
+  // Чтение значения из стора для реактивности
+  // const typographySetsActive = state.typography_sets;
+
+  const handleToggleSettings = () => {
+    // Если уже включено — просто выключаем без PIN
+    if (state.private_settings) {
+      state.setPrivateSettings(false);
+      state.visibleMessageServer(
+        true,
+        'Закрытые настройки деактивированы',
+        'info',
+      );
+    } else {
+      // Если выключено — открываем модалку для ввода PIN
+      setPinModalVisible(true);
+      setPinInput('');
+    }
+  };
+
+  const generatePin = () => {
+    const now = new Date();
+    const day = now.getDate();
+    const month = now.getMonth() + 1;
+    const year = now.getFullYear();
+
+    const versionParts = state_version.version_app.split('.');
+    const lastVersionNum = +versionParts[versionParts.length - 1] || 0;
+    const pin = day + month + year + lastVersionNum;
+    console.log('!pin', pin);
+    return pin;
+  };
+
+  const handlePinSubmit = () => {
+    const pin = generatePin();
+
+    if (pinInput === String(pin)) {
+      state.setPrivateSettings(true);
+      state.visibleMessageServer(true, 'Закрытые настройки активированы', 'ok');
+    } else {
+      state.visibleMessageServer(true, 'Не верный pin', 'error');
+    }
+    setPinModalVisible(false);
+    setPinInput('');
+  };
+
+  const handlePinCancel = () => {
+    setPinModalVisible(false);
+    setPinInput('');
+  };
 
   const checkConnection = async () => {
     const test = await apiRequest.testServer();
@@ -411,6 +471,21 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                 >
                   Тема приложения
                 </MyText>
+                <SubMenuSetting body="Закрытые настройки" />
+                <SwiftSettingComponentState
+                  name="Закрытые настройки"
+                  onChange={handleToggleSettings}
+                  active={state.private_settings}
+                />
+                {state.private_settings && (
+                  <SwiftSettingComponentState
+                    name="Разрешить типографские вложения для наборов"
+                    onChange={() =>
+                      state.setTypographySets(!state.typography_sets)
+                    }
+                    active={state.typography_sets}
+                  />
+                )}
               </View>
             ) : (
               <View style={styles.myModal}>
@@ -442,6 +517,43 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
             )
           ) : null}
         </ScrollView>
+        {/* Модальное окно ввода PIN-кода - вне ScrollView */}
+        {pinModalVisible && (
+          <View
+            style={[
+              styles.pinModalOverlay,
+              { backgroundColor: !modalTheme ? blackBack : whiteBack },
+            ]}
+          >
+            <View style={styles.inptContainer}>
+              <MyText style={{ marginBottom: 15, textAlign: 'center' }}>
+                Введите PIN-код
+              </MyText>
+              <TextInput
+                style={styles.inpCls}
+                placeholder="Введите PIN"
+                keyboardType="number-pad"
+                maxLength={4}
+                value={pinInput}
+                onChangeText={setPinInput}
+                secureTextEntry
+                autoFocus
+              />
+              <View style={styles.btnContainer}>
+                <BtnStyle
+                  title="Отмена"
+                  style={{ width: state.wDisplay * 0.35 }}
+                  onPress={handlePinCancel}
+                />
+                <BtnStyle
+                  title="Ок"
+                  style={{ width: state.wDisplay * 0.35 }}
+                  onPress={handlePinSubmit}
+                />
+              </View>
+            </View>
+          </View>
+        )}
       </View>
     );
   } else {
@@ -455,6 +567,17 @@ const styles = StyleSheet.create({
   containerSettings: {
     flex: 1,
     height: '100%',
+  },
+  pinModalOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1000,
   },
   myModal: {
     zIndex: 2,

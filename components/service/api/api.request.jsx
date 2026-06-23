@@ -309,7 +309,11 @@ class apiRequest {
 
   postDM = async obj => {
     try {
-      await req.post('dm', obj);
+      const res = await req.post('dm', obj);
+      if (res) {
+        console.log('!postDM', res.data.data);
+        return res.data.data;
+      }
     } catch (e) {
       console.error(e);
     }
@@ -1281,7 +1285,9 @@ class apiRequest {
     } catch (e) {
       console.error('getHandOverClientID data', JSON.stringify(e), e.status);
       if (e.status === 404) {
-        console.log('client ID НЕ найден на сервере DMC, создаю новое устройство...');
+        console.log(
+          'client ID НЕ найден на сервере DMC, создаю новое устройство...',
+        );
         this.postHandOverClientID();
       }
     }

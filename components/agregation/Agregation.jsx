@@ -60,6 +60,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
   };
   const addOk = (dm_id, tail, res) => {
     scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
+    state.setParameters('scan_allowed', true);
     state_aggregation.addDMGroup(
       {
         dm: dm_id,
@@ -128,6 +129,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
       if (!state.scan_allowed) {
         return;
       }
+      state.setParameters('scan_allowed', false);
       setValueDm(dm_id);
       const dmID = state_aggregation.aggregationCollection.group.find(
         dm =>
@@ -135,13 +137,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
           dm.dm === `00${dm_id.dm}` ||
           `00${dm.dm}` === dm_id.dm,
       );
-      if (
-        state_aggregation.aggregation_counter ===
-        state_aggregation.aggregationCollection.size
-      ) {
-        state.setScanAllowed(true);
-        scanError('Агрегат полностью собран');
-      }
 
       if (dmID) {
         audio_state.soundError();
@@ -149,12 +144,17 @@ export const Agregation = observer(({ setAgregationNew }) => {
         state.setScanAllowed(true);
         return setMessage(`КМ ${dmID.dm} уже в списке!`);
       } else {
+        if (
+          state_aggregation.aggregation_counter ===
+          state_aggregation.aggregationCollection.size
+        ) {
+          scanError('Агрегат полностью собран');
+          return state.setScanAllowed(true);
+        }
         checkDMnextAdd(dm_id);
       }
     } catch (e) {
       console.error(e);
-    } finally {
-      state.setParameters('scan_allowed', true);
     }
   };
 

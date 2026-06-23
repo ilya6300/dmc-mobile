@@ -22,14 +22,12 @@ const ModalUI_noAbs_v1 = props => {
     >
       <GrayInfo text={props.text} />
       <View style={styles.btnContainer}>
-        {/* <Button title="Добавить" color={tasksGreen} onPress={props.ok} /> */}
         <BtnStyle
           title="Подтвердить"
           style={{ width: state.wDisplay * 0.4 }}
           onPress={props.ok}
           color={tasksGreen}
         />
-        {/* <Button title=" Отмена " color={error} onPress={props.cancel} /> */}
         <BtnStyle
           title="Отмена"
           style={{ width: state.wDisplay * 0.4 }}

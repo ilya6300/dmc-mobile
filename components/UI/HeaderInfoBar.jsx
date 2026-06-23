@@ -11,7 +11,6 @@ export const HeaderInfoBar = observer(() => {
   const [listBar, setListBar] = useState(null);
 
   const changeListBar = i => {
-    console.log('!ssssss');
     setListBar(list =>
       list.map(bar => {
         bar.activeInfo = bar.name === i.name ? !bar.activeInfo : bar.activeInfo;
@@ -54,12 +53,21 @@ export const HeaderInfoBar = observer(() => {
         activeInfo: false,
         info: 'Выключен режим контроля печати кодов агргегатов',
       },
+      {
+        name: 'typography_sets',
+        nameBar: 'ТН',
+        style: tasksGreen,
+        active: state.typography_sets,
+        activeInfo: false,
+        info: 'Включен режим работы с типографскими вложениями в наборах',
+      },
     ]);
   }, [
     async_state.aggr_tipografiya,
     async_state.printer_free,
     async_state.template_free,
     async_state.control_print_aggregation,
+    state.typography_sets,
   ]);
 
   if (listBar === null) return;

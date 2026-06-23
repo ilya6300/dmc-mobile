@@ -177,7 +177,6 @@ export const Serialization = observer(
           JSON.stringify(dmScan) === '{}'
         ) {
           console.log('Сканирование типографского КМ');
-          console.log('!validateDM', dm_id);
           const validate = state_scan_code.checkDmCode(dm_id);
           // const validateDM = String(dm_id.dm.match(/^01\d{14}21.*/));
           // const validateGTIN = String(dm_id.dm.match(/^01\d{14}/)).replace(

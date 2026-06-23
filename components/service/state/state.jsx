@@ -31,6 +31,10 @@ class State {
 
   appActive = true; // приложение активно и не свёрнуто
 
+  // Закрытые настройки
+  typography_sets = false; // Флаг активации режима типографских наборов
+  private_settings = false; // Флаг разблокировки приватного раздела настроек
+
   ports_api = {
     port_8025: {
       start_time: null,
@@ -484,6 +488,23 @@ class State {
 
   writeScanMessage = async msg => {
     this.scan_message = msg;
+  };
+
+  setTypographySets = value => {
+    runInAction(() => {
+      this.typography_sets = value;
+      if (value) {
+        console.log('Включена настройка позволяющая собирать наборы из типографских вложений')
+      } else {
+         console.log('Выключена настройка позволяющая собирать наборы из типографских вложений')
+      }
+    });
+  };
+
+  setPrivateSettings = value => {
+    runInAction(() => {
+      this.private_settings = value;
+    });
   };
 }
 
