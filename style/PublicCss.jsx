@@ -187,7 +187,7 @@ class PublicCss {
       backgroundText: {
         fontSize: 17,
         backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
-        padding: 5,
+        // padding: 5,
         borderRadius: 6,
       },
       backgroundTextMin: {

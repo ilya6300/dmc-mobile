@@ -4,7 +4,7 @@
 
 Реализовать систему приватных настроек с PIN-кодом:
 
-1. Добавить переменные состояния в стор `state.jsx`
+1. Добавить переменные состояние в стор `state.jsx`
 2. Создать компонент `SwiftSettingComponentState`
 3. Интегрировать модальное окно ввода PIN-кода в `Setting.jsx`
 
@@ -76,7 +76,7 @@
 
 #### 3.1. Место вставки
 
-Добавить `<SwiftSettingComponentState />` после `<SubMenuSetting body="Закрытые настройки" />`.
+Добавить `<SwiftSettingComponentState />`. после `<SubMenuSetting body="Закрытые настройки" />`.
 
 #### 3.2. Компонент модального окна (внутри Setting.jsx)
 
@@ -198,3 +198,118 @@ Setting.jsx (модальное окно PIN)
 2. Нет утечек памяти (очистка в `useEffect` при необходимости)
 3. Код соответствует стиль проекта (стрелочные функции, `observer`, `?.`)
 4. Нет временных логов с префиксом `$`
+
+---
+
+# 📦 Приложение: Спецификация задачи по enrichment counts (counts_task)
+
+## 📋 Цель
+
+Реализовать обогащение структуры `counts_task` в методе `createStructureCounts` стора `taskStatus` (`@components/service/state/state_task.jsx`) данными о счётчиках из API-ответа.
+
+---
+
+## 🏗️ Задача 4: Изменение MobX-стора `taskStatus`
+
+### Файл: `components/service/state/state_task.jsx`
+
+#### 4.1. Текущее состояние
+
+```jsx
+class taskStatus {
+  counts_task = null; // observable
+  task_status = '';
+
+  createStructureCounts = async taskid => {
+    const res = await apiRequest.getTask(taskid);
+    // TODO: enrichment
+  };
+}
+```
+
+#### 4.2. Формат DTO API-ответа (результат `apiRequest.getTask`)
+
+Метод `getTask` возвращает первый элемент массива `response` из `res.data.data.response`:
+
+```ts
+interface TaskResponse {
+  taskid: number;
+  count: {
+    printed: number;
+    verified: number;
+    verified_in_measure_units: number;
+    applied: number;
+    introduced: number;
+    reserved: number;
+    defects: number;
+    exported: number;
+    amount: number;
+    scanner_verified: number;
+    scanner_defects: number;
+    min_emission_date: string;
+  };
+  aggregates: { [key: string]: { /* аналогичная структура count */ } };
+  dimensions: { [key: string]: { id: number; size: number; name: string; ... } };
+  // остальные поля не требуются
+}
+```
+
+#### 4.3. Целевая структура `counts_task`
+
+Массив объектов вида:
+
+```ts
+interface CountEntry {
+  task: number;        // res.taskid
+  type: {
+    name: string;      // "КМ" для основного счётчика, имя уровня из dimensions для агрегатов
+    count: number;     // значение конкретного счётчика (например, verified, defects и т.д.)
+  }[];
+}
+```
+
+#### 4.4. Алгоритм формирования `counts_task`
+
+**Шаг 1 — Основной счётчик (КМ):**
+- Создать массив `types` для `res.count`
+- Для каждого ключа в `res.count` создать объект `{ name: "КМ", count: res.count[key] }`
+- *Примечание:* поскольку ключей много (12 полей), можно сгруппировать или создать один объект с полями. Уточнение: по ТЗ — массив объектов, где каждый объект представляет одну метрику.
+
+**Шаг 2 — Агрегаты:**
+- Для каждого индекса `key` в `res.aggregates`:
+  - Найти соответствующий объект в `res.dimensions` по ключу `key`
+  - Извлечь `dimensions[key].name` — это имя уровня (например, "Упаковка (6шт)")
+  - Для каждого поля счётчика в `res.aggregates[key]` создать объект `{ name: dimensionsName, count: value }`
+
+**Шаг 3 — Запись в стор:**
+- Обернуть мутацию в `runInAction` (или использовать метод action)
+- Присвоить `this.counts_task` сформированный массив
+
+#### 4.5. Правила MobX
+
+- `counts_task` — observable благодаря `makeAutoObservable(this)`
+- Изменение `this.counts_task` внутри `createStructureCounts` допустимо, так как это асинхронный экшен
+- Если требуется точечное обновление — использовать `runInAction`
+
+---
+
+## 📦 Зависимости
+
+### Существующие
+
+| Пакет/Модуль         | Использование                                    |
+| -------------------- | ----------------------------------------------- |
+| `mobx`               | `makeAutoObservable`                             |
+| `apiRequest`         | `apiRequest.getTask(taskid)`                    |
+
+### Нет необходимости в новых пакетах
+
+---
+
+## ✅ Критерии приёмки
+
+1. `counts_task` содержит массив объектов с ключами `task` и `type`
+2. Для `res.count` создаётся тип с `name: "КМ"` и соответствующим `count`
+3. Для каждого агрегата в `res.aggregates` создаётся тип с `name` из `res.dimensions[index].name`
+4. Мутация observable-поля происходит корректно (без ошибок MobX)
+5. Обработка ошибок: если `res` не содержит `count` или `aggregates`, код не падает (fallback — пустой массив)

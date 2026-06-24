@@ -71,7 +71,6 @@ export const PrintingAttachments = () => {
             res[0].taskid,
           );
           if (resTask) {
-            console.log('!resTask', resTask, res);
             const resVar = await state_variable.writeVariable(0, barcode);
             // return clearInterval(intervalPrinting);
             if (resVar) {
@@ -121,8 +120,11 @@ export const PrintingAttachments = () => {
     setPrinters(printer =>
       printer.map(pr => {
         pr.active = e === pr.name;
-        state_template.setParameters('lang_printer_attach', pr.name);
-        console.log(pr);
+        if (e === pr.name) {
+          state_template.setParameters('lang_printer_attach', pr.name);
+          console.log('!setOldPrinter', pr);
+        }
+
         return pr;
       }),
     );

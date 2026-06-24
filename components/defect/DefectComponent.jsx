@@ -12,6 +12,7 @@ import state from '../service/state/state';
 import state_aggregation from '../service/state/state_aggregation';
 import PublicCss from '../../style/PublicCss';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
+import state_task from '../service/state/state_task';
 
 export const DefectComponent = () => {
   const [dmDefected, setDmDefected] = useState(false);
@@ -29,9 +30,26 @@ export const DefectComponent = () => {
 
   // отображение счётчиков
   const RenderCount = () => {
-    if (async_state.visible_count_view) return <View></View>;
+    if (
+      async_state.visible_count_view &&
+      state_task.counts_task !== null &&
+      state_task.counts_task.length > 0
+    ) {
+      return (
+        <View>
+          <MyText>
+            Отбраковано в задание:{' '}
+            {state_aggregation.aggregationCollection.task}
+          </MyText>
+          {state_task.counts_task.map(item => (
+            <MyText>
+              {item.name}: <Text style={{ color: mastBlue }}>{item.count}</Text>
+            </MyText>
+          ))}
+        </View>
+      );
+    }
   };
-
 
   const defectedDM = async () => {
     if (dmValue.parent !== null && dmValue.parent !== '') {
@@ -51,6 +69,9 @@ export const DefectComponent = () => {
         dmFull.taskid,
       );
       if (res) {
+        await state_task.createStructureCounts(
+          state_aggregation.aggregationCollection.task,
+        );
         setDmDefected(false);
       }
     } catch (e) {
@@ -101,7 +122,9 @@ export const DefectComponent = () => {
           );
         }
       }
-
+      await state_task.createStructureCounts(
+        state_aggregation.aggregationCollection.task,
+      );
       setAggrDefected(false);
     } else {
       state.visibleMessageServer(true, 'Ошибка отбраковки!');
@@ -145,6 +168,9 @@ export const DefectComponent = () => {
               );
             }
           }
+          await state_task.createStructureCounts(
+            state_aggregation.aggregationCollection.task,
+          );
           setAggrDefected(false);
         }
       } else {
@@ -360,6 +386,7 @@ export const DefectComponent = () => {
     if (!dmDefected && !aggrDefected && !query) {
       return (
         <View style={styles.infoContainer}>
+          <RenderCount />
           <GrayInfo text="Отсканируйте код марикровки, для его отбраковки" />
           <GrayInfo text="Отсканируйте код агрегации, и вы сможете:" />
           {/* <GrayInfo text="- разагрегировать агрегат" /> */}
@@ -402,11 +429,11 @@ const styles = StyleSheet.create({
   },
   infoContainer: {
     color: 'white',
-    width: '100%',
-    height: '94%',
+    // width: '100%',
+    // height: '94%',
     gap: 10,
     height: '98%',
-    gap: 3,
+    // gap: 3,
     justifyContent: 'center',
   },
   // infoText: {

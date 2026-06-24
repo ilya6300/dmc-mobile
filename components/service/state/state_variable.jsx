@@ -702,7 +702,7 @@ class stateVariable {
       if (this.checkLifeVariable('aggregate_size')) {
         this.checkVariable(
           'aggregate_size',
-          state_aggregation.aggregationCollection.size,
+          state_aggregation.structure_list_aggregation[lvl].size,
         );
       }
 

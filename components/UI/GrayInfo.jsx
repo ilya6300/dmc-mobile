@@ -7,7 +7,7 @@ import state from '../service/state/state';
 
 export const GrayInfo = props => {
   const adaptiveText = {
-    normal: state.wDisplay * 0.06,
+    normal: state.wDisplay * 0.05,
     big: 17,
   };
   const styles = StyleSheet.create({

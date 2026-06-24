@@ -42,9 +42,11 @@ class stateTemplates {
     this.setParameters('list_templates_original', res);
   };
 
+  
+
   selectedTemplate = async t => {
     try {
-      console.log('!t',t);
+      console.log('!t', t, this.lang_printer_attach);
       let dateTemplate = JSON.parse(async_state.template_reprinting);
       if (t.template.includes('labeleditor_')) {
         const templateID = t.template.replace(/labeleditor_/, '');
