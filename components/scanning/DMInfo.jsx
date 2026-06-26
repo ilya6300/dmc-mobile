@@ -35,6 +35,10 @@ const DMInfo = observer(() => {
       setDMFlag(false);
       if (!state.scan_allowed) return;
       state.setParameters('scan_allowed', false);
+      // Инициализация валидации структуры ДО запроса к БД
+      if (async_state.check_structure_dm && dm_id?.all_dm) {
+        state.setParametersStructureDM(dm_id.all_dm, true);
+      }
       let dm = null;
       dm = await apiRequest.dmInfo(dm_id.dm);
       const barcode = {
@@ -60,9 +64,6 @@ const DMInfo = observer(() => {
       setModalInfo(false);
       if (JSON.stringify(dm) !== '{}' && dm !== undefined) {
         try {
-          if (async_state.check_structure_dm) {
-            state.setParametersStructureDM(dm_id.all_dm, true);
-          }
           barcode.code = dm.dm;
           barcode.gtin = dm.gtin;
           barcode.dateSer = dm.scandate;
@@ -111,7 +112,6 @@ const DMInfo = observer(() => {
           state.setParameters('scan_allowed', true);
         }
       } else {
-        state.setParametersStructureDM('', false);
         try {
           const barcode = {
             type: '',

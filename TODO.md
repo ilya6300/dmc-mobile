@@ -1,12 +1,11 @@
-# TODO.md — Список задач проекта dmc_mobile
+﻿# TODO.md
 
-- [x] 1. Добавить переменные `typography_sets` и `private_settings` в верхнюю часть файла `state.jsx`.
-- [x] 2. Создать компонент `SwiftSettingComponentState` для работы с локальным стейтом в папке `setting`.
-- [x] 3. Добавить компонент `SwiftSettingComponentState` в `Setting.jsx` с реализацией модального окна ввода PIN-кода (0789) и логики активации `typography_sets`.
+## Выполнено
 
-## Фаза: state_task.jsx — enrichment counts
+- [x] 1-3. Закрытые настройки
+- [x] 4-7. Enrichment counts
+- [x] 8-11. Валидация DataMatrix
+- [x] 12. Обработка краевых случаев
+- [x] 13. Независимость CheckStructureDM от наличия кода в БД
 
-- [x] 4. [HIGH] Изучить метод `createStructureCounts` в `@state_task.jsx`: понять текущую структуру `counts_task`, определить куда именно дописывать новые данные.
-- [x] 5. [HIGH] Реализовать парсинг `res.count` → создать объект `{ task: res.taskid, type: { name: "КМ", count } }` и добавить в `counts_task`.
-- [x] 6. [HIGH] Реализовать парсинг `res.aggregates` → для каждого агрегата сопоставить индекс с `res.dimensions` через ключ, извлечь `name` (уровень упаковки) и создать объект `{ task: res.taskid, type: { name: <имя уровня из dimensions>, count } }`. Добавить в `counts_task`.
-- [x] 7. [MEDIUM] Проверить корректность типов и отсутствие прямых мутаций observable-полей (использовать `runInAction` / методы стора).
+## В работе

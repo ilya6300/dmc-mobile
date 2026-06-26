@@ -406,13 +406,11 @@ export const ConteinerApp = observer(props => {
         ]}
       > */}
       {/* проверка структуры кода */}
-      {/* {state.structureDm.flag && state.structureDm.dm !== null ? (
-          <CheckStructureDM />
-        ) : (
-          null
-        )} */}
+      {state.structureDm.flag && state.structureDm.dm !== null ? (
+        <CheckStructureDM />
+      ) : null}
       {/* </View> */}
-      <DeviceInfoComponent  />
+      <DeviceInfoComponent />
     </View>
   );
 });

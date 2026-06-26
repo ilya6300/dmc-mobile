@@ -1,735 +1,1191 @@
+import { makeAutoObservable } from 'mobx';
 import state_scan_code from './state_scan_code';
+import state from './state';
+
+// Символы-разделители
+const GS = '\x1D'; // Group Separator (ASCII 29)
+const FNC1_CODES = [29, 232]; // Коды символа FNC1
+
+/**
+ * Удаляет все GS/FNC1 символы из строки
+ */
+const removeGS = dm => {
+  if (!dm) return '';
+  return dm.replace(/\x1D/g, '').replace(/\x0C/g, '').replace(/\xE8/g, '');
+};
 
 class structureDM {
+  constructor() {
+    makeAutoObservable(this);
+  }
+
+  // Полный справочник товарных групп (48 групп)
   dm_group = [
     {
       lp: {
         id: 1,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [10], // Код шаблона
-        short_name: 'Лёгкая промышленность', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: false, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: false, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [], // Код шаблона КИГУ
-        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 85 }],
+        implemented: true,
+        unit_templates: [10],
+        short_name: 'Лёгкая промышленность',
+        exp_date_required: false,
+        short_man_date: false,
+        vsd_required: false,
+        can_order_group_codes: false,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [],
+        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 83 }],
       },
     },
     {
       shoes: {
         id: 2,
-        implemented: false, // Товарная группа внедрена
-        unit_templates: [1], // Код шаблона
-        short_name: 'Обувь', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: false, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: false, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [1], // Код шаблона КИГУ
-        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 85 }],
+        implemented: false,
+        unit_templates: [1],
+        short_name: 'Обувь',
+        exp_date_required: false,
+        short_man_date: false,
+        vsd_required: false,
+        can_order_group_codes: false,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [1],
+        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 83 }],
       },
     },
     {
       tobacco: {
         id: 3,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [4], // Код шаблона
-        short_name: 'Табак', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: false, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: true, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [3], // Код шаблона КИГУ
-        validators: [{ gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 29 }],
+        implemented: true,
+        unit_templates: [4],
+        short_name: 'Табак',
+        exp_date_required: false,
+        short_man_date: false,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: true,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [3],
+        validators: [{ gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 37 }],
       },
     },
     {
       perfumery: {
         id: 4,
-        implemented: false, // Товарная группа внедрена
-        unit_templates: [9], // Код шаблона
-        short_name: 'Парфюмерия', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: false, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [9], // Код шаблона КИГУ
-        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 85 }],
+        implemented: true,
+        unit_templates: [9],
+        short_name: 'Парфюмерия',
+        exp_date_required: false,
+        short_man_date: false,
+        vsd_required: false,
+        can_order_group_codes: false,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [9],
+        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 83 }],
       },
     },
     {
       tires: {
         id: 5,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [7], // Код шаблона
-        short_name: 'Покрышки', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: false, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: false, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [7], // Код шаблона КИГУ
-        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 85 }],
+        implemented: true,
+        unit_templates: [7],
+        short_name: 'Покрышки',
+        exp_date_required: false,
+        short_man_date: false,
+        vsd_required: false,
+        can_order_group_codes: false,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [7],
+        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 83 }],
       },
     },
     {
       pharma: {
         id: 7,
-        implemented: false, // Товарная группа внедрена
-        unit_templates: [5], // Код шаблона
-        short_name: 'Фармацевтика', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: false, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: false, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [5], // Код шаблона КИГУ
-        validators: [{ '01': 14, 21: 6, 93: 4, len: 31 }],
+        implemented: false,
+        unit_templates: [5],
+        short_name: 'Фармацевтика',
+        exp_date_required: false,
+        short_man_date: false,
+        vsd_required: false,
+        can_order_group_codes: false,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [5],
+        validators: [{ '01': 14, 21: 6, 93: 4, len: 30 }],
       },
     },
     {
       milk: {
         id: 8,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [20], // Код шаблона
-        short_name: 'Молоко', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: true, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: true, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [20], // Код шаблона КИГУ
+        implemented: true,
+        unit_templates: [20],
+        short_name: 'Молоко',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: true,
+        can_order_group_codes: true,
+        can_dropout: true,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [20],
         validators: [
-          { '01': 14, 21: 6, 93: 4, len: 31 },
-          { '01': 14, 21: 6, 93: 4, 3103: 6, len: 42 },
+          { '01': 14, 21: 6, 93: 4, len: 30 },
+          { '01': 14, 21: 6, 93: 4, 3103: 6, len: 38 },
         ],
       },
     },
     {
       bicycle: {
         id: 9,
-        implemented: false, // Товарная группа внедрена
-        unit_templates: [11], // Код шаблона
-        short_name: 'Велосипеды', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: false, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: false, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [11], // Код шаблона КИГУ
-        validators: [{ '01': 14, 21: 6, 93: 4, len: 31 }],
+        implemented: false,
+        unit_templates: [11],
+        short_name: 'Велосипеды',
+        exp_date_required: false,
+        short_man_date: false,
+        vsd_required: false,
+        can_order_group_codes: false,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [11],
+        validators: [{ '01': 14, 21: 6, 93: 4, len: 30 }],
       },
     },
     {
       wheelchairs: {
         id: 10,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [12], // Код шаблона
-        short_name: 'Мед. изделия', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [12], // Код шаблона КИГУ
-        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 85 }],
+        implemented: true,
+        unit_templates: [12],
+        short_name: 'Мед. изделия',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [12],
+        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 83 }],
       },
     },
     {
       otp: {
         id: 12,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [15], // Код шаблона
-        short_name: 'Альт. табак', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: false, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: true, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [14], // Код шаблона КИГУ
-        validators: [{ gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 29 }],
+        implemented: true,
+        unit_templates: [15],
+        short_name: 'Альт. табак',
+        exp_date_required: false,
+        short_man_date: false,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: true,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [14],
+        validators: [{ gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 37 }],
       },
     },
     {
       water: {
         id: 13,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [16], // Код шаблона
-        short_name: 'Вода', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: true, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [16], // Код шаблона КИГУ
-        validators: [{ '01': 14, 21: 13, 93: 4, len: 38 }],
+        implemented: true,
+        unit_templates: [16],
+        short_name: 'Вода',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: true,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [16],
+        validators: [{ '01': 14, 21: 13, 93: 4, len: 37 }],
       },
     },
     {
       beer: {
         id: 15,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [18], // Код шаблона
-        short_name: 'Пиво', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: true, // Доступно списание КМ
-        volume_required: true, // Требуется объём в отчёте о нанесении
-        group_templates: [18], // Код шаблона КИГУ
+        implemented: true,
+        unit_templates: [18],
+        short_name: 'Пиво',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: true,
+        volume_required: true,
+        weight_required: false,
+        group_templates: [18],
         validators: [
-          { '01': 14, 21: 7, 93: 4, len: 32 },
-          { '01': 14, 21: 7, 93: 4, 3353: 6, len: 43 },
+          { '01': 14, 21: 7, 93: 4, len: 31 },
+          { '01': 14, 21: 7, 93: 4, 3353: 6, len: 39 },
         ],
       },
     },
     {
       ncp: {
         id: 16,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [22], // Код шаблона
-        short_name: 'Никотин. прод.', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: false, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: true, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [21], // Код шаблона КИГУ
-        validators: [{ gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 29 }],
+        implemented: true,
+        unit_templates: [22],
+        short_name: 'Никотин. прод.',
+        exp_date_required: false,
+        short_man_date: false,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: true,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [21],
+        validators: [{ gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 37 }],
       },
     },
     {
       bio: {
         id: 17,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [30, 23], // Код шаблона
-        short_name: 'БАД', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: true, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [30, 23], // Код шаблона КИГУ
+        implemented: true,
+        unit_templates: [30, 23],
+        short_name: 'БАД',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: true,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [30, 23],
         validators: [
-          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
-          { '01': 14, 21: 13, 93: 4, len: 38 },
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+          { '01': 14, 21: 13, 93: 4, len: 37 },
         ],
       },
     },
     {
       antiseptic: {
         id: 19,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [31, 25], // Код шаблона
-        short_name: 'Антисептики', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: true, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [31, 25], // Код шаблона КИГУ
+        implemented: true,
+        unit_templates: [31, 25],
+        short_name: 'Антисептики',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: true,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [31, 25],
         validators: [
-          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
-          { '01': 14, 21: 13, 93: 4, len: 38 },
-        ],
-      },
-    },
-    {
-      seafood: {
-        id: 21,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [27, 38], // Код шаблона
-        short_name: 'Морепродукты', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: true, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [27, 38], // Код шаблона КИГУ
-        validators: [
-          { '01': 14, 21: 6, 91: 4, 92: 44, len: 78 },
-          { '01': 14, 21: 6, 93: 4, len: 31 },
-        ],
-      },
-    },
-    {
-      nabeer: {
-        id: 22,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [28], // Код шаблона
-        short_name: 'Б/а пиво', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: true, // Требуется объём в отчёте о нанесении
-        group_templates: [28], // Код шаблона КИГУ
-        validators: [{ '01': 14, 21: 7, 93: 4, len: 32 }],
-      },
-    },
-    {
-      softdrinks: {
-        id: 23,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [29], // Код шаблона
-        short_name: 'Соки и б/а нап.', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [29], // Код шаблона КИГУ
-        validators: [{ '01': 14, 21: 13, 93: 4, len: 38 }],
-      },
-    },
-    {
-      vegetableoil: {
-        id: 33,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [51, 40], // Код шаблона
-        short_name: 'Раст. масло', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [51, 40], // Код шаблона КИГУ
-        validators: [
-          { '01': 14, 21: 13, 93: 4, len: 38 },
-          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
-        ],
-      },
-    },
-    {
-      chemistry: {
-        id: 35,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [46, 47], // Код шаблона
-        short_name: 'Парфюм, косметика, химия', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [46, 47], // Код шаблона КИГУ
-        validators: [
-          { '01': 14, 21: 6, 91: 4, 92: 44, len: 78 },
-          { '01': 14, 21: 6, 93: 4, len: 31 },
-        ],
-      },
-    },
-    {
-      conserve: {
-        id: 32,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [48, 49], // Код шаблона
-        short_name: 'Консервы', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: true, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [48, 49], // Код шаблона КИГУ
-        validators: [
-          { '01': 14, 21: 6, 91: 4, 92: 44, len: 78 },
-          { '01': 14, 21: 6, 93: 4, len: 31 },
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+          { '01': 14, 21: 13, 93: 4, len: 37 },
         ],
       },
     },
     {
       petfood: {
         id: 20,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [26, 41], // Код шаблона
-        short_name: 'Корма', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: true, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [26, 41], // Код шаблона КИГУ
+        implemented: true,
+        unit_templates: [26, 41],
+        short_name: 'Корма',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: true,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: true,
+        group_templates: [26, 41],
         validators: [
-          { '01': 14, 21: 6, 91: 4, 92: 44, len: 78 },
-          { '01': 14, 21: 6, 93: 4, len: 31 },
+          { '01': 14, 21: 6, 91: 4, 92: 44, len: 76 },
+          { '01': 14, 21: 6, 93: 4, len: 30 },
+        ],
+      },
+    },
+    {
+      seafood: {
+        id: 21,
+        implemented: true,
+        unit_templates: [27, 38],
+        short_name: 'Морепродукты',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: true,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: true,
+        group_templates: [27, 38],
+        validators: [
+          { '01': 14, 21: 6, 91: 4, 92: 44, len: 76 },
+          { '01': 14, 21: 6, 93: 4, len: 30 },
+        ],
+      },
+    },
+    {
+      nabeer: {
+        id: 22,
+        implemented: true,
+        unit_templates: [28],
+        short_name: 'Б/а пиво',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: true,
+        weight_required: false,
+        group_templates: [28],
+        validators: [{ '01': 14, 21: 7, 93: 4, len: 31 }],
+      },
+    },
+    {
+      softdrinks: {
+        id: 23,
+        implemented: true,
+        unit_templates: [29],
+        short_name: 'Соки и б/а нап.',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [29],
+        validators: [
+          { '01': 14, 21: 13, 93: 4, len: 37 },
+          { '01': 14, 21: 13, 17: 6 },
+          { '01': 14, 21: 12, 17: 6 },
+        ],
+      },
+    },
+    {
+      meat: {
+        id: 25,
+        implemented: true,
+        unit_templates: [74, 32],
+        short_name: 'Мясные изделия',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: true,
+        can_order_group_codes: true,
+        can_dropout: true,
+        volume_required: false,
+        weight_required: true,
+        group_templates: [74, 32],
+        validators: [
+          { '01': 14, 21: 6, 93: 4, len: 30 },
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
         ],
       },
     },
     {
       vetpharma: {
         id: 26,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [50], // Код шаблона
-        short_name: 'Вет. прерпараты', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [50], // Код шаблона КИГУ
-        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 85 }],
+        implemented: true,
+        unit_templates: [50],
+        short_name: 'Вет. препараты',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [50],
+        validators: [{ '01': 14, 21: 13, 91: 4, 92: 44, len: 83 }],
       },
     },
     {
       toys: {
         id: 27,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [34, 59], // Код шаблона
-        short_name: 'Игрушки', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [34, 59], // Код шаблона КИГУ
+        implemented: true,
+        unit_templates: [34, 59],
+        short_name: 'Игрушки',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [34, 59],
         validators: [
-          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
-          { '01': 14, 21: 6, 93: 4, len: 31 },
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+          { '01': 14, 21: 6, 93: 4, len: 30 },
         ],
       },
     },
     {
-      grocery: {
-        id: 37,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [42, 43], // Код шаблона
-        short_name: 'Бакалейная продукция', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: false, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [42, 43], // Код шаблона КИГУ
+      radio: {
+        id: 28,
+        implemented: true,
+        unit_templates: [36, 37],
+        short_name: 'Радиоэлектроника',
+        exp_date_required: false,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: true,
+        group_templates: [36, 37],
         validators: [
-          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
-          { '01': 14, 21: 13, 93: 4, len: 38 },
-        ],
-      },
-    },
-    {
-      construction: {
-        id: 39,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [54, 53], // Код шаблона
-        short_name: 'Строительные смеси', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [54, 53], // Код шаблона КИГУ
-        validators: [
-          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
-          { '01': 14, 21: 13, 93: 4, len: 38 },
-        ],
-      },
-    },
-    {
-      autofluids: {
-        id: 43,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [61, 60], // Код шаблона
-        short_name: 'Моторные масла', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [61, 60], // Код шаблона КИГУ
-        validators: [
-          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
-          { '01': 14, 21: 13, 93: 4, len: 38 },
+          { '01': 14, 21: 20, 91: 4, 92: 44, len: 90 },
+          { '01': 14, 21: 20, 93: 4, len: 44 },
         ],
       },
     },
     {
       alcohol: {
         id: 11,
-        implemented: false, // Товарная группа внедрена
-        unit_templates: [], // Код шаблона
-        short_name: 'Слабоалкогольные напитки', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [], // Код шаблона КИГУ
+        implemented: false,
+        unit_templates: [],
+        short_name: 'Слабоалкогольные напитки',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [],
         validators: [],
       },
     },
     {
       furs: {
         id: 14,
-        implemented: false, // Товарная группа внедрена
-        unit_templates: [], // Код шаблона
-        short_name: 'Фармацевтическое сырьё, лекарственные средства', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [], // Код шаблона КИГУ
-        validators: [],
-      },
-    },
-    {
-      pharmaraw: {
-        id: 38,
-        implemented: false, // Товарная группа внедрена
-        unit_templates: [], // Код шаблона
-        short_name: 'Товары из натурального меха', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [], // Код шаблона КИГУ
+        implemented: false,
+        unit_templates: [],
+        short_name: 'Товары из натурального меха',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [],
         validators: [],
       },
     },
     {
       electronics: {
         id: 6,
-        implemented: false, // Товарная группа внедрена
-        unit_templates: [], // Код шаблона
-        short_name: 'Фотокамеры, фотовспышки и лампывспышки', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [], // Код шаблона КИГУ
+        implemented: false,
+        unit_templates: [],
+        short_name: 'Фотокамеры, фотовспышки',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [],
         validators: [],
       },
     },
     {
-      radio: {
-        id: 28,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [36, 37], // Код шаблона
-        short_name: 'Радиоэлектроника', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [36, 37], // Код шаблона КИГУ
+      pharmaraw: {
+        id: 38,
+        implemented: false,
+        unit_templates: [],
+        short_name: 'Фармацевтическое сырьё',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [],
+        validators: [],
+      },
+    },
+    {
+      vegetableoil: {
+        id: 33,
+        implemented: true,
+        unit_templates: [51, 40],
+        short_name: 'Раст. масло',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [51, 40],
         validators: [
-          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
-          { '01': 14, 21: 13, 93: 4, len: 38 },
+          { '01': 14, 21: 13, 93: 4, len: 37 },
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
         ],
       },
     },
     {
-      opticfiber: {
-        id: 34,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [44, 45], // Код шаблона
-        short_name: 'Оптоволокно', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [44, 45], // Код шаблона КИГУ
+      chemistry: {
+        id: 35,
+        implemented: true,
+        unit_templates: [46, 47],
+        short_name: 'Парфюм, косметика, химия',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [46, 47],
         validators: [
-          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
-          { '01': 14, 21: 13, 93: 4, len: 38 },
+          { '01': 14, 21: 6, 91: 4, 92: 44, len: 76 },
+          { '01': 14, 21: 6, 93: 4, len: 30 },
         ],
       },
     },
     {
-      carparts: {
-        id: 48,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [68, 69], // Код шаблона
-        short_name: 'Автозапчасти', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [68, 69], // Код шаблона КИГУ
+      conserve: {
+        id: 32,
+        implemented: true,
+        unit_templates: [48, 49],
+        short_name: 'Консервы',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: true,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [48, 49],
         validators: [
-          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
-          { '01': 14, 21: 6, 93: 4, len: 31 },
+          { '01': 14, 21: 6, 91: 4, 92: 44, len: 76 },
+          { '01': 14, 21: 6, 93: 4, len: 30 },
         ],
       },
     },
     {
-      cableraw: {
-        id: 42,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [62, 63], // Код шаблона
-        short_name: 'Кабели', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [62, 63], // Код шаблона КИГУ
+      grocery: {
+        id: 37,
+        implemented: true,
+        unit_templates: [42, 43],
+        short_name: 'Бакалейная продукция',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [42, 43],
         validators: [
-          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
-          { '01': 14, 21: 13, 93: 4, len: 38 },
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+          { '01': 14, 21: 13, 93: 4, len: 37 },
         ],
       },
     },
     {
-      heater: {
-        id: 41,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [57, 58], // Код шаблона
-        short_name: 'Отопители', // Краткое наименование
-        exp_date_required: false, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: false, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [57, 58], // Код шаблона КИГУ
+      construction: {
+        id: 39,
+        implemented: true,
+        unit_templates: [54, 53],
+        short_name: 'Строительные смеси',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [54, 53],
         validators: [
-          { '01': 14, 21: 6, 91: 4, 92: 44, len: 78 },
-          { '01': 14, 21: 6, 93: 4, len: 31 },
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+          { '01': 14, 21: 13, 93: 4, len: 37 },
+        ],
+      },
+    },
+    {
+      autofluids: {
+        id: 43,
+        implemented: true,
+        unit_templates: [61, 60],
+        short_name: 'Моторные масла',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [61, 60],
+        validators: [
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+          { '01': 14, 21: 13, 93: 4, len: 37 },
+        ],
+      },
+    },
+    {
+      polymer: {
+        id: 44,
+        implemented: true,
+        unit_templates: [65, 64],
+        short_name: 'Полимерные трубы',
+        exp_date_required: false,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: true,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [65, 64],
+        validators: [
+          { '01': 14, 21: 6, 93: 4, len: 30 },
+          { '01': 14, 21: 6, 91: 4, 92: 44, len: 76 },
         ],
       },
     },
     {
       sweets: {
         id: 45,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [66, 67], // Код шаблона
-        short_name: 'Сладости', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [66, 67], // Код шаблона КИГУ
+        implemented: true,
+        unit_templates: [67, 66],
+        short_name: 'Сладости',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: true,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [67, 66],
         validators: [
-          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
-          { '01': 14, 21: 6, 93: 4, len: 31 },
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+          { '01': 14, 21: 6, 93: 4, len: 30 },
         ],
       },
     },
     {
       fire: {
         id: 40,
-        implemented: true, // Товарная группа внедрена
-        unit_templates: [56, 55], // Код шаблона
-        short_name: 'Пиротехника и Пожаротушение', // Краткое наименование
-        exp_date_required: true, // Требуется передача срока годности
-        short_man_date: true, // Требуется передача даты производства
-        vsd_required: false, // Требуется передача ВСД
-        can_order_group_codes: true, // Можно по ТГ заказывать КИГУ
-        can_dropout: false, // Доступно списание КМ
-        volume_required: false, // Требуется объём в отчёте о нанесении
-        group_templates: [56, 55], // Код шаблона КИГУ
+        implemented: true,
+        unit_templates: [56, 55],
+        short_name: 'Пиротехника и Пожаротушение',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [56, 55],
         validators: [
-          { '01': 14, 21: 13, 91: 4, 92: 44, len: 85 },
-          { '01': 14, 21: 6, 93: 4, len: 31 },
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+          { '01': 14, 21: 6, 93: 4, len: 30 },
+        ],
+      },
+    },
+    {
+      heater: {
+        id: 41,
+        implemented: true,
+        unit_templates: [57, 58],
+        short_name: 'Отопители',
+        exp_date_required: false,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: false,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [57, 58],
+        validators: [
+          { '01': 14, 21: 6, 91: 4, 92: 44, len: 76 },
+          { '01': 14, 21: 6, 93: 4, len: 30 },
+        ],
+      },
+    },
+    {
+      cableraw: {
+        id: 42,
+        implemented: true,
+        unit_templates: [62, 63],
+        short_name: 'Кабели',
+        exp_date_required: false,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [62, 63],
+        validators: [
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+          { '01': 14, 21: 13, 93: 4, len: 37 },
+        ],
+      },
+    },
+    {
+      opticfiber: {
+        id: 34,
+        implemented: true,
+        unit_templates: [44, 45],
+        short_name: 'Оптоволокно',
+        exp_date_required: false,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [44, 45],
+        validators: [
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+          { '01': 14, 21: 13, 93: 4, len: 37 },
+        ],
+      },
+    },
+    {
+      carparts: {
+        id: 48,
+        implemented: true,
+        unit_templates: [68, 69],
+        short_name: 'Автозапчасти',
+        exp_date_required: false,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [68, 69],
+        validators: [
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+          { '01': 14, 21: 6, 93: 4, len: 30 },
+        ],
+      },
+    },
+    {
+      frozen: {
+        id: 52,
+        implemented: true,
+        unit_templates: [84, 83],
+        short_name: 'Полуфабрикаты',
+        exp_date_required: true,
+        short_man_date: true,
+        vsd_required: true,
+        can_order_group_codes: true,
+        can_dropout: true,
+        volume_required: false,
+        weight_required: true,
+        group_templates: [84, 83],
+        validators: [
+          { '01': 14, 21: 6, 93: 4, len: 30 },
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+        ],
+      },
+    },
+    {
+      fertilizers: {
+        id: 53,
+        implemented: true,
+        unit_templates: [82, 81],
+        short_name: 'Удобрения',
+        exp_date_required: false,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: true,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [82, 81],
+        validators: [
+          { '01': 14, 21: 6, 93: 4, len: 30 },
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+        ],
+      },
+    },
+    {
+      homeware: {
+        id: 54,
+        implemented: true,
+        unit_templates: [78, 77],
+        short_name: 'Товары для дома',
+        exp_date_required: false,
+        short_man_date: true,
+        vsd_required: false,
+        can_order_group_codes: true,
+        can_dropout: true,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [78, 77],
+        validators: [
+          { '01': 14, 21: 6, 93: 4, len: 30 },
+          { '01': 14, 21: 13, 91: 4, 92: 44, len: 83 },
+        ],
+      },
+    },
+    {
+      NaN: {
+        id: -1,
+        implemented: false,
+        unit_templates: [-1, -1],
+        short_name: 'Не маркируется',
+        exp_date_required: false,
+        short_man_date: false,
+        vsd_required: false,
+        can_order_group_codes: false,
+        can_dropout: false,
+        volume_required: false,
+        weight_required: false,
+        group_templates: [],
+        validators: [
+          { '01': 14, 21: 6, 11: 6, 3103: 6, 99: 11, len: 53 },
+          { '01': 14, '02': 14, 21: 6, 11: 6, 3103: 6, 99: 11, 37: 2, len: 73 },
         ],
       },
     },
   ];
 
-  checkGroupDm = dm => {
-    let result = {
-      dm: dm,
-      fnc1: null,
-      valid: false,
+  /**
+   * Проверка наличия FNC1 в начале кода
+   */
+  hasFNC1 = dm => {
+    if (!dm || dm.length === 0) return false;
+    const firstChar = dm.charCodeAt(0);
+    return FNC1_CODES.includes(firstChar) || state_scan_code.fnc1;
+  };
+
+  /**
+   * Очистка кода от всех GS/FNC1 символов
+   */
+  removeFNC1 = dm => {
+    return removeGS(dm);
+  };
+
+  /**
+   * Парсинг структуры DataMatrix кода
+   */
+  parseDmStructure = dm => {
+    const result = {
+      fnc1: false,
       gtin: '',
-      tail: '',
+      serial: '',
+      exp_date: '',
+      man_date: '',
+      weight: '',
+      raw: dm,
+      ai_map: {},
     };
-    if (dm === null) return;
-    if (
-      result?.dm.charCodeAt(0) === 232 ||
-      result?.dm.charCodeAt(0) === 29 ||
-      state_scan_code.fnc1
-    ) {
-      result = { ...result, fnc1: 'FNC1', dm: dm.slice(1) };
+
+    if (!dm) return result;
+
+    // Проверяем FNC1 в начале
+    if (this.hasFNC1(dm)) {
+      result.fnc1 = true;
     }
-    this.dm_group.forEach(d => {
-      if (result.valid) return;
-      const keys = Object.keys(d);
-      keys.forEach(key => {
-        if (
-          !d[key].validators ||
-          d[key].validators === null ||
-          d[key].validators.length === 0
-        ) {
-          return;
-        } else {
-          d[key].validators.forEach(v => {
-            const regValid = new RegExp(
-              `^01\\d{${v['01']}}21.{${v[21]}}${
-                v['91'] ? `.{${v['91'] + 2}}` : ''
-              }${v['92'] ? `.{${v['92'] + 2}}` : ''}${
-                v['93'] ? `.{${v['93'] + 2}}` : ''
-              }`,
-            );
-            const regValidTabak = new RegExp(
-              `^\\d{${v.gtin}}.{${v.ser_nr}}.{${v.mrp}}.{${v.val_code}}`,
-            );
-            const dmValid =
-              result.dm.match(regValid) || result.dm.match(regValidTabak);
-            if (dmValid && String(dmValid).length === v.len) {
-              const regGTIN = new RegExp(`^01\\d{${v['01']}}`);
-              const regGTINtabak = new RegExp(`^\\d{${v['gtin']}}`);
-              const gtinLenght = v['01'];
-              const gtin = String(
-                result.dm.match(regGTIN) ||
-                  String(result.dm.match(regGTINtabak)),
-              ).slice(-gtinLenght);
-              const tail =
-                String(result.dm).replace(regGTINtabak, '') ||
-                String(result.dm).replace(regGTIN, '').replace(//gm, ' GS ');
-              result = { ...result, valid: true, gtin: gtin, tail: tail };
-            }
-          });
+
+    // Сохраняем исходную строку
+    result.raw = dm;
+
+    // Удаляем все GS и FNC1 символы для парсинга
+    const cleanDm = removeGS(dm);
+
+    // AI с фиксированной длиной (строковый ключ)
+    const aiFixed = {
+      '01': 14,
+      11: 6,
+      17: 6,
+      91: 4,
+      92: 44,
+      93: 4,
+    };
+
+    // AI с переменной длиной (максимальная)
+    const aiMaxLen = {
+      21: 30,
+      3103: 6,
+      3353: 6,
+      37: 4,
+      414: 13,
+      422: 25,
+      7003: 30,
+      99: 25,
+    };
+
+    // Все известные AI (для поиска следующего)
+    const allKnownAI = [...Object.keys(aiFixed), ...Object.keys(aiMaxLen)];
+    // Исключаем '01' из поиска границ, так как он уже распарсен
+    const boundarySearchList = allKnownAI.filter(ai => ai !== '01');
+
+    // Также удаляем ведущий FNC1 (символ 232 = è) если он есть
+    let dmStr = cleanDm.replace(/^[\x1E\xE8]/, '');
+
+    // Находим первый известный AI-тег и начинаем парсинг с него
+    let firstAIPos = -1;
+    for (const knownAI of allKnownAI) {
+      const idx = dmStr.indexOf(knownAI);
+      if (idx !== -1 && (firstAIPos === -1 || idx < firstAIPos)) {
+        firstAIPos = idx;
+      }
+    }
+    if (firstAIPos > 0) {
+      dmStr = dmStr.substring(firstAIPos);
+    }
+
+    let pos = 0;
+
+    while (pos < dmStr.length) {
+      let ai = null;
+      let aiLength = 0;
+
+      // Сначала пробуем 4-значные AI (3103, 3353 и т.д.)
+      if (pos + 4 <= dmStr.length) {
+        const ai4 = dmStr.substring(pos, pos + 4);
+        if (aiFixed[ai4] !== undefined || aiMaxLen[ai4] !== undefined) {
+          ai = ai4;
+          aiLength = aiFixed[ai4] || aiMaxLen[ai4];
         }
-      });
-    });
+      }
+
+      // Затем пробуем 2-значные AI
+      if (!ai && pos + 2 <= dmStr.length) {
+        const ai2 = dmStr.substring(pos, pos + 2);
+        if (aiFixed[ai2] !== undefined || aiMaxLen[ai2] !== undefined) {
+          ai = ai2;
+          aiLength = aiFixed[ai2] || aiMaxLen[ai2];
+        }
+      }
+
+      if (!ai) break;
+
+      pos += ai.length;
+
+      // Для AI с переменной длиной ищем следующий AI в строке
+      if (aiMaxLen[ai] !== undefined && aiFixed[ai] === undefined) {
+        let endPos = pos + aiLength; // максимум
+        // Ищем любой известный AI в оставшейся строке, исключая '01'
+        for (const knownAI of boundarySearchList) {
+          const idx = dmStr.indexOf(knownAI, pos);
+          if (idx > pos && idx < endPos) {
+            endPos = idx;
+          }
+        }
+        aiLength = endPos - pos;
+      }
+
+      // Ограничиваем длину оставшейся строкой
+      if (pos + aiLength > dmStr.length) {
+        aiLength = dmStr.length - pos;
+      }
+
+      if (aiLength <= 0) break;
+
+      // Извлекаем значение AI
+      const value = dmStr.substring(pos, pos + aiLength);
+      result.ai_map[ai] = value;
+      pos += aiLength;
+
+      // Заполняем удобные поля
+      if (ai === '01') result.gtin = value;
+      if (ai === '21') result.serial = value;
+      if (ai === '93' || ai === '17') result.exp_date = value;
+      if (ai === '11') result.man_date = value;
+      if (ai === '3103' || ai === '3353') result.weight = value;
+    }
+
     return result;
   };
+
+  /**
+   * Валидация DataMatrix кода
+   */
+  validateDm = dm => {
+    const defaultResult = {
+      valid: false,
+      group_name: 'Неизвестная товарная группа',
+      group_id: -1,
+      fnc1_present: false,
+      error: null,
+      parsed: null,
+    };
+
+    if (!dm || dm.length === 0) {
+      return { ...defaultResult, error: 'Пустой код' };
+    }
+
+    const fnc1Present = this.hasFNC1(dm);
+    // Удаляем все GS символы для парсинга AI
+    const cleanDm = removeGS(dm);
+
+    const parsed = this.parseDmStructure(dm);
+    defaultResult.parsed = parsed;
+    defaultResult.fnc1_present = fnc1Present;
+
+    console.log('[DM DEBUG] raw:', dm, 'clean:', cleanDm, 'parsed:', parsed);
+
+    for (const groupObj of this.dm_group) {
+      const groupKey = Object.keys(groupObj)[0];
+      const group = groupObj[groupKey];
+
+      if (!group.validators || group.validators.length === 0) {
+        continue;
+      }
+
+      for (const validator of group.validators) {
+        // Передаём ИСХОДНУЮ строку (с GS) для проверки длины
+        const isValid = this.validateAgainstRule(
+          dm,
+          cleanDm,
+          validator,
+          parsed,
+        );
+        if (isValid) {
+          console.log('[DM DEBUG] MATCH:', group.short_name);
+          return {
+            valid: true,
+            group_name: group.short_name,
+            group_id: group.id,
+            fnc1_present: fnc1Present,
+            error: null,
+            parsed: parsed,
+          };
+        }
+      }
+    }
+
+    // Если не нашли группу и нет FNC1 - сообщаем об этом
+    if (!fnc1Present) {
+      return { ...defaultResult, error: 'Отсутствует FNC1' };
+    }
+
+    return defaultResult;
+  };
+
+  /**
+   * Проверка кода против правила валидации
+   * @param {string} rawDm - Исходная строка (с GS)
+   * @param {string} cleanDm - Очищенная строка (без GS)
+   * @param {object} validator - Правило валидации
+   * @param {object} parsed - Распарсенная структура
+   */
+  validateAgainstRule = (rawDm, cleanDm, validator, parsed) => {
+    // Если указана явная длина — проверяем её
+    if (validator.len && cleanDm.length !== validator.len) {
+      return false;
+    }
+
+    // Если len не указан, проверяем только наличие обязательных полей (без проверки общей длины)
+    // Рассчитываем минимальную длину из обязательных полей
+    let minLen = 0;
+    for (const [key, value] of Object.entries(validator)) {
+      if (key === 'len') continue;
+      minLen += value + 2;
+    }
+    // Код должен быть как минимум такой длины
+    if (!validator.len && cleanDm.length < minLen) {
+      return false;
+    }
+
+    // Проверяем GTIN (AI 01) - только строковый ключ
+    const gtinLen = validator['01'];
+    if (gtinLen) {
+      if (!parsed.gtin || parsed.gtin.length !== gtinLen) {
+        return false;
+      }
+    }
+
+    // Проверяем GTIN для табака/никотина
+    if (validator.gtin) {
+      if (!parsed.gtin || parsed.gtin.length !== validator.gtin) {
+        return false;
+      }
+    }
+
+    // Проверяем серийный номер (AI 21) - поддержка строкового и числового ключа
+    const serialLen = validator['21'] || validator[21];
+    if (serialLen) {
+      if (!parsed.serial || parsed.serial.length !== serialLen) {
+        return false;
+      }
+    }
+
+    // Проверяем срок годности (AI 93 или 17) - поддержка строкового и числового ключа
+    const expLen = validator['93'] || validator[93];
+    if (expLen) {
+      if (!parsed.exp_date || parsed.exp_date.length !== expLen) {
+        return false;
+      }
+    }
+
+    // Проверяем срок годности AI 17
+    const expLen17 = validator[17];
+    if (expLen17) {
+      if (!parsed.exp_date || parsed.exp_date.length !== expLen17) {
+        return false;
+      }
+    }
+
+    // Проверяем вес/объём (AI 3103, 3353) - поддержка строкового и числового ключа
+    const weightLen =
+      validator['3103'] ||
+      validator[3103] ||
+      validator['3353'] ||
+      validator[3353];
+    if (weightLen) {
+      if (!parsed.weight || parsed.weight.length !== weightLen) {
+        return false;
+      }
+    }
+
+    // Проверяем дополнительные AI - поддержка строкового и числового ключа
+    const ai91Len = validator['91'] || validator[91];
+    if (ai91Len && parsed.ai_map['91']) {
+      if (parsed.ai_map['91'].length !== ai91Len) {
+        return false;
+      }
+    }
+
+    const ai92Len = validator['92'] || validator[92];
+    if (ai92Len && parsed.ai_map['92']) {
+      if (parsed.ai_map['92'].length !== ai92Len) {
+        return false;
+      }
+    }
+
+    const ai11Len = validator['11'] || validator[11];
+    if (ai11Len && parsed.ai_map['11']) {
+      if (parsed.ai_map['11'].length !== ai11Len) {
+        return false;
+      }
+    }
+
+    return true;
+  };
+
+  /**
+   * Устаревший метод для обратной совместимости
+   * @deprecated Используйте validateDm
+   */
+  checkGroupDm = dm => {
+    const result = this.validateDm();
+    return {
+      dm: dm,
+      fnc1: result.fnc1_present ? 'FNC1' : null,
+      valid: result.valid,
+      gtin: result.parsed?.gtin || '',
+      tail: result.parsed?.raw?.replace(/^01\d{14}/, '') || '',
+      group_name: result.group_name,
+      group_id: result.group_id,
+      error: result.error,
+    };
+  };
 }
+
 export default new structureDM();

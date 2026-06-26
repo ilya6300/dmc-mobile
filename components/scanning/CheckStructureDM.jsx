@@ -1,169 +1,118 @@
-import { View, Text, StyleSheet, Animated, PanResponder } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import { View, StyleSheet } from 'react-native';
+import React, { useEffect, useState, useCallback } from 'react';
 import state_structure_dm from '../service/state/state_structure_dm';
 import state from '../service/state/state';
 import { observer } from 'mobx-react-lite';
 import { MyText } from '../UI/MyText';
-import async_state from '../service/state/async_state';
-import { blackBack, error, tasksGreen, whiteBack } from '../../style/var_style';
+import { error, tasksGreen, whiteBack } from '../../style/var_style';
 import { ModalUI_v1 } from '../UI/modal/ModalUI_v1';
 
 export const CheckStructureDM = observer(() => {
   const [result, setResult] = useState(null);
 
-  useEffect(() => {
-    setResult(state_structure_dm.checkGroupDm(state.structureDm.dm));
-  }, [state.scan_allowed]);
+  const validateCurrentDm = useCallback(() => {
+    if (!state.structureDm.dm) {
+      setResult(null);
+      return;
+    }
+    try {
+      const validationResult = state_structure_dm.validateDm(
+        state.structureDm.dm,
+      );
+      setResult(validationResult);
+    } catch (e) {
+      console.error('[CheckStructureDM] Validation error:', e);
+      setResult({
+        valid: false,
+        group_name: 'Ошибка валидации',
+        group_id: -1,
+        fnc1_present: false,
+        error: 'Не удалось проверить код',
+        parsed: null,
+      });
+    }
+  }, [state.structureDm.dm]);
 
-  if (result === null) return;
+  useEffect(() => {
+    validateCurrentDm();
+  }, [validateCurrentDm]);
+
+  if (result === null) return null;
 
   return (
     <ModalUI_v1
       flag={result !== null}
       setFlag={() => setResult(null)}
-      height={80}
+      height={120}
     >
-      <View>
-        {result.valid ? (
-          <View>
-            {result.fnc1 !== null ? (
-              <View style={styles.textContainer}>
-                <Text
-                  style={[
-                    styles.textStructure,
-                    {
-                      color: tasksGreen,
-                    },
-                  ]}
-                >
-                  Код проверен!
-                </Text>
-                <Text
-                  style={[
-                    styles.textStructure,
-                    {
-                      color: !async_state.black_theme ? whiteBack : blackBack,
-                    },
-                  ]}
-                >
-                  FNC1 {result.gtin} {result.tail.replace(//, ' GS ')}
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.textContainer}>
-                <Text
-                  style={[
-                    styles.textStructure,
-                    {
-                      color: error,
-                    },
-                  ]}
-                >
-                  Отсутствует FNC1
-                </Text>
-                <Text
-                  style={[
-                    styles.textStructure,
-                    {
-                      color: !async_state.black_theme ? whiteBack : blackBack,
-                    },
-                  ]}
-                >
-                  {result.gtin} {result.tail}
-                </Text>
-              </View>
-            )}
+      <View style={styles.container}>
+        {/* Статус валидации */}
+        <View style={styles.statusRow}>
+          <MyText
+            style={[
+              styles.statusText,
+              {
+                color: result.valid ? tasksGreen : error,
+              },
+            ]}
+          >
+            {result.valid ? '✓ Код проверен!' : '✗ Код невалиден'}
+          </MyText>
+        </View>
+
+        {/* Товарная группа */}
+        {/* <View style={styles.infoRow}>
+          <MyText style={[styles.label, { color: whiteBack }]}>
+            Товарная группа:
+          </MyText>
+          <MyText
+            style={[styles.value, { color: result.valid ? whiteBack : error }]}
+          >
+            {result.group_name}
+          </MyText>
+        </View> */}
+
+        {/* FNC1 статус */}
+        <View style={styles.infoRow}>
+          <MyText style={[styles.label, { color: whiteBack }]}>FNC1:</MyText>
+          <MyText
+            style={[
+              styles.value,
+              { color: result.fnc1_present ? tasksGreen : error },
+            ]}
+          >
+            {result.fnc1_present ? 'Присутствует' : 'Отсутствует'}
+          </MyText>
+        </View>
+
+        {/* GTIN */}
+        {result.parsed?.gtin && (
+          <View style={styles.infoRow}>
+            <MyText style={[styles.label, { color: whiteBack }]}>GTIN:</MyText>
+            <MyText style={[styles.value, { color: whiteBack }]}>
+              {result.parsed.gtin}
+            </MyText>
           </View>
-        ) : (
-          <View>
-            <Text
-              style={[
-                styles.textStructure,
-                {
-                  color: error,
-                },
-              ]}
-            >
-              Код невалиден
-            </Text>
-            {state.structureDm.dm.charCodeAt(0) === 29 ||
-            (state.structureDm.dm.charCodeAt(0) === 232 &&
-              state.structureDm.dm.match(//)) ? (
-              <View style={styles.textContainer}>
-                <Text
-                  style={[
-                    styles.textStructure,
-                    {
-                      color: error,
-                    },
-                  ]}
-                >
-                  {state.structureDm.dm
-                    .replace(/^./, 'FNC1 ')
-                    .replace(//gm, ' GS ')}
-                </Text>
-                <Text
-                  style={[
-                    styles.textStructure,
-                    {
-                      color: !async_state.black_theme ? whiteBack : blackBack,
-                    },
-                  ]}
-                >
-                  не является кодом маркировки (имеет некорректную структуру)
-                </Text>
-              </View>
-            ) : state.structureDm.dm.charCodeAt(0) !== 29 ||
-              (state.structureDm.dm.charCodeAt(0) !== 232 &&
-                state.structureDm.dm.match(//)) ? (
-              <View style={styles.textContainer}>
-                <Text
-                  style={[
-                    styles.textStructure,
-                    {
-                      color: error,
-                    },
-                  ]}
-                >
-                  {state.structureDm.dm.replace(//gm, ' GS ')}{' '}
-                </Text>
-                <Text
-                  style={[
-                    styles.textStructure,
-                    {
-                      color: !async_state.black_theme ? whiteBack : blackBack,
-                    },
-                  ]}
-                >
-                  отсутствует начальный символ FNC1 и не является кодом
-                  маркировки (имеет некорректную структуру)
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.textContainer}>
-                <Text
-                  style={[
-                    styles.textStructure,
-                    {
-                      color: error,
-                    },
-                  ]}
-                >
-                  {state.structureDm.dm}
-                </Text>
-                <Text
-                  style={[
-                    styles.textStructure,
-                    {
-                      color: !async_state.black_theme ? whiteBack : blackBack,
-                    },
-                  ]}
-                >
-                  отсутствует начальный символ FNC1 и символ GS и не является
-                  кодом маркировки (имеет некорректную структуру)
-                </Text>
-              </View>
-            )}
+        )}
+
+        {/* Серийный номер */}
+        {/* {result.parsed?.serial && (
+          <View style={styles.infoRow}>
+            <MyText style={[styles.label, { color: whiteBack }]}>
+              Серийный номер:
+            </MyText>
+            <MyText style={[styles.value, { color: whiteBack }]}>
+              {result.parsed.serial}
+            </MyText>
+          </View>
+        )} */}
+
+        {/* Ошибка */}
+        {result.error && !result.valid && (
+          <View style={styles.errorRow}>
+            <MyText style={[styles.errorText, { color: error }]}>
+              {result.error}
+            </MyText>
           </View>
         )}
       </View>
@@ -172,13 +121,40 @@ export const CheckStructureDM = observer(() => {
 });
 
 const styles = StyleSheet.create({
-  textContainer: {
-    // gap: 100,
+  container: {
     width: state.wDisplay * 0.9,
+    gap: 4,
   },
-  textStructure: {
-    // flexShrink: 1,
-    width: '100%',
-    fontSize: 17,
+  statusRow: {
+    marginBottom: 4,
+  },
+  statusText: {
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  label: {
+    fontSize: 14,
+    opacity: 0.8,
+  },
+  value: {
+    fontSize: 14,
+    fontWeight: '500',
+    flexShrink: 1,
+    textAlign: 'right',
+  },
+  errorRow: {
+    marginTop: 4,
+    paddingTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: error,
+  },
+  errorText: {
+    fontSize: 13,
+    fontStyle: 'italic',
   },
 });
