@@ -10,11 +10,14 @@ import { ModalUI_v1 } from '../UI/modal/ModalUI_v1';
 export const CheckStructureDM = observer(() => {
   const [result, setResult] = useState(null);
 
+
+  
   const validateCurrentDm = useCallback(() => {
     if (!state.structureDm.dm) {
       setResult(null);
       return;
     }
+    
     try {
       const validationResult = state_structure_dm.validateDm(
         state.structureDm.dm,
