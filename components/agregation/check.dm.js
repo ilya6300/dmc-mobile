@@ -236,7 +236,7 @@ class checkDM {
           lenghtAggr = await apiRequest.getAllAggregates(dm_id);
         }
         // если изменение агрегатов
-        if (lenghtAggr.length === 0) {
+        if (lenghtAggr?.length === 0 || !lenghtAggr) {
           return state_status.writeErrorCode(19, dm_id);
         }
       }

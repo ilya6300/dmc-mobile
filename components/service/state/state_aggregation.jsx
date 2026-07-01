@@ -270,6 +270,7 @@ class stateAggregation {
 
       // Прибавляем вес к текущему значению
       this.setParameters('weight', Number(this.weight) + _weight);
+      console.log('!checkWeight', tail, _weight, this.weight);
     }
   };
 

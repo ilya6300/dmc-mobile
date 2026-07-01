@@ -21,15 +21,15 @@ const ModalUI_noAbs_v1 = props => {
       ]}
     >
       <GrayInfo text={props.text} />
-      <View style={styles.btnContainer}>
+      <View style={PublicCss.styles.btnContainer_sb}>
         <BtnStyle
-          title="Подтвердить"
+          title={props.textOk ? props.textOk : 'Подтвердить'}
           style={{ width: state.wDisplay * 0.4 }}
           onPress={props.ok}
           color={tasksGreen}
         />
         <BtnStyle
-          title="Отмена"
+          title={props.textCancel ? props.textCancel : 'Отмена'}
           style={{ width: state.wDisplay * 0.4 }}
           color={error}
           onPress={props.cancel}
@@ -49,9 +49,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 50,
   },
-  btnContainer: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-  },
+  // btnContainer: {
+  //   width: '100%',
+  //   flexDirection: 'row',
+  //   justifyContent: 'space-evenly',
+  // },
 });

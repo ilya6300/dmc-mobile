@@ -37,11 +37,11 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
       state_aggregation.aggregationCollection.printing_date?.template_str?.template.split(
         '\n',
       );
-    let result = lines.slice(0, 6).join('\n');
+    let result = lines.slice(0, 5).join('\n');
 
     // Если строк больше 5 или символов больше 50 — обрезаем и добавляем троеточие
-    if (lines.length > 6 || result.length > 80) {
-      return result.slice(0, 80) + '...';
+    if (lines.length > 5 || result.length > 70) {
+      return result.slice(0, 70) + '...';
     }
 
     return result;
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     width: '100%',
     justifyContent: 'center',
     zIndex: 199,
-    minHeight: state.hDisplay * 0.8,
+    minHeight: state.hDisplay * 0.7,
     paddingLeft: 2,
     paddingRight: 2,
     gap: state.hDisplay * 0.01,

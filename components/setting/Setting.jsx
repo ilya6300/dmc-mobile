@@ -526,7 +526,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
           <View
             style={[
               styles.pinModalOverlay,
-              { backgroundColor: !modalTheme ? blackBack : whiteBack },
+              { backgroundColor: modalTheme ? blackBack : whiteBack },
             ]}
           >
             <View style={styles.inptContainer}>

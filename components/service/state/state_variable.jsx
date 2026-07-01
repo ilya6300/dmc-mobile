@@ -350,7 +350,22 @@ class stateVariable {
       };
 
       // Расчитать весс брутто с учётом веса паллета
-      const getBruttoWeightGramm = () => {
+      const getBruttoWeightGramm = async () => {
+        // Если повтор печати
+        console.log(
+          '!state_aggregation.reprint 1',
+          state_aggregation.reprint,
+          code,
+        );
+        if (state_aggregation.reprint) {
+          const _code = await apiRequest.getAggregationID(code);
+          if (_code) {
+            console.log('!state_aggregation.reprint 2', _code);
+            return _code.weight + async_state.package_weight;
+          }
+          return;
+        }
+        // Если не повтор печати
         if (state_aggregation.aggregationCollection.level !== 0) {
           const weight_count =
             state_aggregation.aggregationCollection.group.reduce(
@@ -363,11 +378,11 @@ class stateVariable {
             state_aggregation.aggregationCollection.dimensions[childrenLevel]
               .width_mm *
               state_aggregation.aggregationCollection.group.length +
-            async_state.package_weight * 1000 +
+            async_state.package_weight +
             weight_count;
           return weight_all;
         } else {
-          return 0;
+          return state_aggregation.weight + async_state.package_weight;
         }
       };
 
@@ -913,10 +928,13 @@ class stateVariable {
       }
       // brutto_weight_g
       if (this.checkLifeVariable('brutto_weight_g')) {
-        this.checkVariable('brutto_weight_g', getBruttoWeightGramm());
+        this.checkVariable('brutto_weight_g', await getBruttoWeightGramm());
       }
       if (this.checkLifeVariable('brutto_weight_kg')) {
-        this.checkVariable('brutto_weight_kg', getBruttoWeightGramm() / 1000);
+        this.checkVariable(
+          'brutto_weight_kg',
+          (await getBruttoWeightGramm()) / 1000,
+        );
       }
       if (this.checkLifeVariable('line_name')) {
         console.log(

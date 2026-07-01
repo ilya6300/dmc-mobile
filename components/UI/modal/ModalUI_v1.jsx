@@ -75,7 +75,8 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject, // Растягиваем на весь экран
     zIndex: 9999,
     justifyContent: 'flex-end', // Прижимаем контент к низу
-    pointerEvents: "box-none"
+    pointerEvents: 'box-none',
+    backgroundColor: '#381cd480',
   },
   animatedWrapper: {
     zIndex: 9998,

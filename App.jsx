@@ -33,6 +33,7 @@ import apiRequest from './components/service/api/api.request';
 import DeviceInfo from 'react-native-device-info';
 import state_version from './components/service/state/state_version';
 import state_printing from './components/service/state/state_printing';
+import state_task from './components/service/state/state_task';
 
 const App = observer(() => {
   const [menu, setMenu] = useState(false);
@@ -240,6 +241,8 @@ const App = observer(() => {
     if (e.event === 'setsCheck') {
       state_sets.setParameters('type_sets', 'check');
     }
+    // Сбрасываем счётчики для отбраковки
+    state_task.setParameters('counts_task', null);
     routing.navigate(e.event);
     setSetsMenu(false);
     setAggregateMenu(false);

@@ -13,8 +13,10 @@ import state_aggregation from '../service/state/state_aggregation';
 import PublicCss from '../../style/PublicCss';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state_task from '../service/state/state_task';
+import { observer } from 'mobx-react-lite';
+import { RenderCount } from './RenderCount';
 
-export const DefectComponent = () => {
+export const DefectComponent = observer(() => {
   const [dmDefected, setDmDefected] = useState(false);
   const [aggrDefected, setAggrDefected] = useState(false);
   const [dmValue, setDmValue] = useState({
@@ -27,29 +29,6 @@ export const DefectComponent = () => {
   const [aggregate, setAggregate] = useState(null);
   const [query, setQuery] = useState(false);
   const [dmFull, setDmFull] = useState(null);
-
-  // отображение счётчиков
-  const RenderCount = () => {
-    if (
-      async_state.visible_count_view &&
-      state_task.counts_task !== null &&
-      state_task.counts_task.length > 0
-    ) {
-      return (
-        <View>
-          <MyText>
-            Отбраковано в задание:{' '}
-            {state_aggregation.aggregationCollection.task}
-          </MyText>
-          {state_task.counts_task.map(item => (
-            <MyText>
-              {item.name}: <Text style={{ color: mastBlue }}>{item.count}</Text>
-            </MyText>
-          ))}
-        </View>
-      );
-    }
-  };
 
   const defectedDM = async () => {
     if (dmValue.parent !== null && dmValue.parent !== '') {
@@ -68,9 +47,10 @@ export const DefectComponent = () => {
         dmFull.status >= 30 ? 'defects_v' : 'defects',
         dmFull.taskid,
       );
+      console.log('!res', res, dmValue);
       if (res) {
         await state_task.createStructureCounts(
-          state_aggregation.aggregationCollection.task,
+          dmFull.taskid,
         );
         setDmDefected(false);
       }
@@ -417,7 +397,7 @@ export const DefectComponent = () => {
       )}
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   containerDefected: {

@@ -10,14 +10,12 @@ import { ModalUI_v1 } from '../UI/modal/ModalUI_v1';
 export const CheckStructureDM = observer(() => {
   const [result, setResult] = useState(null);
 
-
-  
   const validateCurrentDm = useCallback(() => {
     if (!state.structureDm.dm) {
       setResult(null);
       return;
     }
-    
+
     try {
       const validationResult = state_structure_dm.validateDm(
         state.structureDm.dm,
@@ -125,6 +123,9 @@ export const CheckStructureDM = observer(() => {
 
 const styles = StyleSheet.create({
   container: {
+    // borderColor: 'red',
+    // borderWidth: 1,
+    // borderStyle: 'solid',
     width: state.wDisplay * 0.9,
     gap: 4,
   },

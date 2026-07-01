@@ -934,13 +934,25 @@ class apiRequest {
         : 'aggr';
     if (checkAggrIDinBD) {
       const dm_91 =
-        checkAggrIDinBD.dm_91?.length === 6
+        checkAggrIDinBD.dm_91?.length === 6 &&
+        checkAggrIDinBD.dm_91?.length !== '' &&
+        checkAggrIDinBD.dm_91 !== null
           ? checkAggrIDinBD.dm_91
-          : `91${checkAggrIDinBD.dm_91}`;
+          : checkAggrIDinBD.dm_91?.length !== 6 &&
+            checkAggrIDinBD.dm_91?.length !== '' &&
+            checkAggrIDinBD.dm_91 !== null
+          ? `91${checkAggrIDinBD.dm_91}`
+          : null;
       const dm_92 =
-        checkAggrIDinBD.dm_92?.length === 6
+        checkAggrIDinBD.dm_92?.length === 6 &&
+        checkAggrIDinBD.dm_92?.length !== '' &&
+        checkAggrIDinBD.dm_92 !== null
           ? checkAggrIDinBD.dm_92
-          : `92${checkAggrIDinBD.dm_92}`;
+          : checkAggrIDinBD.dm_91?.length !== 6 &&
+            checkAggrIDinBD.dm_92?.length !== '' &&
+            checkAggrIDinBD.dm_92 !== null
+          ? `92${checkAggrIDinBD.dm_92}`
+          : null;
       try {
         state_aggregation.aggregationCollection.aggr_dm =
           checkAggrIDinBD.unit_id;
