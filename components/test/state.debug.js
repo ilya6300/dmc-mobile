@@ -11,7 +11,7 @@ class stateDebug {
   lvl_auto_scan = 0; //
   type_code_auto_scan = 'd'; // d - штучные коды, a - коды агрегатов
   number_scan_code = 0; // index кода в массиве
-  count_auto_click = 1 // сколько раз срабатывает авто клик
+  count_auto_click = 1; // сколько раз срабатывает авто клик
 
   setParameter = (name, value) => {
     this[name] = value;
@@ -69,7 +69,7 @@ class stateDebug {
       }
     }
   };
-
+  // 0107665585002196215'-fg6wCT9Vql93dGVz - Вода
   arrayDebug1C = [
     {
       code: '02034110024588170011102266QtFzJCL',

@@ -61,7 +61,7 @@ export const ModeAggregatePrinter = observer(props => {
             name="Свободный шаблон"
             async_name="template_free"
           />
-          {async_state.template_free ? (
+          {async_state.template_free   ? (
             <ListTemplatesFree height={props.height} />
           ) : null}
           <SwiftSettingComponent
@@ -70,7 +70,7 @@ export const ModeAggregatePrinter = observer(props => {
             name="Свободный принтер"
             async_name="printer_free"
           />
-          {async_state.printer_free ? (
+          {async_state.printer_free   ? (
             <ListPrinters height={props.height} />
           ) : null}
         </View>

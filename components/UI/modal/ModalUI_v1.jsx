@@ -1,99 +1,156 @@
 import {
   View,
   StyleSheet,
-  Modal,
   Pressable,
   Animated,
   PanResponder,
+  ScrollView,
 } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
 import state from '../../service/state/state';
 import { observer } from 'mobx-react-lite';
 
-export const ModalUI_v1 = observer(({ children, flag, setFlag, height }) => {
-  // const topConst = state.hDisplay - height;
-  const topConst = 0;
+export const ModalUI_v1 = observer(({ children, flag, setFlag }) => {
+  const swipeZoneHeight = 30;
+  const slideAnim = useRef(new Animated.Value(state.hDisplay)).current;
 
-  const transleteY = new Animated.Value(topConst);
+  useEffect(() => {
+    if (flag) {
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    } else {
+      slideAnim.setValue(state.hDisplay);
+    }
+  }, [flag]);
 
-  const panResponder = PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: (_, gestureState) => {
-      // Активируем только при движении пальца более чем на 5 пикселей
-      return Math.abs(gestureState.dy) > 5;
-    },
-    onPanResponderMove: (_, gestureState) => {
-      if (gestureState.dy > topConst) {
-        transleteY.setValue(gestureState.dy);
-      }
-    },
-    onPanResponderRelease: (_, gestureState) => {
-      if (gestureState.dy > height / 10) {
-        // Если свайпнули вниз достаточно сильно — закрываем
-        Animated.timing(transleteY, {
-          toValue: state.hDisplay,
-          duration: 100,
-          useNativeDriver: true,
-        }).start(() => {
-          setFlag(false);
-          transleteY.setValue(topConst); // Сбрасываем для следующего открытия
-        });
-      } else {
-        Animated.spring(transleteY, {
-          toValue: topConst,
-          useNativeDriver: true,
-        }).start();
-      }
-    },
-  });
+  const scrollViewRef = useRef(null);
+  const [isScrollAtTop, setIsScrollAtTop] = useState(true);
 
-  return (
-    <Modal
-      transparent={true}
-      visible={flag}
-      onRequestClose={() => setFlag(false)}
-      animationType="none" // Анимацию вы контролируете сами через Animated.View
-    >
-      <View style={styles.rootOverlay}>
-        <Animated.View
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => false,
+      onMoveShouldSetPanResponder: (_, gestureState) => {
+        // Активируем свайп только если скролл вверху и движение вниз
+        return isScrollAtTop && gestureState.dy > 5;
+      },
+      onPanResponderMove: (_, gestureState) => {
+        if (gestureState.dy > 0) {
+          slideAnim.setValue(gestureState.dy);
+        }
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        if (gestureState.dy > swipeZoneHeight * 3) {
+          Animated.timing(slideAnim, {
+            toValue: state.hDisplay,
+            duration: 100,
+            useNativeDriver: true,
+          }).start(() => setFlag(false));
+        } else {
+          Animated.spring(slideAnim, {
+            toValue: 0,
+            useNativeDriver: true,
+          }).start();
+        }
+      },
+    }),
+  ).current;
+
+  return flag ? (
+    <View style={styles.rootOverlay}>
+      {/* Фон - клик закрывает */}
+      <Pressable
+        style={styles.overlayBackground}
+        onPress={() => setFlag(false)}
+      />
+
+      {/* Модалка */}
+      <Animated.View
+        style={[
+          styles.modalWrapper,
+          { transform: [{ translateY: slideAnim }] },
+        ]}
+      >
+        {/* Контент со свайпом на всей области */}
+        <ScrollView
+          ref={scrollViewRef}
+          style={styles.modalContent}
+          nestedScrollEnabled={true}
           {...panResponder.panHandlers}
-          style={[
-            styles.animatedWrapper,
-            { height: height, transform: [{ translateY: transleteY }] },
-          ]}
+          onScroll={e => {
+            setIsScrollAtTop(e.nativeEvent.contentOffset.y <= 0);
+          }}
+          scrollEventThrottle={16}
         >
-          <Pressable style={[styles.modalVisibleContainer, { height: height }]}>
-            {children}
-          </Pressable>
-        </Animated.View>
-      </View>
-    </Modal>
-  );
+          {/* Зона свайпа с ручкой */}
+          <View style={styles.swipeZoneContainer}>
+            <View style={styles.swipeHandle} />
+          </View>
+
+          {children}
+        </ScrollView>
+      </Animated.View>
+    </View>
+  ) : null;
 });
 
 const styles = StyleSheet.create({
   rootOverlay: {
-    ...StyleSheet.absoluteFillObject, // Растягиваем на весь экран
-    zIndex: 9999,
-    justifyContent: 'flex-end', // Прижимаем контент к низу
-    pointerEvents: 'box-none',
-    backgroundColor: '#381cd480',
-  },
-  animatedWrapper: {
-    zIndex: 9998,
-    width: state.wDisplay,
-    alignItems: 'center',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
     bottom: 0,
+    zIndex: 99999,
+    justifyContent: 'flex-end',
   },
-  modalVisibleContainer: {
-    zIndex: 9998,
-    width: state.wDisplay,
-    backgroundColor: '#000000cb',
-    justifyContent: 'center',
-    gap: state.hDisplay * 0.02,
-    paddingLeft: 15,
-    paddingRight: 15,
+  overlayBackground: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'transparent',
+  },
+  modalWrapper: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 100000,
     borderTopLeftRadius: 15,
     borderTopRightRadius: 15,
-    paddingBottom: 0,
+    borderBottomLeftRadius: 15,
+    borderBottomRightRadius: 15,
+    width: '100%',
+  },
+  swipeZoneContainer: {
+    height: 20,
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // backgroundColor: '#000000cb',
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+    marginBottom: 5,
+  },
+  modalContent: {
+    width: '100%',
+    backgroundColor: '#000000cb',
+    borderBottomLeftRadius: 15,
+    borderBottomRightRadius: 15,
+    borderTopLeftRadius: 25,
+    borderTopRightRadius: 25,
+    paddingHorizontal: 15,
+    paddingBottom: 10,
+    maxHeight: state.hDisplay * 0.85,
+  },
+  swipeHandle: {
+    width: 40,
+    height: 4,
+    backgroundColor: '#ffffff60',
+    borderRadius: 2,
   },
 });

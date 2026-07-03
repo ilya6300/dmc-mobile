@@ -58,6 +58,7 @@ const App = observer(() => {
       } else {
         const pingServer = await apiRequest.testServer();
         if (pingServer) {
+          await apiRequest.serverInfo();
           state_funcional.getStartPageList();
           setTimeout(() => {
             const page = state_funcional.collectionMenu.find(
@@ -279,37 +280,25 @@ const App = observer(() => {
               aggregateMenu={aggregateMenu}
               setsMenu={setsMenu}
             />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'setting' && p.active) &&
           !menu ? (
             <Setting />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'info' && p.active) && !menu ? (
             <DMInfo />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'tasks' && p.active) && !menu ? (
             <Tasks />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'printing' && p.active) &&
           !menu ? (
             <RePrinting />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'attachments' && p.active) &&
           !menu ? (
             <PrintingAttachments />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(
             p =>
               (p.path === 'agregationNew' && p.active) ||
@@ -318,15 +307,11 @@ const App = observer(() => {
               (p.path === 'agregationCheck' && p.active),
           ) && !menu ? (
             <AgregationStart setLocation={setLocation} />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'agregationAttach' && p.active) &&
           !menu ? (
             <CheckAttach />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(
             p =>
               (p.path === 'setsNew' && p.active) ||
@@ -334,31 +319,21 @@ const App = observer(() => {
               (p.path === 'setsExit' && p.active),
           ) && !menu ? (
             <SetsStart setLocation={setLocation} />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'defect' && p.active) && !menu ? (
             <DefectComponent />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'debug' && p.active) && !menu ? (
             <DebugPage />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'diag_net' && p.active) &&
           !menu ? (
             <DiagnosticNet />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'write_off' && p.active) &&
           !menu ? (
             <WriteOff />
-          ) : (
-            null
-          )}
+          ) : null}
 
           {/* {_1c && !menu ? (
             <Component1C setHeaderVisible={setHeaderVisible} />
@@ -368,9 +343,7 @@ const App = observer(() => {
 
           {routing.pages.find(p => p.path === '_1с' && p.active) && !menu ? (
             <Component1C />
-          ) : (
-            null
-          )}
+          ) : null}
         </ConteinerApp>
       </View>
     );

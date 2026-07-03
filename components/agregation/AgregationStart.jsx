@@ -144,25 +144,6 @@ export const AgregationStart = observer(({ setLocation }) => {
         funcOpenAggregate('speed', dm_id.dm, false, setAgregationSpeed);
         funcOpenAggregate('check', dm_id.dm, false, setAgregationCheck);
       }
-
-      //   if (state_aggregation.type_aggretion === 'new') {
-      //   await checkDm.checkResultCodeAggregate(dm_id.dm, false);
-      //   if (!state_status.status_dm.error) {
-      //     state_aggregation.setParameters('agregationLoading', true);
-      //     setAgregationNew(true);
-      //   }
-      // } else if (state_aggregation.type_aggretion === 'patch') {
-      //   await funcPatch();
-      // } else if (state_aggregation.type_aggretion === 'speed') {
-      //   await funcSpeed();
-      // } else if (state_aggregation.type_aggretion === 'check') {
-      // const check = await apiRequest.getAggregationID(dm_id.dm);
-      // if (JSON.stringify(check) !== '{}' && check !== undefined) {
-      //   setAgregationCheck(true);
-      // } else {
-      //   return state.visibleMessageServer(true, 'Код не является агрегатом.');
-      // }
-      // }
     } catch (e) {
       console.error('openAgregation error', e);
     }

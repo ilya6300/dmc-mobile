@@ -16,6 +16,37 @@ import stateDebug from '../../test/state.debug';
 import state_printing from '../state/state_printing';
 
 class apiRequest {
+  serverInfo = async () => {
+    try {
+      const res = await axios(
+        `http://${async_state.server}:${async_state.port}/info`,
+      );
+      if (res) {
+        // 10460058
+        console.log(
+          '!serverInfo 1',
+          res.data.dmc_version,
+          res.data.dmc_version.replace(/[^0-9]/g, ''),
+        );
+        const serverVersion = Number(
+          res.data.dmc_version.replace(/[^0-9]/g, ''),
+        );
+        state.setParameters('version_server', serverVersion);
+        if (serverVersion < 10460058) {
+          state.visibleMessageServer(
+            true,
+            `Внимание! Версия Server DMC ${res.data.dmc_version}. Для корректной работы рекомендуется обновить Server DMC на актуальную версию`,
+            'warn',
+          );
+        }
+      } else {
+        console.error('Не удалось получить версию сервера DMC');
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   testServer = async () => {
     try {
       const res = await req('dmc_db_version', { timeout: 2000 });
@@ -28,7 +59,7 @@ class apiRequest {
   allDMinTask = async () => {
     try {
       const res = await req(
-        `dm/?size=${state.size_response}&number=0&taskid=${stateDebug.test_taskid}`,
+        `dm/?size=${6000}&number=0&taskid=${stateDebug.test_taskid}`,
       );
       if (res.status === 200) {
         return res.data.data.response;
@@ -401,7 +432,8 @@ class apiRequest {
           state.size_response
         }&number=0&parent_id=${encodeURIComponent(agrid)}`,
       );
-      if (res.data['data']['response'].length !== 0) {
+      console.log('!getAllAggregates', res.data);
+      if (res.data.data.response.length !== 0) {
         return res.data.data?.response;
       } else {
         const mutation = await this.mutationSSCCCode(

@@ -41,11 +41,7 @@ export const CheckStructureDM = observer(() => {
   if (result === null) return null;
 
   return (
-    <ModalUI_v1
-      flag={result !== null}
-      setFlag={() => setResult(null)}
-      height={120}
-    >
+    <ModalUI_v1 flag={result !== null} setFlag={() => setResult(null)}>
       <View style={styles.container}>
         {/* Статус валидации */}
         <View style={styles.statusRow}>
@@ -123,10 +119,6 @@ export const CheckStructureDM = observer(() => {
 
 const styles = StyleSheet.create({
   container: {
-    // borderColor: 'red',
-    // borderWidth: 1,
-    // borderStyle: 'solid',
-    width: state.wDisplay * 0.9,
     gap: 4,
   },
   statusRow: {

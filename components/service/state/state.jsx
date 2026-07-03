@@ -11,6 +11,7 @@ class State {
     makeAutoObservable(this);
   }
 
+  version_server = '';
   device_id = ''; // id устройства
   device_tsd = true; // true - устройство ТСД, false - смартфон
   size_response = 500; // размер запросов
@@ -77,6 +78,10 @@ class State {
     {
       status: 'neutral',
       color: '#00000000',
+    },
+    {
+      status: 'warn',
+      color: '#f08d1d',
     },
   ];
   color_indicator_messages = '#00000000'; // Цвет левой линии в окне сообщения
@@ -494,9 +499,13 @@ class State {
     runInAction(() => {
       this.typography_sets = value;
       if (value) {
-        console.log('Включена настройка позволяющая собирать наборы из типографских вложений')
+        console.log(
+          'Включена настройка позволяющая собирать наборы из типографских вложений',
+        );
       } else {
-         console.log('Выключена настройка позволяющая собирать наборы из типографских вложений')
+        console.log(
+          'Выключена настройка позволяющая собирать наборы из типографских вложений',
+        );
       }
     });
   };

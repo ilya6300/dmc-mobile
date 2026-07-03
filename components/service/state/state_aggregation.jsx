@@ -410,7 +410,6 @@ class stateAggregation {
         // Обновляем aggregationCollection
 
         const { product, line, dimensions } = resTask;
-        console.log('!line', line);
         const currentLevel = this.aggregationCollection.level;
         this.aggregationCollection = {
           ...this.aggregationCollection,
@@ -598,12 +597,6 @@ class stateAggregation {
               status: resLevel.status,
             },
             info,
-          );
-          console.log(
-            '!resLevel',
-            resLevel,
-            resLevel.weight || 0,
-            this.aggregationCollection.group,
           );
           this.auto_flag_aggregation = true;
         }

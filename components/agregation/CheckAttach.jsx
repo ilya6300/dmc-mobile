@@ -382,7 +382,7 @@ export const CheckAttach = observer(() => {
             ))}
           {!listRender[12].visible ? (
             <GrayInfo
-              text={`Отсканируйте код штучной марки, чтобы проверить её наличие в палете ${listRender[0].data}`}
+              text={`Отсканируйте код штучной марки, чтобы проверить её наличие в агрегате ${listRender[0].data}`}
             />
           ) : (
             <></>

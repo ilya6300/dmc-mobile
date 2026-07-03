@@ -63,19 +63,34 @@ const DMInfo = observer(() => {
         try {
           barcode.code = dm.dm;
           barcode.gtin = dm.gtin;
-          barcode.dateSer = dm.scandate;
+          barcode.dateSer =
+            dm.scandate !== '' && dm.scandate !== null && dm.scandate
+              ? new Date(dm.scandate).toLocaleDateString()
+              : '';
           const _dm_status = state_status.status_dm_info.find(
             s => dm.status === s.status,
           );
           barcode.status = _dm_status.info;
-          barcode.emission_date = dm.emission_date;
+          barcode.emission_date =
+            dm.emission_date !== '' &&
+            dm.emission_date !== null &&
+            dm.emission_date
+              ? new Date(dm.emission_date).toLocaleDateString()
+              : '';
           const production = await apiRequest.getGtin(dm.gtin);
           barcode.production = production.name;
           if (dm.taskid !== null) {
             barcode.task = dm.taskid;
             const task = await apiRequest.getTask(dm.taskid);
-            barcode.dateProduction = task.mandate;
-            barcode.date_task = task.taskdate;
+            barcode.dateProduction =
+              task.mandate !== '' && task.mandate !== null && task.mandate
+                ? new Date(task.mandate).toLocaleDateString()
+                : '';
+
+            barcode.date_task =
+              task.taskdate !== '' && task.taskdate !== null && task.taskdate
+                ? new Date(task.taskdate).toLocaleDateString()
+                : '';
             const _dm_status_task = state_status.status_task.find(
               s => task.status === s.status,
             );

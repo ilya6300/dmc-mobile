@@ -308,10 +308,10 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                 <SubMenuSetting body="Настройки сканирования" />
                 {state.subscriptionType >= 1 ? (
                   <>
-                    <SwiftSettingComponent
+                    {/* <SwiftSettingComponent
                       async_name="check_structure_dm"
                       name="Проверять структуру кода"
-                    />
+                    /> */}
                     <SwiftSettingComponent
                       async_name="scan_camera"
                       name="Использовать камеру для сканирования"
@@ -453,7 +453,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     </Pressable>
                   </Pressable>
                 </Modal>
-                <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" />
+                {/* <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" /> */}
                 {async_state._1с
                   ? connection1C.map(parameter => (
                       <OptionsComponent
@@ -587,7 +587,6 @@ const styles = StyleSheet.create({
     zIndex: 2,
     flex: 1,
     alignItems: 'center',
-    paddingBottom: state.hDisplay * 0.4,
   },
   inpCls: {
     borderBottomWidth: 1,
@@ -598,7 +597,7 @@ const styles = StyleSheet.create({
   },
   inptContainer: {
     // width: state.wDisplay - 60,
-    paddingBottom: 35,
+    paddingBottom: state.hDisplay * 0.4,
     paddingTop: 35,
     paddingLeft: 15,
     paddingRight: 15,
@@ -636,6 +635,7 @@ const styles = StyleSheet.create({
   },
   textSelectedTheme: {
     fontSize: 18,
+    marginBottom: 25,
   },
   textSwift: {
     fontSize: 17,

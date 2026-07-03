@@ -235,8 +235,12 @@ class checkDM {
         } else {
           lenghtAggr = await apiRequest.getAllAggregates(dm_id);
         }
+        console.log('!lenghtAggr', lenghtAggr, this.result, code);
         // если изменение агрегатов
-        if (lenghtAggr?.length === 0 || !lenghtAggr) {
+        if (
+          (lenghtAggr?.length === 0 || !lenghtAggr) &&
+          state_aggregation.agregationLoading
+        ) {
           return state_status.writeErrorCode(19, dm_id);
         }
       }

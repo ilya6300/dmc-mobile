@@ -136,7 +136,7 @@ export const AutoScan = ({ onScan }) => {
 
   const scanCode = async () => {
     for (let i = 0; i < countAutoClick; i++) {
-      await delay(500);
+      await delay(600);
       const isAggregate = valueTypeCode === 'a';
       let codeID = null;
       if (listDataBD.find(el => el.active).name === 'arrayDebug1C') {
@@ -332,7 +332,7 @@ export const AutoScan = ({ onScan }) => {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 145,
+    bottom: 115,
     justifyContent: 'space-evenly',
     flexDirection: 'row',
     alignItems: 'center',

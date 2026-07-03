@@ -49,21 +49,21 @@ export const ResultComponent = observer(
           <MyText style={styles.textMargin}>
             Дата производства:{' '}
             <Text style={styles.textResult}>
-              {new Date(result.dateProduction).toLocaleDateString()}
+              {result.dateProduction}
             </Text>
           </MyText>
           {result.dateSer !== null ? (
             <MyText style={styles.textMargin}>
               Дата сериализации:{' '}
               <Text style={styles.textResult}>
-                {new Date(result.dateSer).toLocaleDateString()}
+                {result.dateSer}
               </Text>
             </MyText>
           ) : null}
           <MyText style={styles.textMargin}>
             Дата эмиссии:{' '}
             <Text style={styles.textResult}>
-              {new Date(result.emission_date).toLocaleDateString()}
+              {result.emission_date}
             </Text>
           </MyText>
           <MyText style={styles.textMargin}>
@@ -72,7 +72,7 @@ export const ResultComponent = observer(
           <MyText style={styles.textMargin}>
             Дата задания:{' '}
             <Text style={styles.textResult}>
-              {new Date(result.date_task).toLocaleDateString()}
+              {result.date_task}
             </Text>
           </MyText>
           <MyText style={styles.textMargin}>

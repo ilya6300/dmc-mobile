@@ -8,6 +8,7 @@ import state_aggregation from '../service/state/state_aggregation';
 import state_printing from '../service/state/state_printing';
 import { observer } from 'mobx-react-lite';
 import PublicCss from '../../style/PublicCss';
+import state_template from '../service/state/state_template';
 
 export const ListPrinters = observer(props => {
   const styles = StyleSheet.create({
@@ -67,6 +68,14 @@ export const ListPrinters = observer(props => {
   //   setListPrinters(res);
   // };
 
+  const changeVisibleList = () => {
+    state_template.setParameters('flag_visible_list_templates', false);
+    state_printing.setParameters(
+      'listPrintersFlag',
+      !state_printing.listPrintersFlag,
+    );
+  };
+
   const selectedPrinter = async e => {
     state_aggregation.setParameters('printer_free', e);
     await async_state.getStoreData('printer_reprinting', JSON.stringify(e));
@@ -108,13 +117,9 @@ export const ListPrinters = observer(props => {
           <View style={styles.namePrintingContainer}>
             <MyText
               style={styles.namePrinter}
+              //state_template.flag_visible_list_templates
               // onPress={() => props.setlistPrintersFlag(!props.listPrintersFlag)}
-              onPress={() =>
-                state_printing.setParameters(
-                  'listPrintersFlag',
-                  !state_printing.listPrintersFlag,
-                )
-              }
+              onPress={changeVisibleList}
             >
               Принтер: {JSON.parse(async_state.printer_reprinting).name}
             </MyText>

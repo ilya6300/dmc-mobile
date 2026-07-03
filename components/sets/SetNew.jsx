@@ -303,7 +303,7 @@ const SetNew = observer(({ setNewSet }) => {
           disabled={state.visibleSetting}
         />
       </View>
-      <ModeAggregatePrinter height={state.hDisplay * 0.35} />
+      <ModeAggregatePrinter height={state.hDisplay * 0.41} />
       <MyText style={{ fontSize: 16 }}>
         Задание: {state_sets.setCollection.task}
       </MyText>

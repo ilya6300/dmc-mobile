@@ -361,10 +361,13 @@ class stateVariable {
           const _code = await apiRequest.getAggregationID(code);
           if (_code) {
             console.log('!state_aggregation.reprint 2', _code);
-            return _code.weight + async_state.package_weight;
+            return _code.weight + async_state.package_weight * 1000;
           }
           return;
         }
+        // Берём значение веса в зависимости от версионности dmc сервера
+        const package_weight_name =
+          state.version_server < 10470000 ? 'width_mm' : 'package_weight';
         // Если не повтор печати
         if (state_aggregation.aggregationCollection.level !== 0) {
           const weight_count =
@@ -375,14 +378,20 @@ class stateVariable {
           const childrenLevel =
             state_aggregation.aggregationCollection.level - 1;
           const weight_all =
-            state_aggregation.aggregationCollection.dimensions[childrenLevel]
-              .width_mm *
+            state_aggregation.aggregationCollection.dimensions[childrenLevel][
+              package_weight_name
+            ] *
               state_aggregation.aggregationCollection.group.length +
-            async_state.package_weight +
+            async_state.package_weight * 1000 +
             weight_count;
           return weight_all;
         } else {
-          return state_aggregation.weight + async_state.package_weight;
+          return (
+            state_aggregation.weight +
+            state_aggregation.aggregationCollection.dimensions[0][
+              package_weight_name
+            ]
+          );
         }
       };
 

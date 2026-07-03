@@ -248,16 +248,31 @@ class stateScanCode {
     const resCode = await apiRequest.dmInfo(code.dm);
     console.log('!controlScreenAggregateTipografiya 2', resCode);
     const checkDM = this.checkDmCode(code);
-    console.log('!controlScreenAggregateTipografiya 3', checkDM);
-    console.log('!controlScreenAggregateTipografiya 5', code);
+    console.log(
+      '!controlScreenAggregateTipografiya 3',
+      checkDM,
+      state_aggregation.aggregationCollection.gtin,
+    );
+    console.log(
+      '!controlScreenAggregateTipografiya 5',
+      resCode,
+      checkDM.gtin,
+      state_aggregation.aggregationCollection.gtin,
+      state_aggregation.aggregationCollection.type_product,
+      code.tail,
+    );
     if (
       (resCode && JSON.stringify(resCode) !== '{}') ||
       (checkDM.gtin === state_aggregation.aggregationCollection.gtin &&
+        state_aggregation.aggregationCollection.type_product !== 'BUNDLE' &&
+        code.tail !== 'null') ||
+      (checkDM.gtin !== state_aggregation.aggregationCollection.gtin &&
+        state_aggregation.aggregationCollection.type_product === 'BUNDLE' &&
         code.tail !== 'null')
     ) {
       state.visibleMessageServer(
         false,
-        'Вы отсканировали код, который является штучным кодом',
+        'Найдено несоответствие по gtin',
       );
       return true;
     }

@@ -4,9 +4,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   StatusBar,
-  ScrollView,
-} from 'react-native';
-import React from 'react';
+}  from 'react-native';
+import React, { useState } from 'react';
 import { blackBack, mastBlue, tasksGreen, whiteBack } from '../style/var_style';
 import state from './service/state/state';
 import { ModalMessage } from './UI/ModalMessage';
@@ -20,9 +19,14 @@ import { ModalRetryFunction } from './UI/ModalRetryFunction';
 import { HeaderInfoBar } from './UI/HeaderInfoBar';
 import state_aggregation from './service/state/state_aggregation';
 import ModalUI_noAbs_v1 from './UI/modal/ModalUI_noAbs_v1';
+import { ModalUI_v1 } from './UI/modal/ModalUI_v1';
 import PublicCss from '../style/PublicCss';
+import state_diagostik from './service/state/state_diagostik';
+import { PortStatisticsItem } from './device/PortStatisticsItem';
 
 export const ConteinerApp = observer(props => {
+  const [modalStatistics, setModalStatistics] = useState(false);
+  const [message, setMessage] = useState('');
   const baseColor = !async_state.black_theme ? '255, 255, 255' : '0, 0, 0';
   const styles = StyleSheet.create({
     containerApp: {
@@ -198,11 +202,26 @@ export const ConteinerApp = observer(props => {
         ]}
       > */}
       {/* проверка структуры кода */}
-      {state.structureDm.flag && state.structureDm.dm !== null ? (
+      {/* {state.structureDm.flag && state.structureDm.dm !== null ? (
         <CheckStructureDM />
+      ) : null} */}
+      {/* Модалка статистики портов */}
+      {modalStatistics ? (
+        <ModalUI_v1 flag={modalStatistics} setFlag={setModalStatistics}>
+          <View style={styles.messageTextContainer}>
+            <Text style={styles.messageText}>{message}</Text>
+          </View>
+          {state_diagostik.port_list.map(port => (
+            <PortStatisticsItem
+              port={port}
+              message={message}
+              setMessage={setMessage}
+            />
+          ))}
+          <View style={PublicCss.styles.p3} />
+        </ModalUI_v1>
       ) : null}
-      {/* </View> */}
-      <DeviceInfoComponent />
+      <DeviceInfoComponent setModalStatistics={setModalStatistics} />
     </View>
   );
 });
