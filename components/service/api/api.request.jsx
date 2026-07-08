@@ -1390,8 +1390,8 @@ class apiRequest {
 
   checkLicensing = async () => {
     try {
-      // state.setParameters('subscriptionType', 1);
-      // return;
+      state.setParameters('subscriptionType', 1);
+      return;
       const res = await req(
         `client_licencing/licencing/${encodeURIComponent(state.device_id)}`,
       );

@@ -12,7 +12,7 @@ import state from '../../service/state/state';
 import { SelectedBtn } from './SelectedBtn';
 
 export const AutoScan = ({ onScan }) => {
-  // return
+  return
   const [typeBD, setTypeeBD] = useState(stateDebug.typeBD);
   const [valueLvl, setValueLvl] = useState(stateDebug.lvl_auto_scan);
   const [valueTypeCode, setValueTypeCode] = useState(
@@ -24,7 +24,8 @@ export const AutoScan = ({ onScan }) => {
     stateDebug.number_scan_code,
   );
   const [countAutoClick, setCountAutoClick] = useState(
-    stateDebug.count_auto_click,
+    // stateDebug.count_auto_click,
+    15,
   );
   const [valueCode, setValueCode] = useState('');
 
@@ -135,6 +136,7 @@ export const AutoScan = ({ onScan }) => {
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
   const scanCode = async () => {
+    // for (let i = 0; i < countAutoClick; i++) {
     for (let i = 0; i < countAutoClick; i++) {
       await delay(600);
       const isAggregate = valueTypeCode === 'a';
@@ -153,7 +155,15 @@ export const AutoScan = ({ onScan }) => {
       }
     }
   };
-  // return;
+
+  useEffect(() => {
+    stateDebug.setParameter('test_taskid', 1352196);
+    setTimeout(() => {
+      scanCode();
+    }, 1500);
+  }, []);
+
+  return;
   const Selected1C = () => {
     return (
       <View style={styles.container}>
