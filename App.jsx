@@ -32,9 +32,10 @@ import { Component1C } from './components/1c/Component1C';
 import apiRequest from './components/service/api/api.request';
 import DeviceInfo from 'react-native-device-info';
 import state_version from './components/service/state/state_version';
+import state_printing from './components/service/state/state_printing';
+import state_task from './components/service/state/state_task';
 
 const App = observer(() => {
-  // const [headerVisible, setHeaderVisible] = useState(true);
   const [menu, setMenu] = useState(false);
   const [aggregateMenu, setAggregateMenu] = useState(false);
   const [setsMenu, setSetsMenu] = useState(false);
@@ -57,6 +58,7 @@ const App = observer(() => {
       } else {
         const pingServer = await apiRequest.testServer();
         if (pingServer) {
+          await apiRequest.serverInfo();
           state_funcional.getStartPageList();
           setTimeout(() => {
             const page = state_funcional.collectionMenu.find(
@@ -112,11 +114,9 @@ const App = observer(() => {
             state.setParameters('setLoggerReady', true);
             clearInterval(intervalSearchFileLog);
           } else {
-            console.log('!Путь нашли но прибавили');
             async_state.getStoreData('log_ID', Number(logID) + 1);
           }
         } else {
-          console.log('!Путь не нашли');
           const newID = Number(logID + 1);
           async_state.getStoreData('log_ID', newID);
           logPath = `/storage/emulated/0/Download/dmc/log_ver_${newID}_${state_version.version_app}`;
@@ -166,32 +166,33 @@ const App = observer(() => {
       await async_state.getStoreDataStart('log_ID', 0);
 
       // 2. Получаем ID устройства
-      await getDevice();
+      const deviceInfo = await DeviceInfo.getAndroidId();
+      state.setParameters('device_id', deviceInfo);
+      // await getDevice(deviceInfo);
 
       // 3. Инициализируем логи (теперь log_ID точно загружен)
       await loggerInit();
-      // 4
+      // 4 Задержка
+
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      // Применяем настройки
       await async_state.checkSettings();
-      // await new Promise(resolve => setTimeout(resolve, 500)); // Костыль для проверки
-      // 5. Только теперь проверяем сервер и переходим на страницы
+      // 5. Проверяем лицензию
+      await apiRequest.getHandOverClientID();
+      // 6.  проверяем сервер и переходим на страницы
       await getStartPage();
+
+      // Проверяем свободный шаблон и  принтер
+      state_template.getListTemplates();
+      state_printing.getListPrinter();
     };
     init();
   }, []);
 
-  // useEffect(() => {
-  //   const init = async () => {
-  //     await async_state.checkSettings();
-  //     await getDevice();
-  //   };
-  //   init();
-  // }, [logFileCreate]);
+  // const getDevice = async deviceInfo => {
 
-  const getDevice = async () => {
-    const deviceInfo = await DeviceInfo.getAndroidId();
-    state.setParameters('device_id', deviceInfo);
-    await apiRequest.getHandOverClientID();
-  };
+  // };
 
   useEffect(() => {
     getStartPage();
@@ -202,10 +203,6 @@ const App = observer(() => {
       );
     }
   }, [async_state._loaded]);
-
-  // const getStore = async () => {
-  //   await async_state.checkSettings();
-  // };
 
   // Новое переключение между страницами
   const selectMenu = e => {
@@ -245,6 +242,8 @@ const App = observer(() => {
     if (e.event === 'setsCheck') {
       state_sets.setParameters('type_sets', 'check');
     }
+    // Сбрасываем счётчики для отбраковки
+    state_task.setParameters('counts_task', null);
     routing.navigate(e.event);
     setSetsMenu(false);
     setAggregateMenu(false);
@@ -262,9 +261,9 @@ const App = observer(() => {
     }
   };
 
-  if (!state.licensing) {
-    return <NotFoundLicenging />;
-  }
+  // if (!state.licensing) {
+  //   return <NotFoundLicenging />;
+  // }
   if (!async_state._loaded || state_template.list_templates === null) {
     return <LoadingPage />;
   } else if (async_state._loaded && !state_funcional.visible_start_select) {
@@ -285,31 +284,21 @@ const App = observer(() => {
           {routing.pages.find(p => p.path === 'setting' && p.active) &&
           !menu ? (
             <Setting />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'info' && p.active) && !menu ? (
             <DMInfo />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'tasks' && p.active) && !menu ? (
             <Tasks />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'printing' && p.active) &&
           !menu ? (
             <RePrinting />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'attachments' && p.active) &&
           !menu ? (
             <PrintingAttachments />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(
             p =>
               (p.path === 'agregationNew' && p.active) ||
@@ -318,15 +307,11 @@ const App = observer(() => {
               (p.path === 'agregationCheck' && p.active),
           ) && !menu ? (
             <AgregationStart setLocation={setLocation} />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'agregationAttach' && p.active) &&
           !menu ? (
             <CheckAttach />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(
             p =>
               (p.path === 'setsNew' && p.active) ||
@@ -334,31 +319,21 @@ const App = observer(() => {
               (p.path === 'setsExit' && p.active),
           ) && !menu ? (
             <SetsStart setLocation={setLocation} />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'defect' && p.active) && !menu ? (
             <DefectComponent />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'debug' && p.active) && !menu ? (
             <DebugPage />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'diag_net' && p.active) &&
           !menu ? (
             <DiagnosticNet />
-          ) : (
-            null
-          )}
+          ) : null}
           {routing.pages.find(p => p.path === 'write_off' && p.active) &&
           !menu ? (
             <WriteOff />
-          ) : (
-            null
-          )}
+          ) : null}
 
           {/* {_1c && !menu ? (
             <Component1C setHeaderVisible={setHeaderVisible} />
@@ -368,9 +343,7 @@ const App = observer(() => {
 
           {routing.pages.find(p => p.path === '_1с' && p.active) && !menu ? (
             <Component1C />
-          ) : (
-            null
-          )}
+          ) : null}
         </ConteinerApp>
       </View>
     );
@@ -385,6 +358,6 @@ const styles = StyleSheet.create({
   loadContainer: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
+    // justifyContent: 'center',
   },
 });
