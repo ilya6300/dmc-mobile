@@ -11,6 +11,7 @@ class State {
     makeAutoObservable(this);
   }
 
+  version_server = '';
   device_id = ''; // id устройства
   device_tsd = true; // true - устройство ТСД, false - смартфон
   size_response = 500; // размер запросов
@@ -25,10 +26,15 @@ class State {
   pingIndicator = '#929090e6';
   pingBorder = '#6c6c6ce6';
   dm = '';
-  licensing = true; // лицензия есть
+  subscriptionType = 0; // 0 - нет лицензии, 1- есть (стандарт)
   isLoggerReady = false; // проверка на загружен ли модуль логирования
+  visibleSetting = false; // показывать настройки печати
 
   appActive = true; // приложение активно и не свёрнуто
+
+  // Закрытые настройки
+  typography_sets = false; // Флаг активации режима типографских наборов
+  private_settings = false; // Флаг разблокировки приватного раздела настроек
 
   ports_api = {
     port_8025: {
@@ -72,6 +78,10 @@ class State {
     {
       status: 'neutral',
       color: '#00000000',
+    },
+    {
+      status: 'warn',
+      color: '#f08d1d',
     },
   ];
   color_indicator_messages = '#00000000'; // Цвет левой линии в окне сообщения
@@ -310,7 +320,7 @@ class State {
         const logMsg = `Инициализация настроек: ${nameID.nameRu}. Значение: ${value}. Описание настройки: ${nameID.description}`;
 
         // Используем FileLogger
-        FileLogger.write(LogLevel.Info, logMsg);
+        console.log(logMsg);
       }
     } catch (e) {
       // Исправлено: catch должен принимать (e) или быть пустым catch {}
@@ -332,10 +342,6 @@ class State {
     'ноябрь',
     'декабрь',
   ];
-
-  delay = async delay => {
-    await new Promise(resolve => setTimeout(resolve, delay));
-  };
 
   setParamrtersRetry = (name, value) => {
     this.retry[name] = value;
@@ -487,6 +493,27 @@ class State {
 
   writeScanMessage = async msg => {
     this.scan_message = msg;
+  };
+
+  setTypographySets = value => {
+    runInAction(() => {
+      this.typography_sets = value;
+      if (value) {
+        console.log(
+          'Включена настройка позволяющая собирать наборы из типографских вложений',
+        );
+      } else {
+        console.log(
+          'Выключена настройка позволяющая собирать наборы из типографских вложений',
+        );
+      }
+    });
+  };
+
+  setPrivateSettings = value => {
+    runInAction(() => {
+      this.private_settings = value;
+    });
   };
 }
 

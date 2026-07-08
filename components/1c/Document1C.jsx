@@ -204,7 +204,6 @@ export const Document1C = observer(() => {
       state_1c.document_1c.doc_uid,
       dm_id.dm,
     );
-    console.log('!scanFuncAdd', res);
     if (res.result) {
       state_1c.updateCountDocument1C(res);
       state_1c.updateGroupList1C({

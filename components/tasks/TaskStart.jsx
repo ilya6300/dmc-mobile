@@ -10,6 +10,7 @@ import auto_test_state from '../service/state/auto_test_state';
 import state_status from '../service/state/state_status';
 import state_aggregation from '../service/state/state_aggregation';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
+import PublicCss from '../../style/PublicCss';
 
 export const TaskStart = ({
   setAutoScanBuffer,
@@ -21,7 +22,7 @@ export const TaskStart = ({
   openListTasks,
   dmHistory,
 }) => {
-  const [countPage, setCountPage] = useState(0);
+  // const [countPage, setCountPage] = useState(0);
   // Автотестирование
   useEffect(() => {
     state_aggregation.setParameters('agregationLoading', false);
@@ -93,7 +94,7 @@ export const TaskStart = ({
   };
 
   return (
-    <View style={styles.containerSerialization}>
+    <View style={PublicCss.styles.containerAgregation}>
       {async_state.scan_camera ? (
         <View style={styles.containerScaner}>
           <QRScan scanFunc={beginAutoSerialization}>
@@ -133,8 +134,8 @@ const styles = StyleSheet.create({
   },
   containerScaner: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    // alignItems: 'center',
+    // justifyContent: 'center',
   },
   infoText: {
     color: 'white',

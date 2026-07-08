@@ -34,10 +34,10 @@ class stateSets {
   };
 
   assemblyStructure = async obj => {
-    // const startTime = new Date();
     try {
       this.resetCollection();
       if (obj.aggregates.length !== 0) {
+        console.log('Счётчики наборов задания -', obj.taskid, obj.aggregates);
         const res = await apiRequest.getSetCount(obj.product.gtin);
         if (res) {
           const set = res.map(s => ({
@@ -167,12 +167,9 @@ class stateSets {
 
   removeDM = async e => {
     try {
-      this.setCollection.set.map(s => {
-        const dmID = s.data.find(dm => dm.dm === e);
-        if (dmID) {
-          s.data.filter(r => r !== e);
-        }
-      });
+      for (const s of this.setCollection.set) {
+        s.data = s.data.filter(r => r.dm !== e);
+      }
     } catch (e) {
       console.error(e);
     }

@@ -1,5 +1,5 @@
 import { View, Text, Button } from 'react-native';
-import React, { useEffect, useLayoutEffect, useState } from 'react';
+import React, { use, useEffect, useLayoutEffect, useState } from 'react';
 import PublicCss from '../../style/PublicCss';
 import QRScan from '../scanning/QRScan';
 import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
@@ -32,6 +32,7 @@ export const CheckAttach = observer(() => {
 
   const [render, setRender] = useState(false);
   const [_dm, setDM] = useState(null);
+  const [messageResult, setMessageResult] = useState('');
 
   useLayoutEffect(() => {
     resetComponent();
@@ -54,6 +55,7 @@ export const CheckAttach = observer(() => {
           state_aggregation.parent_check_aggr_attach ===
             listRender[0].data.replace(/^00/g, '')
     ) {
+      setMessageResult('Код найден в текущем агрегате');
       setStatus('ok');
       setIndx(12);
       return;
@@ -67,6 +69,7 @@ export const CheckAttach = observer(() => {
         state_aggregation.parent_check_aggr_attach !== listRender[0].data)
     ) {
       setStatus('error');
+      setMessageResult('Код НЕ найден в текущем агрегате');
       setIndx(12);
       return;
     } else {
@@ -202,6 +205,7 @@ export const CheckAttach = observer(() => {
   };
 
   const checkDM = dm => {
+    setMessageResult('');
     setDM(dm);
     if (state_aggregation.parent_check_aggr_attach !== '') {
       setIndx(12);
@@ -248,15 +252,18 @@ export const CheckAttach = observer(() => {
   const ResultComponent = () => {
     if (status === 'ok') {
       return (
-        <Text style={{ color: tasksGreen, fontSize: 24 }}>
-          Код найден в текущем агрегате
-        </Text>
+        <Text style={{ color: tasksGreen, fontSize: 24 }}>{messageResult}</Text>
       );
     }
     if (status === 'error') {
       return (
-        <Text style={{ color: error, fontSize: 24 }}>
-          Код НЕ найден в текущем агрегате
+        <Text
+          style={{
+            color: error,
+            fontSize: listRender.filter(lf => lf.visible).length > 6 ? 18 : 24,
+          }}
+        >
+          {messageResult}
         </Text>
       );
     }
@@ -283,17 +290,10 @@ export const CheckAttach = observer(() => {
                         fontSize: l.data === '|' ? 40 : 16,
                         lineHeight:
                           l.data === '|'
-                            ? calculationHeigth(100)
-                            : calculationHeigth(22),
+                            ? calculationHeigth(state.wDisplay * 0.12)
+                            : calculationHeigth(40),
                       },
                     ]}
-                    onPress={() =>
-                      console.log(
-                        listRender,
-                        state_aggregation.parent_check_aggr_attach,
-                        listRender[0].data,
-                      )
-                    }
                   >
                     {l.name}
                   </Text>
@@ -309,7 +309,7 @@ export const CheckAttach = observer(() => {
                         fontSize: 40,
                         lineHeight:
                           l.data === '|'
-                            ? calculationHeigth(100)
+                            ? calculationHeigth(state.wDisplay * 0.12)
                             : calculationHeigth(22),
                       },
                     ]}
@@ -325,7 +325,10 @@ export const CheckAttach = observer(() => {
                         fontSize: 40,
                         lineHeight:
                           l.data === '|'
-                            ? calculationHeigth(100)
+                            ? calculationHeigth(
+                                (state.hDisplay * 0.3) /
+                                  listRender.filter(lf => lf.visible).length,
+                              )
                             : calculationHeigth(22),
                       },
                     ]}
@@ -341,7 +344,7 @@ export const CheckAttach = observer(() => {
                         fontSize: 40,
                         lineHeight:
                           l.data === '|'
-                            ? calculationHeigth(100)
+                            ? calculationHeigth(state.wDisplay * 0.12)
                             : calculationHeigth(22),
                       },
                     ]}
@@ -353,7 +356,10 @@ export const CheckAttach = observer(() => {
                     style={[
                       PublicCss.styles.backgroundTextMin,
                       {
-                        fontSize: 16,
+                        fontSize:
+                          listRender.filter(lf => lf.visible).length > 6
+                            ? 13
+                            : 16,
                         // lineHeight: l.data === '|' ? 12 : 22,
                         color:
                           status === 'error' && l.data !== listRender[0].data
@@ -376,7 +382,7 @@ export const CheckAttach = observer(() => {
             ))}
           {!listRender[12].visible ? (
             <GrayInfo
-              text={`Отсканируйте код штучной марки, чтобы проверить её наличие в палеет ${listRender[0].data}`}
+              text={`Отсканируйте код штучной марки, чтобы проверить её наличие в агрегате ${listRender[0].data}`}
             />
           ) : (
             <></>

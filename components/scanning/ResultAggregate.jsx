@@ -1,4 +1,4 @@
-import { Button, StyleSheet, ScrollView, Text } from 'react-native';
+import { Button, StyleSheet, ScrollView, Text, View } from 'react-native';
 import React from 'react';
 import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
@@ -7,6 +7,7 @@ import { LoaderBlueRow } from '../UI/LoaderBlueRow';
 import { AggrResultStructura } from './AggrResultStructura';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state from '../service/state/state';
+import PublicCss from '../../style/PublicCss';
 
 export const ResultAggregate = observer(
   ({ setModalInfo, setAggregateFlag, result }) => {
@@ -15,94 +16,103 @@ export const ResultAggregate = observer(
       setModalInfo(false);
     };
     return (
-      <ScrollView style={styles.resultContainerScanning}>
-        <AggrResultStructura result={result} />
-        <MyText style={styles.textMargin}>
-          GTIN:{' '}
-          <Text style={styles.textResult}>
-            {state_aggregation.aggregationCollection.gtin}
-          </Text>
-        </MyText>
-        <MyText style={styles.textMargin}>
-          Продукция: <Text style={styles.textResult}>{result.production}</Text>
-        </MyText>
-        <MyText style={styles.textMargin}>
-          Уровень агрегации:{' '}
-          <Text style={styles.textResult}>
-            {state_aggregation.aggregationCollection.level}
-          </Text>
-        </MyText>
-        <MyText style={styles.textMargin}>
-          Упаковка:{' '}
-          <Text style={styles.textResult}>
-            {state_aggregation.aggregationCollection.pack_name}
-          </Text>
-        </MyText>
-        <MyText style={styles.textMargin}>
-          Статус агрегата:{' '}
-          <Text style={[{ color: result.status_dm_color }, styles.textResult]}>
-            {result.status_dm}
-          </Text>
-        </MyText>
-        <LoaderBlueRow dm={result.code} />
-        <MyText style={styles.textMargin}>
-          Номер задания:{' '}
-          <Text style={styles.textResult}>
-            {state_aggregation.aggregationCollection.task}
-          </Text>
-        </MyText>
-        <MyText style={styles.textMargin}>
-          Дата производства:{' '}
-          <Text style={styles.textResult}>
-            {new Date(
-              state_aggregation.aggregationCollection.mandate,
-            ).toLocaleDateString()}
-          </Text>
-        </MyText>
-        <MyText style={styles.textMargin}>
-          Дата задания:{' '}
-          <Text style={styles.textResult}>
-            {new Date(
-              state_aggregation.aggregationCollection.taskdate,
-            ).toLocaleDateString()}
-          </Text>
-        </MyText>
-        <MyText style={styles.textMargin}>
-          Комплектность:{' '}
-          <Text style={styles.textResult}>
-            {state_aggregation.aggregationCollection.group.length} из{' '}
-            {state_aggregation.aggregationCollection.size}
-            {state_aggregation.aggregationCollection.group.length ===
-            state_aggregation.aggregationCollection.size
-              ? ' (собрано)'
-              : ' (некомплект)'}
-          </Text>
-        </MyText>
-        <MyText>Список КМ в агрегате: </MyText>
-        <ScrollView style={styles.infoContainer}>
-          {state_aggregation.aggregationCollection.group.map((a, index) => (
-            <MyText key={index}>{a.dm}</MyText>
-          ))}
+      <View style={PublicCss.styles.containerAgregation}>
+        <ScrollView style={styles.resultContainerScanning}>
+          <AggrResultStructura result={result} />
+          <MyText style={styles.textMargin}>
+            GTIN:{' '}
+            <Text style={styles.textResult}>
+              {state_aggregation.aggregationCollection.gtin}
+            </Text>
+          </MyText>
+          <MyText style={styles.textMargin}>
+            Продукция:{' '}
+            <Text style={styles.textResult}>
+              {state_aggregation.all_product.name}
+            </Text>
+          </MyText>
+          <MyText style={styles.textMargin}>
+            Уровень агрегации:{' '}
+            <Text style={styles.textResult}>
+              {state_aggregation.aggregationCollection.level}
+            </Text>
+          </MyText>
+          <MyText style={styles.textMargin}>
+            Упаковка:{' '}
+            <Text style={styles.textResult}>
+              {state_aggregation.aggregationCollection.pack_name}
+            </Text>
+          </MyText>
+          <MyText style={styles.textMargin}>
+            Статус агрегата:{' '}
+            <Text
+              style={[{ color: result.status_dm_color }, styles.textResult]}
+            >
+              {result.status_dm}
+            </Text>
+          </MyText>
+          <LoaderBlueRow dm={result.code} />
+          <MyText style={styles.textMargin}>
+            Номер задания:{' '}
+            <Text style={styles.textResult}>
+              {state_aggregation.aggregationCollection.task}
+            </Text>
+          </MyText>
+          <MyText style={styles.textMargin}>
+            Дата производства:{' '}
+            <Text style={styles.textResult}>
+              {new Date(
+                state_aggregation.aggregationCollection.mandate,
+              ).toLocaleDateString()}
+            </Text>
+          </MyText>
+          <MyText style={styles.textMargin}>
+            Дата задания:{' '}
+            <Text style={styles.textResult}>
+              {new Date(
+                state_aggregation.aggregationCollection.taskdate,
+              ).toLocaleDateString()}
+            </Text>
+          </MyText>
+          <MyText style={styles.textMargin}>
+            Комплектность:{' '}
+            <Text style={styles.textResult}>
+              {state_aggregation.aggregationCollection.group.length} из{' '}
+              {state_aggregation.aggregationCollection.size}
+              {state_aggregation.aggregationCollection.group.length ===
+              state_aggregation.aggregationCollection.size
+                ? ' (собрано)'
+                : ' (некомплект)'}
+            </Text>
+          </MyText>
+          <MyText>Список КМ в агрегате: </MyText>
+          <ScrollView style={styles.infoContainer}>
+            {state_aggregation.aggregationCollection.group.map((a, index) => (
+              <MyText key={index}>{a.dm}</MyText>
+            ))}
+          </ScrollView>
         </ScrollView>
         <BtnStyle
           onPress={closeResultContainer}
           title="Закрыть"
-          style={{ width: state.wDisplay * 0.55 }}
+          style={{ width: state.wDisplay * 0.9 }}
         />
-      </ScrollView>
+      </View>
     );
   },
 );
 
 const styles = StyleSheet.create({
   resultContainerScanning: {
-    height: '100%',
+    // height: '100%',
+    height: '90%',
     width: '100%',
-    paddingBottom: 40,
+    // paddingBottom: 40,
   },
   infoContainer: {
     marginTop: 10,
-    marginBottom: 20,
+    // height: '80%',
+    // marginBottom: 20,
     fontSize: 17,
   },
   textMargin: {

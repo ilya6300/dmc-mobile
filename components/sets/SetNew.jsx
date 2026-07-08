@@ -20,15 +20,23 @@ import state_scan_code from '../service/state/state_scan_code';
 import { ModeAggregatePrinter } from '../agregation/ModeAggregatePrinter';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
+import { TipografiyaAggrInfo } from '../agregation/TipografiyaAggrInfo';
+import ModalUI_noAbs_v1 from '../UI/modal/ModalUI_noAbs_v1';
 
 const SetNew = observer(({ setNewSet }) => {
   const [message, setMessage] = useState('');
   const [clsMsg, setClsMsg] = useState('');
+  const [queryAggrTypografiya, setQueryAggrTypografiya] = useState(false);
+  const [queryAggrTypografiyaDM, setQueryAggrTypografiyaDM] = useState(false);
 
   useLayoutEffect(() => {
+    if (state.typography_sets) {
+      setQueryAggrTypografiyaDM(true);
+    }
     apiRequest.updateTask(state_aggregation.aggregationCollection.task, {
       status: 61,
     });
+    setQueryAggrTypografiya(async_state.aggr_tipografiya);
     state_aggregation.setParameters('reprint', false);
     state.setStatusBar(false);
     console.log(
@@ -68,15 +76,18 @@ const SetNew = observer(({ setNewSet }) => {
         }
       };
 
-      const resDM = await apiRequest.dmInfo(dm_id);
-      if (resDM && JSON.stringify(resDM) !== '{}') {
+      let resDM = await apiRequest.dmInfo(dm_id.dm);
+      const checkResDM = async () => {
         const checkGTIN = state_sets.setCollection.set.find(
           g => g.gtin === resDM.gtin,
         );
         if (resDM.status !== 60 && resDM.status !== 80) {
-          resultError(`Неподходящий статус. Статус КМ ${resDM.status}. Коды должны быть нанесены или введены в оборот`);
+          resultError(
+            `Неподходящий статус. Статус КМ ${resDM.status}. Коды должны быть нанесены или введены в оборот`,
+          );
           return result;
         }
+        // return console.log('!checkResDM 1', dm_id, resDM);
         if (resDM.aggregate !== null && resDM.aggregate !== '') {
           resultError('Уже находится в наборе');
           return result;
@@ -93,18 +104,78 @@ const SetNew = observer(({ setNewSet }) => {
             );
             return result;
           }
-          const _dm = checkGTIN.data.find(d => d.dm === dm_id);
+
+          const _dm = checkGTIN.data.find(d => d?.dm === dm_id.dm);
           if (_dm) {
-            resultError(`КМ ${dm_id} уже добавлена в текущем наборе`);
+            resultError(`КМ ${dm_id.dm} уже добавлена в текущем наборе`);
             return result;
           }
-          result._dm = dm_id;
+          result._dm = dm_id.dm;
           result.gtin = resDM.gtin;
           return result;
         }
+      };
+      if (resDM && JSON.stringify(resDM) !== '{}') {
+        const resultCode = await checkResDM();
+        return resultCode;
       } else {
+        // если разрешена работа с типографскими вложениями
+        if (state.typography_sets) {
+          console.log('!state.typography_sets', state.typography_sets);
+          // Проверка на DataMatrix
+          const checkStructuteCode = state_scan_code.checkDmCode(dm_id);
+          const checkGTIN = state_sets.setCollection.set.find(
+            g => g.gtin === checkStructuteCode.gtin,
+          );
+          if (!checkStructuteCode.isDM)
+            return resultError(
+              `Код не является DataMatrix кодом, добавить код в набор невозможно`,
+            );
+          if (!checkGTIN) return resultError(`gtin не соответствует заданию`);
+          resDM = undefined;
+          const numberTail91 = String(dm_id.tail.match(/91.*/));
+          const numberTail92 = String(dm_id.tail.match(/92.*/));
+          const numberTail93 = String(dm_id.tail.match(/93.*/)).replace(
+            /310.*/,
+            '',
+          );
+          console.log(
+            '!state_aggregation.aggregationCollection?.task',
+            state_aggregation.aggregationCollection,
+          );
+          const postObj = {
+            status: 80,
+            gtin: checkStructuteCode?.gtin,
+            insert_by: 'tsd',
+            crpt_state: 80,
+            dm_tail:
+              numberTail93 !== 'null' ? numberTail93.replace(/^/, '') : '',
+            task: state_aggregation.aggregationCollection?.task,
+            verification_device: 'T',
+            volume: 0,
+            weight: 0, // 3103 далее 6 знаков
+            dm_91:
+              numberTail91 && numberTail91 !== 'null'
+                ? `${numberTail91.replace(/^/, '').replace(/92.*/, '')}`
+                : null,
+            dm_92:
+              numberTail92 && numberTail92 !== 'null'
+                ? `${numberTail92.replace(/^/, '').replace(/93.*/, '')}`
+                : null,
+            dm_93:
+              numberTail93 && numberTail93 !== 'null'
+                ? `${numberTail93.replace(/^/, '').replace(/$/gm, '')}`
+                : null,
+            // dm_8005: 'string', сиги
+            crpt_template_idx: 0,
+            dm: dm_id.dm, // убрать хвост
+            aggregate: null,
+          };
+          resDM = await apiRequest.postDM(postObj);
+          if (resDM) return await checkResDM();
+        }
         resultError(
-          `Код не найден в базу данных или отсканирован не штучный код маркировки`,
+          `Код не найден в базе данных или отсканирован не штучный код маркировки`,
         );
         return result;
       }
@@ -123,11 +194,6 @@ const SetNew = observer(({ setNewSet }) => {
   };
 
   const checkDM = async dm_id => {
-    console.log(
-      state_sets.setCollection.counter,
-      state_sets.setCollection.size,
-      async_state.aggr_tipografiya,
-    );
     if (
       state_sets.setCollection.counter === state_sets.setCollection.size &&
       !async_state.aggr_tipografiya
@@ -135,7 +201,7 @@ const SetNew = observer(({ setNewSet }) => {
       return;
     if (!state.scan_allowed || state_aggregation.modal_printer_flag) return;
     try {
-      const result = await checkDmSet(dm_id.dm);
+      const result = await checkDmSet(dm_id);
       if (!result.isError) {
         const res = state_sets.addCountSet(result);
         if (res) {
@@ -180,15 +246,47 @@ const SetNew = observer(({ setNewSet }) => {
       aggr_id,
       state_aggregation.aggregationCollection.level,
     );
-
     if (print.status === 200) {
       nextAggregationFunc();
       state_aggregation.setModalPrinterFlag(false);
     }
   };
 
+  const okTypografiyaDM = () => {
+    setQueryAggrTypografiyaDM(false);
+    console.log(
+      'Пользователь дал согласия на то, что за сбор типографских вложений в наборе несёт ответственность. Подтвердил, что все коды в честном знаке введены в оборот',
+    );
+  };
+
+  const cancelTypografiyaDM = () => {
+    setQueryAggrTypografiyaDM(false);
+    console.log(
+      'Пользователь не дал согласия на то, что все коды в честном знаке введены в оборот. Режим работы с типографскими вложениями отключен',
+    );
+    state.setTypographySets(false);
+    exitSet();
+  };
+
+  if (queryAggrTypografiyaDM) {
+    return (
+      <ModalUI_noAbs_v1
+        text="У вас включена настройка которая позволяет работать с вложениями типографского типа. Обратите внимание, коды которые вы добавляете в набор должны быть введены в оборот в честном знаке. Ответственность за добавление кодов в данном случае, только на вас."
+        ok={okTypografiyaDM}
+        cancel={cancelTypografiyaDM}
+        textOk='Продолжить'
+        textCancel='Отключить'
+      />
+    );
+  }
+
+  if (queryAggrTypografiya) {
+    return (
+      <TipografiyaAggrInfo setQueryAggrTypografiya={setQueryAggrTypografiya} />
+    );
+  }
   return (
-    <View style={PublicCss.styles.containerAgregation}>
+    <View style={[PublicCss.styles.containerAgregation, {}]}>
       <BackHandlerComponent />
 
       <View style={PublicCss.styles.btnContainer_sb}>
@@ -196,14 +294,16 @@ const SetNew = observer(({ setNewSet }) => {
           title="Завершить"
           style={{ width: state.wDisplay * 0.4 }}
           onPress={completeSet}
+          disabled={state.visibleSetting}
         />
         <BtnStyle
           title="Выход"
           style={{ width: state.wDisplay * 0.4 }}
           onPress={exitSet}
+          disabled={state.visibleSetting}
         />
       </View>
-      <ModeAggregatePrinter height={state.hDisplay * 0.35} />
+      <ModeAggregatePrinter height={state.hDisplay * 0.41} />
       <MyText style={{ fontSize: 16 }}>
         Задание: {state_sets.setCollection.task}
       </MyText>
@@ -212,9 +312,6 @@ const SetNew = observer(({ setNewSet }) => {
         async_state.scan_camera ? (
           <View style={PublicCss.styles.listContainer}>
             <QRScan scanFunc={checkDM}>
-              <MyText>
-                Набор будет собран автоматически, после полной сборки
-              </MyText>
               <SetsInfo message={message} clsMsg={clsMsg} />
             </QRScan>
           </View>
@@ -222,9 +319,6 @@ const SetNew = observer(({ setNewSet }) => {
           <View style={PublicCss.styles.listContainer}>
             <BroadcastReceiverScaner scanFunc={checkDM} />
 
-            <MyText>
-              Набор будет собран автоматически, после полной сборки
-            </MyText>
             <SetsInfo message={message} clsMsg={clsMsg} />
           </View>
         )

@@ -1,12 +1,10 @@
-import {
-  ScrollView,
-  RefreshControl,
-} from 'react-native';
+import { ScrollView, RefreshControl } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import apiRequest from '../service/api/api.request';
 import { ItemSet } from './ItemSet';
 import { Loader_v1 } from '../UI/loader/Loader_v1';
+import PublicCss from '../../style/PublicCss';
 
 const ListSets = observer(({ assemblySet }) => {
   const [tasks, setTasks] = useState(null);

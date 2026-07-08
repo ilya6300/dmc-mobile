@@ -1,13 +1,7 @@
 import { StyleSheet } from 'react-native';
 import state from '../components/service/state/state';
 import async_state from '../components/service/state/async_state';
-import {
-  error,
-  mastBlue,
-  my_lite_grey,
-  tasksGreen,
-  whiteBack,
-} from './var_style';
+import { error, mastBlue, tasksGreen, whiteBack } from './var_style';
 import { makeAutoObservable, computed } from 'mobx';
 import state_aggregation from '../components/service/state/state_aggregation';
 
@@ -23,8 +17,23 @@ class PublicCss {
   }
 
   getHeightChildren = () => {
-    const height = state.hDisplay - 35 - 35 - 30; // 35 header, 35 footer, 30 menu
-    return height;
+    // Если кнопка меню видна
+    if (state.status_bar.visible) {
+      const height = state.hDisplay - 35 - 20;
+      return height;
+    } else {
+      const height = state.hDisplay - 35 - 20;
+      return height;
+    }
+  };
+
+  getPaddingChildren = () => {
+    // Если кнопка меню видна
+    if (state.status_bar.visible) {
+      return 50;
+    } else {
+      return 0;
+    }
   };
 
   get styles() {
@@ -75,11 +84,17 @@ class PublicCss {
         backgroundColor: async_state.black_theme ? 'black' : 'white',
       },
       containerAgregation: {
-        flex: 1,
         width: state.wDisplay,
-        padding: 5,
-        gap: state.hDisplay * 0.003,
-        // top: state.hDisplay * 0.05,
+        paddingLeft: 10,
+        paddingRight: 10,
+        padding: 3,
+        paddingTop: 5,
+        height: '100%',
+        // gap: state.hDisplay * 0.003,
+        justifyContent: 'space-between',
+        // height: this.getHeightChildren() - 40,
+        alignItems: 'center',
+        alignContent: 'center',
       },
       containerScrollView: {
         height: 'auto',
@@ -114,10 +129,12 @@ class PublicCss {
         backgroundColor: async_state.black_theme ? 'black' : 'white',
         paddingLeft: 15,
         paddingRight: 15,
+        width: '100%',
+        height: state.hDisplay,
       },
       listContainer: {
-        flex: 1,
-        width: state.wDisplay,
+        // flex: 1,
+        // width: state.wDisplay,
         gap: 5,
       },
       hd7: {
@@ -129,8 +146,8 @@ class PublicCss {
       flex1: {
         height:
           state_aggregation.type_aggretion !== 'serialization'
-            ? state.hDisplay * 0.74
-            : state.hDisplay * 0.724,
+            ? state.hDisplay * 0.69
+            : state.hDisplay * 0.65,
         justifyContent: 'space-between',
       },
       flex1Cam: {
@@ -150,16 +167,6 @@ class PublicCss {
         gap: 3,
         borderRadius: 15,
       },
-      // taskContainerDisable: {
-      //   marginBottom: 8,
-      //   backgroundColor: my_lite_grey,
-      //   paddingLeft: 8,
-      //   paddingRight: 8,
-      //   paddingBottom: 12,
-      //   paddingTop: 12,
-      //   gap: 3,
-      //   borderRadius: 15,
-      // },
       taskItemBody: {
         backgroundColor: whiteBack,
         borderTopLeftRadius: 5,
@@ -180,7 +187,7 @@ class PublicCss {
       backgroundText: {
         fontSize: 17,
         backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
-        padding: 5,
+        // padding: 5,
         borderRadius: 6,
       },
       backgroundTextMin: {
@@ -242,6 +249,17 @@ class PublicCss {
       },
       posiAbsolute: {
         position: 'absolute',
+      },
+      infoList1: {
+        gap: 3,
+        width: '100%',
+        marginBottom: 3,
+      },
+      containerTasksList: {
+        flex: 1,
+        gap: 5,
+        width: state.wDisplay * 0.9,
+        maxWidth: 380,
       },
     });
   }

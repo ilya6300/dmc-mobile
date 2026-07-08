@@ -16,6 +16,8 @@ import state_template from '../service/state/state_template';
 import { observer } from 'mobx-react-lite';
 import iconRefresh from '../images/refresh.png';
 import PublicCss from '../../style/PublicCss';
+import state_printing from '../service/state/state_printing';
+import state from '../service/state/state';
 
 export const ListTemplatesFree = observer(props => {
   const styles = StyleSheet.create({
@@ -30,7 +32,7 @@ export const ListTemplatesFree = observer(props => {
     listPrinters: {
       // position: 'absolute',
       width: '100%',
-      height: '90%',
+      // height: state.hDisplay * 0.5,
     },
     searchName: {
       width: '100%',
@@ -56,6 +58,7 @@ export const ListTemplatesFree = observer(props => {
     namePrinter: {
       fontSize: 16,
       color: mastBlue,
+      width: '100%',
     },
     namePrintingContainer: {
       flexDirection: 'row',
@@ -73,6 +76,14 @@ export const ListTemplatesFree = observer(props => {
       height: 25,
     },
   });
+
+  const changeVisibleList = () => {
+    state_printing.setParameters('listPrintersFlag', false);
+    state_template.setParameters(
+      'flag_visible_list_templates',
+      !state_template.flag_visible_list_templates,
+    );
+  };
 
   const selectedPrinter = async e => {
     state_aggregation.setParameters('template_free', e);
@@ -111,15 +122,7 @@ export const ListTemplatesFree = observer(props => {
           </MyText>
         ) : (
           <View style={styles.namePrintingContainer}>
-            <MyText
-              style={styles.namePrinter}
-              onPress={() =>
-                state_template.setParameters(
-                  'flag_visible_list_templates',
-                  !state_template.flag_visible_list_templates,
-                )
-              }
-            >
+            <MyText style={styles.namePrinter} onPress={changeVisibleList}>
               Выбран:
               {JSON.parse(async_state.template_reprinting).name}
             </MyText>
@@ -158,9 +161,7 @@ export const ListTemplatesFree = observer(props => {
             ))}
           </ScrollView>
         </View>
-      ) : (
-        <></>
-      )}
+      ) : null}
     </View>
   );
 });

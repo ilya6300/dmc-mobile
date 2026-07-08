@@ -13,8 +13,10 @@ import state_variable from '../service/state/state_variable';
 import state_aggregation from '../service/state/state_aggregation';
 import state_scan_code from '../service/state/state_scan_code';
 import { RadioBtn_v1 } from '../UI/buttons/RadioBtn_v1';
+import state_template from '../service/state/state_template';
 
 export const PrintingAttachments = () => {
+  const [listPrintersFlag, setlistPrintersFlag] = useState(false);
   useLayoutEffect(() => {
     state_scan_code.setParametrs('this_lvl', false);
   }, []);
@@ -118,7 +120,11 @@ export const PrintingAttachments = () => {
     setPrinters(printer =>
       printer.map(pr => {
         pr.active = e === pr.name;
-        console.log(pr);
+        if (e === pr.name) {
+          state_template.setParameters('lang_printer_attach', pr.name);
+          console.log('!setOldPrinter', pr);
+        }
+
         return pr;
       }),
     );
@@ -139,15 +145,19 @@ export const PrintingAttachments = () => {
       <LanguePrinter />
       {printers.find(lang => lang.active) ? (
         <>
-          <ListPrinters height={state.hDisplay * 0.55} />
-          <ListTemplates
-            height={state.hDisplay * 0.55}
-            lang={printers.find(lang => lang.active)}
+          <ListPrinters
+            height={state.hDisplay * 0.45}
+            listPrintersFlag={listPrintersFlag}
+            setlistPrintersFlag={setlistPrintersFlag}
           />
+          {!listPrintersFlag ? (
+            <ListTemplates
+              height={state.hDisplay * 0.45}
+              lang={printers.find(lang => lang.active)}
+            />
+          ) : null}
         </>
-      ) : (
-        <></>
-      )}
+      ) : null}
 
       <View style={styles.containerRe}>
         {async_state.scan_camera ? (

@@ -1,5 +1,6 @@
 import { error, tasksGreen } from '../../../style/var_style';
 import apiRequest from '../api/api.request';
+import routing from '../routing/routing';
 import async_state from './async_state';
 import state from './state';
 import state_aggregation from './state_aggregation';
@@ -83,7 +84,7 @@ class stateVariable {
         const y = String(d.getFullYear()).slice(2);
         const m = (d.getMonth() + 1).toString().padStart(2, '0');
         const day = d.getDate().toString().padStart(2, '0');
-        const createStringDate = `${y}.${m}.${day}`;
+        const createStringDate = `${y}${m}${day}`;
         return createStringDate;
       };
       // ММ.ДД.ГГ
@@ -109,6 +110,15 @@ class stateVariable {
         const y = String(d.getFullYear());
         const m = (d.getMonth() + 1).toString().padStart(2, '0');
         const createStringDate = `${m}.${y}`;
+        return createStringDate;
+      };
+
+      const convertorDateYYYYMM = date => {
+        // Скрок годности в yyyy-mm
+        const d = new Date(date);
+        const y = String(d.getFullYear());
+        const m = (d.getMonth() + 1).toString().padStart(2, '0');
+        const createStringDate = `${y}-${m}`;
         return createStringDate;
       };
 
@@ -175,21 +185,21 @@ class stateVariable {
         )
           return '';
         const array = Array.from({ length: 50 }, (v, k) => k);
-        if (state_aggregation.aggregationCollection.product.includes(`\n`)) {
-          const bodyProducs =
-            state_aggregation.aggregationCollection.product.split(`\n`);
-          array.map(i => {
-            if (!bodyProducs[i]) return;
-            this.checkVariable(`product${i}`, bodyProducs[i]);
-          });
-        } else {
-          if (this.checkLifeVariable('product0')) {
-            this.checkVariable(
-              `product0`,
-              state_aggregation.aggregationCollection.product,
+        // if (state_aggregation.aggregationCollection.product.includes(`\n`)) {
+        const bodyProducs =
+          state_aggregation.aggregationCollection.product.split(`\n`);
+        array.map(i => {
+          const _variable =
+            state_aggregation.aggregationCollection.printing_date.template_str.template.includes(
+              `product${i}`,
             );
+          if (!_variable) return;
+          if (!bodyProducs[i]) {
+            this.checkVariable(`product${i}`, '');
+          } else {
+            this.checkVariable(`product${i}`, bodyProducs[i]);
           }
-        }
+        });
         if (this.checkLifeVariable('product')) {
           this.checkVariable(
             'product',
@@ -205,7 +215,8 @@ class stateVariable {
           // для повтора печати
           if (
             state_aggregation.type_aggretion !== 'serialization' &&
-            state_aggregation.type_aggretion !== 'new'
+            state_aggregation.type_aggretion !== 'new' &&
+            routing.pages.find(p => p.path !== 'attachments' && p.active)
           ) {
             if (state_aggregation?.weight === 0) {
               const _code = await apiRequest.getAggregationID(code);
@@ -234,6 +245,10 @@ class stateVariable {
             weight = state_aggregation.weight;
           }
 
+          if (routing.pages.find(p => p.path === 'attachments' && p.active)) {
+            const _code = await apiRequest.dmInfo(code.replace(/.*/, ''));
+            weight = _code.weight;
+          }
           return weight / 1000;
         } catch (e) {
           console.error('getWeight', e);
@@ -252,42 +267,82 @@ class stateVariable {
       };
       // Вес в граммах
       const getWeightGramm = async () => {
-        const gramm = Number(await getWeight()) * 1000;
-        return gramm;
+        const weight = await getWeight();
+        if (weight !== 0 && weight) {
+          const gramm = Number(weight) * 1000;
+          return gramm;
+        } else {
+          return '0';
+        }
       };
       // EAN 13
-      const generatorEAN13 = async () => {
-        const weight_gramm = await getWeightGramm();
-        const ean13nocontroll =
-          '22' + '12054064' + String(weight_gramm).slice(-5);
-        const ean13nocontrollArray = ean13nocontroll.split('');
-        let even = 0;
-        let odd = 0;
-        const calcEven = number => {
-          even += Number(ean13nocontrollArray[number]);
-        };
-        const calcOdd = number => {
-          odd += Number(ean13nocontrollArray[number]);
-        };
-        calcEven(3);
-        calcEven(5);
-        calcEven(7);
-        calcEven(9);
-        calcEven(11);
-        calcEven(3);
-        calcOdd(2);
-        calcOdd(4);
-        calcOdd(6);
-        calcOdd(8);
-        calcOdd(10);
-        calcOdd(12);
-        function MyRound10(val) {
-          return Math.ceil(val / 10) * 10;
+      const generatorEAN13 = async (
+        lead_count,
+        assortment_number_count,
+        weight_count,
+      ) => {
+        let weight_gramm = await getWeightGramm();
+        console.log(
+          '!ean13 weight_gramm',
+          state_aggregation.aggregationCollection,
+          weight_gramm,
+          typeof weight_gramm,
+          state_aggregation.structure_list_aggregation,
+        );
+        const assortment_number = String(
+          state_aggregation.all_product.assortment_number || '0',
+        );
+        // если вес не найден считаем из карты
+        if (weight_gramm == 0 || !weight_gramm || weight_gramm === null) {
+          if (routing.pages.find(p => p.path === 'attachments' && p.active)) {
+            weight_gramm =
+              state_aggregation.aggregationCollection.beer_volume_ml;
+          } else {
+            for (
+              let i = 0;
+              i <= state_aggregation.aggregationCollection.level;
+              i++
+            ) {
+              if (i === 0) {
+                weight_gramm =
+                  Number(weight_gramm) +
+                  state_aggregation.aggregationCollection.dimensions[i].size *
+                    state_aggregation.aggregationCollection.beer_volume_ml;
+              } else {
+                weight_gramm =
+                  Number(weight_gramm) *
+                  state_aggregation.aggregationCollection.dimensions[i].size;
+              }
+            }
+          }
         }
-        const control = MyRound10(odd + even * 3) - (odd + even * 3);
-        const ean13controll = ean13nocontroll + control;
-        return ean13controll;
+        // Формируем первые 12 цифр
+        const ean12 = (
+          lead_count +
+          assortment_number
+            .slice(-assortment_number_count)
+            .padStart(assortment_number_count, '0') +
+          String(weight_gramm || 0).padStart(weight_count, '0')
+        ).slice(0, 12); // Гарантируем, что их ровно 12
+
+        let oddSum = 0; // Нечетные позиции (1, 3, 5...) - индекс 0, 2, 4...
+        let evenSum = 0; // Четные позиции (2, 4, 6...) - индекс 1, 3, 5...
+
+        for (let i = 0; i < ean12.length; i++) {
+          const digit = Number(ean12[i]);
+          if (i % 2 === 0) {
+            oddSum += digit;
+          } else {
+            evenSum += digit;
+          }
+        }
+
+        const totalSum = oddSum + evenSum * 3;
+        const controlDigit = (10 - (totalSum % 10)) % 10; // Правильное округление до ближайшего десятка
+
+        return ean12 + controlDigit;
       };
+
       //
       // Получить уровень агрегации
       const getDimensions = () => {
@@ -295,7 +350,25 @@ class stateVariable {
       };
 
       // Расчитать весс брутто с учётом веса паллета
-      const getBruttoWeightGramm = () => {
+      const getBruttoWeightGramm = async () => {
+        // Если повтор печати
+        console.log(
+          '!state_aggregation.reprint 1',
+          state_aggregation.reprint,
+          code,
+        );
+        if (state_aggregation.reprint) {
+          const _code = await apiRequest.getAggregationID(code);
+          if (_code) {
+            console.log('!state_aggregation.reprint 2', _code);
+            return _code.weight + async_state.package_weight * 1000;
+          }
+          return;
+        }
+        // Берём значение веса в зависимости от версионности dmc сервера
+        const package_weight_name =
+          state.version_server < 10470000 ? 'width_mm' : 'package_weight';
+        // Если не повтор печати
         if (state_aggregation.aggregationCollection.level !== 0) {
           const weight_count =
             state_aggregation.aggregationCollection.group.reduce(
@@ -305,14 +378,20 @@ class stateVariable {
           const childrenLevel =
             state_aggregation.aggregationCollection.level - 1;
           const weight_all =
-            state_aggregation.aggregationCollection.dimensions[childrenLevel]
-              .width_mm *
+            state_aggregation.aggregationCollection.dimensions[childrenLevel][
+              package_weight_name
+            ] *
               state_aggregation.aggregationCollection.group.length +
             async_state.package_weight * 1000 +
             weight_count;
           return weight_all;
         } else {
-          return 0;
+          return (
+            state_aggregation.weight +
+            state_aggregation.aggregationCollection.dimensions[0][
+              package_weight_name
+            ]
+          );
         }
       };
 
@@ -414,6 +493,25 @@ class stateVariable {
         }
       };
 
+      // ai21
+      const ai21 = async () => {
+        try {
+          const _1 = /01\d{14}21/.test(code);
+          const _2 = //.test(code);
+          if (
+            /01\d{14}21/.test(code) &&
+            (//.test(code) || //.test(state_aggregation.tail))
+          ) {
+            const _ai21 = code.replace(/01\d{14}21/, '').replace(/.*/, '');
+            return _ai21;
+          } else {
+            return '';
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      };
+
       // sscc
       if (this.checkLifeVariable('sscc')) {
         this.checkVariable(
@@ -489,7 +587,11 @@ class stateVariable {
         const l_Time = lifeTime();
         this.checkVariable('slifetime_mmddyy', convertorMMDDGG(l_Time));
       }
-
+      // expdate_yyyymm
+      if (this.checkLifeVariable('expdate_yyyymm')) {
+        const l_Time = lifeTime();
+        this.checkVariable('expdate_yyyymm', convertorDateYYYYMM(l_Time));
+      }
       // expdate_mm_dot_yyyy
       if (this.checkLifeVariable('expdate_mm_dot_yyyy')) {
         const l_Time = lifeTime();
@@ -624,7 +726,7 @@ class stateVariable {
       if (this.checkLifeVariable('aggregate_size')) {
         this.checkVariable(
           'aggregate_size',
-          state_aggregation.aggregationCollection.size,
+          state_aggregation.structure_list_aggregation[lvl].size,
         );
       }
 
@@ -645,7 +747,13 @@ class stateVariable {
 
       // ean13
       if (this.checkLifeVariable('ean13')) {
-        this.checkVariable('ean13', await generatorEAN13());
+        this.checkVariable('ean13', await generatorEAN13('22', 5, 5));
+      }
+      if (this.checkLifeVariable('ean13_2')) {
+        this.checkVariable('ean13_2', await generatorEAN13('2', 6, 5));
+      }
+      if (this.checkLifeVariable('ean13_3')) {
+        this.checkVariable('ean13_3', await generatorEAN13('23', 6, 4));
       }
 
       // mandate_11
@@ -752,8 +860,13 @@ class stateVariable {
       if (this.checkLifeVariable('cell')) {
         this.checkVariable('cell', await getCell());
       }
+
       if (this.checkLifeVariable('gs')) {
         this.checkVariable('gs', ``);
+      }
+      // cell
+      if (this.checkLifeVariable('ai21')) {
+        this.checkVariable('ai21', await ai21()); // ai21
       }
       // barcode
       if (this.checkLifeVariable('barcode')) {
@@ -824,10 +937,23 @@ class stateVariable {
       }
       // brutto_weight_g
       if (this.checkLifeVariable('brutto_weight_g')) {
-        this.checkVariable('brutto_weight_g', getBruttoWeightGramm());
+        this.checkVariable('brutto_weight_g', await getBruttoWeightGramm());
       }
       if (this.checkLifeVariable('brutto_weight_kg')) {
-        this.checkVariable('brutto_weight_kg', getBruttoWeightGramm() / 1000);
+        this.checkVariable(
+          'brutto_weight_kg',
+          (await getBruttoWeightGramm()) / 1000,
+        );
+      }
+      if (this.checkLifeVariable('line_name')) {
+        console.log(
+          '!state_aggregation.aggregationCollection.line_name',
+          state_aggregation.aggregationCollection.line_name,
+        );
+        this.checkVariable(
+          'line_name',
+          state_aggregation.aggregationCollection.line_name,
+        );
       }
     } catch (e) {
       console.error('writeVariable', e);

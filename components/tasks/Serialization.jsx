@@ -43,6 +43,7 @@ export const Serialization = observer(
     const [inWork, setInWork] = useState(false);
 
     useLayoutEffect(() => {
+      // state_aggregation.setParameters('weight', 0);
       state_aggregation.setParameters('agregationLoading', true);
       state_aggregation.setModalPrinterFlag(false);
       state_aggregation.setParameters('tasks', task);
@@ -175,30 +176,36 @@ export const Serialization = observer(
           task.use_printed_dm !== null &&
           JSON.stringify(dmScan) === '{}'
         ) {
-          const validateDM = String(dm_id.dm.match(/^01\d{14}21.*/));
-          const validateGTIN = String(dm_id.dm.match(/^01\d{14}/)).replace(
-            /^\d\d/,
-            '',
-          );
-          if (validateGTIN !== task?.product?.gtin) {
+          console.log('Сканирование типографского КМ');
+          const validate = state_scan_code.checkDmCode(dm_id);
+          // const validateDM = String(dm_id.dm.match(/^01\d{14}21.*/));
+          // const validateGTIN = String(dm_id.dm.match(/^01\d{14}/)).replace(
+          //   /^\d\d/,
+          //   '',
+          // );
+          if (validate.gtin !== task?.product?.gtin) {
             return state.visibleMessageServer(
               true,
               'Отсканированный gtin не соответвтует gtin задания',
               'error',
             );
           }
+          // return;
           if (
-            validateDM !== null &&
-            validateDM !== 'null' &&
+            validate.dm !== null &&
+            validate.dm !== 'null' &&
             dm_id.tail !== 'null'
           ) {
             const numberTail91 = String(dm_id.tail.match(/91.*/));
             const numberTail92 = String(dm_id.tail.match(/92.*/));
-            const numberTail93 = String(dm_id.tail.match(/93.*/));
+            const numberTail93 = String(dm_id.tail.match(/93.*/)).replace(
+              /310.*/,
+              '',
+            );
             await checkDm.checkResultCodeDM(dm_id.dm, true);
             if (state_status.status_dm.error) {
               return scanError();
-              return state_status.showMessageStatusCode();
+              // return state_status.showMessageStatusCode();
             }
             dmScan = {
               status: 20,
@@ -248,10 +255,17 @@ export const Serialization = observer(
         const dateZ = new Date();
         const dateString = JSON.stringify(dateZ);
         const date = dateString.replace(/Z/g, '');
+        // Проверка веса
+
+        let _checkWeight = dm_id.tail.match(/3103\d{6}/);
+        if (_checkWeight !== null) {
+          _checkWeight = String(_checkWeight).replace(/3103/, '');
+        }
         const updateDM = {
           scandate: JSON.parse(date),
           taskid: task.taskid,
           status: 30,
+          weight: _checkWeight !== null ? Number(_checkWeight) : 0,
         };
         //Сохраняем функцию на случай отвала интернета
         async_state.url = `http://${async_state.server}:${async_state.port}/api/`;
@@ -409,7 +423,10 @@ export const Serialization = observer(
         );
         // получаем aggrID для получения веса
         const aggrID = await apiRequest.getAggregationID(
-          state_aggregation.aggregationCollection.aggr_dm.replace(/.*/gm, ''),
+          state_aggregation.aggregationCollection.aggr_dm.replace(
+            state.reg_x_tail,
+            '',
+          ),
         );
         if (res) {
           if (
@@ -425,6 +442,10 @@ export const Serialization = observer(
               state_aggregation.aggregationActive.activeLvl === 0
             ) {
               if (aggrID) {
+                console.log(
+                  '!nextAggregationFunc 5',
+                  state_aggregation.aggregationCollection.groupParent,
+                );
                 const checkParent = state_aggregation.addDMGroupParent(
                   state_aggregation.aggregationCollection.aggr_dm,
                   state_aggregation.aggregationActive.activeLvl,
@@ -497,11 +518,13 @@ export const Serialization = observer(
               title="Завершить"
               style={{ width: state.wDisplay * 0.4 }}
               onPress={closedTasks}
+              disabled={state.visibleSetting}
             />
             <BtnStyle
               title="Вернуться"
               style={{ width: state.wDisplay * 0.4 }}
               onPress={() => setClosedModalFlag(false)}
+              disabled={state.visibleSetting}
             />
           </View>
         </View>
@@ -567,7 +590,6 @@ export const Serialization = observer(
                               )}...`
                             : state_aggregation.structure_list_aggregation[0]
                                 ?.name}
-                          :
                         </MyText>
                       </View>
                       <View style={PublicCss.styles.w100}>
@@ -603,7 +625,6 @@ export const Serialization = observer(
                               )}...`
                             : state_aggregation.structure_list_aggregation[0]
                                 ?.name}{' '}
-                          :
                         </MyText>
                       </View>
                       <View style={styles.taskSerializationTextAmount}>
@@ -657,7 +678,6 @@ export const Serialization = observer(
                                 )}...`
                               : state_aggregation.structure_list_aggregation[1]
                                   ?.name}
-                            :
                           </MyText>
                         </View>
                         <View>
@@ -693,9 +713,7 @@ export const Serialization = observer(
                     </MyText>
                   )}
                 </View>
-              ) : (
-                <></>
-              )}
+              ) : null}
             </View>
           </View>
         );
@@ -727,8 +745,7 @@ export const Serialization = observer(
         <NoCompectCheck
           completeAggrigate={() => completeAggrigateNoComplect(undefined)}
           continueAgregation={() => setQueryNoComplete(false)}
-          info={`${state_aggregation.aggregation_counter} из 
-            ${state_aggregation.aggregationCollection?.size}`}
+          info={`${state_aggregation.aggregation_counter} из ${state_aggregation.aggregationCollection?.size}`}
         />
       );
     }
@@ -741,8 +758,7 @@ export const Serialization = observer(
             )
           }
           continueAgregation={closedParentNoComplete}
-          info={`${state_aggregation.aggregationCollection?.groupParent.length} из 
-            ${state_aggregation.structure_list_aggregation[1]?.size}`}
+          info={`${state_aggregation.aggregationCollection?.groupParent.length} из ${state_aggregation.structure_list_aggregation[1]?.size}`}
         />
       );
     }
@@ -768,6 +784,7 @@ export const Serialization = observer(
                   style={{ width: state.wDisplay * 0.4 }}
                   onPress={() => setClosedModalFlag(true)}
                   color={tasksGreen}
+                  disabled={state.visibleSetting}
                 />
               ) : (
                 <BtnStyle
@@ -775,12 +792,14 @@ export const Serialization = observer(
                   style={{ width: state.wDisplay * 0.4 }}
                   onPress={disableClosedTask}
                   color="#c9c0c0"
+                  disabled={state.visibleSetting}
                 />
               )}
               <BtnStyle
                 title="Прервать"
                 style={{ width: state.wDisplay * 0.4 }}
                 onPress={() => setQueryClosed(true)}
+                disabled={state.visibleSetting}
               />
             </View>
           ) : (
@@ -797,10 +816,8 @@ export const Serialization = observer(
 
           {state_aggregation.aggregationActive?.yes &&
           JSON.stringify(task.dimensions) !== '{}' ? (
-            <ModeAggregatePrinter height={state.hDisplay * 0.55} />
-          ) : (
-            <></>
-          )}
+            <ModeAggregatePrinter height={state.hDisplay * 0.5} />
+          ) : null}
 
           <View style={styles.containerSerializationTaskNumber}>
             <View style={{ width: '50%', flexDirection: 'row' }}>
@@ -854,9 +871,7 @@ export const Serialization = observer(
                     <QRScan scanFunc={serialization} color={clsBarcodeColor}>
                       <SerialisationInfo />
                     </QRScan>
-                  ) : (
-                    <></>
-                  )}
+                  ) : null}
                 </>
               ) : (
                 <View>
@@ -917,6 +932,8 @@ const styles = StyleSheet.create({
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
     padding: 5,
     borderRadius: 8,
+    height: 50,
+    width: state.wDisplay * 0.96,
   },
   taskSerializationText: {
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',

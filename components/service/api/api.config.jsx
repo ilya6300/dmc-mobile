@@ -57,8 +57,26 @@ const writeResponse = response => {
 // обработка ошибок с сервера
 const writeErrorResponse = res => {
   if (res.code === 'ERR_NETWORK') {
-    console.error('Ошибка обмена с сервером.');
+    const errorMsg = 'Ошибка обмена с сервером.';
+    console.error(errorMsg);
+    return state.visibleMessageServer(false, errorMsg, 'error');
   } else {
+    if (
+      res?.config?.url.includes('aggregate/unit_id?unit_id=') &&
+      res?.status === 404
+    ) {
+      return;
+    }
+    if (res?.config?.url.includes('crpt_code_status?code=')) {
+      return console.error(
+        'Не удалось получить статус в ЦРПТ кода',
+        res?.config?.url.replace('crpt_code_status?code=', ''),
+        '',
+      );
+    }
+    if (res?.message) {
+      state.visibleMessageServer(false, res.message);
+    }
     console.error(
       'Ошибка по API-запросу - ',
       `${res?.config?.baseURL}${res?.config?.url}. Метод: ${res?.config.method}`,
@@ -66,7 +84,7 @@ const writeErrorResponse = res => {
   }
 };
 
-export const deviceId = DeviceInfo.getAndroidId();
+// export const deviceId = DeviceInfo.getAndroidId();
 // Основной класс для большенства запросов по api
 export const req = axios.create({
   baseURL: async_state.url,
@@ -101,9 +119,9 @@ axiosRetry(req, {
   shouldResetTimeout: true,
 });
 !req.interceptors.request.use(async request => {
-  if (deviceId) {
+  if (state.device_id) {
     request.headers['dmc-client-type'] = 'TSD';
-    request.headers['dmc-client-id'] = deviceId;
+    request.headers['dmc-client-id'] = state.device_id;
   }
   // 1. Проверяем, не является ли это ПОВТОРНЫМ запросом внутри axios-retry
   // axios-retry хранит состояние в request['axios-retry']
@@ -206,9 +224,9 @@ axiosRetry(reqAggr, {
   shouldResetTimeout: true,
 });
 reqAggr.interceptors.request.use(request => {
-  if (deviceId) {
+  if (state.device_id) {
     request.headers['dmc-client-type'] = 'TSD';
-    request.headers['dmc-client-id'] = deviceId;
+    request.headers['dmc-client-id'] = state.device_id;
   }
   const isRetry =
     request['__retryCount'] !== undefined && request['__retryCount'] > 0;

@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import async_state from '../service/state/async_state';
 import { blackBack, error, tasksGreen, whiteBack } from '../../style/var_style';
 import { MyText } from './MyText';
+import { LiveClock } from '../UI/widget/LiveClock';
+import state from '../service/state/state';
 
 export const HeaderInfoBar = observer(() => {
   const [listBar, setListBar] = useState(null);
@@ -51,12 +53,21 @@ export const HeaderInfoBar = observer(() => {
         activeInfo: false,
         info: 'Выключен режим контроля печати кодов агргегатов',
       },
+      {
+        name: 'typography_sets',
+        nameBar: 'ТН',
+        style: tasksGreen,
+        active: state.typography_sets,
+        activeInfo: false,
+        info: 'Включен режим работы с типографскими вложениями в наборах',
+      },
     ]);
   }, [
     async_state.aggr_tipografiya,
     async_state.printer_free,
     async_state.template_free,
     async_state.control_print_aggregation,
+    state.typography_sets,
   ]);
 
   if (listBar === null) return;
@@ -88,20 +99,26 @@ export const HeaderInfoBar = observer(() => {
             </MyText>
           ))}
       </View>
+      {/* <LiveClock /> */}
     </View>
   );
 });
 
 const styles = StyleSheet.create({
   barConteiner: {
+    zIndex: 1000,
     position: 'absolute',
-    top: 5,
-    width: '100%',
-    alignItems: 'center',
+    top: 3,
+    // width: '100%',
+    right: 20,
+    gap: 10,
+    // paddingRight: 5,
+    // justifyContent: 'flex-end',
+    flexDirection: 'row',
   },
   barConteinerPressable: {
-    width: '100%',
     position: 'relative',
+    zIndex: 1001,
     alignItems: 'center',
     gap: 10,
     flexDirection: 'row',
@@ -117,7 +134,6 @@ const styles = StyleSheet.create({
   },
   barTextInfo: {
     position: 'absolute',
-    zIndex: 999,
     paddingTop: 5,
     paddingBottom: 5,
     paddingLeft: 8,
@@ -125,9 +141,10 @@ const styles = StyleSheet.create({
     backgroundColor: !async_state.black_theme ? whiteBack : blackBack,
     borderWidth: 1,
     borderStyle: 'solid',
-    left: 0,
-    top: 55,
+    right: 0,
+    top: 35,
     width: '100%',
+    width: state.wDisplay * 0.95,
     borderRadius: 3,
   },
 });

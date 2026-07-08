@@ -7,6 +7,7 @@ import { Button, StyleSheet, View } from 'react-native';
 import state from '../service/state/state';
 import filter from '../service/utils/filter';
 import { useNavigation } from '@react-navigation/native';
+import PublicCss from '../../style/PublicCss';
 // import {showNavigationBar} from 'react-native-navigation-bar-color';
 
 const Tasks = () => {
@@ -98,7 +99,7 @@ const Tasks = () => {
 
   if (!serialization && !autoOpenTask) {
     return (
-      <View style={styles.containerTasks}>
+      <View style={PublicCss.styles.containerTasksList}>
         <Button onPress={openTaskStart} title="Отсканировать марку" />
         <ListTasks
           tasks={tasks}
@@ -147,9 +148,11 @@ const Tasks = () => {
 
 export default Tasks;
 
-const styles = StyleSheet.create({
-  containerTasks: {
-    flex: 1,
-    gap: 20,
-  },
-});
+// const styles = StyleSheet.create({
+//   containerTasks: {
+//     flex: 1,
+//     gap: 5,
+//     width: state.wDisplay * 0.9,
+//     maxWidth: 350
+//   },
+// });

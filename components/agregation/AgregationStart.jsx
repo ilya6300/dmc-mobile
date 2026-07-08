@@ -17,6 +17,7 @@ import checkDm from './check.dm';
 import state_task from '../service/state/state_task';
 import state_status from '../service/state/state_status';
 import ModalUI_noAbs_v1 from '../UI/modal/ModalUI_noAbs_v1';
+import PublicCss from '../../style/PublicCss';
 
 export const AgregationStart = observer(({ setLocation }) => {
   const [agregationNew, setAgregationNew] = useState(false);
@@ -80,6 +81,15 @@ export const AgregationStart = observer(({ setLocation }) => {
       if (state.server_status !== 200) {
         return;
       }
+      if (
+        state_aggregation.aggregationCollection.error_state &&
+        state_aggregation.type_aggretion !== 'check'
+      ) {
+        return state.visibleMessageServer(
+          false,
+          'Нельзя взять задание в работу, если задание содержит ошибки!',
+        );
+      }
       // проверка на набор
       if (state_aggregation.aggregationCollection.type_product === 'BUNDLE') {
         return state.visibleMessageServer(true, 'Изменять наборы запрещено!');
@@ -109,12 +119,23 @@ export const AgregationStart = observer(({ setLocation }) => {
           return setAllowedPatchClosedTaskFlag(true);
         } else {
           return state.visibleMessageServer(
-            true,
-            'Задание завершено, работа с агрегатом запрещёна',
+            false,
+            'Задание завершено, работа с агрегатом запрещена. Если хотите изменить текущий агрегат, включите настройку позволяющую изменять коды уже введённые в оборот и воспользуйтесь "Изменением агрегата"',
           );
         }
       }
-
+      // Проверка на статус задания не 16 и 17
+      if (
+        (state_task.task_status === 16 &&
+          state_aggregation.type_aggretion !== 'check') ||
+        (state_task.task_status === 17 &&
+          state_aggregation.type_aggretion !== 'check')
+      ) {
+        return state.visibleMessageServer(
+          false,
+          'Нельзя взять задание в работу, если в задании отправляются агрегаты в ЧЗ',
+        );
+      }
       if (state_aggregation.aggr_dm_status === false) {
         return state.setScanAllowed(false);
       } else {
@@ -123,25 +144,6 @@ export const AgregationStart = observer(({ setLocation }) => {
         funcOpenAggregate('speed', dm_id.dm, false, setAgregationSpeed);
         funcOpenAggregate('check', dm_id.dm, false, setAgregationCheck);
       }
-
-      //   if (state_aggregation.type_aggretion === 'new') {
-      //   await checkDm.checkResultCodeAggregate(dm_id.dm, false);
-      //   if (!state_status.status_dm.error) {
-      //     state_aggregation.setParameters('agregationLoading', true);
-      //     setAgregationNew(true);
-      //   }
-      // } else if (state_aggregation.type_aggretion === 'patch') {
-      //   await funcPatch();
-      // } else if (state_aggregation.type_aggretion === 'speed') {
-      //   await funcSpeed();
-      // } else if (state_aggregation.type_aggretion === 'check') {
-      // const check = await apiRequest.getAggregationID(dm_id.dm);
-      // if (JSON.stringify(check) !== '{}' && check !== undefined) {
-      //   setAgregationCheck(true);
-      // } else {
-      //   return state.visibleMessageServer(true, 'Код не является агрегатом.');
-      // }
-      // }
     } catch (e) {
       console.error('openAgregation error', e);
     }
@@ -195,11 +197,13 @@ export const AgregationStart = observer(({ setLocation }) => {
 
   if (allowedPatchClosedTaskFlag) {
     return (
-      <ModalUI_noAbs_v1
-        text="Внимание! Задание завершено! Коды по нему введены в оборот (если закрытие было не принудительное). Изменяя состав агрегата, состав не изменится в честном знаке"
-        ok={openFinishedTask}
-        cancel={() => setAllowedPatchClosedTaskFlag(false)}
-      />
+      <View style={styles.containerAgregation}>
+        <ModalUI_noAbs_v1
+          text="Внимание! Задание завершено! Коды по нему введены в оборот (если закрытие было не принудительное). Изменяя состав агрегата, состав не изменится в честном знаке"
+          ok={openFinishedTask}
+          cancel={() => setAllowedPatchClosedTaskFlag(false)}
+        />
+      </View>
     );
   }
 
@@ -210,12 +214,10 @@ export const AgregationStart = observer(({ setLocation }) => {
     !_agregationSpeed
   ) {
     return (
-      <View style={styles.containerAgregation}>
+      <View style={PublicCss.styles.containerAgregation}>
         {state.modal_60_80 ? (
           <Modal6080on ok={allow6080} cancel={cancel6080} />
-        ) : (
-          <></>
-        )}
+        ) : null}
         {async_state.scan_camera ? (
           <QRScan scanFunc={openAgregation}>
             {state_aggregation.type_aggretion === 'new' ? (
@@ -315,9 +317,11 @@ export const AgregationStart = observer(({ setLocation }) => {
 const styles = StyleSheet.create({
   containerAgregation: {
     flex: 1,
-    height: '100%',
+    height: state.hDisplay,
     alignItems: 'center',
     gap: 10,
+    width: state.wDisplay,
+    position: 'relative',
   },
   containerScaner: {
     flex: 1,

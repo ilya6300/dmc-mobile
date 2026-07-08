@@ -35,6 +35,7 @@ const DMInfo = observer(() => {
       setDMFlag(false);
       if (!state.scan_allowed) return;
       state.setParameters('scan_allowed', false);
+
       let dm = null;
       dm = await apiRequest.dmInfo(dm_id.dm);
       const barcode = {
@@ -60,24 +61,36 @@ const DMInfo = observer(() => {
       setModalInfo(false);
       if (JSON.stringify(dm) !== '{}' && dm !== undefined) {
         try {
-          if (async_state.check_structure_dm) {
-            state.setParametersStructureDM(dm_id.all_dm, true);
-          }
           barcode.code = dm.dm;
           barcode.gtin = dm.gtin;
-          barcode.dateSer = dm.scandate;
+          barcode.dateSer =
+            dm.scandate !== '' && dm.scandate !== null && dm.scandate
+              ? new Date(dm.scandate).toLocaleDateString()
+              : '';
           const _dm_status = state_status.status_dm_info.find(
             s => dm.status === s.status,
           );
           barcode.status = _dm_status.info;
-          barcode.emission_date = dm.emission_date;
+          barcode.emission_date =
+            dm.emission_date !== '' &&
+            dm.emission_date !== null &&
+            dm.emission_date
+              ? new Date(dm.emission_date).toLocaleDateString()
+              : '';
           const production = await apiRequest.getGtin(dm.gtin);
           barcode.production = production.name;
           if (dm.taskid !== null) {
             barcode.task = dm.taskid;
             const task = await apiRequest.getTask(dm.taskid);
-            barcode.dateProduction = task.mandate;
-            barcode.date_task = task.taskdate;
+            barcode.dateProduction =
+              task.mandate !== '' && task.mandate !== null && task.mandate
+                ? new Date(task.mandate).toLocaleDateString()
+                : '';
+
+            barcode.date_task =
+              task.taskdate !== '' && task.taskdate !== null && task.taskdate
+                ? new Date(task.taskdate).toLocaleDateString()
+                : '';
             const _dm_status_task = state_status.status_task.find(
               s => task.status === s.status,
             );
@@ -111,7 +124,6 @@ const DMInfo = observer(() => {
           state.setParameters('scan_allowed', true);
         }
       } else {
-        state.setParametersStructureDM('', false);
         try {
           const barcode = {
             type: '',
@@ -138,7 +150,8 @@ const DMInfo = observer(() => {
           if (!aggregatInfo) {
             state.setParameters('scan_allowed', true);
             console.warn(`КМ "${dm_id.dm}" - отсутствует в базе!`);
-            return state.visibleMessageServer(
+
+            state.visibleMessageServer(
               true,
               `КМ "${dm_id.dm}" - отсутствует в базе!`,
             );
@@ -164,23 +177,29 @@ const DMInfo = observer(() => {
             setResult(barcode);
             setAggregateFlag(true);
             state.setParameters('scan_allowed', true);
+            state.setParametersStructureDM(null, false);
+            console.log('!check_structure_dm 1');
             return setModalInfo(true);
           } else {
             setMessgae(dm_id.dm);
-            const gs = //;
-            const datamatrix = gs.test(dm_id.dm);
+            // const gs = //;
+            // const datamatrix = gs.test(dm_id.dm);
+            console.log('!check_structure_dm 2');
             state.setParameters('scan_allowed', true);
-            if (!datamatrix) {
-              return;
-            }
-            return state.visibleMessageServer(
-              true,
-              `КМ "${dm_id.dm}" - отсутствует в базе!`,
-            );
+            // if (!datamatrix) {
+            //   return;
+            // }
           }
+          console.log('!check_structure_dm 3');
         } catch (e) {
           console.error(e);
         }
+      }
+      // Инициализация валидации структуры ДО запроса к БД
+      console.log('!check_structure_dm 5');
+      if (async_state.check_structure_dm) {
+        console.log('!check_structure_dm 4');
+        state.setParametersStructureDM(dm_id.all_dm, true);
       }
     } catch (e) {
       console.log('Ошибка при поиске кода', e);

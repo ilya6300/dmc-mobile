@@ -12,6 +12,7 @@ class checkDM {
     error: null,
     isError: false,
     alienTask: false,
+    status: 0,
   };
   updateResult = async message => {
     state.setScanAllowed(true);
@@ -26,6 +27,20 @@ class checkDM {
       error,
     );
     this.result.isError = true;
+  };
+
+  checkStatusCodeAddGroup = code => {
+    if (
+      state_aggregation.aggregationCollection.group?.length !== 0 &&
+      state_aggregation.agregationLoading
+    ) {
+      if (
+        code.status !== state_aggregation.aggregationCollection.group[0].status
+      ) {
+        return false;
+      }
+    }
+    return true;
   };
 
   resetResultCheckDM = () => {
@@ -52,18 +67,6 @@ class checkDM {
     if (!code && JSON.stringify(code) === '{}')
       return state_status.writeErrorCode(5, dm_id);
     if (state_aggregation.tasks.use_printed_dm && boolean) {
-      // if (code.taskid === null || code.taskid === '') {
-      //   return state_status.writeErrorCode(8, dm_id);
-      // }
-      // if (code.gtin !== state_aggregation.tasks.product.gtin) {
-      //   return state_status.writeErrorCode(1, dm_id);
-      // }
-      // if (code.status === 50) {
-      //   return state_status.writeErrorCode(7, dm_id);
-      // }
-      // if (code.status >= 30) {
-      //   return state_status.writeErrorCode(11, dm_id);
-      // }
     } else {
       // Сериализация НЕ типография или типографский код уже имеет статус 30
       if (code.gtin !== state_aggregation.tasks.product.gtin) {
@@ -120,6 +123,17 @@ class checkDM {
         }
       }
       const code = this.result._dm;
+      if (code.status < 30) {
+        return state_status.writeErrorCode(22, '');
+      }
+      if (code.status === 50) {
+        return state_status.writeErrorCode(7, '');
+      }
+      // Проверка на то, что в состав кода агрегата добавляются коды в одно и том же статусе
+
+      if (!this.checkStatusCodeAddGroup(code)) {
+        return state_status.writeErrorCode(21, '');
+      }
 
       if (code?.unit_id) {
         code.dm = code.unit_id;
@@ -143,7 +157,7 @@ class checkDM {
       // Для сбора агрегации 0 уровня, чтобы не добавлялись агрегаты 0 уровня
       if (
         state_aggregation.aggregationCollection.level === 0 &&
-        code.level === 0 &&
+        code.level >= 0 &&
         !boolean &&
         state_aggregation.agregationLoading
       ) {
@@ -180,6 +194,21 @@ class checkDM {
       ) {
         return state_status.writeErrorCode(2, dm_id);
       }
+      if (this.checkPreaggr(code) && state_aggregation.agregationLoading) {
+        return state_status.writeErrorCode(20, dm_id);
+      }
+      if (code.status < 30) {
+        return state_status.writeErrorCode(3, code.status);
+      }
+
+      if (
+        code.status !== 30 &&
+        code.status !== 70 &&
+        !async_state.aggr_60_80 &&
+        !state_aggregation.agregationLoading
+      ) {
+        return state_status.writeErrorCode(3, code.status);
+      }
       if (
         (state_aggregation.structure_list_aggregation.length - 1 ===
           code.level ||
@@ -189,39 +218,42 @@ class checkDM {
       ) {
         return state_status.writeErrorCode(10, dm_id);
       }
-      if (code.status < 30) {
-        return state_status.writeErrorCode(3, code.status);
-      }
-      if (code.status === 50) {
-        return state_status.writeErrorCode(7, '');
-      }
       if (
         code.status > 30 &&
         code.status !== 70 &&
-        !async_state.aggr_60_80 &&
-        !state_aggregation.agregationLoading
-      ) {
-        return state_status.writeErrorCode(3, code.status);
-      }
-      // (code.status > 30 && code.status !== 70) && !async_state.aggr_60_80 && !boolean
-      if (
-        code.status > 30 &&
-        code.status !== 70 &&
-        // async_state.aggr_60_80 &&
         !boolean &&
         !state_aggregation.agregationLoading
       ) {
         return state_status.writeErrorCode(3, code.status);
       }
-      if (code.status === 50) {
-        return state_status.writeErrorCode(7, code.status);
+      // проверка на 0 вложенность у агрегатов которые мы добавляем в стостав
+      if (state_aggregation.aggregationCollection.level > 0) {
+        let lenghtAggr = null;
+        // Если сбор агрегатов
+        if (this.result._dm.level === 0) {
+          lenghtAggr = await apiRequest.getAggregateList(dm_id);
+        } else {
+          lenghtAggr = await apiRequest.getAllAggregates(dm_id);
+        }
+        console.log('!lenghtAggr', lenghtAggr, this.result, code);
+        // если изменение агрегатов
+        if (
+          (lenghtAggr?.length === 0 || !lenghtAggr) &&
+          state_aggregation.agregationLoading
+        ) {
+          return state_status.writeErrorCode(19, dm_id);
+        }
       }
+      // if (code.status === 50) {
+      //   return state_status.writeErrorCode(7, code.status);
+      // }
 
       if (
         code.status > 30 &&
         code.status !== 70 &&
         async_state.aggr_60_80 &&
-        !state_aggregation.agregationLoading
+        !state_aggregation.agregationLoading &&
+        state_aggregation.type_aggretion === 'new'
       ) {
         return state.setParameters('modal_60_80', true);
       }
@@ -229,7 +261,7 @@ class checkDM {
         state_aggregation.aggregationCollection.task !== code.taskid &&
         !state_aggregation.ignor_tasks
       ) {
-        return state_status.writeErrorCode(8, code.status);
+        return state_status.writeErrorCode(8, code.taskid);
       }
       if (
         state_aggregation.aggregationCollection.task !== code.taskid &&
@@ -259,9 +291,9 @@ class checkDM {
 
   checkPreaggr = dm => {
     if (
-      /PREAGGR_/.test(dm.unit_id) ||
-      /PREAGGR_/.test(dm.parent_id) ||
-      /PREAGGR_/.test(dm.aggregate)
+      /PREAGGR_/.test(dm?.unit_id) ||
+      /PREAGGR_/.test(dm?.parent_id) ||
+      /PREAGGR_/.test(dm?.aggregate)
     ) {
       return true;
     } else {

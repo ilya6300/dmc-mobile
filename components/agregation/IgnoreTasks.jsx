@@ -1,8 +1,9 @@
-import {StyleSheet, Switch, TouchableOpacity} from 'react-native';
+import { StyleSheet,  TouchableOpacity } from 'react-native';
 import React from 'react';
-import {MyText} from '../UI/MyText';
+import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
-import {observer} from 'mobx-react';
+import { observer } from 'mobx-react';
+import { SwitchBtn } from '../UI/buttons/SwitchBtn';
 
 const IgnoreTasks = observer(() => {
   const toggleSwitch = () => {
@@ -16,11 +17,9 @@ const IgnoreTasks = observer(() => {
       <MyText style={[styles.textSwift]}>
         Игнорировать проверку на задание
       </MyText>
-      <Switch
-        thumbColor={state_aggregation.ignor_tasks ? '#2196f3' : '#f4f3f4'}
-        trackColor={state_aggregation.ignor_tasks ? '#767577' : '#81b0ff'}
+      <SwitchBtn
         onValueChange={toggleSwitch}
-        value={state_aggregation.ignor_tasks}
+        active={state_aggregation.ignor_tasks}
       />
     </TouchableOpacity>
   );

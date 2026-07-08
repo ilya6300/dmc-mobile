@@ -130,7 +130,7 @@ class stateScanCode {
     console.log(`Отсканирован код - ${value}`);
     let dm_id;
     let dm_id_fnc1;
-    const tail = String(value.replace(/^/g, '').match(/.*/));
+    const tail = String(value.replace(/^/g, '').match(state.reg_x_tail));
     state.setParameters('dm', value);
     this.checkFNC1(data);
     // Если есть лидирующий скрытый символ, то мы его срезаем
@@ -168,10 +168,14 @@ class stateScanCode {
   };
 
   controlScreenAggregate = aggr_id => {
-    const checkGS =
-      state_aggregation.aggregationCollection.aggr_dm.includes(``);
+    // const checkGS =
+    //   state_aggregation.aggregationCollection.aggr_dm.includes(``);
+    const checkGS = state.reg_x_tail.test(
+      state_aggregation.aggregationCollection.aggr_dm,
+    );
     if (
       aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm &&
+      `00${aggr_id.dm}` !== state_aggregation.aggregationCollection.aggr_dm &&
       aggr_id.dm !== `00${state_aggregation.aggregationCollection.aggr_dm}` &&
       !checkGS
     ) {
@@ -217,6 +221,63 @@ class stateScanCode {
     return { status: 200 };
   };
 
+  checkDmCode = code => {
+    const validateDM = String(code.dm.match(/^01\d{14}21.*/));
+    const validateGTIN = String(code.dm.match(/^01\d{14}/)).replace(
+      /^\d\d/,
+      '',
+    );
+    const validateTail = String(code.tail.match(/.*/));
+    const isDM =
+      validateDM !== null &&
+      validateDM !== 'null' &&
+      validateGTIN !== null &&
+      validateGTIN !== 'null' &&
+      validateTail !== null &&
+      validateTail !== 'null';
+    return {
+      dm: validateDM,
+      gtin: validateGTIN,
+      tail: validateTail,
+      isDM: isDM,
+    };
+  };
+
+  checkDmCodeTipografiya = async code => {
+    // проверяем есть ли в БД
+    const resCode = await apiRequest.dmInfo(code.dm);
+    console.log('!controlScreenAggregateTipografiya 2', resCode);
+    const checkDM = this.checkDmCode(code);
+    console.log(
+      '!controlScreenAggregateTipografiya 3',
+      checkDM,
+      state_aggregation.aggregationCollection.gtin,
+    );
+    console.log(
+      '!controlScreenAggregateTipografiya 5',
+      resCode,
+      checkDM.gtin,
+      state_aggregation.aggregationCollection.gtin,
+      state_aggregation.aggregationCollection.type_product,
+      code.tail,
+    );
+    if (
+      (resCode && JSON.stringify(resCode) !== '{}') ||
+      (checkDM.gtin === state_aggregation.aggregationCollection.gtin &&
+        state_aggregation.aggregationCollection.type_product !== 'BUNDLE' &&
+        code.tail !== 'null') ||
+      (checkDM.gtin !== state_aggregation.aggregationCollection.gtin &&
+        state_aggregation.aggregationCollection.type_product === 'BUNDLE' &&
+        code.tail !== 'null')
+    ) {
+      state.visibleMessageServer(
+        false,
+        'Найдено несоответствие по gtin',
+      );
+      return true;
+    }
+  };
+
   controlScreenAggregateTipografiya = async (aggr_id, lvl) => {
     // this.setParametrsTypeTipografiya('exists_aggr', false); // ????
 
@@ -224,16 +285,22 @@ class stateScanCode {
     //   `01${state_aggregation.aggregationCollection.gtin}.*.*`,
     // );
     try {
+      // проверяем не штучный ли это код
+      const resCodeDM = await this.checkDmCodeTipografiya(aggr_id);
+      console.log('!controlScreenAggregateTipografiya 1', resCodeDM);
+      if (resCodeDM) {
+        return;
+      }
+      console.log('!controlScreenAggregateTipografiya 4');
+      // return;
+      // проверяем есть ли в БД
       const res = await apiRequest.getAggregationID(aggr_id.dm);
-      // есть в БД
-
       if (res) {
         if (res.status > 20) {
-          state.visibleMessageServer(
+          return state.visibleMessageServer(
             false,
             `Агрегат - ${res.unit_id} уже верифицирован.`,
           );
-          return;
         }
         const l = await state_aggregation.getLineID(lvl);
         if (l) {
@@ -256,16 +323,10 @@ class stateScanCode {
               );
               return;
             }
-            // state_aggregation.tasks.dimensions[0]
           }
         }
       }
-      // if (regDM.test(aggr_id.dm) && aggr_id.dm.length < 18) {
       if (aggr_id.dm.length < 18) {
-        // console.error(
-        //   `Контрольное окно печати с типографскими кодами агрегата. Ошибка!`,
-        //   `Отсканированый код - ${aggr_id.dm}. Не соответствует формату кода агрегации.`,
-        // );
         state.visibleMessageServer(
           false,
           `Отсканированый код - ${aggr_id.dm}. Не соответствует формату кода агрегации.`,

@@ -278,7 +278,6 @@ class stateStatus {
   setParametersStatusPrinter = value => {
     this.status_printer.error = value;
     this.status_printer.status_error = null;
-
   };
 
   // Получить ошибку печати
@@ -301,7 +300,7 @@ class stateStatus {
   showMessageStatusPrinter = () => {
     console.error(`${this.status_printer.message}`);
     return state.visibleMessageServer(
-      true,
+      false,
       `${this.status_printer.message}`,
       'error',
     );
@@ -391,6 +390,7 @@ class stateStatus {
       { status: 3, message: 'Неподходящий статус. Статус: ', event: 'all' },
       {
         status: 4,
+        
         message:
           'Операция запрещена! Вы пытаетесь добавить код который нарушает структурную вложенность',
         event: 'all',
@@ -438,6 +438,28 @@ class stateStatus {
         status: 18,
         message: 'Код уже находится в составе',
         event: 'all',
+      },
+      {
+        status: 19,
+        message: 'В состав запрещено добавлять агрегаты с нулевым вложением',
+        event: 'aggregate',
+      },
+      {
+        status: 20,
+        message: 'В состав запрещено добавлять преагрегаты',
+        event: 'aggregate',
+      },
+      {
+        status: 21,
+        message:
+          'В один состав агрегата запрещено добавлять коды, которые имеют разный статус',
+        event: 'aggregate',
+      },
+      {
+        status: 22,
+        message:
+          'Код не верифицирован! Его агрегация невозможна!',
+        event: 'aggregate',
       },
     ],
   };

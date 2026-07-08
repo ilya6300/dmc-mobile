@@ -13,6 +13,7 @@ import SubMenuSetting from './SubMenuSetting';
 import OptionsComponent from './OptionsComponent';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SwiftSettingComponent } from './SwiftSettingComponent';
+import { SwiftSettingComponentState } from './SwiftSettingComponentState';
 import { OldPrinter } from './OldPrinter';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
@@ -20,7 +21,12 @@ import state from '../service/state/state';
 import { MyText } from '../UI/MyText';
 import { observer } from 'mobx-react-lite';
 import state_funcional from '../service/state/state_funcional';
-import { mastBlue } from '../../style/var_style';
+import {
+  blackBack,
+  mastBlue,
+  my_lite_grey,
+  whiteBack,
+} from '../../style/var_style';
 import Version from '../version/Version';
 import PublicCss from '../../style/PublicCss';
 import state_version from '../service/state/state_version';
@@ -32,6 +38,60 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
   const [isLoadin, setIsLoading] = useState(false);
   const [modalTheme, setModalTheme] = useState(false);
   const [listVivible, setListVisible] = useState(false);
+
+  // PIN-код для закрытых настроек
+  const [pinModalVisible, setPinModalVisible] = useState(false);
+  const [pinInput, setPinInput] = useState('');
+
+  // Чтение значения из стора для реактивности
+  // const typographySetsActive = state.typography_sets;
+
+  const handleToggleSettings = () => {
+    // Если уже включено — просто выключаем без PIN
+    if (state.private_settings) {
+      state.setPrivateSettings(false);
+      state.visibleMessageServer(
+        true,
+        'Закрытые настройки деактивированы',
+        'info',
+      );
+    } else {
+      // Если выключено — открываем модалку для ввода PIN
+      setPinModalVisible(true);
+      setPinInput('');
+    }
+  };
+
+  const generatePin = () => {
+    const now = new Date();
+    const day = now.getDate();
+    const month = now.getMonth() + 1;
+    const year = now.getFullYear();
+
+    const versionParts = state_version.version_app.split('.');
+    const lastVersionNum = +versionParts[versionParts.length - 1] || 0;
+    const pin = day + month + year + lastVersionNum;
+    console.log('!pin', pin);
+    return pin;
+  };
+
+  const handlePinSubmit = () => {
+    const pin = generatePin();
+
+    if (pinInput === String(pin)) {
+      state.setPrivateSettings(true);
+      state.visibleMessageServer(true, 'Закрытые настройки активированы', 'ok');
+    } else {
+      state.visibleMessageServer(true, 'Не верный pin', 'error');
+    }
+    setPinModalVisible(false);
+    setPinInput('');
+  };
+
+  const handlePinCancel = () => {
+    setPinModalVisible(false);
+    setPinInput('');
+  };
 
   const checkConnection = async () => {
     const test = await apiRequest.testServer();
@@ -80,13 +140,13 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
       nameStorage: 'port_print_station',
       placeholder: 'Введите порт сервиса печати',
     },
-    {
-      id: 4,
-      name: 'Имя ТСД',
-      body: 'Имя ТСД',
-      nameStorage: 'tsd',
-      placeholder: 'Введите имя ТСД',
-    },
+    // {
+    //   id: 4,
+    //   name: 'Имя ТСД',
+    //   body: 'Имя ТСД',
+    //   nameStorage: 'tsd',
+    //   placeholder: 'Введите имя ТСД',
+    // },
   ]);
 
   const [connection1C, setConnection1C] = useState([
@@ -156,7 +216,8 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     } catch (e) {
       console.error(e);
     } finally {
-      async_state.setUrlServer();
+      await async_state.setUrlServer();
+      await async_state.setUrl1C();
     }
   };
   const changeOptions = async e => {
@@ -170,11 +231,20 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
   const closedSaveModal = async () => {
     const parametrID = connectionParameters.find(p => p.nameStorage === idInpt);
     if (parametrID) {
-      parametrID.body = bodyInpt;
+      if (bodyInpt.length === 0) {
+        return state.visibleMessageServer(
+          true,
+          'Невозможно сохранить пустое значение',
+          'info',
+        );
+      } else {
+        parametrID.body = bodyInpt;
+      }
       await storeData(parametrID.nameStorage, parametrID.body);
       setConnectionParameters(connectionParameters);
     }
     const paramet1CrID = connection1C.find(p => p.nameStorage === idInpt);
+    console.log('!paramet1CrID', paramet1CrID);
     if (paramet1CrID) {
       paramet1CrID.body = bodyInpt;
       await storeData(paramet1CrID.nameStorage, paramet1CrID.body);
@@ -190,24 +260,31 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     setAutoOpenSettings(true);
   };
 
+  const NoSubscription = () => {
+    return <Text style={styles.itemNoSubscription}>Нет лицензии</Text>;
+  };
+
   if (!listVivible) {
     return (
-      <View style={PublicCss.styles.containerAgregationTop}>
+      <View style={PublicCss.styles.containerAgregation}>
         <ScrollView style={styles.ScrollView}>
           <View style={styles.btnConnect}>
             <Button onPress={checkConnection} title="Проверка связи" />
           </View>
           {/* <Pressable onPress={() => setListVisible(!listVivible)}> */}
+
           <View style={styles.btnConnect}>
             <Button
               onPress={() => setListVisible(!listVivible)}
               title="Список исправлений по версиям"
+              disabled={state.subscriptionType < 1}
             />
           </View>
           <View style={styles.btnConnect}>
             <Button
               title="Изменить стартовую страницу"
               onPress={() => state_funcional.setVisibleSelectFlag(true)}
+              disabled={state.subscriptionType < 1}
             />
           </View>
           {/* <Text style={styles.subMenu}>О версиях</Text> */}
@@ -229,73 +306,118 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   />
                 ))}
                 <SubMenuSetting body="Настройки сканирования" />
-                <SwiftSettingComponent
-                  async_name="check_structure_dm"
-                  name="Проверять структуру кода"
-                />
-                <SwiftSettingComponent
-                  async_name="scan_camera"
-                  name="Использовать камеру для сканирования"
-                />
-                <SwiftSettingComponent
-                  async_name="auto_camera"
-                  name="Автоматическое считывание через камеру"
-                />
+                {state.subscriptionType >= 1 ? (
+                  <>
+                    {/* <SwiftSettingComponent
+                      async_name="check_structure_dm"
+                      name="Проверять структуру кода"
+                    /> */}
+                    <SwiftSettingComponent
+                      async_name="scan_camera"
+                      name="Использовать камеру для сканирования"
+                    />
+                    <SwiftSettingComponent
+                      async_name="auto_camera"
+                      name="Автоматическое считывание через камеру"
+                    />
+                  </>
+                ) : (
+                  <NoSubscription />
+                )}
+
                 <SubMenuSetting body="Настройки заданий" />
-                <SwiftSettingComponent
-                  async_name="auto_task_complite"
-                  name="Автоматически завершать задание"
-                />
-                <SwiftSettingComponent
-                  async_name="mode_scan_to_print_status"
-                  name="Разрешить сериализацию, если статус задания готов к печати или идёт печать"
-                />
+
+                {state.subscriptionType >= 1 ? (
+                  <>
+                    <SwiftSettingComponent
+                      async_name="auto_task_complite"
+                      name="Автоматически завершать задание"
+                    />
+                    <SwiftSettingComponent
+                      async_name="mode_scan_to_print_status"
+                      name="Разрешить сериализацию, если статус задания готов к печати или идёт печать"
+                    />
+                  </>
+                ) : (
+                  <NoSubscription />
+                )}
+
                 <SubMenuSetting body="Настройки агрегирования" />
-                <SwiftSettingComponent
-                  async_name="control_print_aggregation"
-                  name="Контролировать печать агрегата"
-                />
-                <SwiftSettingComponent
-                  style={{ height: 'fit-content', marginBottom: 15 }}
-                  async_name="mode_scan_unit"
-                  name={
-                    async_state.mode_scan_unit
-                      ? 'Режим работы c отсканированными кодами'
-                      : 'Режим работы с не отсканированными кодами'
-                  }
-                />
-                <SwiftSettingComponent
-                  async_name="check_modal_speed_aggr"
-                  name="Контроль изменений при быстром изменении агрегата"
-                />
-                <SwiftSettingComponent
-                  async_name="aggr_60_80"
-                  name="Разрешить изменять агрегат введённых в оборот и нанесённых (не для быстрого)"
-                />
-                <SwiftSettingComponent
-                  async_name="aggr_tipografiya"
-                  name="Разрешить типографские коды агрегата"
-                />
-                <SwiftSettingComponent
-                  async_name="package_weight_controll"
-                  name="Отображать поле ввода веса поддона"
-                />
+                {state.subscriptionType >= 1 ? (
+                  <>
+                    <SwiftSettingComponent
+                      async_name="control_print_aggregation"
+                      name="Контролировать печать агрегата"
+                    />
+                    <SwiftSettingComponent
+                      style={{ height: 'fit-content', marginBottom: 15 }}
+                      async_name="mode_scan_unit"
+                      name={
+                        async_state.mode_scan_unit
+                          ? 'Режим работы c отсканированными кодами'
+                          : 'Режим работы с не отсканированными кодами'
+                      }
+                    />
+                    <SwiftSettingComponent
+                      async_name="check_modal_speed_aggr"
+                      name="Контроль изменений при быстром изменении агрегата"
+                    />
+                    <SwiftSettingComponent
+                      async_name="aggr_60_80"
+                      name="Разрешить изменять агрегат введённых в оборот и нанесённых (не для быстрого)"
+                    />
+                    <SwiftSettingComponent
+                      async_name="aggr_tipografiya"
+                      name="Разрешить типографские коды агрегата"
+                    />
+                    <SwiftSettingComponent
+                      async_name="package_weight_controll"
+                      name="Отображать поле ввода веса поддона"
+                    />
+                  </>
+                ) : (
+                  <NoSubscription />
+                )}
                 <SubMenuSetting body="Настройки наборов" />
-                <SwiftSettingComponent
-                  async_name="control_print_sets"
-                  name="Контролировать печать наборов"
-                />
+                {state.subscriptionType >= 1 ? (
+                  <>
+                    <SwiftSettingComponent
+                      async_name="control_print_sets"
+                      name="Контролировать печать наборов"
+                    />
+                  </>
+                ) : (
+                  <NoSubscription />
+                )}
+
                 <SubMenuSetting body="Настройки приложения" />
-                <OldPrinter />
-                <SwiftSettingComponent
-                  async_name="template_free"
-                  name="Использовать свободный шаблон при агрегирование"
-                />
-                <SwiftSettingComponent
-                  async_name="printer_free"
-                  name="Использовать свободный принтер при агрегирование"
-                />
-                 <Modal
+                {state.subscriptionType >= 1 ? (
+                  <>
+                    <OldPrinter />
+                    <SwiftSettingComponent
+                      async_name="template_free"
+                      name="Использовать свободный шаблон при агрегирование"
+                    />
+                    <SwiftSettingComponent
+                      async_name="printer_free"
+                      name="Использовать свободный принтер при агрегирование"
+                    />
+                    <SwiftSettingComponent
+                      async_name="visible_count_view"
+                      name="Включить отображение счётчиков при отбраковке"
+                    />
+                    <SwiftSettingComponent
+                      async_name="debug_mode"
+                      name="Режим отладки"
+                    />
+                    <SwiftSettingComponent
+                      async_name="big_font_my_text"
+                      name="Увеличить шрифт"
+                    />
+                  </>
+                ) : null}
+
+                <Modal
                   onRequestClose={() => {
                     setModalTheme(!modalTheme);
                   }}
@@ -331,26 +453,17 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     </Pressable>
                   </Pressable>
                 </Modal>
-                <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" />
-                {async_state._1с ? (
-                  connection1C.map(parameter => (
-                    <OptionsComponent
-                      parameter={parameter}
-                      key={parameter.id}
-                      showInput={showInput}
-                    />
-                  ))
-                ) : (
-                  <></>
-                )}
-                <SwiftSettingComponent
-                  async_name="debug_mode"
-                  name="Режим отладки"
-                />
-                <SwiftSettingComponent
-                  async_name="big_font_my_text"
-                  name="Увеличить шрифт"
-                />
+                {/* <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" /> */}
+                {async_state._1с
+                  ? connection1C.map(parameter => (
+                      <OptionsComponent
+                        parameter={parameter}
+                        key={parameter.id}
+                        showInput={showInput}
+                      />
+                    ))
+                  : null}
+
                 {/* <SwiftSettingComponent
                   async_name="allow_sleep"
                   name="Разрешить уходить в сон"
@@ -362,6 +475,21 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                 >
                   Тема приложения
                 </MyText>
+                <SubMenuSetting body="Закрытые настройки" />
+                <SwiftSettingComponentState
+                  name="Закрытые настройки"
+                  onChange={handleToggleSettings}
+                  active={state.private_settings}
+                />
+                {state.private_settings && (
+                  <SwiftSettingComponentState
+                    name="Разрешить типографские вложения для наборов"
+                    onChange={() =>
+                      state.setTypographySets(!state.typography_sets)
+                    }
+                    active={state.typography_sets}
+                  />
+                )}
               </View>
             ) : (
               <View style={styles.myModal}>
@@ -371,6 +499,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     style={styles.inpCls}
                     placeholder=""
                     onChangeText={changeOptions}
+                    // value={bodyInpt}
                     value={bodyInpt}
                   />
                   <View style={styles.btnContainer}>
@@ -390,10 +519,45 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                 </View>
               </View>
             )
-          ) : (
-            <></>
-          )}
+          ) : null}
         </ScrollView>
+        {/* Модальное окно ввода PIN-кода - вне ScrollView */}
+        {pinModalVisible && (
+          <View
+            style={[
+              styles.pinModalOverlay,
+              { backgroundColor: modalTheme ? blackBack : whiteBack },
+            ]}
+          >
+            <View style={styles.inptContainer}>
+              <MyText style={{ marginBottom: 15, textAlign: 'center' }}>
+                Введите PIN-код
+              </MyText>
+              <TextInput
+                style={styles.inpCls}
+                placeholder="Введите PIN"
+                keyboardType="number-pad"
+                maxLength={4}
+                value={pinInput}
+                onChangeText={setPinInput}
+                secureTextEntry
+                autoFocus
+              />
+              <View style={styles.btnContainer}>
+                <BtnStyle
+                  title="Отмена"
+                  style={{ width: state.wDisplay * 0.35 }}
+                  onPress={handlePinCancel}
+                />
+                <BtnStyle
+                  title="Ок"
+                  style={{ width: state.wDisplay * 0.35 }}
+                  onPress={handlePinSubmit}
+                />
+              </View>
+            </View>
+          </View>
+        )}
       </View>
     );
   } else {
@@ -407,6 +571,17 @@ const styles = StyleSheet.create({
   containerSettings: {
     flex: 1,
     height: '100%',
+  },
+  pinModalOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1000,
   },
   myModal: {
     zIndex: 2,
@@ -422,7 +597,7 @@ const styles = StyleSheet.create({
   },
   inptContainer: {
     // width: state.wDisplay - 60,
-    paddingBottom: 35,
+    paddingBottom: state.hDisplay * 0.4,
     paddingTop: 35,
     paddingLeft: 15,
     paddingRight: 15,
@@ -460,6 +635,7 @@ const styles = StyleSheet.create({
   },
   textSelectedTheme: {
     fontSize: 18,
+    marginBottom: 25,
   },
   textSwift: {
     fontSize: 17,
@@ -474,4 +650,9 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   mb: { marginBottom: 15 },
+  itemNoSubscription: {
+    fontSize: 16,
+    marginBottom: 15,
+    color: my_lite_grey,
+  },
 });

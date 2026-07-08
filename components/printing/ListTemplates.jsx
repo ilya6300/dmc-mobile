@@ -1,10 +1,19 @@
-import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Pressable,
+  TextInput,
+} from 'react-native';
 import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { MyText } from '../UI/MyText';
 import async_state from '../service/state/async_state';
 import { blackBack, mastBlue, whiteBack } from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
 import { observer } from 'mobx-react-lite';
+import state_template from '../service/state/state_template';
+import PublicCss from '../../style/PublicCss';
+import { InputText_v1 } from '../UI/input/InputText_v1';
 
 const ListTemplates = observer(props => {
   const styles = StyleSheet.create({
@@ -48,11 +57,28 @@ const ListTemplates = observer(props => {
   const [templatePrinter, setTemplatePrinter] = useState(null);
 
   const [listTemplatesFlag, setListTemplatesFlag] = useState(false);
+  const [templateFilterValue, setTemplateFilterValue] = useState('');
+  const [listTemplatesOriginal, setListTemplatesOriginal] = useState([]);
   const [listTemplates, setListTemplates] = useState([]);
+
+  const filterListTemplates = e => {
+    setTemplateFilterValue(e);
+    if (e.length > 1) {
+      console.log('!templateFilterValue', e);
+      setListTemplates(
+        listTemplatesOriginal.filter(t =>
+          t.name.toLowerCase().includes(e.toLowerCase()),
+        ),
+      );
+      return;
+    }
+    setListTemplates(listTemplatesOriginal); // Возвращаем исходный список, если строка слишком короткая
+  };
 
   const getListTemplate = async () => {
     const res = await apiRequest.getPrintTemplatesList();
     if (res) {
+      setListTemplatesOriginal(res);
       setListTemplates(res);
     }
   };
@@ -67,50 +93,13 @@ const ListTemplates = observer(props => {
 
   useEffect(() => {
     if (templatePrinter === null) return;
-    selectedTemplate(templatePrinter);
+    state_template.selectedTemplate(templatePrinter);
+    setListTemplatesFlag(false);
   }, [props.lang, templatePrinter]);
-
-  const selectedTemplate = async t => {
-    try {
-      console.log(t);
-      let dateTemplate = JSON.parse(async_state.template_reprinting);
-      if (t.template.includes('labeleditor_')) {
-        const templateID = t.template.replace(/labeleditor_/, '');
-        const res = await apiRequest.getCodeTemplate(
-          templateID,
-          {
-            host:
-              JSON.parse(async_state.printer_reprinting).ip !== undefined
-                ? JSON.parse(async_state.printer_reprinting).ip
-                : JSON.parse(async_state.printer_reprinting).host,
-            //printer.ip !== undefined ? printer.ip : printer.host
-            port: 9100,
-            type_printer: props.lang.name,
-            number_labels: 1,
-            printer_resolution: 300,
-          },
-          props.lang.name,
-        );
-    
-        if (res) {
-          dateTemplate = { ...dateTemplate, template: res, name: t.name };
-        }
-      } else {
-        dateTemplate = { ...dateTemplate, template: t.template, name: t.name };
-      }
-      await async_state.getStoreData(
-        'template_reprinting',
-        JSON.stringify(dateTemplate),
-      );
-      setListTemplatesFlag(false);
-    } catch (e) {
-      console.error('selectedTemplate err', e);
-    }
-  };
 
   if (async_state.printer_reprinting === '{"name":null}') return;
   return (
-    <View>
+    <View style={PublicCss.styles.w100}>
       <View>
         {async_state.template_reprinting === '{"name":null}' ? (
           <MyText
@@ -133,6 +122,11 @@ const ListTemplates = observer(props => {
       </View>
       {listTemplatesFlag ? (
         <ScrollView style={styles.listPrintersContainer}>
+          <InputText_v1
+            defaultValue={templateFilterValue}
+            onChangeText={filterListTemplates}
+            placeholder="Введите название шаблона"
+          />
           {listTemplates.map(t => (
             <Pressable
               onPress={() => setTemplatePrinter(t)}

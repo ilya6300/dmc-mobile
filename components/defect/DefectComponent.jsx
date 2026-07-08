@@ -12,8 +12,11 @@ import state from '../service/state/state';
 import state_aggregation from '../service/state/state_aggregation';
 import PublicCss from '../../style/PublicCss';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
+import state_task from '../service/state/state_task';
+import { observer } from 'mobx-react-lite';
+import { RenderCount } from './RenderCount';
 
-export const DefectComponent = () => {
+export const DefectComponent = observer(() => {
   const [dmDefected, setDmDefected] = useState(false);
   const [aggrDefected, setAggrDefected] = useState(false);
   const [dmValue, setDmValue] = useState({
@@ -22,11 +25,18 @@ export const DefectComponent = () => {
     parent: null,
     parent_update: false,
   });
+  const [countTask, setCountTask] = useState(null);
   const [aggregate, setAggregate] = useState(null);
   const [query, setQuery] = useState(false);
   const [dmFull, setDmFull] = useState(null);
 
   const defectedDM = async () => {
+    if (dmValue.parent !== null && dmValue.parent !== '') {
+      return state.visibleMessageServer(
+        true,
+        'Нельзя отбраковать код, который находится в агрегате! Сперва проведите изъятие через быстрое или обычное изменение агрегата',
+      );
+    }
     try {
       const res = await apiRequest.patchDM(
         dmValue.dm,
@@ -37,7 +47,11 @@ export const DefectComponent = () => {
         dmFull.status >= 30 ? 'defects_v' : 'defects',
         dmFull.taskid,
       );
+      console.log('!res', res, dmValue);
       if (res) {
+        await state_task.createStructureCounts(
+          dmFull.taskid,
+        );
         setDmDefected(false);
       }
     } catch (e) {
@@ -46,147 +60,108 @@ export const DefectComponent = () => {
     }
   };
 
-  const defectedAggr = async (obj_dm, obj_aggr, boolean) => {
-    try {
-      setAggrDefected(false);
-      state_aggregation.setTaskID(
-        state_aggregation.aggregationCollection.task,
-        aggregate.level,
+  const defectedAggrNew = async discard_dm => {
+    if (dmValue.parent !== null && dmValue.parent !== '') {
+      return state.visibleMessageServer(
+        true,
+        'Нельзя отбраковать код, который находится в агрегате! Сперва проведите изъятие через быстрое или обычное изменение агрегата',
       );
-      // Изменение кода с которым работаем
-      if (boolean) {
-        await apiRequest.upDateAggregationID(dmValue.dm, {
-          status: 50,
-          parent_id: null,
-        });
-
-        await state_debug.addRowDebugAction(
-          `Отбраковка ${encodeURIComponent(dmValue.dm)}.`,
-          ``,
-          tasksGreen,
-        );
-
-        const reqAggr = await apiRequest.getAggregationID(dmValue.dm);
-        if (reqAggr) {
-          if (reqAggr.status === 50) {
-            state.visibleMessageServer(true, 'Успешно отбраковано');
-          } else {
-            state.visibleMessageServer(true, 'Ошибка отбраковки!');
-          }
-        }
-      }
-      // else {
-      //   await apiRequest.upDateAggregationID(
-      //     dmValue.dm,
-      //     {
-      //       parent_id: null,
-      //     },
-      //     'defect',
-      //   );
-      //   await state_debug.addRowDebugAction(
-      //     `Изъятие ${encodeURIComponent(dmValue.dm)}.`,
-      //     ``,
-      //     tasksGreen,
-      //   );
-      // }
-      await state_debug.addRowDebugAction(
-        `Начат процесс разагрегирования ${encodeURIComponent(
-          aggregate.unit_id,
-        )}.`,
-        `Уровень агрегата ${aggregate.level}, Процесс - ${
-          boolean ? 'отбраковка' : 'изъятие'
-        }`,
-        tasksGreen,
-      );
-      // Изменение вложений
-      if (aggregate.level === 0) {
-        const listDM = await apiRequest.getAggregateList(dmValue.dm);
-        // проверяем, что есть статус для определения изъятия или брака
-        if (listDM) {
-          if (obj_dm.status !== 50) {
-            for (i = 0; i <= listDM.length - 1; i++) {
-              await apiRequest.patchDM(
-                listDM[i].dm,
-                obj_dm,
-                'drop',
-                aggregate.taskid,
-              );
-            }
-          } else if (obj_dm.status === 50) {
-            for (i = 0; i < listDM.length; i++) {
-              await apiRequest.patchDM(
-                listDM[i].dm,
-                obj_dm,
-                'defects_v',
-                aggregate.taskid,
-              );
-            }
-          }
-        }
-      }
-      if (aggregate.level > 0) {
-        state_aggregation.setTaskID(
+    }
+    if (/PREAGGR_/.test(dmValue.dm)) {
+      return state.visibleMessageServer(true, 'Нельзя отбраковать преагрегат');
+    }
+    const res = await apiRequest.deffectedAggregate(dmValue.dm, discard_dm);
+    if (res) {
+      if (discard_dm) {
+        const resCountDM = await apiRequest.checkCountDM(
           state_aggregation.aggregationCollection.task,
-          aggregate.level - 1,
         );
-        const listDM = await apiRequest.getAllAggregates(dmValue.dm);
-        await listDM.map(async dm => {
-          const res = await apiRequest.upDateAggregationID(
-            dm.unit_id,
-            obj_aggr,
-            listDM.length,
+        if (resCountDM) {
+          await apiRequest.updateCountTask(
+            state_aggregation.aggregationCollection.task,
+            {
+              defects: resCountDM.defects + res.updated_dm,
+              verified: resCountDM.verified - res.updated_dm,
+            },
           );
-          if (!obj_aggr.status) return;
-          if (res) {
-            // Метод изымающий вложения
-            // if (resDM) {
-
-            // Если основной код с которым работаем 1 уровня, то изымаем штучный ДМ
-            if (aggregate.level === 1) {
-              const resDM = await apiRequest.getAggregateList(dm.unit_id);
-              if (resDM) {
-                const listDMAttach = resDM.map(d => d.dm);
-                await apiRequest.patchListDM(
-                  {
-                    aggregate: null,
-                    list_code: listDMAttach,
-                  },
-                  'drop',
-                );
-              }
-            }
-            // Если основной код с которым работаем 2 уровня, то изымаем коды агрегата
-            if (aggregate.level > 1) {
-              const resDM = await apiRequest.getAllAggregates(dm.unit_id);
-              if (resDM) {
-                const listDMAttach = resDM.map(d => d.unit_id);
-
-                await apiRequest.upDateAggregationList({
-                  parent_id: null,
-                  list_code: listDMAttach,
-                });
-              }
-            }
-            // }
-          }
-        });
-      }
-      const reqAggr = await apiRequest.getAggregationID(dmValue.dm);
-      if (reqAggr) {
-        if (reqAggr.status === 50 && boolean) {
-          state.visibleMessageServer(true, 'Успешно отбраковано');
         }
-        if (reqAggr.status !== 50 && boolean) {
-          state.visibleMessageServer(true, 'Ошибка отбраковки!');
+      }
+      for (const [level, count] of Object.entries(res.updated_aggregates)) {
+        const resCountAggr = await apiRequest.checkCountAggr(
+          state_aggregation.aggregationCollection.task,
+          level,
+        );
+        state_aggregation.updateItemAggregationCollection('level', level);
+        if (resCountAggr) {
+          await apiRequest.patchAggrCount(
+            {
+              verified: resCountAggr.verified - count,
+              defects: resCountAggr.defects + count,
+            },
+            level,
+          );
+        }
+      }
+      await state_task.createStructureCounts(
+        state_aggregation.aggregationCollection.task,
+      );
+      setAggrDefected(false);
+    } else {
+      state.visibleMessageServer(true, 'Ошибка отбраковки!');
+    }
+  };
+
+  // старая функция
+  const defectedAggr = async () => {
+    try {
+      // проверяем сам код и отбраковываем его
+      const thisAggr = await apiRequest.getAggregationID(dmValue.dm);
+      state_aggregation.updateItemAggregationCollection(
+        'level',
+        thisAggr.level,
+      );
+      if (dmValue.parent !== null && dmValue.parent !== '') {
+        return state.visibleMessageServer(
+          true,
+          'Нельзя отбраковать код, который находится в агрегате! Предварительно проведите изъятие через быстрое или обычное изменение агрегата',
+        );
+      }
+      if (/PREAGGR_/.test(dmValue.dm)) {
+        return state.visibleMessageServer(
+          true,
+          'Нельзя отбраковать преагрегат',
+        );
+      }
+      const res = await apiRequest.upDateAggregationID(thisAggr.unit_id, {
+        parent_id: null,
+        status: 50,
+      });
+      if (res) {
+        if (thisAggr) {
+          const listDM = await apiRequest.getAllAggregates(thisAggr.unit_id);
+          if (listDM) {
+            for (const item of listDM) {
+              await apiRequest.upDateAggregationID(
+                item.unit_id,
+                { parent_id: null },
+                1,
+              );
+            }
+          }
+          await state_task.createStructureCounts(
+            state_aggregation.aggregationCollection.task,
+          );
+          setAggrDefected(false);
         }
       } else {
-        state.visibleMessageServer(true, 'Ошибка отбраковки!');
+        state.visibleMessageServer(
+          true,
+          'Ошибка отбраковки! Не удалось найти код',
+        );
       }
     } catch (e) {
-      state.visibleMessageServer(true, 'Ошибка отбраковки!');
-      state_debug.addRowDebugAction(`Ошибка отбраковки!`, `${e}`, error);
-
-      console.error(e);
+      state.visibleMessageServer(true, 'Ошибка отбраковки!', e);
+      console.log(e);
     }
   };
 
@@ -201,14 +176,18 @@ export const DefectComponent = () => {
 
   const updateParentCode = async () => {
     const res = await apiRequest.getAggregationID(dmValue.parent);
+
+    const taskRes = await apiRequest.getTask(res.taskid);
+    if (taskRes.product.type === 'BUNDLE') {
+      return state.visibleMessageServer(
+        false,
+        'Запрещено отбраковывать код набора',
+      );
+    }
     if (res) {
+      state_aggregation.updateItemAggregationCollection('level', res.level);
       setAggregate(res);
-      // if (dmValue.type === 'dm') {
-      setDmValue({ ...dmValue, dm: res.unit_id });
-      // }
-      // else {
-      //   setDmValue({ ...dmValue, dm: res.parent_id });
-      // }
+      setDmValue({ ...dmValue, dm: res.unit_id, parent: res.parent_id });
       setAggrDefected(true);
       setQuery(false);
     }
@@ -217,8 +196,8 @@ export const DefectComponent = () => {
   const QueryThisOrParrent = () => {
     return (
       <View style={styles.infoContainer}>
-        <MyText style={styles.infoText}>
-          Вы хотите разагрегировать/отбраковать текущий код -{' '}
+        <MyText>
+          Вы хотите отбраковать текущий код -{' '}
           <Text style={styles.textDMValue}>{dmValue.dm}</Text> или его агрегат{' '}
           <Text style={styles.textDMValue}>{dmValue.parent}</Text>?
         </MyText>
@@ -247,13 +226,13 @@ export const DefectComponent = () => {
   const scanDefected = async dm_id => {
     try {
       let res = await apiRequest.dmInfo(dm_id.dm);
-
       if (JSON.stringify(res) !== '{}' && res !== undefined) {
         if (res.status === 50) {
           return state.visibleMessageServer(true, 'Уже отбракован');
         }
 
         setDmFull(res);
+
         setDmValue({
           ...dmValue,
           dm: dm_id.dm,
@@ -271,6 +250,17 @@ export const DefectComponent = () => {
           if (resAggr.status === 50) {
             return state.visibleMessageServer(true, 'Уже отбракован');
           }
+          const taskRes = await apiRequest.getTask(resAggr.taskid);
+          if (taskRes.product.type === 'BUNDLE') {
+            return state.visibleMessageServer(
+              false,
+              'Запрещено отбраковывать код набора',
+            );
+          }
+          state_aggregation.updateItemAggregationCollection(
+            'task',
+            resAggr.taskid,
+          );
           setDmValue({
             ...dmValue,
             dm: resAggr.unit_id,
@@ -294,40 +284,56 @@ export const DefectComponent = () => {
   const DefectedAggrComponent = () => {
     return (
       <View style={styles.infoContainer}>
-        <MyText style={styles.infoText}>
-          Что вы хотите сделать с агрегатом?
-        </MyText>
+        <MyText>Что вы хотите сделать с агрегатом?</MyText>
         <Text style={styles.textDMValue}>{dmValue.dm}</Text>
-        <MyText style={styles.infoText}>Разагрегировать без отбраковки?</MyText>
-        <Button
-          title="Без отбраковки"
-          color={error}
-          onPress={() => defectedAggr({ aggregate: null }, { parent_id: null })}
-        />
-        <MyText style={styles.infoText}>
-          Разагрегировать и отбракововать только код агрегата?
-        </MyText>
-        <Button
-          title="Отбраковать агрегат"
-          color={error}
-          onPress={() =>
-            defectedAggr({ aggregate: null }, { parent_id: null }, true)
-          }
-        />
-        <MyText style={styles.infoText}>
-          Разагрегировать и отбракововать всю вложенную продукцию?
-        </MyText>
-        <Button
-          title="Отбр. агрегат и вложения"
-          color={error}
-          onPress={() =>
-            defectedAggr(
-              { aggregate: null, status: 50 },
-              { parent_id: null, status: 50 },
-              true,
-            )
-          }
-        />
+        {/* Если уровень 0 */}
+        {aggregate.level === 0 ? (
+          <>
+            <MyText>
+              Отбракововать этот код агрегата, но не отбраковывать вложения
+            </MyText>
+            <Button
+              title="Отбр. только агрегат"
+              color={error}
+              onPress={() => defectedAggrNew(false)}
+            />
+            <MyText>Отбракововать этот код агрегата и его вложения</MyText>
+            <Button
+              title="Отбр. агрегат и вложения"
+              color={error}
+              onPress={() => defectedAggrNew(true)}
+            />
+          </>
+        ) : (
+          <>
+            <MyText>
+              Отбракововать этот код агрегата, но не отбраковывать вложения
+            </MyText>
+            <Button
+              title="Отбраковать агрегат"
+              color={error}
+              onPress={defectedAggr}
+            />
+            <MyText>
+              Отбракововать этот код и всю цепочку агрегатов, но не
+              отбраковывать штучные коды
+            </MyText>
+            <Button
+              title="Отбр. агрегат и его вложения"
+              color={error}
+              onPress={() => defectedAggrNew(false)}
+            />
+            <MyText>
+              Отбракововать этот код и всю цепочку, включая штучные коды
+            </MyText>
+            <Button
+              title="Отбраковать всю цепочку"
+              color={error}
+              onPress={() => defectedAggrNew(true)}
+            />
+          </>
+        )}
+
         <Button
           title="    Отмена    "
           onPress={() => {
@@ -341,7 +347,7 @@ export const DefectComponent = () => {
   const DefectedDMCompoent = () => {
     return (
       <View style={styles.infoContainer}>
-        <MyText style={styles.infoText}>Пометить как брак?</MyText>
+        <MyText>Пометить как брак?</MyText>
         <Text style={styles.textDMValue}>{dmValue.dm}</Text>
         <View style={styles.buttonContainerSerialization}>
           <Button title="Отбраковать" color={error} onPress={defectedDM} />
@@ -360,11 +366,12 @@ export const DefectComponent = () => {
     if (!dmDefected && !aggrDefected && !query) {
       return (
         <View style={styles.infoContainer}>
+          <RenderCount />
           <GrayInfo text="Отсканируйте код марикровки, для его отбраковки" />
           <GrayInfo text="Отсканируйте код агрегации, и вы сможете:" />
-          <GrayInfo text="- разагрегировать агрегат" />
-          <GrayInfo text="- разагрегировать и отбраковать код агрегата" />
-          <GrayInfo text="- разагрегировать и отбраковать код агрегата и вложенные коды" />
+          {/* <GrayInfo text="- разагрегировать агрегат" /> */}
+          <GrayInfo text="- отбраковать код агрегата и разагрегировать вложения" />
+          <GrayInfo text="- отбраковать код агрегата и вложенные коды" />
         </View>
       );
     } else if (dmDefected) {
@@ -390,28 +397,28 @@ export const DefectComponent = () => {
       )}
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   containerDefected: {
     flex: 1,
-    gap: 10,
+    gap: 1,
     width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
+    // alignItems: 'center',
+    // justifyContent: 'center',
   },
   infoContainer: {
     color: 'white',
-    // backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
-    // flex: 1,
-    width: '100%',
-    height: '94%',
+    // width: '100%',
+    // height: '94%',
     gap: 10,
+    height: '98%',
+    // gap: 3,
     justifyContent: 'center',
   },
-  infoText: {
-    fontSize: 17,
-  },
+  // infoText: {
+  //   fontSize: 17,
+  // },
   textDMValue: {
     color: mastBlue,
     fontSize: 16,

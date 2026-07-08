@@ -7,6 +7,7 @@ import auto_test_state from '../service/state/auto_test_state';
 import { AggrResultStructura } from './AggrResultStructura';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state from '../service/state/state';
+import PublicCss from '../../style/PublicCss';
 
 export const ResultComponent = observer(
   ({ setModalInfo, result, setDMFlag }) => {
@@ -23,7 +24,7 @@ export const ResultComponent = observer(
       setModalInfo(false);
     };
     return (
-      <View style={styles.resultContainerScanning}>
+      <View style={PublicCss.styles.containerAgregation}>
         <ScrollView style={styles.infoContainer}>
           <MyText style={styles.textMargin}>
             <AggrResultStructura result={result} />
@@ -48,23 +49,21 @@ export const ResultComponent = observer(
           <MyText style={styles.textMargin}>
             Дата производства:{' '}
             <Text style={styles.textResult}>
-              {new Date(result.dateProduction).toLocaleDateString()}
+              {result.dateProduction}
             </Text>
           </MyText>
           {result.dateSer !== null ? (
             <MyText style={styles.textMargin}>
               Дата сериализации:{' '}
               <Text style={styles.textResult}>
-                {new Date(result.dateSer).toLocaleDateString()}
+                {result.dateSer}
               </Text>
             </MyText>
-          ) : (
-            <></>
-          )}
+          ) : null}
           <MyText style={styles.textMargin}>
             Дата эмиссии:{' '}
             <Text style={styles.textResult}>
-              {new Date(result.emission_date).toLocaleDateString()}
+              {result.emission_date}
             </Text>
           </MyText>
           <MyText style={styles.textMargin}>
@@ -73,7 +72,7 @@ export const ResultComponent = observer(
           <MyText style={styles.textMargin}>
             Дата задания:{' '}
             <Text style={styles.textResult}>
-              {new Date(result.date_task).toLocaleDateString()}
+              {result.date_task}
             </Text>
           </MyText>
           <MyText style={styles.textMargin}>
@@ -84,7 +83,7 @@ export const ResultComponent = observer(
         <BtnStyle
           onPress={closeResultContainer}
           title="Закрыть"
-          style={{ width: state.wDisplay * 0.55 }}
+          style={{ width: state.wDisplay * 0.9 }}
         />
       </View>
     );
@@ -93,18 +92,19 @@ export const ResultComponent = observer(
 
 const styles = StyleSheet.create({
   resultContainerScanning: {
-    flex: 1,
+    // flex: 1,
     justifyContent: 'space-between',
-    paddingBottom: 40,
+    // paddingBottom: 40,
     width: '100%',
   },
   infoContainer: {
-    marginTop: 10,
-    marginBottom: 10,
+    // paddingTopTop: 20,
+    // marginBottom: 10,
     fontSize: 17,
+    height: '90%',
   },
   textMargin: {
-    marginBottom: 10,
+    marginBottom: 8,
   },
   textResult: {
     fontWeight: '700',

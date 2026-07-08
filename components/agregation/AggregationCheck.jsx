@@ -62,12 +62,12 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
       // КМ есть в списке агрегата
       if (!dmID.check) {
         state_aggregation.editDMGroup(dmID);
-        scanSeccess(`КМ ${dm_id.dm} проверен`);
+        scanSeccess(`Код ${dm_id.dm} проверен`);
       } else if (dmID.check) {
-        return scanError(`КМ ${dm_id.dm} уже отсканирован ранее`);
+        return scanError(`Код ${dm_id.dm} уже отсканирован ранее`);
       }
     } else {
-      return scanError('КМ не из списка.');
+      return scanError('Код не из списка');
     }
   };
 
@@ -76,7 +76,7 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
 
   const AgregateInfo = observer(() => {
     return (
-      <View>
+      <>
         <BackHandlerComponent />
         <ProgressBarSeccess
           counter={state_aggregation.aggregationCollection.group.length}
@@ -89,22 +89,25 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
         </ProgressBarSeccess>
         <MyText style={{ color: clsMsg }}>{message}</MyText>
         <ListChecAgrDm height={state.hDisplay * 0.55} />
-      </View>
+      </>
     );
   });
 
   return (
     <View style={PublicCss.styles.containerAgregation}>
-      <View style={styles.buttonContainerSerialization}>
+      <View style={PublicCss.styles.infoList1}>
         <BtnStyle
           title="Выйти"
           style={{ width: state.wDisplay * 0.4 }}
           onPress={closedFinishedModal}
         />
-        <Text style={{ color: !async_state.black_theme ? 'black' : 'white' }}>
-          Агрегация {state_aggregation.aggregationCollection.aggr_gtin}. Задание
+        <MyText>
+          Агрегат {state_aggregation.aggregationCollection.aggr_gtin}
+        </MyText>
+        <MyText>
+          Задание
           {state_aggregation.aggregationCollection.task}
-        </Text>
+        </MyText>
       </View>
       {async_state.scan_camera ? (
         state.loadingPage ? (
@@ -112,7 +115,7 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
             <AgregateInfo />
           </QRScan>
         ) : (
-          <></>
+          null
         )
       ) : (
         <>

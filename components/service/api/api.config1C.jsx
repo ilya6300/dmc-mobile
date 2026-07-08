@@ -18,6 +18,12 @@ const writeErrorResponse = res => {
     state.visibleMessageServer(true, 'Ошибка обмена с сервером 1С', 'error');
     console.error('Ошибка обмена с сервером 1С');
   } else {
+    if (res?.config?.url.includes('doc?doc_uid'))
+      state.visibleMessageServer(
+        false,
+        `Не удалось получать данные из модуля 1С. Ошибка по API-запросу -  ${res?.config?.baseURL}${res?.config?.url}. Метод: ${res?.config.method}`,
+        'error',
+      );
     console.error(
       'Ошибка по API-запросу - ',
       `${res?.config?.baseURL}${res?.config?.url}. Метод: ${res?.config.method}`,
@@ -26,7 +32,7 @@ const writeErrorResponse = res => {
 };
 
 export const req1C = axios.create({
-  baseURL: `http://${async_state._1с_url}:${async_state._1с_port}/${async_state._1с_name_bd}/hs/mobile/v1/`,
+  baseURL: async_state.url_1c,
   timeout: 5000,
   headers: {
     Authorization: `Basic ${window.btoa(

@@ -3,24 +3,33 @@ import React from 'react';
 import state from '../../service/state/state';
 import { GrayInfo } from '../GrayInfo';
 import { BtnStyle } from '../buttons/BtnStyle';
-import { error, tasksGreen } from '../../../style/var_style';
+import {
+  blackBack,
+  error,
+  tasksGreen,
+  whiteBack,
+} from '../../../style/var_style';
+import async_state from '../../service/state/async_state';
 import PublicCss from '../../../style/PublicCss';
 
 const ModalUI_noAbs_v1 = props => {
   return (
-    <View style={styles.modalContainer}>
+    <View
+      style={[
+        styles.modalContainer,
+        { backgroundColor: !async_state.black_theme ? whiteBack : blackBack },
+      ]}
+    >
       <GrayInfo text={props.text} />
-      <View style={styles.btnContainer}>
-        {/* <Button title="Добавить" color={tasksGreen} onPress={props.ok} /> */}
+      <View style={PublicCss.styles.btnContainer_sb}>
         <BtnStyle
-          title="Подтвердить"
+          title={props.textOk ? props.textOk : 'Подтвердить'}
           style={{ width: state.wDisplay * 0.4 }}
           onPress={props.ok}
           color={tasksGreen}
         />
-        {/* <Button title=" Отмена " color={error} onPress={props.cancel} /> */}
         <BtnStyle
-          title="Отмена"
+          title={props.textCancel ? props.textCancel : 'Отмена'}
           style={{ width: state.wDisplay * 0.4 }}
           color={error}
           onPress={props.cancel}
@@ -40,9 +49,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 50,
   },
-  btnContainer: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-  },
+  // btnContainer: {
+  //   width: '100%',
+  //   flexDirection: 'row',
+  //   justifyContent: 'space-evenly',
+  // },
 });

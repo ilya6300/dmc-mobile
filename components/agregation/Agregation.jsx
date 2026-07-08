@@ -60,8 +60,15 @@ export const Agregation = observer(({ setAgregationNew }) => {
   };
   const addOk = (dm_id, tail, res) => {
     scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
+    state.setParameters('scan_allowed', true);
     state_aggregation.addDMGroup(
-      { dm: dm_id, check: true, new: true, weight: res?._dm?.weight },
+      {
+        dm: dm_id,
+        check: true,
+        new: true,
+        weight: res?._dm?.weight,
+        status: res?._dm?.status,
+      },
       tail,
     );
     state.setScanAllowed(true);
@@ -110,7 +117,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
       ) {
         setModalTadkCkeckFlag(true);
       } else {
-        addOk(dm_id.dm, dm_id.tail, res);
+        addOk(res._dm.dm, dm_id.tail, res);
       }
     } else {
       scanError();
@@ -122,6 +129,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
       if (!state.scan_allowed) {
         return;
       }
+      state.setParameters('scan_allowed', false);
       setValueDm(dm_id);
       const dmID = state_aggregation.aggregationCollection.group.find(
         dm =>
@@ -129,46 +137,24 @@ export const Agregation = observer(({ setAgregationNew }) => {
           dm.dm === `00${dm_id.dm}` ||
           `00${dm.dm}` === dm_id.dm,
       );
-      if (
-        state_aggregation.aggregation_counter ===
-        state_aggregation.aggregationCollection.size
-      ) {
-        state.setScanAllowed(true);
-        scanError('Агрегат полностью собран');
-        // state.visibleMessageServer(true, 'Агрегат полностью собран');
-      }
+
       if (dmID) {
-        if (dmID.check) {
-          audio_state.soundError();
-          setClsMsg(my_lite_grey);
-          state.setScanAllowed(true);
-          return setMessage(`КМ ${dmID.dm} уже в списке!`);
-          // return scanSeccess(`КМ ${dmID.dm} уже в списке!`);
+        audio_state.soundError();
+        setClsMsg(my_lite_grey);
+        state.setScanAllowed(true);
+        return setMessage(`КМ ${dmID.dm} уже в списке!`);
+      } else {
+        if (
+          state_aggregation.aggregation_counter ===
+          state_aggregation.aggregationCollection.size
+        ) {
+          scanError('Агрегат полностью собран');
+          return state.setScanAllowed(true);
         }
+        checkDMnextAdd(dm_id);
       }
-      checkDMnextAdd(dm_id);
-      // const res = await checkDm.checkResultCodeAggregate(dm_id.dm);
-      // if (!state_status.status_dm.error) {
-      //   if (
-      //     state_aggregation.ignor_tasks &&
-      //     state_aggregation.save_ignor_tasks
-      //   ) {
-      //     addOk(dm_id.dm, dm_id.tail, res);
-      //   } else if (
-      //     state_aggregation.ignor_tasks &&
-      //     !state_aggregation.save_ignor_tasks
-      //   ) {
-      //     setModalTadkCkeckFlag(true);
-      //   } else {
-      //     addOk(dm_id.dm, dm_id.tail, res);
-      //   }
-      // } else {
-      //   scanError();
-      // }
     } catch (e) {
       console.error(e);
-    } finally {
-      state.setParameters('scan_allowed', true);
     }
   };
 
@@ -247,6 +233,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
   };
 
   useLayoutEffect(() => {
+    // state_aggregation.setParameters('weight', 0);
     state_scan_code.type_tipografiya = {};
     state_aggregation.setModalPrinterFlag(false);
     state_aggregation.setParameters('reprint', false);
@@ -297,9 +284,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
             funcOk={() => addDmAlienTask(valueDm)}
             setModalTadkCkeckFlag={setModalTadkCkeckFlag}
           />
-        ) : (
-          <></>
-        )}
+        ) : null}
 
         <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
         {state_aggregation?.weight !== 0 ? (
@@ -308,15 +293,11 @@ export const Agregation = observer(({ setAgregationNew }) => {
               Вес: {state_aggregation?.weight.toLocaleString('ru-RU')} г.
             </MyText>
           </View>
-        ) : (
-          <></>
-        )}
+        ) : null}
         {async_state.package_weight_controll &&
         state_aggregation.aggregationCollection.level !== 0 ? (
           <InputBruttoPackage />
-        ) : (
-          <></>
-        )}
+        ) : null}
 
         <ProgressBarSeccess
           counter={state_aggregation.aggregation_counter}
@@ -358,9 +339,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
             ok={() => addOk(valueDm.dm, undefined, resultDM?.weight)}
             cancel={cancel6080}
           />
-        ) : (
-          <></>
-        )}
+        ) : null}
         {!state_aggregation.modal_printer_flag ? (
           <View style={styles.buttonContainerSerialization}>
             <BtnStyle
@@ -369,31 +348,37 @@ export const Agregation = observer(({ setAgregationNew }) => {
               style={{ width: state.wDisplay * 0.4 }}
               onPress={compileAgregateBtn}
               disabled={
-                state_aggregation.aggregationCollection.group.length === 0
+                state_aggregation.aggregationCollection.group.length === 0 ||
+                state.visibleSetting
               }
             />
 
-            {!state_aggregation.aggregationCollection.inWork ? (
+            {/* {!state_aggregation.aggregationCollection.inWork ? (
               <BtnStyle
                 title="Завершить"
                 color={tasksGreen}
                 style={{ width: state.wDisplay * 0.4 }}
                 onPress={() => setFinishedProgreeFlag(true)}
+                disabled={state.visibleSetting}
               />
-            ) : (
-              <></>
-            )}
+            ) : null} */}
 
             <BtnStyle
               title="Прервать"
               style={{ width: state.wDisplay * 0.4 }}
               onPress={() => closedFinishedModal(61)}
+              disabled={state.visibleSetting}
             />
           </View>
         ) : (
-          <BtnTimer title="Вернуться" onPress={closedModalControl} time={15} />
+          <BtnTimer
+            title="Вернуться"
+            onPress={closedModalControl}
+            time={15}
+            style={{ width: '100%', marginTop: 3 }}
+          />
         )}
-        <ModeAggregatePrinter height={state.hDisplay * 0.56} />
+        <ModeAggregatePrinter height={state.hDisplay * 0.5} />
         {!state_aggregation.modal_printer_flag ? (
           <>
             {async_state.scan_camera ? (

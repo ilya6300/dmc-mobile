@@ -4,6 +4,7 @@ import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import { observer } from 'mobx-react-lite';
 import auto_test_state from '../service/state/auto_test_state';
+import PublicCss from '../../style/PublicCss';
 
 export const QueryTaskAgregation = observer(
   ({
@@ -101,19 +102,19 @@ export const QueryTaskAgregation = observer(
       return;
     } else {
       return (
-        <View style={styles.containerSerialization}>
+        <View style={PublicCss.styles.containerAgregation}>
           <View style={{ gap: 15 }}>
-            {state_aggregation.structure_list_aggregation.length > 1 ? (
-              <MyText>
-                Вы хотите произвести агрегацию во время сериализации? Выберите
-                упаковку, до какого уровня будет происходит агрегация
-              </MyText>
-            ) : (
-              <MyText>
-                Вы хотите произвести агрегацию во время сериализации? Нажмите -
-                "Агрегировать"
-              </MyText>
-            )}
+            {/* {state_aggregation.structure_list_aggregation.length > 1 ? ( */}
+            <MyText>
+              Вы хотите произвести агрегацию во время сериализации? Выберите
+              упаковку, до какого уровня будет происходит агрегация
+            </MyText>
+            {/* // ) : (
+            //   <MyText>
+            //     Вы хотите произвести агрегацию во время сериализации? Нажмите -
+            //     "Агрегировать"
+            //   </MyText>
+            // )} */}
             <MyText>
               Если у Вас процесс агрегации это отдельная процедура, выберите -
               "Нет"
@@ -132,16 +133,16 @@ export const QueryTaskAgregation = observer(
 );
 
 const styles = StyleSheet.create({
-  containerSerialization: {
-    flex: 1,
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 50,
-  },
+  // containerSerialization: {
+  //   flex: 1,
+  //   width: '100%',
+  //   alignItems: 'center',
+  //   justifyContent: 'center',
+  //   gap: 50,
+  // },
   btnContainer: {
     width: '100%',
-    display: 'flex',
+    // display: 'flex',
     flexDirection: 'column',
     gap: 15,
     // justifyContent: 'space-between',

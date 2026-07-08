@@ -126,42 +126,44 @@ class state1C {
   };
 
   updateCountDocument1C = prod => {
-    console.log('!updateCountDocument1C', prod, this.document_1c.doc_products);
-    for (const product of prod.counters) {
-      const productID = this.document_1c.doc_products.find(
-        p => p.product_uid === product.product_uid,
-      );
-      if (productID) {
-        console.log('!productID', productID);
-        // Флаг сортировки
-        const sortFlag =
-          productID.product_scan_count !== product.product_scan_count;
-        // меняем счётчик
-        productID.product_scan_count = product.product_scan_count;
-        // применяем сонртировку
-        if (sortFlag) {
-          this.document_1c.doc_products.sort((a, b) => {
-            if (a.product_uid === product.product_uid) return -1; // a идет перед b
-            if (b.product_uid === product.product_uid) return 1; // b идет перед a
-            return 0; // остальные остаются на местах
-          });
+    try {
+      for (const product of prod.counters) {
+        const productID = this.document_1c.doc_products.find(
+          p => p.product_uid === product.product_uid,
+        );
+        if (productID) {
+          // Флаг сортировки
+          const sortFlag =
+            productID.product_scan_count !== product.product_scan_count;
+          // меняем счётчик
+          productID.product_scan_count = product.product_scan_count;
+          // применяем сортировку
+          if (sortFlag) {
+            this.document_1c.doc_products.sort((a, b) => {
+              if (a?.product_uid === product?.product_uid) return -1; // a идет перед b
+              if (b?.product_uid === product?.product_uid) return 1; // b идет перед a
+              return 0; // остальные остаются на местах
+            });
+          }
+        } else {
+          this.document_1c.doc_products = [
+            ...this.document_1c.doc_products,
+            {
+              product_uid: prod.mark_info.product_uid,
+              product_name: prod.mark_info.product_name,
+              product_count: prod.mark_info.count,
+              product_scan_count: prod.mark_info.count,
+              product_package: prod.mark_info.pack,
+            },
+          ];
         }
-      } else {
-        this.document_1c.doc_products = [
-          ...this.document_1c.doc_products,
-          {
-            product_uid: prod.mark_info.product_uid,
-            product_name: prod.mark_info.mark_type,
-            product_count: prod.mark_info.count,
-            product_scan_count: prod.mark_info.count,
-            product_package: prod.mark_info.pack,
-          },
-        ];
       }
+      // const counterID = prod.counters.find(
+      //   c => c.product_uid === prod.mark_info.product_uid,
+      // );
+    } catch (e) {
+      console.error('updateCountDocument1C error', e);
     }
-    // const counterID = prod.counters.find(
-    //   c => c.product_uid === prod.mark_info.product_uid,
-    // );
   };
 
   createStructureListDoc1C = async _data => {
@@ -174,7 +176,6 @@ class state1C {
         item.tsd_status_client = 'none';
       }
     }
-    console.log('!data', data);
     this.setParameters('documents_1c', data);
   };
 

@@ -10,6 +10,7 @@ import async_state from '../service/state/async_state';
 import { MyText } from '../UI/MyText';
 import { Document1C } from './Document1C';
 import { GrayInfo } from '../UI/GrayInfo';
+import { SwitchBtn } from '../UI/buttons/SwitchBtn';
 
 export const Component1C = observer(() => {
   const getDate = async () => {
@@ -64,15 +65,16 @@ export const Component1C = observer(() => {
     if (state_1c.document_1c === null) {
       return (
         <View style={PublicCss.styles.containerAgregation}>
-          <DateInputUI />
-          <View style={PublicCss.styles.btnContainer_sb}>
-            <MyText>{messageEndVisible}</MyText>
-            <Switch
-              thumbColor={endVisible ? '#2196f3' : '#f4f3f4'}
-              trackColor={endVisible ? '#767577' : '#81b0ff'}
-              onValueChange={changeVisibleEndDocs}
-              value={endVisible}
-            />
+          <View>
+            <DateInputUI />
+            <View style={PublicCss.styles.btnContainer_sb}>
+              <MyText>{messageEndVisible}</MyText>
+
+              <SwitchBtn
+                onValueChange={changeVisibleEndDocs}
+                active={endVisible}
+              />
+            </View>
           </View>
           {state_1c.documents_1c.length !== 0 ? (
             <ListDocument1c

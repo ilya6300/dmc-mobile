@@ -384,6 +384,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 4,
     elevation: 2,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: '#c3c3c396',
   },
   cardPressed: {
     opacity: 0.7,

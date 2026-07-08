@@ -6,6 +6,7 @@ import { observer } from 'mobx-react-lite';
 import PublicCss from '../../style/PublicCss';
 import state from '../service/state/state';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
+import { SwitchBtn } from '../UI/buttons/SwitchBtn';
 
 const IgnorTasksModal = observer(({ setModalTadkCkeckFlag, funcOk }) => {
   const [saValue, setSaValue] = useState(false);
@@ -28,15 +29,9 @@ const IgnorTasksModal = observer(({ setModalTadkCkeckFlag, funcOk }) => {
       </MyText>
       <View style={PublicCss.styles.btnContainer_sb}>
         <MyText>Больше не спрашивать</MyText>
-        <Switch
-          thumbColor={
-            state_aggregation.save_ignor_tasks ? '#2196f3' : '#f4f3f4'
-          }
-          trackColor={
-            state_aggregation.save_ignor_tasks ? '#767577' : '#81b0ff'
-          }
+        <SwitchBtn
           onValueChange={() => setSaValue(!saValue)}
-          value={saValue}
+          active={saValue}
         />
       </View>
       <View style={PublicCss.styles.btnContainer_sb}>
