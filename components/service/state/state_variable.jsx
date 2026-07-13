@@ -28,11 +28,6 @@ class stateVariable {
     }
   };
 
-  toLocaleDateFormat = date => {
-    const formatDate = new Date(date);
-    return formatDate.toLocaleDateString();
-  };
-
   checkVariable = (variable, value) => {
     try {
       state_aggregation.aggregationCollection.printing_date.template_str.variable[
@@ -42,6 +37,11 @@ class stateVariable {
       console.error(e);
       state_debug.addRowDebugAction(`Ошибка переменной ${variable}`, e, error);
     }
+  };
+
+  toLocaleDateFormat = date => {
+    const formatDate = new Date(date);
+    return formatDate.toLocaleDateString();
   };
 
   getAllVariable = () => {
@@ -454,7 +454,7 @@ class stateVariable {
     }
   };
   // ai21
-  ai21 = async (code) => {
+  ai21 = async code => {
     try {
       // const _1 = /01\d{14}21/.test(code);
       // const _2 = //.test(code);
@@ -693,7 +693,7 @@ class stateVariable {
         this.checkVariable('weight', await thsi.getWeight(lvl, code));
       }
 
-      //gramm
+      //weight_g
       if (this.checkLifeVariable('weight_g')) {
         this.checkVariable('weight_g', await this.getWeightGramm(lvl, code));
       }
@@ -752,12 +752,18 @@ class stateVariable {
 
       // weight_04
       if (this.checkLifeVariable('weight_04')) {
-        this.checkVariable('weight_04', await this.getWeightLiderZero(4, lvl, code));
+        this.checkVariable(
+          'weight_04',
+          await this.getWeightLiderZero(4, lvl, code),
+        );
       }
 
       // weight_05
       if (this.checkLifeVariable('weight_05')) {
-        this.checkVariable('weight_05', await this.getWeightLiderZero(5, lvl, code));
+        this.checkVariable(
+          'weight_05',
+          await this.getWeightLiderZero(5, lvl, code),
+        );
       }
 
       // ean13barcode
@@ -845,7 +851,7 @@ class stateVariable {
       if (this.checkLifeVariable('gs')) {
         this.checkVariable('gs', ``);
       }
-      // cell
+      // ai21
       if (this.checkLifeVariable('ai21')) {
         this.checkVariable('ai21', await this.ai21(code)); // ai21
       }
@@ -930,10 +936,6 @@ class stateVariable {
         );
       }
       if (this.checkLifeVariable('line_name')) {
-        console.log(
-          '!state_aggregation.aggregationCollection.line_name',
-          state_aggregation.aggregationCollection.line_name,
-        );
         this.checkVariable(
           'line_name',
           state_aggregation.aggregationCollection.line_name,
