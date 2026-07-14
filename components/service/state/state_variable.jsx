@@ -892,6 +892,7 @@ class stateVariable {
           }
         }
         const checkSSCCBarcode = barcode => {
+          if (!barcode) return;
           return barcode.match(state_aggregation.reg_x_sscc18)
             ? `00${barcode}`
             : barcode;

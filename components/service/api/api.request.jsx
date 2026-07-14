@@ -109,6 +109,7 @@ class apiRequest {
 
   getLine = async id_line => {
     try {
+      console.log('!id_line', id_line);
       const res = await req(`lines/get_line/${id_line}`);
       if (res) {
         return res.data['data'];
@@ -118,21 +119,30 @@ class apiRequest {
     }
   };
 
-  getAllTasks = async countPage => {
+  getAllTasks = async (countPage, size, statuses, view) => {
     try {
+      console.log('!version_server', state.version_server);
       const allManualLine = await req(
         'lines/?size=100&number=0&is_manual=True',
       );
-      const resManualLine = JSON.parse(allManualLine.request._response).data[
-        'response'
-      ];
+      const resManualLine = JSON.parse(allManualLine.request._response).data
+        .response;
       let lines = '';
       resManualLine.map(line => {
         lines += `lines=${line.lineid}&`;
       });
-      const res = await req(
-        `tasks/unified_query?size=5&number=${countPage}&${lines}statuses=6&statuses=7`,
-      );
+      let res = null;
+      if (String(state.version_server).includes('1047')) {
+        res = await req(
+          `tasks/unified_query?size=${size}&number=${countPage}&${lines}${statuses}`,
+        );
+      } else {
+        res = await req(
+          `tasks/list?${lines}${statuses}&size=${size}&view=${view}`,
+        );
+      }
+
+      //tasks/list?lines=-2&statuses=60&statuses=61&size=3&number=0&view=full
       if (res) {
         console.log(res.data['data']['response']);
         return res.data['data']['response'];
@@ -488,10 +498,11 @@ class apiRequest {
 
   getAggregationID = async id => {
     try {
+      console.log('!getAggregationID 1', id);
       const resAggr = await req(
         `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
       );
-
+      console.log('!getAggregationID 2', resAggr, id);
       if (resAggr.status === 200) {
         return resAggr.data.data;
       } else {

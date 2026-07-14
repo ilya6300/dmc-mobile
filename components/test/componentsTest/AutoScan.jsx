@@ -135,6 +135,7 @@ export const AutoScan = ({ onScan }) => {
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
   const scanCode = async () => {
+    setValueCode('');
     for (let i = 0; i < countAutoClick; i++) {
       await delay(600);
       console.log('!scanCode 1');
@@ -335,7 +336,7 @@ export const AutoScan = ({ onScan }) => {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 115,
+    bottom: 135,
     justifyContent: 'space-evenly',
     flexDirection: 'row',
     alignItems: 'center',

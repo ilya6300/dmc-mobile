@@ -26,10 +26,6 @@ export const TaskStart = ({
   // Автотестирование
   useEffect(() => {
     state_aggregation.setParameters('agregationLoading', false);
-    return;
-    if (auto_test_state.auto_test && auto_test_state.auto_scan_tasks) {
-      auto_test_state.autoTesting(beginAutoSerialization);
-    }
   }, []);
 
   const beginAutoSerialization = async dm_id => {

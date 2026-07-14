@@ -1,2 +1,3 @@
-Сделай так, чтобы @CheckStructureDM не зависила от наличия кода в бд, когда мы проверяем код в @DMInfo. То есть , проверка кода срабатывает в любом случае, даже если код не найден в БД
-
+компонент @ItemTaskAggregation.jsx это item одного задания для дальнейшей работы с сбором агрегата через файл. @Agregation.jsx.
+Изучи полностью @Agregation.jsx, изучие @state_aggregation.jsx, изучи @api.request.jsx. Категорически запрещено изменять @state_aggregation.jsx и @api.request.jsx.
+Сделай метод, который при нажатие на конкретный item задания @ItemTaskAggregation.jsx из списка @ListTaskAggregation.jsx собирёт нужную информацию для @Agregation.jsx и откроет @Agregation.jsx в последствие чтобы можно было собирать агрегат

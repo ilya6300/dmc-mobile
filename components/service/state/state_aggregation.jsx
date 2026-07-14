@@ -712,12 +712,14 @@ class stateAggregation {
   };
 
   getTypeCodeAggregate = async (lineID, lvl) => {
+    console.log('!getTypeCodeAggregate', lineID, lvl);
     const gtin0Line = this.tasks.dimensions['0'].gtin;
     const regGtin = /^0\d{13}/;
     const kigu = regGtin.test(gtin0Line);
     if (
       (kigu && lvl === 0) ||
-      this.aggregationCollection.type_product === 'BUNDLE'
+      (this.aggregationCollection.type_product === 'BUNDLE' &&
+        this.aggregationCollection.level === 0)
     ) {
       this.kigu = true;
       console.log(
@@ -887,9 +889,15 @@ class stateAggregation {
         }
         return state_status.showMessageStatusPrinter();
       }
+      console.log('!printCodeAggregation 1', line);
       if (line === 0) {
+        console.log('!printCodeAggregation 2');
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,
+        );
+        console.log(
+          '!printCodeAggregation 3',
+          this.aggregationCollection.aggr_dm,
         );
       } else if (line === 2 || line === 5) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrSscc(

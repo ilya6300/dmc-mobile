@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { GrayInfo } from '../UI/GrayInfo';
 import QRScan from '../scanning/QRScan';
@@ -18,6 +18,8 @@ import state_task from '../service/state/state_task';
 import state_status from '../service/state/state_status';
 import ModalUI_noAbs_v1 from '../UI/modal/ModalUI_noAbs_v1';
 import PublicCss from '../../style/PublicCss';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
+import { ListTaskAggregation } from './ListTaskAggregation';
 
 export const AgregationStart = observer(({ setLocation }) => {
   const [agregationNew, setAgregationNew] = useState(false);
@@ -27,6 +29,8 @@ export const AgregationStart = observer(({ setLocation }) => {
   const [allowedPatchClosedTaskFlag, setAllowedPatchClosedTaskFlag] =
     useState(false);
   const [agrCode, setAgrCode] = useState('');
+  // Флаг открытия списка агрегаций
+  const [agregationListOpen, setAgregationListOpen] = useState(false);
 
   useEffect(() => {
     state_aggregation.setParameters('agregationLoading', false);
@@ -91,7 +95,10 @@ export const AgregationStart = observer(({ setLocation }) => {
         );
       }
       // проверка на набор
-      if (state_aggregation.aggregationCollection.type_product === 'BUNDLE') {
+      if (
+        state_aggregation.aggregationCollection.type_product === 'BUNDLE' &&
+        state_aggregation.aggregationCollection.level === 0
+      ) {
         return state.visibleMessageServer(true, 'Изменять наборы запрещено!');
       }
       setAgrCode(dm_id.dm);
@@ -195,6 +202,38 @@ export const AgregationStart = observer(({ setLocation }) => {
     setAllowedPatchClosedTaskFlag(false);
   };
 
+  const NewAggregation = () => {
+    if (!agregationListOpen) {
+      return async_state.scan_camera ? (
+        <View style={PublicCss.styles.h100Sb}>
+          <View></View>
+          <Text style={styles.infoText}>
+            Отсканируйте код агрегации, начала сбора агрегации
+          </Text>
+          <BtnStyle
+            style={{ width: state.wDisplay * 0.8 }}
+            title="Выбрать задание"
+            onPress={() => setAgregationListOpen(true)}
+          />
+        </View>
+      ) : (
+        <View style={PublicCss.styles.h100Sb}>
+          <View></View>
+          <GrayInfo text="Отсканируйте код агрегации, начала сбора агрегации" />
+          <BtnStyle
+            style={{ width: state.wDisplay * 0.8 }}
+            title="Выбрать задание"
+            onPress={() => setAgregationListOpen(true)}
+          />
+        </View>
+      );
+    } else {
+      return (
+        <ListTaskAggregation setAgregationListOpen={setAgregationListOpen} />
+      );
+    }
+  };
+
   if (allowedPatchClosedTaskFlag) {
     return (
       <View style={styles.containerAgregation}>
@@ -221,9 +260,7 @@ export const AgregationStart = observer(({ setLocation }) => {
         {async_state.scan_camera ? (
           <QRScan scanFunc={openAgregation}>
             {state_aggregation.type_aggretion === 'new' ? (
-              <Text style={styles.infoText}>
-                Отсканируйте код агрегации, начала сбора агрегации
-              </Text>
+              <NewAggregation />
             ) : state_aggregation.type_aggretion === 'patch' ? (
               <Text style={styles.infoText}>
                 Отсканируйте код агрегата, чтобы изменить уже существующий
@@ -250,7 +287,7 @@ export const AgregationStart = observer(({ setLocation }) => {
           <View style={styles.containerScaner}>
             <BroadcastReceiverScaner scanFunc={openAgregation} />
             {state_aggregation.type_aggretion === 'new' ? (
-              <GrayInfo text="Отсканируйте код агрегации, начала сбора агрегации" />
+              <NewAggregation />
             ) : state_aggregation.type_aggretion === 'patch' ? (
               <GrayInfo
                 text="Отсканируйте код агрегата, чтобы изменить уже существующий
