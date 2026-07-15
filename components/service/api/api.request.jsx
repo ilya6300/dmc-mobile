@@ -1562,7 +1562,7 @@ class apiRequest {
 
   checkLicensing = async () => {
     try {
-      await this.getHandOverClientID();
+      // await this.getHandOverClientID();
       state.setParameters('subscriptionType', 1);
       // return;
       const res = await req(
