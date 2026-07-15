@@ -64,7 +64,6 @@ const ListTemplates = observer(props => {
   const filterListTemplates = e => {
     setTemplateFilterValue(e);
     if (e.length > 1) {
-      console.log('!templateFilterValue', e);
       setListTemplates(
         listTemplatesOriginal.filter(t =>
           t.name.toLowerCase().includes(e.toLowerCase()),

@@ -137,7 +137,7 @@ export const AutoScan = ({ onScan }) => {
   const scanCode = async () => {
     setValueCode('');
     for (let i = 0; i < countAutoClick; i++) {
-      await delay(600);
+      await delay(800);
       console.log('!scanCode 1');
       const isAggregate = valueTypeCode === 'a';
       let codeID = null;

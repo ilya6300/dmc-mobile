@@ -229,7 +229,10 @@ export const AgregationStart = observer(({ setLocation }) => {
       );
     } else {
       return (
-        <ListTaskAggregation setAgregationListOpen={setAgregationListOpen} />
+        <ListTaskAggregation
+          setAgregationListOpen={setAgregationListOpen}
+          setAgregationNew={setAgregationNew}
+        />
       );
     }
   };

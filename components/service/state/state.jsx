@@ -14,7 +14,7 @@ class State {
   version_server = '';
   device_id = ''; // id устройства
   device_tsd = true; // true - устройство ТСД, false - смартфон
-  size_response = 500; // размер запросов
+  size_response = 50; // размер запросов
   count_verification = 0; // счётчик верификации (?)
   count_defects = 0;
   btn_cam_vivible = true; // ?

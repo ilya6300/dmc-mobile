@@ -10,8 +10,13 @@ import { ItemTaskAggregation } from './ItemTaskAggregation';
 import { MyText } from '../UI/MyText';
 import apiRequest from '../service/api/api.request';
 import filter from '../service/utils/filter';
+import state_aggregation from '../service/state/state_aggregation';
+import state from '../service/state/state';
 
-export const ListTaskAggregation = ({ setAgregationListOpen }) => {
+export const ListTaskAggregation = ({
+  setAgregationListOpen,
+  setAgregationNew,
+}) => {
   const [tasks, setTasks] = useState(null);
 
   const getTasks = async () => {
@@ -33,7 +38,51 @@ export const ListTaskAggregation = ({ setAgregationListOpen }) => {
     );
   };
 
-  const goTask = () => {};
+  const goTask = async task => {
+    try {
+      // 1. Валидация статуса задания
+      if (task.status === 61) {
+        state.visibleMessageServer(
+          true,
+          'Задание уже в работе. Откройте его в списке активных заданий.',
+        );
+        return;
+      }
+
+      if (task.status !== 60) {
+        state.visibleMessageServer(
+          true,
+          `Неизвестный статус задания (${task.status}).`,
+        );
+        return;
+      }
+
+      // 2. Сброс состояния агрегации
+      state_aggregation.resetaggregationCollection();
+      state_aggregation.aggregationCollection.level = 0;
+
+      // 3. Загрузка данных задания
+      const group = await state_aggregation.getInfoThisAggregate(task.taskid);
+
+      if (!group) {
+        state.visibleMessageServer(
+          false,
+          'Не удалось загрузить задание. Попробуйте ещё раз.',
+        );
+        return;
+      }
+
+      // 4. Успех — переход к сборке агрегата
+      setAgregationListOpen(false);
+      setAgregationNew(true);
+    } catch (e) {
+      console.error('goTask error', e);
+      state.visibleMessageServer(
+        false,
+        'Ошибка при загрузке задания. Проверьте соединение.',
+      );
+    }
+  };
 
   useEffect(() => {
     getTasks();
@@ -42,10 +91,10 @@ export const ListTaskAggregation = ({ setAgregationListOpen }) => {
   if (tasks !== null) {
     return (
       <ScrollView
-        // onMomentumScrollEnd={getTasks}
-        // refreshControl={
-        //   <RefreshControl refreshing={false} onRefresh={onRefresh} />
-        // }
+      // onMomentumScrollEnd={getTasks}
+      // refreshControl={
+      //   <RefreshControl refreshing={false} onRefresh={onRefresh} />
+      // }
       >
         {tasks.map(task => (
           <ItemTaskAggregation task={task} key={task.taskid} goTask={goTask} />

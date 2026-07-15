@@ -184,8 +184,8 @@ const App = observer(() => {
       await getStartPage();
 
       // Проверяем свободный шаблон и  принтер
-      state_template.getListTemplates();
-      state_printing.getListPrinter();
+      await state_template.getListTemplates();
+      await state_printing.getListPrinter();
     };
     init();
   }, []);

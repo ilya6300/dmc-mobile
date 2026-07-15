@@ -55,6 +55,12 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
           {state_aggregation.aggregationCollection.group.map(agrdm => (
             <ItemCheckDm key={agrdm.dm} agrdm={agrdm} />
           ))}
+          {state_aggregation.aggregationCollection.group.map(agrdm => (
+            <ItemCheckDm key={agrdm.dm} agrdm={agrdm} />
+          ))}
+          {state_aggregation.aggregationCollection.group.map(agrdm => (
+            <ItemCheckDm key={agrdm.dm} agrdm={agrdm} />
+          ))}
         </ScrollView>
       </View>
     );
@@ -68,7 +74,7 @@ const styles = StyleSheet.create({
   listCode: {
     maxHeight:
       state_sets.type_sets === 'new'
-        ? state.hDisplay * 0.18
+        ? state.hDisplay * 0.13
         : state.hDisplay * 0.25,
   },
 });

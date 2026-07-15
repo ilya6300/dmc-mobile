@@ -1,3 +1,2 @@
-компонент @ItemTaskAggregation.jsx это item одного задания для дальнейшей работы с сбором агрегата через файл. @Agregation.jsx.
-Изучи полностью @Agregation.jsx, изучие @state_aggregation.jsx, изучи @api.request.jsx. Категорически запрещено изменять @state_aggregation.jsx и @api.request.jsx.
-Сделай метод, который при нажатие на конкретный item задания @ItemTaskAggregation.jsx из списка @ListTaskAggregation.jsx собирёт нужную информацию для @Agregation.jsx и откроет @Agregation.jsx в последствие чтобы можно было собирать агрегат
+в @api.template.jsx есть метод getListTemplates, await apiRequest.getPrintTemplatesList() максимум за раз может запросить 200 файлов по апи, но необходимо получить весь список, он сейчас 338. Сделай, что если total_records больше чем мы запросили, то перезапрашиваем со следующим number
+print_templates/?size=100&number=0' 

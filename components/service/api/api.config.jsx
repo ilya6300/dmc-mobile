@@ -5,6 +5,7 @@ import audio_state from '../state/audio_state';
 import DeviceInfo from 'react-native-device-info';
 import axiosRetry from 'axios-retry';
 import state_debug from '../state/state_debug';
+import state_printing from '../state/state_printing';
 
 // Тип ошибки
 // {
@@ -205,7 +206,7 @@ axiosRetry(req, {
 // Запрос на получение кода агрегата api 8026
 export const reqAggr = axios.create({
   baseURL: async_state.url_aggr,
-  timeout: 3000,
+  // timeout: 3000,
 });
 axiosRetry(reqAggr, {
   retries: 3,
@@ -309,6 +310,11 @@ reqPrinter.interceptors.request.use(async request => {
   if (!isRetry) {
     state.serverPing(true);
   }
+
+  // Динамический timeout: для update-запросов даём больше времени
+  request.timeout = state_printing.template_is_update ? 30000 : 3000;
+
+  console.log('!request', request);
   console.log(
     `Запрос по api - ${request.baseURL}${request.url}. Метод - ${request.method}`,
     request.data ? `Переданные данные ${JSON.stringify(request.data)}` : '',
