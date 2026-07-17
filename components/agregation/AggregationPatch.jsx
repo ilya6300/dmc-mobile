@@ -445,6 +445,13 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
               color={tasksGreen}
               style={{ width: state.wDisplay * 0.4 }}
               onPress={finished}
+              disabled={
+                !async_state.mode_scan_unit
+                  ? state_aggregation.aggregation_counter === 0
+                  : state_aggregation.aggregationCollection.group.length -
+                      calcMinusUnit() ===
+                    0
+              }
             />
 
             <BtnStyle

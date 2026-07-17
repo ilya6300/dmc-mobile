@@ -40,13 +40,6 @@ export const SetsStart = observer(() => {
           if (res.status === 50) {
             return state.visibleMessageServer(true, 'Код отбракован');
           }
-          if (state_aggregation.aggregationCollection.group.length === 0) {
-            return state.visibleMessageServer(
-              true,
-              'Запрещено отбраковывать код набора',
-            );
-          }
-
           setCheckSet(true);
         } else {
           return state.visibleMessageServer(

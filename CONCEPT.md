@@ -1,2 +1,0 @@
-в @api.template.jsx есть метод getListTemplates, await apiRequest.getPrintTemplatesList() максимум за раз может запросить 200 файлов по апи, но необходимо получить весь список, он сейчас 338. Сделай, что если total_records больше чем мы запросили, то перезапрашиваем со следующим number
-print_templates/?size=100&number=0' 

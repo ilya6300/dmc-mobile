@@ -1,3 +1,1 @@
-﻿- [x] 1. [HIGH] Реализовать пагинацию в методе `apiRequest.getPrintTemplatesList()` (@components/service/api/api.request.jsx). Сервер возвращает максимум 200 записей, всего 338. Нужно: извлечь `total_records` из ответа (`res.data.data.total_records`), в цикле запрашивать страницы (`print_templates/?size=200&number=0`, `number=200`, ...) пока не будет получен весь список. Агрегировать все страницы в один массив. Добавить try/catch.
-- [x] 2. [MEDIUM] Обновить метод `state_template.getListTemplates()` (@components/service/state/state_template.jsx) — убедиться, что он корректно обрабатывает обновлённый ответ от `apiRequest.getPrintTemplatesList()`. Проверить, что observable-поле `templates` заполняется корректно через `runInAction`.
-- [x] 3. [LOW] Проверить компонент `ListTemplates` (@components/printing/ListTemplates.jsx) — убедиться, что UI корректно отображает полный список шаблонов (338 записей). Убедиться, что фильтрация работает корректно на полном списке.
+﻿

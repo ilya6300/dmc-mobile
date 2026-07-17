@@ -4,6 +4,7 @@ import {
   ScrollView,
   RefreshControl,
   ActivityIndicator,
+  ActivityIndicatorBase,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { ItemTaskAggregation } from './ItemTaskAggregation';
@@ -12,30 +13,39 @@ import apiRequest from '../service/api/api.request';
 import filter from '../service/utils/filter';
 import state_aggregation from '../service/state/state_aggregation';
 import state from '../service/state/state';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
+import PublicCss from '../../style/PublicCss';
 
 export const ListTaskAggregation = ({
   setAgregationListOpen,
   setAgregationNew,
 }) => {
   const [tasks, setTasks] = useState(null);
-
+  const [loadingTasks, setLoadingTasks] = useState(false);
   const getTasks = async () => {
-    const res = await apiRequest.getAllTasks(
-      0,
-      20,
-      'statuses=60&statuses=61',
-      'card',
-    );
-    if (res.length === 0) {
-      return;
+    try {
+      setLoadingTasks(true);
+      const res = await apiRequest.getAllTasks(
+        0,
+        20,
+        'statuses=60&statuses=61',
+        'card',
+      );
+      if (res.length === 0) {
+        return;
+      }
+      console.log('!res', res);
+      setTasks(
+        filter.sortBA(
+          res.filter(task => task.product.type !== 'BUNDLE'),
+          'taskid',
+        ),
+      );
+    } catch (e) {
+      console.error('Не удалось получить список заданий агрегации.', e);
+    } finally {
+      setLoadingTasks(false);
     }
-    console.log('!res', res);
-    setTasks(
-      filter.sortBA(
-        res.filter(task => task.product.type !== 'BUNDLE'),
-        'taskid',
-      ),
-    );
   };
 
   const goTask = async task => {
@@ -90,21 +100,35 @@ export const ListTaskAggregation = ({
 
   if (tasks !== null) {
     return (
-      <ScrollView
-      // onMomentumScrollEnd={getTasks}
-      // refreshControl={
-      //   <RefreshControl refreshing={false} onRefresh={onRefresh} />
-      // }
+      <View
+        style={[
+          PublicCss.styles.containerAgregation,
+          PublicCss.styles.listContainer,
+        ]}
       >
-        {tasks.map(task => (
-          <ItemTaskAggregation task={task} key={task.taskid} goTask={goTask} />
-        ))}
-        {/* {loadingTasks && tasks.length > 2 ? (
-          <ActivityIndicator size="large" color="#00ff00" />
-        ) : (
-          <></>
-        )} */}
-      </ScrollView>
+        <ScrollView
+          // onMomentumScrollEnd={getTasks}
+          refreshControl={
+            <RefreshControl refreshing={false} onRefresh={getTasks} />
+          }
+        >
+          {/* {loadingTasks ? (
+            <ActivityIndicator size="large" color="#00ff00" />
+          ) : null} */}
+          {tasks.map(task => (
+            <ItemTaskAggregation
+              task={task}
+              key={task.taskid}
+              goTask={goTask}
+            />
+          ))}
+        </ScrollView>
+        <BtnStyle
+          style={{ width: state.wDisplay * 0.8 }}
+          title="Отсканировать код"
+          onPress={() => setAgregationListOpen(false)}
+        />
+      </View>
     );
   } else {
     return <MyText>Загрузка</MyText>;

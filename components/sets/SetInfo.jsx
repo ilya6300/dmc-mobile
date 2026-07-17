@@ -25,22 +25,25 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
         >
           {state_sets.setCollection.name}
         </MyText>
-        <Text style={{ color: clsMsg, height: 50 }}>{message}</Text>
-        {(state_sets.setCollection.counter !== state_sets.setCollection.size &&
-          !async_state.aggr_tipografiya) ||
-        async_state.aggr_tipografiya
-          ? state_sets.setCollection.set.map(s => (
-              <View key={s.gtin}>
-                <Text>{s.name}</Text>
-                <ProgressBarSeccess size={s.amount} counter={s.data.length}>
-                  <Text>
-                    {state_sets.type_sets === 'new' ? 'собрано' : 'проверено'}{' '}
-                    {s.data.length} из {s.amount}
-                  </Text>
-                </ProgressBarSeccess>
-              </View>
-            ))
-          : null}
+        <Text style={{ color: clsMsg, height: 46 }}>{message}</Text>
+        <ScrollView style={styles.listProduct}>
+          {(state_sets.setCollection.counter !==
+            state_sets.setCollection.size &&
+            !async_state.aggr_tipografiya) ||
+          async_state.aggr_tipografiya
+            ? state_sets.setCollection.set.map(s => (
+                <View key={s.gtin}>
+                  <Text>{s.name}</Text>
+                  <ProgressBarSeccess size={s.amount} counter={s.data.length}>
+                    <Text>
+                      {state_sets.type_sets === 'new' ? 'собрано' : 'проверено'}{' '}
+                      {s.data.length} из {s.amount}
+                    </Text>
+                  </ProgressBarSeccess>
+                </View>
+              ))
+            : null}
+        </ScrollView>
         {state_sets.type_sets === 'new' ? (
           <MyText style={{ textAlign: 'center' }}>
             Наборов {state_sets.type_sets === 'new' ? 'собрано' : 'проверено'}{' '}
@@ -55,12 +58,6 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
           {state_aggregation.aggregationCollection.group.map(agrdm => (
             <ItemCheckDm key={agrdm.dm} agrdm={agrdm} />
           ))}
-          {state_aggregation.aggregationCollection.group.map(agrdm => (
-            <ItemCheckDm key={agrdm.dm} agrdm={agrdm} />
-          ))}
-          {state_aggregation.aggregationCollection.group.map(agrdm => (
-            <ItemCheckDm key={agrdm.dm} agrdm={agrdm} />
-          ))}
         </ScrollView>
       </View>
     );
@@ -68,13 +65,16 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
 });
 const styles = StyleSheet.create({
   containerListAgregate: {
-    flex: 1,
+    // flex: 1,
     width: state.wDisplay * 0.96,
   },
   listCode: {
-    maxHeight:
+    height:
       state_sets.type_sets === 'new'
-        ? state.hDisplay * 0.13
+        ? state.hDisplay * 0.17
         : state.hDisplay * 0.25,
+  },
+  listProduct: {
+    height: state.hDisplay * 0.21,
   },
 });

@@ -156,6 +156,9 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     );
 
     if (dmID) {
+      if (state_aggregation.aggregationCollection.group.length === 1) {
+        return scanError('Нельзя изъять код из агрегата, если это последнее вложение. Оставлять агрегат пустым - запрещено!');
+      }
       setValueDM(dm_id);
       if (async_state.check_modal_speed_aggr) {
         setRemoveFlagModal(true);
