@@ -57,22 +57,29 @@ export const ItemCheckDm = observer(props => {
           style={
             (!props.agrdm.check &&
               !state_aggregation.type_aggretion === 'speed') ||
-            (state_aggregation.type_aggretion === 'patch' &&
-              !props.agrdm.check &&
+            (!props.agrdm.check &&
               !props.agrdm.new &&
               !async_state.mode_scan_unit) ||
             (state_aggregation.type_aggretion === 'check' &&
               !props.agrdm.check) ||
             (!props.agrdm.check && state_sets.type_sets === 'check')
               ? styles.containerItemAgrDm
-              : !async_state.mode_scan_unit &&
-                props.agrdm.check &&
-                props.agrdm.new
+              : (!async_state.mode_scan_unit &&
+                  props.agrdm.check &&
+                  props.agrdm.new) ||
+                (props.agrdm.check &&
+                  !props.agrdm.new &&
+                  state_sets.type_sets === 'patch') ||
+                (props.agrdm.check &&
+                  props.agrdm.new &&
+                  state_sets.type_sets === 'patch')
               ? styles.containerItemAgrDmCheck
-              : async_state.mode_scan_unit &&
-                props.agrdm.check &&
-                !props.agrdm.new &&
-                state_aggregation.type_aggretion === 'patch'
+              : (async_state.mode_scan_unit &&
+                  props.agrdm.check &&
+                  !props.agrdm.new) ||
+                (!props.agrdm.check &&
+                  !props.agrdm.new &&
+                  state_sets.type_sets === 'patch')
               ? styles.containerItemAgrDmErrorColor
               : styles.containerItemAgrDmCheck
           }

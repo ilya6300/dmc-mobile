@@ -339,6 +339,12 @@ class apiRequest {
     }
   };
 
+  patchDMGroup = async (codes, task, obj, event) => {
+    for (const code of codes) {
+      await this.patchDM(code.dm, obj, event, task);
+    }
+  };
+
   patchAggrCount = async (obj, parent) => {
     try {
       console.log(

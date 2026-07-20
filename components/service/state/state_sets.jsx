@@ -1,10 +1,11 @@
-import { makeAutoObservable, toJS } from 'mobx';
+import { makeAutoObservable, toJS, runInAction } from 'mobx';
 import state_debug from './state_debug';
 import apiRequest from '../api/api.request';
 import audio_state from './audio_state';
 import state_aggregation from './state_aggregation';
 import state from './state';
 import async_state from './async_state';
+import { error } from '../../../style/var_style';
 
 class stateSets {
   constructor() {
@@ -30,7 +31,7 @@ class stateSets {
   };
 
   incrementCounterSet = count => {
-    this.setCollection.counter = count;
+    this.setCollection = { ...this.setCollection, counter: count };
   };
 
   assemblyStructure = async obj => {
@@ -47,18 +48,18 @@ class stateSets {
             data: [],
             collected: false,
           }));
-          this.setCollection = {
-            ...this.setCollection,
-            gtin: obj.product.gtin,
-            name: obj.product.name,
-            task: obj.taskid,
-            size: obj.amount,
-            set: set,
-            counter: obj.aggregates['0'].verified,
-          };
+          runInAction(() => {
+            this.setCollection = {
+              ...this.setCollection,
+              gtin: obj.product.gtin,
+              name: obj.product.name,
+              task: obj.taskid,
+              size: obj.amount,
+              set: set,
+              counter: obj.aggregates['0'].verified,
+            };
+          });
         }
-        // state_aggregation.setcompleteSizeAggregat(obj.aggregates['0'].verified);
-
         state_aggregation.setTaskID(obj.taskid, 0);
       } else {
         return state.visibleMessageServer(
@@ -82,18 +83,27 @@ class stateSets {
 
   addCountSet = data => {
     try {
-      const gtinID = this.setCollection.set.find(obj => obj.gtin === data.gtin);
-      if (gtinID) {
-        gtinID.data = [...gtinID.data, { dm: data._dm }];
-        audio_state.soundSeccess();
-        state_aggregation.addDMGroup({ dm: data._dm });
-        if (gtinID.data.length === gtinID.amount) {
-          gtinID.collected = true;
-          const checkCollected = this.checkSetCollected();
-          if (checkCollected) {
-            this.printingSet();
-          }
+      console.log('!addCountSet');
+      const updatedSet = this.setCollection.set.map(s => {
+        if (s.gtin === data.gtin) {
+          const updatedData = [...s.data, { dm: data._dm }];
+          const newCollected = updatedData.length === s.amount;
+          return {
+            ...s,
+            data: updatedData,
+            collected: newCollected,
+          };
         }
+        return s;
+      });
+      runInAction(() => {
+        this.setCollection = { ...this.setCollection, set: updatedSet };
+      });
+      audio_state.soundSeccess();
+      state_aggregation.addDMGroup({ dm: data._dm, new: true, check: true });
+      const checkCollected = this.checkSetCollected();
+      if (checkCollected) {
+        this.printingSet();
       }
       return true;
     } catch (e) {
@@ -104,23 +114,29 @@ class stateSets {
   };
 
   addCheakGroup = async dmID => {
-    this.setCollection.set.map(async s => {
+    const updatedSet = this.setCollection.set.map(s => {
       const gtin = new RegExp(s.gtin);
       if (gtin.test(dmID.dm)) {
         const gtinID = this.setCollection.set.find(obj => obj.gtin === s.gtin);
         if (gtinID) {
-          gtinID.data = [...gtinID.data, { dm: dmID.dm }];
+          return { ...s, data: [...s.data, { dm: dmID.dm }] };
         }
       }
+      return s;
+    });
+    runInAction(() => {
+      this.setCollection = { ...this.setCollection, set: updatedSet };
     });
     await state_aggregation.editDMGroup(dmID);
   };
 
   clearSet = () => {
-    this.setCollection.set.map(s => {
-      s.data = [];
-      s.collected = false;
-    });
+    const updatedSet = this.setCollection.set.map(s => ({
+      ...s,
+      data: [],
+      collected: false,
+    }));
+    this.setCollection = { ...this.setCollection, set: updatedSet };
   };
   checkSetCollected = () => {
     try {
@@ -135,6 +151,14 @@ class stateSets {
     } catch (e) {
       console.error(e);
     }
+  };
+  updateSetCollection = () => {
+    this.setCollection = { ...this.setCollection };
+  };
+  updateKeySetCollection = (key, value) => {
+    runInAction(() => {
+      this.setCollection[key] = value;
+    });
   };
 
   printingSet = async () => {
@@ -165,13 +189,19 @@ class stateSets {
     }
   };
 
-  removeDM = async e => {
+  removeDM = e => {
     try {
-      for (const s of this.setCollection.set) {
-        s.data = s.data.filter(r => r.dm !== e);
-      }
+      const updatedSet = this.setCollection.set.map(s => ({
+        ...s,
+        data: s.data.filter(r => r.dm !== e),
+      }));
+      runInAction(() => {
+        this.setCollection = { ...this.setCollection, set: updatedSet };
+      });
+      return true;
     } catch (e) {
       console.error(e);
+      return false;
     }
   };
 

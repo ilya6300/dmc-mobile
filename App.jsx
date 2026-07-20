@@ -242,6 +242,9 @@ const App = observer(() => {
     if (e.event === 'setsCheck') {
       state_sets.setParameters('type_sets', 'check');
     }
+    if (e.event === 'setsPatch') {
+      state_sets.setParameters('type_sets', 'patch');
+    }
     // Сбрасываем счётчики для отбраковки
     state_task.setParameters('counts_task', null);
     routing.navigate(e.event);
@@ -316,6 +319,7 @@ const App = observer(() => {
             p =>
               (p.path === 'setsNew' && p.active) ||
               (p.path === 'setsCheck' && p.active) ||
+              (p.path === 'setsPatch' && p.active) ||
               (p.path === 'setsExit' && p.active),
           ) && !menu ? (
             <SetsStart setLocation={setLocation} />

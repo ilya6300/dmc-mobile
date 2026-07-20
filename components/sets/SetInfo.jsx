@@ -36,7 +36,11 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
                   <Text>{s.name}</Text>
                   <ProgressBarSeccess size={s.amount} counter={s.data.length}>
                     <Text>
-                      {state_sets.type_sets === 'new' ? 'собрано' : 'проверено'}{' '}
+                      {state_sets.type_sets === 'new'
+                        ? 'собрано'
+                        : state_sets.type_sets === 'patch'
+                        ? 'в наборе'
+                        : 'проверено'}{' '}
                       {s.data.length} из {s.amount}
                     </Text>
                   </ProgressBarSeccess>

@@ -181,6 +181,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
       event: 'setsCheck',
     },
     {
+      id: 11,
+      name: 'Изменение набора',
+      event: 'setsPatch',
+    },
+    {
       id: 3,
       name: 'Выйти из наборов',
       event: 'setsExit',

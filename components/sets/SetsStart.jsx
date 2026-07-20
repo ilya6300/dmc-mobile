@@ -13,14 +13,17 @@ import state from '../service/state/state';
 import state_aggregation from '../service/state/state_aggregation';
 import { CheckSet } from './CheckSet';
 import PublicCss from '../../style/PublicCss';
+import PatchSet from './PatchSet';
 
 export const SetsStart = observer(() => {
   const [newSet, setNewSet] = useState(false);
   const [checkSet, setCheckSet] = useState(false);
+  const [patchSet, setPatchSet] = useState(false);
 
   useEffect(() => {
     setNewSet(false);
     setCheckSet(false);
+    setPatchSet(false);
     state_sets.resetCollection();
     state_aggregation.setParameters('modal_printer_flag', false);
   }, [state_sets.type_sets]);
@@ -40,7 +43,16 @@ export const SetsStart = observer(() => {
           if (res.status === 50) {
             return state.visibleMessageServer(true, 'Код отбракован');
           }
-          setCheckSet(true);
+          state_sets.updateKeySetCollection('set_dm', res.unit_id);
+          if (state_sets.type_sets === 'check') {
+            setCheckSet(true);
+          }
+          if (state_sets.type_sets === 'patch') {
+            for (const code of state_aggregation.aggregationCollection.group) {
+              await state_sets.addCheakGroup(code);
+            }
+            setPatchSet(true);
+          }
         } else {
           return state.visibleMessageServer(
             true,
@@ -58,7 +70,7 @@ export const SetsStart = observer(() => {
     }
   };
 
-  if (!newSet && !checkSet) {
+  if (!newSet && !checkSet && !patchSet) {
     return (
       <View style={PublicCss.styles.containerAgregation}>
         {state_sets.type_sets === 'new' ? (
@@ -86,27 +98,7 @@ export const SetsStart = observer(() => {
   if (checkSet) {
     return <CheckSet setCheckSet={setCheckSet} />;
   }
-});
-
-const styles = StyleSheet.create({
-  containerAgregation: {
-    flex: 1,
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  containerScaner: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  infoText: {
-    color: 'white',
-    backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
-    padding: 5,
-    borderRadius: 8,
-    fontSize: 22,
-    marginTop: 25,
-  },
+  if (patchSet) {
+    return <PatchSet setPatchSet={setPatchSet} />;
+  }
 });

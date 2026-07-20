@@ -92,6 +92,12 @@ class routing {
       subscription: 1,
     },
     {
+      path: 'setsPatch',
+      name: 'Изменение набора',
+      active: false,
+      subscription: 1,
+    },
+    {
       path: 'diag_net',
       name: 'Диагностика сети',
       active: false,
@@ -112,13 +118,12 @@ class routing {
   ];
 
   navigate = path => {
-    this.pages.map(page => {
-      page.active = page.path === path;
+    this.pages = this.pages.map(page => {
       if (page.path === path) {
         console.log(`Переход на ${page.name}`);
         console.log('Версия DMC mobile', state_version.version_app);
       }
-      return page;
+      return { ...page, active: page.path === path };
     });
   };
 }
