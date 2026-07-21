@@ -71,7 +71,6 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     const versionParts = state_version.version_app.split('.');
     const lastVersionNum = +versionParts[versionParts.length - 1] || 0;
     const pin = day + month + year + lastVersionNum;
-    console.log('!pin', pin);
     return pin;
   };
 
@@ -92,15 +91,23 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     setPinModalVisible(false);
     setPinInput('');
   };
-
   const checkConnection = async () => {
     const test = await apiRequest.testServer();
     if (test) {
-      state.visibleMessageServer(
-        false,
-        'Успешное подключение к серверу!',
-        'ok',
-      );
+      const resLic = await apiRequest.checkLicensing();
+      if (resLic === 0) {
+        state.visibleMessageServer(
+          false,
+          'Успешное подключение к серверу! Лицензия отсутствует!',
+          'info',
+        );
+      } else {
+        state.visibleMessageServer(
+          false,
+          'Успешное подключение к серверу! Лицензия найдена!',
+          'ok',
+        );
+      }
     } else {
       state.visibleMessageServer(
         true,
@@ -244,7 +251,6 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
       setConnectionParameters(connectionParameters);
     }
     const paramet1CrID = connection1C.find(p => p.nameStorage === idInpt);
-    console.log('!paramet1CrID', paramet1CrID);
     if (paramet1CrID) {
       paramet1CrID.body = bodyInpt;
       await storeData(paramet1CrID.nameStorage, paramet1CrID.body);

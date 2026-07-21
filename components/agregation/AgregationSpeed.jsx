@@ -44,7 +44,6 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   const addOk = dm => {
     try {
       scanSeccess(`КМ ${dm.dm} добавлен в агрегат`);
-      console.log('!addOk speed', dm);
       state_aggregation.addDMGroup(
         { dm: dm.dm_id ? dm.dm_id : dm.dm, check: true, new: true },
         dm.tail,
@@ -180,7 +179,6 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
       }
 
       const res = await checkNewDM(dm_id.dm);
-      console.log('!res', res);
       dm_id.dm = res._dm.dm;
       setValueDM(res._dm);
       if (state_status.status_dm.error) return state.setScanAllowed(true);
@@ -214,7 +212,6 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   };
 
   const addParentControl = async () => {
-    console.log('!addParentControl', valueDM);
     scanSeccess(`Код ${valueDM.dm} добавлен в агрегат`);
     state_aggregation.addDMGroup(
       { dm: valueDM.dm, check: true, new: true, status: valueDM.status },

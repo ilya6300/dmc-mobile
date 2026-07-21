@@ -178,27 +178,18 @@ const DMInfo = observer(() => {
             setAggregateFlag(true);
             state.setParameters('scan_allowed', true);
             state.setParametersStructureDM(null, false);
-            console.log('!check_structure_dm 1');
             return setModalInfo(true);
           } else {
             setMessgae(dm_id.dm);
             // const gs = //;
-            // const datamatrix = gs.test(dm_id.dm);
-            console.log('!check_structure_dm 2');
             state.setParameters('scan_allowed', true);
-            // if (!datamatrix) {
-            //   return;
-            // }
           }
-          console.log('!check_structure_dm 3');
         } catch (e) {
           console.error(e);
         }
       }
       // Инициализация валидации структуры ДО запроса к БД
-      console.log('!check_structure_dm 5');
       if (async_state.check_structure_dm) {
-        console.log('!check_structure_dm 4');
         state.setParametersStructureDM(dm_id.all_dm, true);
       }
     } catch (e) {

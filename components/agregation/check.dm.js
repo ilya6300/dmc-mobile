@@ -235,7 +235,6 @@ class checkDM {
         } else {
           lenghtAggr = await apiRequest.getAllAggregates(dm_id);
         }
-        console.log('!lenghtAggr', lenghtAggr, this.result, code);
         // если изменение агрегатов
         if (
           (lenghtAggr?.length === 0 || !lenghtAggr) &&

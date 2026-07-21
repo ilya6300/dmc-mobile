@@ -48,22 +48,17 @@ class stateDebug {
 
   getCodeInBD = async isAggregate => {
     if (!isAggregate) {
-      console.log('!scanCode 3', this.arrayDebugBDDMC);
       if (this.arrayDebugBDDMC.d === null) {
-        console.log('!scanCode 4');
         await this.getListTestDM();
       }
 
       const codeID = this.arrayDebugBDDMC.d[this.number_scan_code];
       this.number_scan_code++;
-      console.log('!scanCode 5', codeID, this.arrayDebugBDDMC);
       if (codeID?.dm) {
-        console.log('!scanCode 6');
         return codeID.dm;
       }
     }
     if (isAggregate) {
-      console.log('!scanCode 6');
       if (this.arrayDebugBDDMC.a === null) {
         await this.getListTestDMAggr();
       }

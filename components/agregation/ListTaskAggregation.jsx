@@ -34,7 +34,6 @@ export const ListTaskAggregation = ({
       if (res.length === 0) {
         return;
       }
-      console.log('!res', res);
       setTasks(
         filter.sortBA(
           res.filter(task => task.product.type !== 'BUNDLE'),

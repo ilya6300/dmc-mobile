@@ -138,14 +138,12 @@ export const AutoScan = ({ onScan }) => {
     setValueCode('');
     for (let i = 0; i < countAutoClick; i++) {
       await delay(800);
-      console.log('!scanCode 1');
       const isAggregate = valueTypeCode === 'a';
       let codeID = null;
       if (listDataBD.find(el => el.active).name === 'arrayDebug1C') {
         codeID = scanBD1C(listDataBD.find(el => el.active).name, isAggregate);
       }
       if (listDataBD.find(el => el.active).name === 'arrayDebugBDDMC') {
-        console.log('!scanCode 2');
         codeID = await stateDebug.getCodeInBD(isAggregate);
       }
       if (listDataBD.find(el => el.active).name === 'thisValue') {
@@ -336,7 +334,7 @@ export const AutoScan = ({ onScan }) => {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 115,
+    bottom: 135,
     justifyContent: 'space-evenly',
     flexDirection: 'row',
     alignItems: 'center',

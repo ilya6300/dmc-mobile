@@ -246,21 +246,7 @@ class stateScanCode {
   checkDmCodeTipografiya = async code => {
     // проверяем есть ли в БД
     const resCode = await apiRequest.dmInfo(code.dm);
-    console.log('!controlScreenAggregateTipografiya 2', resCode);
     const checkDM = this.checkDmCode(code);
-    console.log(
-      '!controlScreenAggregateTipografiya 3',
-      checkDM,
-      state_aggregation.aggregationCollection.gtin,
-    );
-    console.log(
-      '!controlScreenAggregateTipografiya 5',
-      resCode,
-      checkDM.gtin,
-      state_aggregation.aggregationCollection.gtin,
-      state_aggregation.aggregationCollection.type_product,
-      code.tail,
-    );
     if (
       (resCode && JSON.stringify(resCode) !== '{}') ||
       (checkDM.gtin === state_aggregation.aggregationCollection.gtin &&
@@ -270,29 +256,18 @@ class stateScanCode {
         state_aggregation.aggregationCollection.type_product === 'BUNDLE' &&
         code.tail !== 'null')
     ) {
-      state.visibleMessageServer(
-        false,
-        'Найдено несоответствие по gtin',
-      );
+      state.visibleMessageServer(false, 'Найдено несоответствие по gtin');
       return true;
     }
   };
 
   controlScreenAggregateTipografiya = async (aggr_id, lvl) => {
-    // this.setParametrsTypeTipografiya('exists_aggr', false); // ????
-
-    // const regDM = new RegExp(
-    //   `01${state_aggregation.aggregationCollection.gtin}.*.*`,
-    // );
     try {
       // проверяем не штучный ли это код
       const resCodeDM = await this.checkDmCodeTipografiya(aggr_id);
-      console.log('!controlScreenAggregateTipografiya 1', resCodeDM);
       if (resCodeDM) {
         return;
       }
-      console.log('!controlScreenAggregateTipografiya 4');
-      // return;
       // проверяем есть ли в БД
       const res = await apiRequest.getAggregationID(aggr_id.dm);
       if (res) {

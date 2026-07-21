@@ -47,7 +47,6 @@ const PatchSet = observer(({ setPatchSet }) => {
         audio_state.soundError();
         return;
       }
-      console.log('!checkDMForPatch 1');
       const checkGTIN = state_sets.setCollection.set.find(
         g => g.gtin === resDM.gtin,
       );
@@ -59,35 +58,25 @@ const PatchSet = observer(({ setPatchSet }) => {
           audio_state.soundError();
           return;
         }
-        console.log('!checkDMForPatch 2');
         const isAlreadyAdded = checkGTIN.data.find(d => d?.dm === dm_id.dm);
         if (isAlreadyAdded) {
-          console.log('!checkDMForPatch 3');
           setMessage(`КМ ${dm_id.dm} уже добавлена в набор`);
           setClsMsg(error);
           audio_state.soundError();
           return;
         }
-        console.log('!checkDMForPatch 4');
         if (checkGTIN.data.length >= checkGTIN.amount) {
           setMessage(`GTIN ${resDM.gtin} уже укомплектован`);
           setClsMsg(error);
           audio_state.soundError();
           return;
         }
-        console.log('!checkDMForPatch 5');
         state_sets.addCountSet({ _dm: dm_id.dm, gtin: resDM.gtin });
       } else {
-        console.log('!checkDMForPatch 6');
-        console.log(
-          '!state_aggregation.aggregationCollection.group 1',
-          state_aggregation.aggregationCollection.group,
-        );
         const dmInGroup = state_aggregation.aggregationCollection.group.find(
           dm => dm.dm === dm_id.dm,
         );
         if (dmInGroup) {
-          console.log('!checkDMForPatch 7');
           dmInGroup.check = false;
           dmInGroup.new = false;
           state_sets.removeDM(dmInGroup.dm);
@@ -95,7 +84,6 @@ const PatchSet = observer(({ setPatchSet }) => {
           setClsMsg(error);
           audio_state.soundError();
         }
-        console.log('!checkDMForPatch 8');
       }
     } catch (e) {
       console.error('checkDMForPatch', e);
@@ -139,7 +127,6 @@ const PatchSet = observer(({ setPatchSet }) => {
       const newCodes = state_aggregation.aggregationCollection.group
         .filter(code => code.new)
         .map(code => code.dm);
-      console.log('!newCodes', newCodes);
       await req.post('build_aggregate/', {
         level: 0,
         parent: state_sets.setCollection.set_dm,

@@ -87,7 +87,6 @@ const SetNew = observer(({ setNewSet }) => {
           );
           return result;
         }
-        // return console.log('!checkResDM 1', dm_id, resDM);
         if (resDM.aggregate !== null && resDM.aggregate !== '') {
           resultError('Уже находится в наборе');
           return result;
@@ -121,7 +120,6 @@ const SetNew = observer(({ setNewSet }) => {
       } else {
         // если разрешена работа с типографскими вложениями
         if (state.typography_sets) {
-          console.log('!state.typography_sets', state.typography_sets);
           // Проверка на DataMatrix
           const checkStructuteCode = state_scan_code.checkDmCode(dm_id);
           const checkGTIN = state_sets.setCollection.set.find(
@@ -274,8 +272,8 @@ const SetNew = observer(({ setNewSet }) => {
         text="У вас включена настройка которая позволяет работать с вложениями типографского типа. Обратите внимание, коды которые вы добавляете в набор должны быть введены в оборот в честном знаке. Ответственность за добавление кодов в данном случае, только на вас."
         ok={okTypografiyaDM}
         cancel={cancelTypografiyaDM}
-        textOk='Продолжить'
-        textCancel='Отключить'
+        textOk="Продолжить"
+        textCancel="Отключить"
       />
     );
   }

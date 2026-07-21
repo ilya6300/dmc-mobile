@@ -83,7 +83,6 @@ class asyncState {
   };
 
   getStoreData = async (name, value) => {
-    console.log('!checkSettings 0');
     this[`${name}`] = value;
     console.log(`Изменение настроек ${name} на ${value}`);
 
@@ -101,8 +100,6 @@ class asyncState {
       await AsyncStorage.setItem('aggr_tipografiya', 'false');
       this.aggr_tipografiya = false;
     }
-
-    console.log('!checkSettings 1');
     await this.setUrlServer();
     await this.setUrlAggregation();
     await this.setUrlPrinter();
@@ -127,7 +124,6 @@ class asyncState {
   setUrl1C = async () => {
     this.url_1c = `http://${this._1с_url}:${this._1с_port}/${this._1с_name_bd}/hs/mobile/v1/`;
     req1C.defaults.baseURL = this.url_1c;
-    console.log('!res', this.url_1c, req1C.defaults.baseURL);
   };
 
   url = '';

@@ -122,7 +122,6 @@ export const PrintingAttachments = () => {
         pr.active = e === pr.name;
         if (e === pr.name) {
           state_template.setParameters('lang_printer_attach', pr.name);
-          console.log('!setOldPrinter', pr);
         }
 
         return pr;

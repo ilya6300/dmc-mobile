@@ -31,7 +31,6 @@ export const DefectComponent = observer(() => {
   const [typeTask, setTypeTask] = useState('');
 
   const defectedDM = async () => {
-    // return console.log('!dmValue', dmValue, aggregate);
     if (dmValue.parent !== null && dmValue.parent !== '') {
       return state.visibleMessageServer(
         true,
@@ -48,7 +47,6 @@ export const DefectComponent = observer(() => {
         dmFull.status >= 30 ? 'defects_v' : 'defects',
         dmFull.taskid,
       );
-      console.log('!res', res, dmValue);
       if (res) {
         await state_task.createStructureCounts(dmFull.taskid);
         setDmDefected(false);
@@ -60,7 +58,6 @@ export const DefectComponent = observer(() => {
   };
 
   const defectedAggrNew = async discard_dm => {
-    // return console.log('!dmValue', dmValue, aggregate);
     if (dmValue.parent !== null && dmValue.parent !== '') {
       return state.visibleMessageServer(
         true,
@@ -114,7 +111,6 @@ export const DefectComponent = observer(() => {
   // старая функция
   const defectedAggr = async () => {
     try {
-      // return console.log('!dmValue', dmValue, aggregate);
       // проверяем сам код и отбраковываем его
       const thisAggr = await apiRequest.getAggregationID(dmValue.dm);
       state_aggregation.updateItemAggregationCollection(

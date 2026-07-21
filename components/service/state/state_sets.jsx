@@ -83,7 +83,6 @@ class stateSets {
 
   addCountSet = data => {
     try {
-      console.log('!addCountSet');
       const updatedSet = this.setCollection.set.map(s => {
         if (s.gtin === data.gtin) {
           const updatedData = [...s.data, { dm: data._dm }];

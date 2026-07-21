@@ -270,7 +270,6 @@ class stateAggregation {
 
       // Прибавляем вес к текущему значению
       this.setParameters('weight', Number(this.weight) + _weight);
-      console.log('!checkWeight', tail, _weight, this.weight);
     }
   };
 
@@ -574,7 +573,6 @@ class stateAggregation {
           this.aggregationCollection.gtin = resAggregateList[0].gtin;
         } else {
           const aggr_res = await apiRequest.getAllAggregates(agrid);
-          console.log('!aggr_res', aggr_res, this.aggregationCollection.group);
           if (aggr_res) {
             this.aggregationCollection.group = aggr_res.map(a => ({
               dm: a.unit_id,
@@ -712,7 +710,6 @@ class stateAggregation {
   };
 
   getTypeCodeAggregate = async (lineID, lvl) => {
-    console.log('!getTypeCodeAggregate', lineID, lvl);
     const gtin0Line = this.tasks.dimensions['0'].gtin;
     const regGtin = /^0\d{13}/;
     const kigu = regGtin.test(gtin0Line);
@@ -763,8 +760,6 @@ class stateAggregation {
           count_lvl = count_lvl - 1;
         }
       }
-      console.log('!l', l);
-      // this.updateItemAggregationCollection('line_name', l.line.name);
       if (l.lineID) {
         let lang_printer = '';
         this.aggregationCollection.aggregation_components = l.lineID;
@@ -889,15 +884,9 @@ class stateAggregation {
         }
         return state_status.showMessageStatusPrinter();
       }
-      console.log('!printCodeAggregation 1', line);
       if (line === 0) {
-        console.log('!printCodeAggregation 2');
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,
-        );
-        console.log(
-          '!printCodeAggregation 3',
-          this.aggregationCollection.aggr_dm,
         );
       } else if (line === 2 || line === 5) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrSscc(

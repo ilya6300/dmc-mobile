@@ -79,9 +79,7 @@ export const ItemTaskAggregation = React.memo(({ task, goTask }) => {
     const agg = task.aggregates?.[key] || {};
     // Расчёт количества
     let lvlSize = 0;
-    console.log('!task 1', task, key);
     if (Number(key) === 0) {
-      console.log('!task 2', task, key, task.amount, agg, dim);
       lvlSize = task.amount / dim.size;
     }
     return {

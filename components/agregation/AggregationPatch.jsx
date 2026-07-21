@@ -292,7 +292,6 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   };
   const responsHandler = async dm_id => {
     scanSeccess(`КМ ${dm_id.dm} добавлен в агрегат`);
-    console.log('!dm_id', dm_id);
     state_aggregation.addDMGroup(
       {
         dm: dm_id.dm,

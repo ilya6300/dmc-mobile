@@ -313,8 +313,6 @@ reqPrinter.interceptors.request.use(async request => {
 
   // Динамический timeout: для update-запросов даём больше времени
   request.timeout = state_printing.template_is_update ? 30000 : 3000;
-
-  console.log('!request', request);
   console.log(
     `Запрос по api - ${request.baseURL}${request.url}. Метод - ${request.method}`,
     request.data ? `Переданные данные ${JSON.stringify(request.data)}` : '',

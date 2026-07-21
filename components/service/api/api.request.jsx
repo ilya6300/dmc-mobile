@@ -128,7 +128,6 @@ class apiRequest {
 
   getLine = async id_line => {
     try {
-      console.log('!id_line', id_line);
       const res = await req(`lines/get_line/${id_line}`);
       if (res) {
         return res.data['data'];
@@ -140,7 +139,6 @@ class apiRequest {
 
   getAllTasks = async (countPage, size, statuses, view) => {
     try {
-      console.log('!version_server', state.version_server);
       const allManualLine = await req(
         'lines/?size=100&number=0&is_manual=True',
       );
@@ -237,7 +235,6 @@ class apiRequest {
   checkCountDM = async task => {
     const res = await req(`task_count_data/${task}`);
     if (res) {
-      console.log('!checkCountDM', res.data.data);
       return res.data.data;
     }
   };
@@ -246,7 +243,6 @@ class apiRequest {
     try {
       const res = await req(`task_aggr_count_data/${task}`);
       if (res) {
-        console.log('!checkCountAggr', res.data.data.response);
         return res.data.data.response[
           lvl ? lvl : state_aggregation.aggregationCollection.level
         ];
@@ -347,13 +343,6 @@ class apiRequest {
 
   patchAggrCount = async (obj, parent) => {
     try {
-      console.log(
-        '! obj, parent',
-        obj,
-        parent,
-        state_aggregation.aggregationCollection.level,
-        state_aggregation.type_aggretion,
-      );
       const res = await req.patch(
         `task_aggr_count_data/?taskid=${
           state_aggregation.aggregationCollection.task
@@ -368,7 +357,6 @@ class apiRequest {
         obj,
       );
       if (res.status === 200) {
-        console.log('!patchAggrCount', res);
         return res;
       }
     } catch (e) {
@@ -573,60 +561,6 @@ class apiRequest {
     }
   };
 
-  //   getAggregateList = async agrid => {
-  //   try {
-  //     let number = 0;
-  //     let allTemplates = [];
-  //     let hasMore = true;
-  //     let ssccFlag = false;
-  //     let res = await req(
-  //       `dm?size=${state.size_response}&aggregate=${encodeURIComponent(agrid)}`,
-  //     );
-  //     if (res) {
-  //       if (res.data['data']['response'].length !== 0) {
-  //         return res.data['data']['response'];
-  //       } else {
-  //         const resAggr = await this.mutationSSCCCode(
-  //           agrid,
-  //           `dm?size=${state.size_response}&aggregate`,
-  //           'get',
-  //         );
-  //         if (resAggr) {
-  //           return resAggr.response;
-  //         } else {
-  //           return [];
-  //         }
-  //       }
-  //     }
-  //   } catch (e) {
-  //     console.error('getTask', e);
-  //   }
-  // };
-
-  // getAllAggregates = async agrid => {
-  //   try {
-  //     const res = await req(
-  //       `aggregate/?size=${
-  //         state.size_response
-  //       }&number=0&parent_id=${encodeURIComponent(agrid)}`,
-  //     );
-  //     console.log('!getAllAggregates', res.data);
-  //     if (res.data.data.response.length !== 0) {
-  //       return res.data.data?.response;
-  //     } else {
-  //       const mutation = await this.mutationSSCCCode(
-  //         agrid,
-  //         `aggregate/?size=${state.size_response}&number=0&parent_id`,
-  //         'get',
-  //       );
-  //       state.setParameters('size_response', 500);
-  //       return mutation?.response;
-  //     }
-  //   } catch (e) {
-  //     console.error(e);
-  //   }
-  // };
-
   getAllAggregatesInTask = async taskid => {
     try {
       const res = await req(
@@ -666,11 +600,9 @@ class apiRequest {
 
   getAggregationID = async id => {
     try {
-      console.log('!getAggregationID 1', id);
       const resAggr = await req(
         `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
       );
-      console.log('!getAggregationID 2', resAggr, id);
       if (resAggr.status === 200) {
         return resAggr.data.data;
       } else {
@@ -1568,9 +1500,6 @@ class apiRequest {
 
   checkLicensing = async () => {
     try {
-      // await this.getHandOverClientID();
-      state.setParameters('subscriptionType', 1);
-      // return;
       const res = await req(
         `client_licencing/licencing/${encodeURIComponent(state.device_id)}`,
       );
@@ -1578,10 +1507,11 @@ class apiRequest {
         if (res.data.data.licence_key) {
           console.log('Лицензия найдена');
           state.setParameters('subscriptionType', 1);
+          return 1;
         } else {
-          console.log('!ДЛЯ ТЕСТОВ прибавляем лицензию');
-          state.setParameters('subscriptionType', 1);
+          state.setParameters('subscriptionType', 0);
           console.log('Отсутствцет лицензия!');
+          return 0;
         }
       }
     } catch (e) {

@@ -34,6 +34,7 @@ import DeviceInfo from 'react-native-device-info';
 import state_version from './components/service/state/state_version';
 import state_printing from './components/service/state/state_printing';
 import state_task from './components/service/state/state_task';
+import { CheckLicensing } from './components/service/service_components/CheckLicensing';
 
 const App = observer(() => {
   const [menu, setMenu] = useState(false);
@@ -349,6 +350,8 @@ const App = observer(() => {
             <Component1C />
           ) : null}
         </ConteinerApp>
+        {/* Проверка на наличие лицензии каждый час */}
+        <CheckLicensing />
       </View>
     );
   } else {
