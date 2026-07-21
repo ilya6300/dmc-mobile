@@ -59,7 +59,7 @@ export const ItemCheckDm = observer(props => {
               !state_aggregation.type_aggretion === 'speed') ||
             (!props.agrdm.check &&
               !props.agrdm.new &&
-              !async_state.mode_scan_unit) ||
+              !async_state.mode_scan_unit && state_sets.type_sets !== 'patch') ||
             // Проверка агрегата ещё не отсканированные отсканированные
             (state_aggregation.type_aggretion === 'check' &&
               !props.agrdm.check) ||

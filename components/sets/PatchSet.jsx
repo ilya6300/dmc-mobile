@@ -164,7 +164,7 @@ const PatchSet = observer(({ setPatchSet }) => {
   if (queryReassemble) {
     return (
       <ModalUI_noAbs_v1
-        text="Вы уверены, что хотите пересобрать набор? Все коды будут изъяты."
+        text="Вы уверены, что хотите пересобрать набор? Коды помеченные красным - будут изъяты из набора, зелёные - будут добавлены в набор"
         ok={confirmReassemble}
         cancel={cancelReassemble}
         textOk="Пересобрать"

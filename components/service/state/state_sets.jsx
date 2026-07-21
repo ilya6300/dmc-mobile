@@ -208,7 +208,7 @@ class stateSets {
     const res = await apiRequest.getAggregateList(dm_id);
     if (res) {
       res.map(_dm => {
-        state_aggregation.addDMGroup({ dm: _dm.dm, check: false });
+        state_aggregation.addDMGroup({ dm: _dm.dm, check: false, new: false });
       });
     }
   };

@@ -22,6 +22,7 @@ export const ListTaskAggregation = ({
 }) => {
   const [tasks, setTasks] = useState(null);
   const [loadingTasks, setLoadingTasks] = useState(false);
+  const [listNameDemensions, setListNameDemensions] = useState(null);
   const getTasks = async () => {
     try {
       setLoadingTasks(true);
@@ -49,41 +50,11 @@ export const ListTaskAggregation = ({
 
   const goTask = async task => {
     try {
-      // 1. Валидация статуса задания
-      if (task.status === 61) {
-        state.visibleMessageServer(
-          true,
-          'Задание уже в работе. Откройте его в списке активных заданий.',
-        );
-        return;
-      }
-
-      if (task.status !== 60) {
-        state.visibleMessageServer(
-          true,
-          `Неизвестный статус задания (${task.status}).`,
-        );
-        return;
-      }
-
       // 2. Сброс состояния агрегации
       state_aggregation.resetaggregationCollection();
-      state_aggregation.aggregationCollection.level = 0;
-
-      // 3. Загрузка данных задания
-      const group = await state_aggregation.getInfoThisAggregate(task.taskid);
-
-      if (!group) {
-        state.visibleMessageServer(
-          false,
-          'Не удалось загрузить задание. Попробуйте ещё раз.',
-        );
-        return;
-      }
-
-      // 4. Успех — переход к сборке агрегата
-      setAgregationListOpen(false);
-      setAgregationNew(true);
+      state_aggregation.aggregationCollection.task = task.taskid;
+      state_aggregation.getDimensions(task);
+      setListNameDemensions(state_aggregation.structure_list_aggregation);
     } catch (e) {
       console.error('goTask error', e);
       state.visibleMessageServer(
@@ -91,6 +62,43 @@ export const ListTaskAggregation = ({
         'Ошибка при загрузке задания. Проверьте соединение.',
       );
     }
+  };
+
+  const beginAgregation = async lvl => {
+    state_aggregation.aggregationCollection.level = lvl;
+    const group = await state_aggregation.getInfoThisAggregate(
+      state_aggregation.aggregationCollection.task,
+    );
+
+    if (!group) {
+      state.visibleMessageServer(
+        false,
+        'Не удалось загрузить задание. Попробуйте ещё раз.',
+      );
+      return;
+    }
+    setAgregationListOpen(false);
+    setAgregationNew(true);
+  };
+
+  const ListDemensionsRender = () => {
+    return (
+      <View style={PublicCss.styles.containerAgregationTop}>
+        <MyText>Выберите уровень агрегации для сборки:</MyText>
+        {listNameDemensions.map(item => (
+          <BtnStyle
+            title={item.name}
+            onPress={() => beginAgregation(item.level)}
+          />
+        ))}
+        <BtnStyle title="Закрыть" onPress={() => setListNameDemensions(null)} />
+      </View>
+    );
+  };
+
+  const exitList = () => {
+    setListNameDemensions(null);
+    setAgregationListOpen(false);
   };
 
   useEffect(() => {
@@ -105,27 +113,32 @@ export const ListTaskAggregation = ({
           PublicCss.styles.listContainer,
         ]}
       >
-        <ScrollView
-          // onMomentumScrollEnd={getTasks}
-          refreshControl={
-            <RefreshControl refreshing={false} onRefresh={getTasks} />
-          }
-        >
-          {/* {loadingTasks ? (
+        {listNameDemensions === null ? (
+          <ScrollView
+            // onMomentumScrollEnd={getTasks}
+            refreshControl={
+              <RefreshControl refreshing={false} onRefresh={getTasks} />
+            }
+          >
+            {/* {loadingTasks ? (
             <ActivityIndicator size="large" color="#00ff00" />
           ) : null} */}
-          {tasks.map(task => (
-            <ItemTaskAggregation
-              task={task}
-              key={task.taskid}
-              goTask={goTask}
-            />
-          ))}
-        </ScrollView>
+            {tasks.map(task => (
+              <ItemTaskAggregation
+                task={task}
+                key={task.taskid}
+                goTask={goTask}
+              />
+            ))}
+          </ScrollView>
+        ) : (
+          <ListDemensionsRender />
+        )}
+
         <BtnStyle
           style={{ width: state.wDisplay * 0.8 }}
           title="Отсканировать код"
-          onPress={() => setAgregationListOpen(false)}
+          onPress={exitList}
         />
       </View>
     );

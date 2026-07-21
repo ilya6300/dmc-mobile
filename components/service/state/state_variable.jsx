@@ -242,7 +242,7 @@ class stateVariable {
   };
   // Вес 3103
   getWeightLiderZero = async (len, lvl, code) => {
-    const weight = String((await thsi.getWeight(lvl, code)) * 1000);
+    const weight = String((await this.getWeight(lvl, code)) * 1000);
     if (weight === 0) {
       return 0;
     }
@@ -252,7 +252,7 @@ class stateVariable {
   };
   // Вес в граммах
   getWeightGramm = async (lvl, code) => {
-    const weight = await thsi.getWeight(lvl, code);
+    const weight = await this.getWeight(lvl, code);
     if (weight !== 0 && weight) {
       const gramm = Number(weight) * 1000;
       return gramm;
@@ -265,7 +265,7 @@ class stateVariable {
     lead_count,
     assortment_number_count,
     weight_count,
-    lvl,
+    lvl, code
   ) => {
     let weight_gramm = await this.getWeightGramm(lvl, code);
     const assortment_number = String(
@@ -690,7 +690,7 @@ class stateVariable {
 
       // weight
       if (this.checkLifeVariable('weight')) {
-        this.checkVariable('weight', await thsi.getWeight(lvl, code));
+        this.checkVariable('weight', await this.getWeight(lvl, code));
       }
 
       //weight_g
@@ -723,13 +723,13 @@ class stateVariable {
 
       // ean13
       if (this.checkLifeVariable('ean13')) {
-        this.checkVariable('ean13', await generatorEAN13('22', 5, 5, lvl));
+        this.checkVariable('ean13', await this.generatorEAN13('22', 5, 5, lvl, code));
       }
       if (this.checkLifeVariable('ean13_2')) {
-        this.checkVariable('ean13_2', await generatorEAN13('2', 6, 5, lvl));
+        this.checkVariable('ean13_2', await this.generatorEAN13('2', 6, 5, lvl, code));
       }
       if (this.checkLifeVariable('ean13_3')) {
-        this.checkVariable('ean13_3', await generatorEAN13('23', 6, 4, lvl));
+        this.checkVariable('ean13_3', await this.generatorEAN13('23', 6, 4, lvl, code));
       }
 
       // mandate_11

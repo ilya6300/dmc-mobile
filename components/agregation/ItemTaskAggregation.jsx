@@ -2,63 +2,53 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import state from '../service/state/state';
+import Svg, { Circle } from 'react-native-svg';
 
 const TASK_STATUSES = {
   60: { text: 'Готово к ручной сборке агрегатов', color: '#22C55E' },
   61: { text: 'Идёт процесс сборки агрегатов', color: '#3B82F6' },
 };
 
-// Чистый CSS-круговой прогресс без внешних библиотек
-const PureCSSProgressRing = ({
-  verified = 0,
-  totalSize = 1,
-  color = '#3B82F6',
-}) => {
-  const progress = Math.min(Math.max(verified / totalSize, 0), 1);
-  const degrees = progress * 360;
+const PureCSSProgressRing = ({ verified, totalSize, color = '#22C55E' }) => {
+  const radius = 20; // Радиус окружности
+  const strokeWidth = 4; // Толщина линии
+  const circumference = 2 * Math.PI * radius; // Длина окружности (~125.6)
 
-  // Логика для разделения на две половины круга
-  const isMoreThanHalf = degrees > 180;
-  const activeDegrees = isMoreThanHalf ? degrees - 180 : degrees;
+  // Расчет прогресса (от 0 до 1)
+  const progress =
+    totalSize > 0 ? Math.min(Math.max(verified / totalSize, 0), 1) : 0;
+
+  // Длина штриха, которую нужно закрасить
+  const strokeDashoffset = circumference - progress * circumference;
 
   return (
     <View style={styles.ringContainer}>
-      {/* Фоновое серое кольцо */}
-      <View style={styles.ringBackground} />
-
-      {/* Левая половина (активируется, если прогресс > 50%) */}
-      <View style={[styles.halfCircleContainer, styles.leftHalf]}>
-        <View
-          style={[
-            styles.halfCircle,
-            styles.leftHalfCircle,
-            {
-              borderColor: color,
-              transform: [
-                { rotate: `${isMoreThanHalf ? activeDegrees : 0}deg` },
-              ],
-            },
-          ]}
+      <Svg width="44" height="44" viewBox="0 0 44 44">
+        {/* 1. Серое фоновое кольцо */}
+        <Circle
+          cx="22"
+          cy="22"
+          r={radius}
+          stroke="#E5E7EB"
+          strokeWidth={strokeWidth}
+          fill="transparent"
         />
-      </View>
-
-      {/* Правая половина (заполняется от 0% до 50%, при >50% остается полностью закрашенной) */}
-      <View style={[styles.halfCircleContainer, styles.rightHalf]}>
-        <View
-          style={[
-            styles.halfCircle,
-            styles.rightHalfCircle,
-            {
-              borderColor: color,
-              transform: [
-                { rotate: `${isMoreThanHalf ? 180 : activeDegrees}deg` },
-              ],
-            },
-          ]}
+        {/* 2. Цветное кольцо прогресса (начинается строго с 12 часов и идет по часовой) */}
+        <Circle
+          cx="22"
+          cy="22"
+          r={radius}
+          stroke={color}
+          strokeWidth={strokeWidth}
+          fill="transparent"
+          strokeDasharray={circumference}
+          strokeDashoffset={strokeDashoffset}
+          strokeLinecap="round" // Скругленные края прогресса (можно убрать)
+          transform="rotate(-90 22 22)" // Поворот на 12 часов
         />
-      </View>
+      </Svg>
 
-      {/* Внутренний круг для создания эффекта кольца и вывода цифры */}
+      {/* 3. Текст по центру */}
       <View style={styles.ringInnerCircle}>
         <Text style={[styles.ringText, { color }]}>{verified}</Text>
       </View>
@@ -82,6 +72,15 @@ export const ItemTaskAggregation = React.memo(({ task, goTask }) => {
     if (Number(key) === 0) {
       lvlSize = task.amount / dim.size;
     }
+    if (Number(key) === 1) {
+      lvlSize = task.amount / (dim.size * task.dimensions[0].size);
+    }
+    if (Number(key) === 2) {
+      lvlSize =
+        task.amount /
+        (dim.size * task.dimensions[0].size * task.dimensions[1].size);
+    }
+    console.log('!lvlSize', key, dim.name, lvlSize, agg.verified, task);
     return {
       levelKey: key,
       name: dim.name || `Уровень ${key}`,
@@ -93,10 +92,7 @@ export const ItemTaskAggregation = React.memo(({ task, goTask }) => {
   return (
     <Pressable
       onPress={() => goTask(task)}
-      style={({ pressed }) => [
-        styles.card,
-        { borderLeftColor: currentStatus.color },
-      ]}
+      style={() => [styles.card, { borderLeftColor: currentStatus.color }]}
     >
       {/* Шапка: ID и Статус */}
       <View style={styles.header}>
@@ -282,57 +278,16 @@ const styles = StyleSheet.create({
   },
 
   /* Стили для кастомного CSS лоадера (Размер зафиксирован на 44px, толщина 4px) */
+  /* Стили для кругового прогресса по часовой стрелке */
   ringContainer: {
     width: 44,
     height: 44,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  ringBackground: {
-    position: 'absolute',
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 4,
-    borderColor: '#E5E7EB',
-  },
-  halfCircleContainer: {
-    position: 'absolute',
-    top: 0,
-    width: 22,
-    height: 44,
-    overflow: 'hidden',
-  },
-  leftHalf: {
-    left: 0,
-  },
-  rightHalf: {
-    right: 0,
-  },
-  halfCircle: {
-    position: 'absolute',
-    top: 0,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 4,
-    borderTopColor: 'transparent',
-    borderLeftColor: 'transparent',
-  },
-  leftHalfCircle: {
-    left: 0,
-    borderRightColor: 'transparent',
-    borderBottomColor: 'transparent',
-  },
-  rightHalfCircle: {
-    right: 0,
+    position: 'relative',
   },
   ringInnerCircle: {
     position: 'absolute',
-    width: 36, // 44 - 4px (с каждой стороны)
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
   },
