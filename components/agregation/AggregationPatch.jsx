@@ -107,7 +107,13 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
         );
       }
       await apiRequest.buildAggregate(value);
+      // return console.log(
+      //   '!state_aggregation.aggregationCollection.group',
+      //   state_aggregation.aggregationCollection.group,
+      //   group,
+      // );
       state_aggregation.saveCollectionGroup(group);
+
       await ungroupDm();
       if (
         state_aggregation.aggregationCollection.marking_system === 'UT' &&

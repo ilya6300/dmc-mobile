@@ -324,7 +324,7 @@ class stateVariable {
   getDimensions = lvl => {
     return state_aggregation.structure_list_aggregation[lvl];
   };
-  // Расчитать весс брутто с учётом веса паллета
+  // Расчитать вес брутто с учётом веса паллета
   getBruttoWeightGramm = async code => {
     // Если повтор печати
     if (state_aggregation.reprint) {
@@ -361,7 +361,7 @@ class stateVariable {
       );
     }
   };
-  // Расчитать количество штучного количетсва в агрегате
+  // Расчитать количество штучного количества в агрегате
   allUnits = lvl => {
     let thisLevel;
     let count;

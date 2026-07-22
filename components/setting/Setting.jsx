@@ -111,7 +111,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     } else {
       state.visibleMessageServer(
         true,
-        'Ошибка! Подключение к серверу отсутвует!',
+        'Ошибка! Подключение к серверу отсутствует!',
         'error',
       );
     }

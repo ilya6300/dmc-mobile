@@ -325,7 +325,7 @@ class apiRequest {
       console.error('patchDM', e);
       if (event === 'verified') {
         state.setParamrtersRetry('messages', [
-          'Ошибка при попытки сериализовать КМ',
+          'Ошибка при попытке сериализовать КМ',
           'проверьте наличие интернет соединения и доступность до сервера',
         ]);
         state.setParamrtersRetry('modal', true);
@@ -1179,10 +1179,6 @@ class apiRequest {
           );
         }
       } catch (e) {
-        console.log(
-          'Запись агрегата в БД. api/v2/aggregate метод POST',
-          res.config,
-        );
         if (e.response) {
           console.error('Response data:', e.response.data);
           console.error('Response status:', e.response.status);
@@ -1510,12 +1506,13 @@ class apiRequest {
           return 1;
         } else {
           state.setParameters('subscriptionType', 0);
-          console.log('Отсутствцет лицензия!');
+          console.log('Отсутствует лицензия!');
           return 0;
         }
       }
     } catch (e) {
       console.error(e);
+      return -1;
     }
   };
 

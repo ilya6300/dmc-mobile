@@ -1,17 +1,28 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import routing from '../routing/routing';
 import apiRequest from '../api/api.request';
+import state from '../state/state';
 
 export const CheckLicensing = () => {
-  const limitTemer = 1800000; // Каждые 30 минут
+  const [checkAllowed, setCheckAllowed] = useState(false);
+  const limitTimer = 9000; // Каждые 15 минут
+  const checkLicensingFunc = async () => {
+    const resLic = await apiRequest.checkLicensing();
+    if (resLic === 0) {
+      state.visibleMessageServer(false, 'Не найдена лицензия для данного устройства', 'error');
+      routing.navigate('setting');
+    }
+  };
+  useEffect(() => {
+    if (checkAllowed) {
+      setCheckAllowed(false);
+      checkLicensingFunc();
+    }
+  }, [routing.pages]);
   useEffect(() => {
     const timerID = setInterval(async () => {
-      console.log('Проверка лицензии по таймеру');
-      const res = await apiRequest.checkLicensing();
-      if (res === 0) {
-        routing.navigate('info');
-      }
-    }, limitTemer);
+      setCheckAllowed(true);
+    }, limitTimer);
     return () => clearInterval(timerID);
   }, []);
 };

@@ -195,7 +195,6 @@ const PatchSet = observer(({ setPatchSet }) => {
         Задание: {state_sets.setCollection.task}
       </MyText>
 
-      {/* КОСЯК ИСПРАВЛЕН: Добавили фигурные скобки вокруг тернарного оператора */}
       {async_state.scan_camera ? (
         <View style={PublicCss.styles.listContainer}>
           <QRScan scanFunc={checkDMForPatch}>

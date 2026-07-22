@@ -334,7 +334,7 @@ export const AutoScan = ({ onScan }) => {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 105,
+    bottom: 85,
     justifyContent: 'space-evenly',
     flexDirection: 'row',
     alignItems: 'center',
