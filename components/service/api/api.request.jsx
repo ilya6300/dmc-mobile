@@ -728,6 +728,12 @@ class apiRequest {
     }
   };
 
+  upDateAggregationIDGroup = async (codes, value) => {
+    for (const code of codes) {
+      await this.upDateAggregationID(code.dm, { parent_id: value });
+    }
+  };
+
   upDateAggregationList = async obj => {
     try {
       let indexInterval = 0;

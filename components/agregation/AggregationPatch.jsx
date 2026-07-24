@@ -83,12 +83,52 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
     setConfirmName(name);
   };
 
+  const removeCodes = async () => {
+    try {
+      let removeCodes;
+      // Если работа с отскаинрованными
+      if (!async_state.mode_scan_unit) {
+        removeCodes = state_aggregation.aggregationCollection.group.filter(
+          code => !code.check,
+        );
+      } else {
+        removeCodes = state_aggregation.aggregationCollection.group.filter(
+          code => code.check && !code.new,
+        );
+      }
+      return removeCodes;
+    } catch (e) {
+      console.error(
+        'Ошибка изъятия кода из агрегата в режиме "Изменение агрегата"',
+        e,
+      );
+    }
+  };
+
+  const newCodes = async () => {
+    try {
+      let newCodes;
+      // Если работа с отскаинрованными
+      if (!async_state.mode_scan_unit) {
+        newCodes = state_aggregation.aggregationCollection.group.filter(
+          code => code.check,
+        );
+      } else {
+        newCodes = state_aggregation.aggregationCollection.group.filter(
+          code => code.new,
+        );
+      }
+      return newCodes;
+    } catch (e) {
+      console.error(
+        'Ошибка добавления кода из агрегата в режиме "Изменение агрегата"',
+        e,
+      );
+    }
+  };
+
   const completeAggrigate = async () => {
     try {
-      const group = JSON.parse(
-        JSON.stringify(state_aggregation.aggregationCollection.group),
-      );
-      state_aggregation.filterNewAggregate();
       let value = state_aggregation.aggregationCollection.aggr_gtin;
       if (value?.length === 20 || value?.length === 18) {
         const res = await apiRequest.getAggregationID(value);
@@ -96,25 +136,32 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
           value = res.unit_id;
         }
       }
-      state_aggregation.saveCollectionGroup(
-        state_aggregation.aggregationCollection.group.filter(code => code.new),
-      );
-      for (const item of state_aggregation.aggregationCollection.group) {
-        await state_aggregation.updateWeightAggr(
-          item.dm,
-          state_aggregation.aggregationCollection.aggr_gtin,
-          true,
-        );
+      const removeData = await removeCodes();
+      const newData = await newCodes();
+      if (state_aggregation.aggregationCollection.level === 0) {
+        if (removeData && removeData.length !== 0) {
+          await apiRequest.patchDMGroup(
+            removeData,
+            state_aggregation.aggregationCollection.task,
+            { aggregate: null },
+            'drop',
+          );
+        }
+        if (newData && newData.length !== 0) {
+          await apiRequest.patchDMGroup(
+            newData,
+            state_aggregation.aggregationCollection.task,
+            { aggregate: value },
+          );
+        }
+      } else {
+        if (removeData && removeData.length !== 0) {
+          await apiRequest.upDateAggregationIDGroup(removeData, null);
+        }
+        if (newData && newData.length !== 0) {
+          await apiRequest.upDateAggregationIDGroup(newData, value);
+        }
       }
-      await apiRequest.buildAggregate(value);
-      // return console.log(
-      //   '!state_aggregation.aggregationCollection.group',
-      //   state_aggregation.aggregationCollection.group,
-      //   group,
-      // );
-      state_aggregation.saveCollectionGroup(group);
-
-      await ungroupDm();
       if (
         state_aggregation.aggregationCollection.marking_system === 'UT' &&
         state_aggregation.aggregationCollection.aggregated

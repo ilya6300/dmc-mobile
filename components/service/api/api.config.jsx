@@ -75,13 +75,13 @@ const writeErrorResponse = res => {
         '',
       );
     }
-    if (res?.message) {
-      state.visibleMessageServer(false, res.message);
-    }
     console.error(
       'Ошибка по API-запросу - ',
       `${res?.config?.baseURL}${res?.config?.url}. Метод: ${res?.config.method}`,
     );
+    const errorMsg = res?.response?.data?.data || `${res?.message}`;
+    console.error(`Ошибка: ${errorMsg}`);
+    return state.visibleMessageServer(false, errorMsg, 'error');
   }
 };
 
