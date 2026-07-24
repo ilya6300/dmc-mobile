@@ -245,8 +245,10 @@ class stateScanCode {
 
   checkDmCodeTipografiya = async code => {
     // проверяем есть ли в БД
+    //  проверяь по дате эмиссии и задание
     const resCode = await apiRequest.dmInfo(code.dm);
     const checkDM = this.checkDmCode(code);
+    // Проверка на gtin
     if (
       (resCode && JSON.stringify(resCode) !== '{}') ||
       (checkDM.gtin === state_aggregation.aggregationCollection.gtin &&
@@ -257,6 +259,13 @@ class stateScanCode {
         code.tail !== 'null')
     ) {
       state.visibleMessageServer(false, 'Найдено несоответствие по gtin');
+      return true;
+    }
+    if (resCode.status !== 10 && resCode.status !== 20) {
+      state.visibleMessageServer(
+        false,
+        `Не подходящий статус для сериализации. Статус - ${resCode.status}`,
+      );
       return true;
     }
   };

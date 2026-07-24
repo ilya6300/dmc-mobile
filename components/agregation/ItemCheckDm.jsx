@@ -59,7 +59,8 @@ export const ItemCheckDm = observer(props => {
               !state_aggregation.type_aggretion === 'speed') ||
             (!props.agrdm.check &&
               !props.agrdm.new &&
-              !async_state.mode_scan_unit && state_sets.type_sets !== 'patch') ||
+              !async_state.mode_scan_unit &&
+              state_sets.type_sets !== 'patch') ||
             // Проверка агрегата ещё не отсканированные отсканированные
             (state_aggregation.type_aggretion === 'check' &&
               !props.agrdm.check) ||
@@ -70,6 +71,9 @@ export const ItemCheckDm = observer(props => {
               (state_aggregation.type_aggretion === 'check' &&
                   props.agrdm.check) ||
                 //
+                // Сбор агрегата отсканированно
+                (props.agrdm.check &&
+                  state_aggregation.type_aggretion === 'new') ||
                 (!async_state.mode_scan_unit &&
                   props.agrdm.check &&
                   props.agrdm.new) ||
@@ -78,7 +82,9 @@ export const ItemCheckDm = observer(props => {
                   state_sets.type_sets === 'patch') ||
                 (props.agrdm.check &&
                   props.agrdm.new &&
-                  state_sets.type_sets === 'patch')
+                  state_sets.type_sets === 'patch') ||
+                // Проверка набора отсканированный
+                (props.agrdm.check && state_sets.type_sets === 'check')
               ? styles.containerItemAgrDmCheck
               : (async_state.mode_scan_unit &&
                   props.agrdm.check &&

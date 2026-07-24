@@ -265,7 +265,8 @@ class stateVariable {
     lead_count,
     assortment_number_count,
     weight_count,
-    lvl, code
+    lvl,
+    code,
   ) => {
     let weight_gramm = await this.getWeightGramm(lvl, code);
     const assortment_number = String(
@@ -295,13 +296,14 @@ class stateVariable {
       }
     }
     // Формируем первые 12 цифр
-    const ean12 = (
+    const ean12 =
       lead_count +
-      assortment_number
+      String(assortment_number || '0')
         .slice(-assortment_number_count)
         .padStart(assortment_number_count, '0') +
-      String(weight_gramm || 0).padStart(weight_count, '0')
-    ).slice(0, 12); // Гарантируем, что их ровно 12
+      String(weight_gramm || 0)
+        .slice(-weight_count) // ← добавить обрезку справа
+        .padStart(weight_count, '0'); // Гарантируем, что их ровно 12
 
     let oddSum = 0; // Нечетные позиции (1, 3, 5...) - индекс 0, 2, 4...
     let evenSum = 0; // Четные позиции (2, 4, 6...) - индекс 1, 3, 5...
@@ -723,13 +725,22 @@ class stateVariable {
 
       // ean13
       if (this.checkLifeVariable('ean13')) {
-        this.checkVariable('ean13', await this.generatorEAN13('22', 5, 5, lvl, code));
+        this.checkVariable(
+          'ean13',
+          await this.generatorEAN13('22', 5, 5, lvl, code),
+        );
       }
       if (this.checkLifeVariable('ean13_2')) {
-        this.checkVariable('ean13_2', await this.generatorEAN13('2', 6, 5, lvl, code));
+        this.checkVariable(
+          'ean13_2',
+          await this.generatorEAN13('2', 6, 5, lvl, code),
+        );
       }
       if (this.checkLifeVariable('ean13_3')) {
-        this.checkVariable('ean13_3', await this.generatorEAN13('23', 6, 4, lvl, code));
+        this.checkVariable(
+          'ean13_3',
+          await this.generatorEAN13('23', 6, 4, lvl, code),
+        );
       }
 
       // mandate_11

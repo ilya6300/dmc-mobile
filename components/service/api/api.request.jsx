@@ -1598,5 +1598,14 @@ class apiRequest {
       return false;
     }
   };
+
+  // получение списка продукции из бд зарегестрированные в ЦРПТ
+  listCrptProductions = async ()=> {
+    try {
+      const res = await axios(``)
+    } catch (e) {
+      console.error(e);
+    }
+  }
 }
 export default new apiRequest();

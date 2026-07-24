@@ -256,7 +256,9 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             из {state_aggregation.aggregationCollection.size}
           </MyText>
         </ProgressBarSeccess>
-        <MyText style={{ color: clsMsg }}>{message}</MyText>
+        <MyText style={{ color: clsMsg }}>
+          {message.split('').join('\u200B')}
+        </MyText>
         <ListChecAgrDm height={state.hDisplay * 0.5} />
       </>
     );

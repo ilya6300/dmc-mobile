@@ -25,7 +25,9 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
         >
           {state_sets.setCollection.name}
         </MyText>
-        <Text style={{ color: clsMsg, height: 46 }}>{message}</Text>
+        <Text style={{ color: clsMsg, height: 46 }}>
+          {message.split('').join('\u200B')}
+        </Text>
         <ScrollView style={styles.listProduct}>
           {(state_sets.setCollection.counter !==
             state_sets.setCollection.size &&

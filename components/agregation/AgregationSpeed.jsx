@@ -75,7 +75,9 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
             {state_aggregation.aggregationCollection.size}
           </MyText>
         </ProgressBarSeccess>
-        <MyText style={{ color: clsMsg }}>{message}</MyText>
+        <MyText style={{ color: clsMsg }}>
+          {message.split('').join('\u200B')}
+        </MyText>
         <ListChecAgrDm height={state.hDisplay * 0.55} />
       </>
     );
@@ -156,7 +158,9 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
 
     if (dmID) {
       if (state_aggregation.aggregationCollection.group.length === 1) {
-        return scanError('Нельзя изъять код из агрегата, если это последнее вложение. Оставлять агрегат пустым - запрещено!');
+        return scanError(
+          'Нельзя изъять код из агрегата, если это последнее вложение. Оставлять агрегат пустым - запрещено!',
+        );
       }
       setValueDM(dm_id);
       if (async_state.check_modal_speed_aggr) {
