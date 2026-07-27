@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { req, reqAggr, reqPrinter } from '../api/api.config';
+import { req, reqAggr, reqPrinter, reqWithoutV2 } from '../api/api.config';
 import { Appearance } from 'react-native';
 import { makeAutoObservable, runInAction } from 'mobx';
 import state_template from './state_template';
@@ -101,6 +101,7 @@ class asyncState {
       this.aggr_tipografiya = false;
     }
     await this.setUrlServer();
+    await this.setUrlServerWithoutV2();
     await this.setUrlAggregation();
     await this.setUrlPrinter();
     await this.setUrl1C();
@@ -109,6 +110,11 @@ class asyncState {
   setUrlServer = async () => {
     this.url = `http://${this.server}:${this.port}/api/v2/`;
     req.defaults.baseURL = this.url;
+  };
+
+  setUrlServerWithoutV2 = async () => {
+    this.url_without_v2 = `http://${this.server}:${this.port}/`;
+    reqWithoutV2.defaults.baseURL = this.url_without_v2;
   };
 
   setUrlAggregation = async () => {
@@ -127,6 +133,7 @@ class asyncState {
   };
 
   url = '';
+  url_without_v2 = '';
   url_aggr = '';
   url_1c = '';
   url_printer = '';
@@ -214,6 +221,7 @@ class asyncState {
       await this.getStoreDataStart('_1с_name_bd', 'ut11_mobile');
       // await this.getStoreDataStart('log_ID', 0);
       await this.setUrlServer();
+      await this.setUrlServerWithoutV2();
       await this.setUrlAggregation();
       await this.setUrlPrinter();
 

@@ -85,6 +85,11 @@ class checkDM {
       ) {
         return state_status.writeErrorCode(8, dm_id);
       }
+      console.log(
+        '!checkDmCodeTipografiya',
+        code,
+        state.supported_product_groups,
+      );
     }
     state_status.setParametersStatusCode(false);
     // Не обработано

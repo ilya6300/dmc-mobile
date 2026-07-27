@@ -187,6 +187,9 @@ const App = observer(() => {
       // Проверяем свободный шаблон и  принтер
       await state_template.getListTemplates();
       await state_printing.getListPrinter();
+      // Запрашиваем весь список продукции
+      await apiRequest.listCrptProductions()
+
     };
     init();
   }, []);

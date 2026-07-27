@@ -35,7 +35,7 @@ class State {
   // Закрытые настройки
   typography_sets = false; // Флаг активации режима типографских наборов
   private_settings = false; // Флаг разблокировки приватного раздела настроек
-
+  supported_product_groups = null; // список поддерживаемых товарах групп в DMC
   ports_api = {
     port_8025: {
       start_time: null,

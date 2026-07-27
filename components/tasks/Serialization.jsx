@@ -24,6 +24,8 @@ import { BtnStyle } from '../UI/buttons/BtnStyle';
 import { BtnTimer } from '../UI/buttons/BtnTimer';
 import state_status from '../service/state/state_status';
 import checkDm from '../agregation/check.dm';
+import dataUtils from '../service/utils/data.utils';
+import taskUtils from '../service/utils/task.utils';
 
 export const Serialization = observer(
   ({
@@ -183,6 +185,7 @@ export const Serialization = observer(
           //   /^\d\d/,
           //   '',
           // );
+          // Проверка на gtin
           if (validate.gtin !== task?.product?.gtin) {
             return state.visibleMessageServer(
               true,
@@ -246,8 +249,19 @@ export const Serialization = observer(
         }
         if (JSON.stringify(dmScan) !== '{}') {
           useDM = [...useDM, dm_id.dm];
+          if (
+            !dataUtils.isDateValid(
+              dmScan.emission_date,
+              taskUtils.productsFromTheTask(task.product.pg_name),
+            )
+          ) {
+            return state.writeScanMessage(`Срок жизни кода истёк!`);
+          }
         }
         await checkDm.checkResultCodeDM(dm_id.dm, false, dmScan);
+        // Проверка на срок жизни
+
+        return;
         if (state_status.status_dm.error) {
           return scanError();
           return state_status.showMessageStatusCode();

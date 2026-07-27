@@ -1,7 +1,13 @@
 import axios from 'axios';
 import state from '../state/state';
 import state_aggregation from '../state/state_aggregation';
-import { req, reqAggr, reqPrinter, reqUtrace } from './api.config';
+import {
+  req,
+  reqAggr,
+  reqPrinter,
+  reqUtrace,
+  reqWithoutV2,
+} from './api.config';
 import async_state from '../state/async_state';
 import { error, tasksGreen } from '../../../style/var_style';
 import state_debug from '../state/state_debug';
@@ -1600,12 +1606,19 @@ class apiRequest {
   };
 
   // получение списка продукции из бд зарегестрированные в ЦРПТ
-  listCrptProductions = async ()=> {
+  listCrptProductions = async () => {
     try {
-      const res = await axios(``)
+      const res = await reqWithoutV2('info');
+      if (res.status === 200) {
+        console.log('!listCrptProductions', res.data.supported_product_groups);
+        state.setParameters(
+          'supported_product_groups',
+          res.data.supported_product_groups,
+        );
+      }
     } catch (e) {
       console.error(e);
     }
-  }
+  };
 }
 export default new apiRequest();

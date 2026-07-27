@@ -203,6 +203,73 @@ axiosRetry(req, {
   },
 );
 
+// Класс для запросов без /api/v2/ в URL
+export const reqWithoutV2 = axios.create({
+  baseURL: async_state.url_without_v2,
+  timeout: 3000,
+});
+axiosRetry(reqWithoutV2, {
+  retries: 3,
+  retryCondition: error => {
+    return (
+      axiosRetry.isNetworkError(error) ||
+      axiosRetry.isRetryableError(error) ||
+      error.code === 'ERR_NETWORK' ||
+      error.code === 'ECONNABORTED'
+    );
+  },
+  retryDelay: retryCount => {
+    console.log(`Повторная попытка связи с сервером ${retryCount}...`);
+    return retryCount * 1000;
+  },
+  shouldResetTimeout: true,
+});
+!reqWithoutV2.interceptors.request.use(async request => {
+  if (state.device_id) {
+    request.headers['dmc-client-type'] = 'TSD';
+    request.headers['dmc-client-id'] = state.device_id;
+  }
+  const retryConfig = request['axios-retry'] || {};
+  const isRetry = retryConfig.retryCount < retryConfig.retries;
+
+  if (!isRetry) {
+    request._incremented = true;
+    state.serverPing(true);
+  }
+  // state.upDateportsApi('info', 'start_time', new Date());
+  console.log(
+    `Запрос по api - ${request.baseURL}${request.url}. Метод - ${request.method}`,
+    request.data ? `Переданные данные ${JSON.stringify(request.data)}` : '',
+  );
+
+  return request;
+});
+!reqWithoutV2.interceptors.response.use(
+  response => {
+    state.setServerStatus(response.status);
+    if (response.config._incremented) {
+      state.serverPing(false);
+    }
+    if (response.status === 200) {
+      state.setErrorPing(false);
+    }
+    if (async_state.debug_mode) {
+      writeResponse(response.data);
+    }
+
+    return response;
+  },
+  async e => {
+    writeErrorResponse(e);
+    const config = e.config || {};
+
+    if (config._incremented) {
+      state.serverPing(false);
+    }
+    return Promise.reject(e);
+  },
+);
+
 // Запрос на получение кода агрегата api 8026
 export const reqAggr = axios.create({
   baseURL: async_state.url_aggr,
