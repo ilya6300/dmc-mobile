@@ -59,6 +59,7 @@ class stateAggregation {
   status_scan_dm = 0; // При проверке кодов для агрегата, записывается статус кода
 
   modal_no_line_aggregate = false; // когда здесь true, появляется модальное окно которое предупреждает, что линия настроена некорректно и предложит начать работать с ранее напечтанными кодами агрегата
+  sscc_from_db = false;
 
   activatedtipografyMode = () => {
     async_state.getStoreData('control_print_aggregation', true);
@@ -502,6 +503,7 @@ class stateAggregation {
 
   createListAgrehate = async (agrid, info) => {
     // Сбрасываем значения
+    this.sscc_from_db = false;
     this.weight = 0;
     this.request_is_resolved = true;
     this.resetCountAggr();
@@ -1034,7 +1036,12 @@ class stateAggregation {
 
   nextAggregation = async (parent, propsObj) => {
     try {
-      await apiRequest.postAggregation(parent);
+      if (!this.sscc_from_db) {
+        await apiRequest.postAggregation(parent);
+      } else {
+        
+      }
+
       await apiRequest.buildAggregate(
         this.aggregationCollection.aggr_dm.replace(state.reg_x_tail, ''),
         parent,

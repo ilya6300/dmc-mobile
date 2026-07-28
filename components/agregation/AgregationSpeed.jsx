@@ -115,7 +115,9 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
         state_aggregation.aggregationCollection.task,
       );
     } else {
-      await apiRequest.upDateAggregationID(dm_id, { parent_id: value });
+      await apiRequest.upDateAggregationID(dm_id, {
+        parent_id: value,
+      });
     }
 
     await state_aggregation.updateWeightAggr(
@@ -143,10 +145,11 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     let dm_id = _dm_id;
     if (!state.scan_allowed) return;
     state.setScanAllowed(false);
-    if (dm_id.dm === dubleAgregate) {
+    if (state_aggregation.aggregationCollection.aggr_gtin === dm_id.dm) {
+      scanError('Отсканирвоан код текущего агрегат');
       return state.setScanAllowed(true);
     }
-    if (state_aggregation.aggregationCollection.aggr_gtin === dm_id.dm) {
+    if (dm_id.dm === dubleAgregate) {
       return state.setScanAllowed(true);
     }
 

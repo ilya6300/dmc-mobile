@@ -44,8 +44,8 @@ export const DefectComponent = observer(() => {
           status: 50,
           aggregate: null,
         },
-        dmFull.status >= 30 ? 'defects_v' : 'defects',
-        dmFull.taskid,
+        dmFull?.status >= 30 ? 'defects_v' : 'defects',
+        dmFull?.taskid,
       );
       if (res) {
         await state_task.createStructureCounts(dmFull.taskid);
@@ -163,6 +163,7 @@ export const DefectComponent = observer(() => {
   };
 
   const updateThisCode = () => {
+    return console.log('!dmValue', dmValue, dmFull);
     if (dmValue.type === 'dm') {
       setDmDefected(true);
     } else {
@@ -200,6 +201,7 @@ export const DefectComponent = observer(() => {
             title="Этот код"
             style={{ width: state.wDisplay * 0.4 }}
             onPress={updateThisCode}
+            disabled={dmFull?.status > 30}
           />
           <BtnStyle
             title="Его агрегат"

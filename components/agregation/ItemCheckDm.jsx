@@ -56,11 +56,10 @@ export const ItemCheckDm = observer(props => {
           {...panResponder.panHandlers}
           style={
             (!props.agrdm.check &&
-              !state_aggregation.type_aggretion === 'speed') ||
-            (!props.agrdm.check &&
               !props.agrdm.new &&
               !async_state.mode_scan_unit &&
-              state_sets.type_sets !== 'patch') ||
+              state_sets.type_sets !== 'patch' &&
+              state_aggregation.type_aggretion !== 'speed') ||
             // Проверка агрегата ещё не отсканированные отсканированные
             (state_aggregation.type_aggretion === 'check' &&
               !props.agrdm.check) ||
@@ -80,6 +79,9 @@ export const ItemCheckDm = observer(props => {
                 (props.agrdm.check &&
                   !props.agrdm.new &&
                   state_sets.type_sets === 'patch') ||
+                // Быстрая агрегация
+                (props.agrdm.check &&
+                  state_aggregation.type_aggretion === 'speed') ||
                 (props.agrdm.check &&
                   props.agrdm.new &&
                   state_sets.type_sets === 'patch') ||
