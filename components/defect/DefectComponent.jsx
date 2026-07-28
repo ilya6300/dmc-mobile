@@ -163,7 +163,6 @@ export const DefectComponent = observer(() => {
   };
 
   const updateThisCode = () => {
-    return console.log('!dmValue', dmValue, dmFull);
     if (dmValue.type === 'dm') {
       setDmDefected(true);
     } else {

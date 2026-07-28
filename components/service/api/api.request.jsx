@@ -1762,7 +1762,6 @@ class apiRequest {
     try {
       const res = await reqWithoutV2('info');
       if (res.status === 200) {
-        console.log('!listCrptProductions', res.data.supported_product_groups);
         state.setParameters(
           'supported_product_groups',
           res.data.supported_product_groups,

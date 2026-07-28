@@ -80,7 +80,6 @@ export const ItemTaskAggregation = React.memo(({ task, goTask }) => {
         task.amount /
         (dim.size * task.dimensions[0].size * task.dimensions[1].size);
     }
-    console.log('!lvlSize', key, dim.name, lvlSize, agg.verified, task);
     return {
       levelKey: key,
       name: dim.name || `Уровень ${key}`,
