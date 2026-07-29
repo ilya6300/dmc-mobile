@@ -26,7 +26,7 @@ alwaysApply: false
 - Влияние
 - Ограничения
 
-Обновлять `PROJECT_DOCS.md` при значимых архитектурных изменениях.
+Обновлять `PROJECT_DOCS.md` **только после завершения задачи** (этап Technical Documentation Writer, после `REVIEW_APPROVED`).
 
 ---
 
