@@ -27,13 +27,27 @@ alwaysApply: true
 | `TASKS.md` | Список задач с чекпоинтами | Orchestrator (текст от Planner) |
 | `SPEC.md` | Техническая спецификация для разработчика | Orchestrator (текст от Architect) |
 | `SOURCES.md` | Реестр документации и внешних источников | Orchestrator (дополняют Planner/Architect) |
-| `PROJECT_DOCS.md` | Постоянная техдокументация проекта | Technical Documentation Writer **после** завершения задачи |
+| `PROJECT_DOCS.md` | Постоянная техдокументация проекта | Technical Documentation Writer **после** `REVIEW_APPROVED` |
+| `docs/qa/<TASK-ID>.md` | Сценарии ручного тестирования | QA Documentation Writer **после** `REVIEW_APPROVED` |
+| `docs/release-notes/<TASK-ID>.md` | Изменения для пользователей (по задаче) | Release Notes Writer **после** `REVIEW_APPROVED` |
+| `docs/CHANGELOG.md` | Сводный журнал пользовательских изменений | Release Notes Writer **после** `REVIEW_APPROVED` |
+| `docs/technical/<TASK-ID>.md` | Техническое описание изменений (по задаче) | Technical Documentation Writer **после** `REVIEW_APPROVED` |
 
 ## Жизненный цикл задачи
 
 ```
-Пользователь (PLAN.md) → Planner → TASKS.md → Architect → SPEC.md → [пользователь принимает SPEC.md] → Developer → Test Writer → Reviewer → [документация] → DONE
+Пользователь (PLAN.md) → Planner → TASKS.md → Architect → SPEC.md → [пользователь принимает SPEC.md] → Developer → Test Writer → Reviewer → [3 вида документации] → DONE
 ```
+
+### Три вида документации (обязательны после каждой задачи)
+
+После `REVIEW_APPROVED` Orchestrator переводит задачу в `IN_DOCUMENTATION` и запускает:
+
+1. **QA Documentation Writer** → `docs/qa/<TASK-ID>.md`
+2. **Release Notes Writer** → `docs/release-notes/<TASK-ID>.md` + `docs/CHANGELOG.md`
+3. **Technical Documentation Writer** → `docs/technical/<TASK-ID>.md` + `PROJECT_DOCS.md` (при необходимости)
+
+Задача **не может** перейти в `DONE`, пока все три вида документации не записаны в репозиторий.
 
 При замечаниях Reviewer цикл: Developer → Test Writer → Reviewer (макс. 5 раз).
 
@@ -45,7 +59,9 @@ alwaysApply: true
 ## Документация и внешние источники
 
 Перед реализацией разработчик **обязан** читать `SPEC.md` и обращаться к источникам из поля «Документация» в задаче (`TASKS.md`) и `SOURCES.md`.
-`PROJECT_DOCS.md` обновляется **только после** завершения задачи (Technical Documentation Writer).
+
+Документация по задаче заполняется **только после** `REVIEW_APPROVED` соответствующими Documentation Writer-агентами. Разработчик, Test Writer и Reviewer **не** пишут `docs/qa/*`, `docs/release-notes/*`, `docs/technical/*`, `docs/CHANGELOG.md` и `PROJECT_DOCS.md`.
+
 Не выдумывать API, поведение библиотек и бизнес-правила.
 Подробности: `documentation-sources.mdc`.
 

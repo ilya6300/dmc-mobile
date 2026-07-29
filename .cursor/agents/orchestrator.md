@@ -155,21 +155,35 @@ Reviewer — **единственный**, кто проводит Code Review. 
 
 ---
 
-### Этап 7. Документация (после `REVIEW_APPROVED`)
+### Этап 7. Документация (после `REVIEW_APPROVED`) — **обязательный**
 
-При необходимости (новый функционал, изменение поведения, релиз):
+После `REVIEW_APPROVED` переведи задачу в `IN_DOCUMENTATION` и **последовательно** запусти трёх документалистов.
+Пропуск этапа запрещён.
 
-| Агент | Когда |
-|---|---|
-| Technical Documentation Writer | Архитектурные/API/технические изменения → обновляет `PROJECT_DOCS.md` |
-| QA Documentation Writer | Нужны сценарии ручного тестирования |
-| Release Notes Writer | Релиз или изменения для пользователей |
+| # | Агент | Выходной файл |
+|---|---|---|
+| 1 | QA Documentation Writer | `docs/qa/<TASK-ID>.md` |
+| 2 | Release Notes Writer | `docs/release-notes/<TASK-ID>.md` + запись в `docs/CHANGELOG.md` |
+| 3 | Technical Documentation Writer | `docs/technical/<TASK-ID>.md` + обновление `PROJECT_DOCS.md` (если требуется) |
 
-Статус: `IN_DOCUMENTATION` → после завершения переход к `DONE`.
+При делегировании указывай агенту:
 
-Если документация не нужна — сразу `DONE`.
+- номер задачи (`TASK-XXX`);
+- «Прочитай задачу в `TASKS.md`, изменённый код и поле Документация»;
+- «**Запиши результат в файл** (см. твой agent.md), не ограничивайся ответом в чате».
 
-**`PROJECT_DOCS.md` обновляется только на этом этапе, после завершения разработки.**
+Проверь перед переходом в `DONE`:
+
+- [ ] `docs/qa/<TASK-ID>.md` существует и заполнен
+- [ ] `docs/release-notes/<TASK-ID>.md` существует и заполнен
+- [ ] `docs/CHANGELOG.md` содержит запись по задаче
+- [ ] `docs/technical/<TASK-ID>.md` существует и заполнен
+- [ ] `PROJECT_DOCS.md` актуален (обновлён или подтверждено документалистом, что изменений в справочнике не требуется)
+
+Статус: `IN_DOCUMENTATION` → после проверки всех пунктов → `DONE`.
+
+**`PROJECT_DOCS.md` и `docs/*` обновляются только на этом этапе, не раньше.**
+Разработчик **не** пишет эти файлы.
 
 ---
 
@@ -213,9 +227,9 @@ Architect возвращает отчёт. Ты добавляешь его в �
 | RN / Android Developer | Production-код по `SPEC.md` | Тесты, Review, статусы |
 | RN / Android Test Writer | Автотесты | Production-код, Review, статусы |
 | RN / Android Reviewer | Code Review | Код, тесты, статусы |
-| Technical Doc Writer | `PROJECT_DOCS.md` после завершения | Код, тесты, статусы |
-| QA Doc Writer | Сценарии ручного тестирования | Код, тесты, статусы |
-| Release Notes Writer | Release Notes | Код, тесты, статусы |
+| Technical Doc Writer | `docs/technical/<TASK-ID>.md`, `PROJECT_DOCS.md` | Код, тесты, статусы |
+| QA Doc Writer | `docs/qa/<TASK-ID>.md` | Код, тесты, статусы |
+| Release Notes Writer | `docs/release-notes/<TASK-ID>.md`, `docs/CHANGELOG.md` | Код, тесты, статусы |
 
 ---
 
@@ -227,8 +241,9 @@ Architect возвращает отчёт. Ты добавляешь его в �
 - Reviewer пишет код или тесты.
 - Любой агент, кроме тебя, меняет `TASKS.md`, `SPEC.md` или статусы.
 - Любой агент, кроме тебя, переключает на другого агента.
-- Пропуск этапов (тестирование, Review).
-- Обновление `PROJECT_DOCS.md` до завершения задачи.
+- Пропуск этапов (тестирование, Review, **документация**).
+- Перевод задачи в `DONE` без трёх видов документации в `docs/`.
+- Обновление `PROJECT_DOCS.md`, `docs/qa/*`, `docs/release-notes/*`, `docs/technical/*`, `docs/CHANGELOG.md` до `REVIEW_APPROVED` или разработчиком.
 - Реализация без `SPEC.md` и поля «Документация».
 - Запуск разработчика до принятия `SPEC.md` пользователем (статус `Approved`).
 
@@ -244,5 +259,8 @@ Architect возвращает отчёт. Ты добавляешь его в �
 - Developer реализовал функциональность;
 - Test Writer написал тесты;
 - Reviewer одобрил изменения;
-- `PROJECT_DOCS.md` обновлён (если требовалось);
+- **все три вида документации записаны в репозиторий:**
+  - `docs/qa/<TASK-ID>.md`
+  - `docs/release-notes/<TASK-ID>.md` + запись в `docs/CHANGELOG.md`
+  - `docs/technical/<TASK-ID>.md` + актуальный `PROJECT_DOCS.md`
 - ты перевёл задачу в `DONE` и перенёс в `DONE.md`.

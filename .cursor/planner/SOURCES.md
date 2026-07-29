@@ -4,9 +4,13 @@
 
 ## Проектная документация
 
-| Документ | Путь | Когда использовать |
+| Документ | Путь | Когда заполнять |
 |---|---|---|
-| Обзор проекта | `PROJECT_DOCS.md` | Только после завершения задачи (Technical Documentation Writer) |
+| Обзор проекта | `PROJECT_DOCS.md` | После `REVIEW_APPROVED` (Technical Documentation Writer) |
+| Ручное тестирование | `docs/qa/<TASK-ID>.md` | После `REVIEW_APPROVED` (QA Documentation Writer) |
+| Изменения для пользователей | `docs/release-notes/<TASK-ID>.md` | После `REVIEW_APPROVED` (Release Notes Writer) |
+| Сводный changelog | `docs/CHANGELOG.md` | После `REVIEW_APPROVED` (Release Notes Writer) |
+| Технические изменения | `docs/technical/<TASK-ID>.md` | После `REVIEW_APPROVED` (Technical Documentation Writer) |
 | Версии приложения | `components/service/state/state_version.jsx` | Задачи с версионированием |
 | API конфигурация | `components/service/api/api.config.jsx` | Задачи с HTTP/API |
 

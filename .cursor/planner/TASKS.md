@@ -10,7 +10,10 @@
 - [ ] Разработка завершена
 - [ ] Тесты написаны
 - [ ] Review пройден
-- [ ] Документация обновлена (`PROJECT_DOCS.md` — после завершения)
+- [ ] Документация обновлена (после `REVIEW_APPROVED`):
+  - [ ] `docs/qa/<TASK-ID>.md`
+  - [ ] `docs/release-notes/<TASK-ID>.md` + `docs/CHANGELOG.md`
+  - [ ] `docs/technical/<TASK-ID>.md` + `PROJECT_DOCS.md`
 - [ ] Задачи перенесены в `DONE.md`
 
 ## Статусы
@@ -71,7 +74,7 @@
 - `components/scanning/QueryTaskAgregation.jsx`
 - `components/service/api/api.request.jsx` (imports + мёртвый `getDmInTask`)
 
-**После cleanup:** обновить `PROJECT_DOCS.md` (строка про `auto_test_*`).
+**После cleanup:** документация — на этапе `IN_DOCUMENTATION` (QA, Release Notes, Technical Documentation Writer).
 
 #### Критерии готовности
 
@@ -79,7 +82,7 @@
 - [ ] Нет импортов `auto_test_*`, `state_autotest_*`, `TestComponent` вне `components/test/`
 - [ ] `components/test/*` не изменён
 - [ ] Приложение собирается; ручная проверка DMInfo, Сериализация, Агрегация, Повтор печати — без регрессий
-- [ ] `PROJECT_DOCS.md` обновлён (убрано/заменено описание старого `auto_test_*`)
+- [ ] Документация заполнена на этапе `IN_DOCUMENTATION` (см. `docs/qa/`, `docs/release-notes/`, `docs/technical/`, `PROJECT_DOCS.md`)
 
 #### Документация
 

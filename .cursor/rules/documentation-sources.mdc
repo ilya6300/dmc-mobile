@@ -17,7 +17,11 @@ alwaysApply: true
 | `TASKS.md` | Задачи с чекпоинтами | Все агенты |
 | `SPEC.md` | Техническая спецификация для разработчика | Developer, Test Writer, Reviewer |
 | `SOURCES.md` | Реестр документации и внешних источников | Planner, Architect |
-| `PROJECT_DOCS.md` | Постоянная техдокументация проекта | **Только после завершения задачи** (Technical Documentation Writer) |
+| `PROJECT_DOCS.md` | Постоянная техдокументация проекта | **После `REVIEW_APPROVED`** (Technical Documentation Writer) |
+| `docs/qa/<TASK-ID>.md` | Сценарии ручного тестирования | **После `REVIEW_APPROVED`** (QA Documentation Writer) |
+| `docs/release-notes/<TASK-ID>.md` | Изменения для пользователей | **После `REVIEW_APPROVED`** (Release Notes Writer) |
+| `docs/CHANGELOG.md` | Сводный журнал пользовательских изменений | **После `REVIEW_APPROVED`** (Release Notes Writer) |
+| `docs/technical/<TASK-ID>.md` | Техническое описание изменений | **После `REVIEW_APPROVED`** (Technical Documentation Writer) |
 
 ## Где указаны источники для задачи
 
@@ -59,4 +63,4 @@ alwaysApply: true
 - Реализовывать API-методы без проверки в коде проекта или официальной документации.
 - Указывать версии библиотек и сигнатуры методов «из памяти» без @web/@docs.
 - Игнорировать `SPEC.md` и поле «Документация» в задаче.
-- Обновлять `PROJECT_DOCS.md` до завершения задачи.
+- Обновлять `PROJECT_DOCS.md`, `docs/qa/*`, `docs/release-notes/*`, `docs/technical/*`, `docs/CHANGELOG.md` до `REVIEW_APPROVED`.
