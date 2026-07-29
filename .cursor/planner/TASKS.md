@@ -1,13 +1,12 @@
 # Задачи DMC Mobile
 
 > **Только Orchestrator** изменяет этот файл и статусы задач.
-> Planner подготавливает содержание новых записей и возвращает Orchestrator.
 
 ## Чекпоинты плана
 
-- [ ] План согласован (`PLAN.md` → Approved)
-- [ ] Задачи созданы
-- [ ] Архитектура готова (`SPEC.md`)
+- [x] План согласован (`PLAN.md` → Approved)
+- [x] Задачи созданы
+- [x] Архитектура готова (`SPEC.md` → Approved)
 - [ ] Разработка завершена
 - [ ] Тесты написаны
 - [ ] Review пройден
@@ -19,7 +18,7 @@
 | Статус | Описание |
 |---|---|
 | `PLANNED` | Задача сформирована Planner |
-| `ARCHITECTURE` | Техническая спецификация готова (`SPEC.md`) |
+| `ARCHITECTURE` | Спецификация на согласовании (`SPEC.md` → In Review) или принята (`Approved`) |
 | `IN_DEVELOPMENT` | Разработчик в работе |
 | `DEVELOPMENT_COMPLETE` | Код готов, ждёт тестов |
 | `IN_TESTING` | Test Writer в работе |
@@ -30,22 +29,21 @@
 | `DONE` | Задача завершена |
 | `BLOCKED` | Остановлена (зацикливание, блокер) |
 
-## Шаблон задачи
+## Активные задачи
 
-```markdown
-### TASK-XXX: [Короткое название]
+### TASK-001: Удаление мёртвого кода auto_test
 
-- **Статус:** PLANNED
-- **Приоритет:** Medium
-- **Исполнитель:** React Native Developer | Android Developer
-- **Зависимости:** TASK-YYY (если есть)
+- **Статус:** DEVELOPMENT_COMPLETE
+- **Приоритет:** High
+- **Исполнитель:** React Native Developer
+- **Зависимости:** нет
 
 #### Чекпоинты задачи
 
-- [ ] PLANNED
-- [ ] ARCHITECTURE
-- [ ] IN_DEVELOPMENT
-- [ ] DEVELOPMENT_COMPLETE
+- [x] PLANNED
+- [x] ARCHITECTURE
+- [x] IN_DEVELOPMENT
+- [x] DEVELOPMENT_COMPLETE
 - [ ] IN_TESTING
 - [ ] TESTING_COMPLETE
 - [ ] IN_REVIEW
@@ -54,26 +52,277 @@
 - [ ] DONE
 
 #### Описание
-[Что нужно сделать и зачем]
+
+Удалить неиспользуемый код старого модуля автотестирования и все его следы в production-компонентах. **Не затрагивать** `components/test/*`.
+
+**Удалить:**
+- `components/service/state/auto_test_settings.jsx`
+- `components/service/state/auto_test_state.jsx`
+- `components/service/autoTest/TestComponent.jsx`
+- `components/service/autoTest/serialisation/state_autotest_serialisation.jsx`
+- `components/service/autoTest/reprint/state_autotest_reprint.jsx`
+- `components/service/autoTest/dm_info/state_autotest_dm_info.jsx`
+
+**Очистить следы в:**
+- `components/tasks/TaskStart.jsx`
+- `components/printing/RePrinting.jsx`
+- `components/scanning/DMInfo.jsx`
+- `components/scanning/ResultComponent.jsx`
+- `components/scanning/QueryTaskAgregation.jsx`
+- `components/service/api/api.request.jsx` (imports + мёртвый `getDmInTask`)
+
+**После cleanup:** обновить `PROJECT_DOCS.md` (строка про `auto_test_*`).
 
 #### Критерии готовности
-- [ ] ...
-- [ ] ...
+
+- [ ] Перечисленные файлы удалены
+- [ ] Нет импортов `auto_test_*`, `state_autotest_*`, `TestComponent` вне `components/test/`
+- [ ] `components/test/*` не изменён
+- [ ] Приложение собирается; ручная проверка DMInfo, Сериализация, Агрегация, Повтор печати — без регрессий
+- [ ] `PROJECT_DOCS.md` обновлён (убрано/заменено описание старого `auto_test_*`)
 
 #### Документация
-- @docs [путь к файлу проекта]
-- @web [URL] — [что проверить]
+
+- @docs `PROJECT_DOCS.md`
+- @docs `components/scanning/BroadcastReceiverScaner.jsx`
+- @docs `components/test/state.debug.js`
+- @docs `components/service/api/api.request.jsx`
+- @docs `components/scanning/DMInfo.jsx`, `TaskStart.jsx`, `RePrinting.jsx`, `ResultComponent.jsx`, `QueryTaskAgregation.jsx`
 
 #### Циклы Developer→Test→Review
 0
 
 #### История
-- YYYY-MM-DD — создано Planner
-```
+- 2026-07-29 — создано Planner
+- 2026-07-29 — план Approved, задача создана Orchestrator
 
-## Активные задачи
+---
 
-_(задачи добавляет Orchestrator после согласования `PLAN.md` Planner)_
+### TASK-002: Архитектура модуля автоматического тестирования
+
+- **Статус:** DONE
+- **Приоритет:** Critical
+- **Исполнитель:** Architect → `SPEC.md`
+- **Зависимости:** TASK-001
+
+#### Чекпоинты задачи
+
+- [x] PLANNED
+- [x] ARCHITECTURE
+- [x] IN_DEVELOPMENT
+- [x] DEVELOPMENT_COMPLETE
+- [ ] IN_TESTING
+- [ ] TESTING_COMPLETE
+- [ ] IN_REVIEW
+- [ ] REVIEW_APPROVED
+- [ ] IN_DOCUMENTATION
+- [ ] DONE
+
+#### Описание
+
+Спроектировать расширяемую архитектуру нового dev-only модуля автотестирования. Учесть согласованные решения из `PLAN.md` и черновик сценария DMInfo от пользователя. Результат — `SPEC.md` со статусом `In Review` → `Approved`.
+
+Ключевые требования:
+- Dev-only (не в production)
+- Overlay UI поверх всего; активация/деактивация через store автотестирования
+- Независимый Scanner Driver (не `components/test/*`)
+- Структура `autoTestData` (taskid, task, counters, list_dm, list_aggregate, index_scan)
+- Загрузка данных: `autoTestApi.fetchDmListByTaskId` (новый код модуля), `apiRequest.getTask` (вызов без изменений)
+- MVP: только test case «Информация по коду» (3 сканирования, интервал 4 с)
+- UI отчёта: скролл шагов; клик по ошибке → детальный лог; кнопка возврата
+
+#### Критерии готовности
+
+- [ ] `SPEC.md` описывает все подсистемы и `autoTestData`
+- [ ] Зафиксированы API-методы с сигнатурами из кода проекта
+- [ ] Описан пилотный сценарий DMInfo пошагово
+- [ ] Описана стратегия вызова `requestDm` без жёсткой связанности (или обоснованное исключение)
+- [ ] `SPEC.md` → Approved пользователем
+
+#### Документация
+
+- @docs `.cursor/planner/PLAN.md`
+- @docs `PROJECT_DOCS.md`
+- @docs `components/service/routing/routing.jsx`
+- @docs `components/service/state/state_scan_code.jsx`
+- @docs `components/scanning/BroadcastReceiverScaner.jsx`
+- @docs `components/scanning/DMInfo.jsx`
+- @docs `components/scanning/ResultComponent.jsx`
+- @docs `components/service/api/api.request.jsx`
+- @web https://mobx.js.org/README.html — makeAutoObservable
+
+#### Циклы Developer→Test→Review
+0
+
+#### История
+- 2026-07-29 — создано Planner
+- 2026-07-29 — статус ARCHITECTURE, Architect в работе
+
+---
+
+### TASK-003: Ядро модуля (Store, Data Loader, Drivers, Runner, Assertions, Report)
+
+- **Статус:** DEVELOPMENT_COMPLETE
+- **Приоритет:** Critical
+- **Исполнитель:** React Native Developer
+- **Зависимости:** TASK-001, TASK-002 (SPEC Approved)
+
+#### Чекпоинты задачи
+
+- [x] PLANNED
+- [x] ARCHITECTURE
+- [x] IN_DEVELOPMENT
+- [x] DEVELOPMENT_COMPLETE
+- [ ] IN_TESTING
+- [ ] TESTING_COMPLETE
+- [ ] IN_REVIEW
+- [ ] REVIEW_APPROVED
+- [ ] IN_DOCUMENTATION
+- [ ] DONE
+
+#### Описание
+
+Реализовать ядро модуля в `components/service/autoTest/` по `SPEC.md`:
+- AutoTest Store (`autoTestData`, флаг активации overlay, жизненный цикл прогона)
+- Data Loader (загрузка кодов и задания по API, формирование counters)
+- Navigation Driver (переход на `info` без прямого вызова роутера из test case)
+- Scanner Driver (независимый псевдоскан; инъекция кода в DMInfo flow)
+- Assertion Engine (проверки result, counters, UI-состояния)
+- Report Manager (журнал шагов + детальный лог ошибки)
+- AutoTest Runner (оркестрация шагов; регистрация test cases)
+- Инфраструктура Test Cases (контракт + реестр)
+
+#### Критерии готовности
+
+- [ ] Все подсистемы реализованы по `SPEC.md`
+- [ ] Dev-only: модуль не активен при `moduleEnabled === false` в store
+- [ ] `autoTestData` формируется по спецификации
+- [ ] Runner запускает зарегистрированные сценарии без изменения ядра
+- [ ] Нет зависимостей от `components/test/*`
+- [ ] Существующие методы `api.request.jsx` не изменены (только вызов `getTask`; список КМ — через `autoTestApi`)
+
+#### Документация
+
+- @docs `.cursor/planner/SPEC.md`
+- @docs `components/service/state/state.jsx`
+- @docs `components/service/routing/routing.jsx`
+- @docs `components/service/api/api.request.jsx`
+- @docs `components/scanning/DMInfo.jsx`
+- @web https://mobx.js.org/README.html
+- @web https://jestjs.io/docs/getting-started
+
+#### Циклы Developer→Test→Review
+0
+
+#### История
+- 2026-07-29 — создано Orchestrator (объединение TASK-003..009 Planner)
+
+---
+
+### TASK-004: UI overlay — панель управления и отчёт
+
+- **Статус:** DEVELOPMENT_COMPLETE
+- **Приоритет:** High
+- **Исполнитель:** React Native Developer
+- **Зависимости:** TASK-003
+
+#### Чекпоинты задачи
+
+- [x] PLANNED
+- [x] ARCHITECTURE
+- [x] IN_DEVELOPMENT
+- [x] DEVELOPMENT_COMPLETE
+- [ ] IN_TESTING
+- [ ] TESTING_COMPLETE
+- [ ] IN_REVIEW
+- [ ] REVIEW_APPROVED
+- [ ] IN_DOCUMENTATION
+- [ ] DONE
+
+#### Описание
+
+Overlay-компонент поверх всего UI (`zIndex` максимальный):
+- Отображение `taskid`
+- Скроллируемый журнал шагов (тест — результат)
+- Клик по ошибке → переключение на детальный лог
+- Кнопка возврата к журналу
+- Кнопки запуска/остановки (по SPEC)
+- Подключение в `App.jsx` / `ConteinerApp.jsx` с условием `autoTestStore.moduleEnabled`
+
+#### Критерии готовности
+
+- [ ] Панель рендерится поверх всех экранов при активации
+- [ ] Журнал и детальный лог переключаются по флагу
+- [ ] Отображается taskid и статус текущего шага
+- [ ] Стили согласованы с `components/UI/`
+
+#### Документация
+
+- @docs `.cursor/planner/SPEC.md`
+- @docs `App.jsx`
+- @docs `components/ConteinerApp.jsx`
+- @docs `components/UI/buttons/`, `components/UI/modal/`
+
+#### Циклы Developer→Test→Review
+0
+
+#### История
+- 2026-07-29 — создано Orchestrator
+
+---
+
+### TASK-005: Test case — «Информация по коду» (DMInfo)
+
+- **Статус:** DEVELOPMENT_COMPLETE
+- **Приоритет:** High
+- **Исполнитель:** React Native Developer
+- **Зависимости:** TASK-003, TASK-004
+
+#### Чекпоинты задачи
+
+- [x] PLANNED
+- [x] ARCHITECTURE
+- [x] IN_DEVELOPMENT
+- [x] DEVELOPMENT_COMPLETE
+- [ ] IN_TESTING
+- [ ] TESTING_COMPLETE
+- [ ] IN_REVIEW
+- [ ] REVIEW_APPROVED
+- [ ] IN_DOCUMENTATION
+- [ ] DONE
+
+#### Описание
+
+Пилотный end-to-end сценарий по черновику пользователя и `SPEC.md`:
+1. Предусловие: `autoTestData.list_dm` не пуст
+2. Навигация на «Информация по коду»
+3. Проверка рендера DMInfo
+4. 3× псевдосканирование с интервалом 4 с; `index_scan++` после каждого
+5. Проверка `ResultComponent` и полей `result` для `aggregate = false`
+6. Запись каждого шага в отчёт
+
+#### Критерии готовности
+
+- [ ] Сценарий зарегистрирован в реестре без изменения Runner
+- [ ] Все assert-ы из SPEC проходят на подготовленном taskid
+- [ ] При ошибке — корректный fail-лог с переключением в UI
+- [ ] Jest-тесты сценария (Test Writer)
+
+#### Документация
+
+- @docs `.cursor/planner/SPEC.md`
+- @docs `components/scanning/DMInfo.jsx`
+- @docs `components/scanning/ResultComponent.jsx`
+- @docs `components/service/api/api.request.jsx`
+- @web https://callstack.github.io/react-native-testing-library/
+
+#### Циклы Developer→Test→Review
+0
+
+#### История
+- 2026-07-29 — создано Orchestrator
+
+---
 
 ## Завершённые
 

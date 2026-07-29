@@ -3,7 +3,6 @@ import React, { useEffect, useState } from 'react';
 import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import { observer } from 'mobx-react-lite';
-import auto_test_state from '../service/state/auto_test_state';
 import PublicCss from '../../style/PublicCss';
 
 export const QueryTaskAgregation = observer(
@@ -76,27 +75,6 @@ export const QueryTaskAgregation = observer(
         state_aggregation.getInfoThisAggregate(task.taskid);
       }
     };
-
-    // Автотестирование
-
-    useEffect(() => {
-      if (auto_test_state.auto_test) {
-        clearInterval(auto_test_state.intervalID);
-        const indxLevel = auto_test_state.indx;
-        if (auto_test_state.autoTestTasks[indxLevel]?.level === 0) {
-          noAggr();
-        }
-        if (auto_test_state.autoTestTasks[indxLevel]?.level === 1) {
-          yesAggr({ level: 0 });
-        }
-        if (
-          !auto_test_state.autoTestTasks[indxLevel] ||
-          auto_test_state.autoTestTasks[indxLevel].level === 2
-        ) {
-          yesAggr({ level: 1 });
-        }
-      }
-    }, []);
 
     if (lvlAggr === null || !lvlAggr) {
       return;

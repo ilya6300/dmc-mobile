@@ -36,6 +36,10 @@ import state_printing from './components/service/state/state_printing';
 import state_task from './components/service/state/state_task';
 import { CheckLicensing } from './components/service/service_components/CheckLicensing';
 
+const AutoTestOverlay = __DEV__
+  ? require('./components/service/autoTest/ui/AutoTestOverlay').AutoTestOverlay
+  : null;
+
 const App = observer(() => {
   const [menu, setMenu] = useState(false);
   const [aggregateMenu, setAggregateMenu] = useState(false);
@@ -355,6 +359,7 @@ const App = observer(() => {
         </ConteinerApp>
         {/* Проверка на наличие лицензии каждый час */}
         <CheckLicensing />
+        {__DEV__ && AutoTestOverlay ? <AutoTestOverlay /> : null}
       </View>
     );
   } else {

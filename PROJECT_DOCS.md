@@ -79,7 +79,7 @@ dmc-mobile/
 │   │   ├── state/             # MobX-сторы (состояние приложения)
 │   │   ├── routing/           # Кастомный роутинг (без React Navigation stack)
 │   │   ├── utils/             # Утилиты (фильтры, даты, задачи)
-│   │   ├── autoTest/          # Автотесты (dev)
+│   │   ├── autoTest/          # Dev-only модуль автоматического тестирования
 │   │   └── service_components/ # Служебные компоненты (лицензия, экспорт)
 │   │
 │   ├── modules/
@@ -176,7 +176,7 @@ dmc-mobile/
 | `audio_state` | `audio_state.jsx` | Звуковые сигналы ошибок |
 | `state_write_off` | `state_write_off.jsx` | Списание |
 | `state_1c` | `state_1c.jsx` | 1С обмен |
-| `auto_test_*` | `auto_test_*.jsx` | Автотесты (dev) |
+| `autoTestStore` | `components/service/autoTest/store/autoTestStore.js` | Dev-only модуль автотестирования (overlay) |
 
 Компоненты оборачиваются в `observer()` из `mobx-react-lite` для реактивности.
 

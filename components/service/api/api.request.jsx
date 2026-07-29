@@ -14,10 +14,8 @@ import state_debug from '../state/state_debug';
 import checkDm from '../../agregation/check.dm';
 import { createHash } from 'react-native-quick-crypto';
 import state_scan_code from '../state/state_scan_code';
-import auto_test_settings from '../state/auto_test_settings';
-import auto_test_state from '../state/auto_test_state';
-import state_write_off from '../state/state_write_off';
 import state_version from '../state/state_version';
+import state_write_off from '../state/state_write_off';
 import stateDebug from '../../test/state.debug';
 import state_printing from '../state/state_printing';
 
@@ -1677,23 +1675,6 @@ class apiRequest {
     } catch (e) {
       console.error(e);
       return -1;
-    }
-  };
-
-  // Получить DM по заданию (для тестов)
-  getDmInTask = async () => {
-    return;
-    try {
-      const res = await req(
-        `dm/?size=${auto_test_settings.settings.size_req}&taskid=${auto_test_settings.settings.task.taskid}`,
-      );
-      if (res) {
-        if (res.status === 200) {
-          return res.data.data.response;
-        }
-      }
-    } catch (e) {
-      console.error(e);
     }
   };
 

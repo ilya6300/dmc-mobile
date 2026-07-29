@@ -32,7 +32,7 @@ alwaysApply: true
 ## Жизненный цикл задачи
 
 ```
-Пользователь (PLAN.md) → Planner → TASKS.md → Architect → SPEC.md → Developer → Test Writer → Reviewer → [документация] → DONE
+Пользователь (PLAN.md) → Planner → TASKS.md → Architect → SPEC.md → [пользователь принимает SPEC.md] → Developer → Test Writer → Reviewer → [документация] → DONE
 ```
 
 При замечаниях Reviewer цикл: Developer → Test Writer → Reviewer (макс. 5 раз).

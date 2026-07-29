@@ -11,7 +11,6 @@ import { observer } from 'mobx-react-lite';
 import { error, mastBlue, whiteBack } from '../../style/var_style';
 import { ListPrinters } from '../agregation/ListPrinters';
 import state_debug from '../service/state/state_debug';
-import auto_test_state from '../service/state/auto_test_state';
 import state_scan_code from '../service/state/state_scan_code';
 import PublicCss from '../../style/PublicCss';
 import { SwiftSettingComponent } from '../setting/SwiftSettingComponent';

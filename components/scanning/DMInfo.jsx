@@ -11,7 +11,7 @@ import state from '../service/state/state';
 import { error, mastBlue, tasksGreen } from '../../style/var_style';
 import { ResultAggregate } from './ResultAggregate';
 import state_aggregation from '../service/state/state_aggregation';
-import auto_test_state from '../service/state/auto_test_state';
+import autoTestStore from '../service/autoTest/store/autoTestStore';
 import { observer } from 'mobx-react-lite';
 import PublicCss from '../../style/PublicCss';
 
@@ -24,16 +24,15 @@ const DMInfo = observer(() => {
   const [dmFlag, setDMFlag] = useState(false);
   const [aggregateFlag, setAggregateFlag] = useState(false);
 
-  useEffect(() => {
-    if (auto_test_state.auto_test) {
-      auto_test_state.autoTesting(requestDm);
-    }
-  }, []);
-
   const requestDm = async dm_id => {
     try {
       setDMFlag(false);
-      if (!state.scan_allowed) return;
+      if (!state.scan_allowed) {
+        if (__DEV__) {
+          autoTestStore.notifyScanError(new Error('scan_allowed = false'));
+        }
+        return;
+      }
       state.setParameters('scan_allowed', false);
 
       let dm = null;
@@ -55,7 +54,11 @@ const DMInfo = observer(() => {
         crpt_status: undefined,
       };
       if (state.server_status !== 200) {
-        return state.setParameters('scan_allowed', true);
+        state.setParameters('scan_allowed', true);
+        if (__DEV__) {
+          autoTestStore.notifyScanError(new Error('server_status !== 200'));
+        }
+        return;
       }
 
       setModalInfo(false);
@@ -122,6 +125,9 @@ const DMInfo = observer(() => {
           setResult(barcode);
           setModalInfo(true);
           state.setParameters('scan_allowed', true);
+          if (__DEV__) {
+            autoTestStore.setLastScanResult(barcode);
+          }
         }
       } else {
         try {
@@ -194,8 +200,30 @@ const DMInfo = observer(() => {
       }
     } catch (e) {
       console.log('Ошибка при поиске кода', e);
+      if (__DEV__) {
+        autoTestStore.notifyScanError(e);
+      }
     }
   };
+
+  useEffect(() => {
+    if (!__DEV__) {
+      return undefined;
+    }
+    autoTestStore.registerScanHandler(requestDm);
+    autoTestStore.setDmInfoControls({
+      closeResult: () => {
+        setModalInfo(false);
+        setDMFlag(false);
+        setAggregateFlag(false);
+      },
+    });
+    return () => {
+      autoTestStore.unregisterScanHandler();
+      autoTestStore.setDmInfoControls(null);
+    };
+  });
+
   if (!modalInfo) {
     return (
       <View style={PublicCss.styles.containerAgregation}>

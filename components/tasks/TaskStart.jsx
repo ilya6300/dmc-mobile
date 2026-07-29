@@ -6,7 +6,6 @@ import QRScan from '../scanning/QRScan';
 import { GrayInfo } from '../UI/GrayInfo';
 import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import state from '../service/state/state';
-import auto_test_state from '../service/state/auto_test_state';
 import state_status from '../service/state/state_status';
 import state_aggregation from '../service/state/state_aggregation';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
