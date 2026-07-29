@@ -1,0 +1,44 @@
+---
+description: Глобальные правила workflow агентов DMC Mobile. Разделение ролей, переключение агентов, статусы задач.
+alwaysApply: true
+---
+
+# Workflow агентов DMC Mobile
+
+## Разделение ролей (строго)
+
+| Действие | Кто может |
+|---|---|
+| Писать production-код | React Native Developer, Android Developer |
+| Писать автотесты | React Native Test Writer, Android Test Writer |
+| Code Review | React Native Reviewer, Android Reviewer |
+| Менять TASKS.md и статусы | **только Orchestrator** |
+| Переключать на другого агента | **только Orchestrator** |
+
+Ни один агент, кроме Orchestrator, не передаёт задачу другому агенту самостоятельно.
+Агент завершает свою часть и возвращает результат Orchestrator.
+
+## Жизненный цикл задачи
+
+```
+Planner → Architect → Developer → Test Writer → Reviewer → [документация] → DONE
+```
+
+При замечаниях Reviewer цикл: Developer → Test Writer → Reviewer (макс. 5 раз).
+
+## Зацикливание
+
+При 3-м цикле Developer→Test Writer→Reviewer Orchestrator запрашивает анализ причины у Architect.
+При 5-м цикле — остановка, отчёт пользователю с анализом и рекомендациями.
+
+## Документация и внешние источники
+
+Перед реализацией агент **обязан** обратиться к источникам из поля «Документация» в задаче (TASKS.md).
+Если источники не указаны — сначала `PROJECT_DOCS.md` (@docs).
+Не выдумывать API, поведение библиотек и бизнес-правила.
+Подробности: `documentation-sources.mdc`.
+
+## Orchestrator
+
+Единственная точка входа для пользователя. Координирует всех агентов.
+Описание: `.cursor/agents/orchestrator.md`
