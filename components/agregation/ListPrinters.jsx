@@ -83,6 +83,13 @@ export const ListPrinters = observer(props => {
     // props.setlistPrintersFlag(false);
   };
 
+  const changeVisibleListPrinters = () => {
+    state_printing.setParameters(
+      'listPrintersFlag',
+      !state_printing.listPrintersFlag,
+    );
+  };
+
   useEffect(() => {
     const getListPrinterFunc = async () => {
       const res = await state_printing.getListPrinter();
@@ -102,14 +109,7 @@ export const ListPrinters = observer(props => {
         {async_state.printer_reprinting === '{"name":null}' ? (
           <MyText
             style={styles.namePrinter}
-            // state_printing.setParameters('listPrintersFlag', false);
-            // onPress={() => props.setlistPrintersFlag(!props.listPrintersFlag)}
-            onPress={() =>
-              state_printing.setParameters(
-                'listPrintersFlag',
-                !state_printing.listPrintersFlag,
-              )
-            }
+            onPress={changeVisibleListPrinters}
           >
             Выберите принтер
           </MyText>

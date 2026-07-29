@@ -219,6 +219,12 @@ export const DefectComponent = observer(() => {
 
   const scanDefected = async dm_id => {
     try {
+      if (dmDefected || aggrDefected || query) {
+        return state.visibleMessageServer(
+          true,
+          'Сперва завершите или отмените операцию с текущем кодом',
+        );
+      }
       let res = await apiRequest.dmInfo(dm_id.dm);
       if (JSON.stringify(res) !== '{}' && res !== undefined) {
         if (res.status === 50) {

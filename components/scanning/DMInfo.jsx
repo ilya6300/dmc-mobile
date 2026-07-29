@@ -202,7 +202,7 @@ const DMInfo = observer(() => {
         {async_state.scan_camera ? (
           <QRScan scanFunc={requestDm} color={clsBarcodeColor}>
             <Text style={styles.scanInfo}>
-              Отсканируйте, код маркировки для получения информации по нему
+              Отсканируйте код маркировки для получения информации по нему
             </Text>
             <View style={styles.messageContainer}>
               <Text style={styles.messageContainerText}>{message}</Text>
@@ -211,7 +211,7 @@ const DMInfo = observer(() => {
         ) : (
           <View>
             <BroadcastReceiverScaner scanFunc={requestDm} />
-            <GrayInfo text="Отсканируйте, код маркировки для получения информации по нему" />
+            <GrayInfo text="Отсканируйте код маркировки для получения информации по нему" />
             <View style={styles.messageContainer}>
               <Text style={styles.messageContainerText}>{message}</Text>
             </View>

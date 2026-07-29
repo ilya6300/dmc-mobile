@@ -89,7 +89,7 @@ const writeErrorResponse = res => {
 // Основной класс для большенства запросов по api
 export const req = axios.create({
   baseURL: async_state.url,
-  timeout: 3000,
+  timeout: 6000,
 });
 axiosRetry(req, {
   retries: 3,
