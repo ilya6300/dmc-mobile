@@ -37,6 +37,7 @@ export const AgregationStart = observer(({ setLocation }) => {
   }, []);
 
   const funcOpenAggregate = async (type_aggretion, code, boolean, setFunc) => {
+    if (state_status.status_dm.error) return;
     if (
       state_aggregation.type_aggretion === type_aggretion &&
       state_aggregation.type_aggretion !== 'check'

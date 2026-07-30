@@ -34,6 +34,7 @@ const DMInfo = observer(() => {
     try {
       setDMFlag(false);
       if (!state.scan_allowed) return;
+      setMessgae(dm_id.dm);
       state.setParameters('scan_allowed', false);
 
       let dm = null;
@@ -117,7 +118,6 @@ const DMInfo = observer(() => {
         } catch (e) {
           console.error(e);
         } finally {
-          setMessgae(dm_id.dm);
           setDMFlag(true);
           setResult(barcode);
           setModalInfo(true);
@@ -180,8 +180,6 @@ const DMInfo = observer(() => {
             state.setParametersStructureDM(null, false);
             return setModalInfo(true);
           } else {
-            setMessgae(dm_id.dm);
-            // const gs = //;
             state.setParameters('scan_allowed', true);
           }
         } catch (e) {

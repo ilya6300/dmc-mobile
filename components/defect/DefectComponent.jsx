@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, Button } from 'react-native';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import QRScan from '../scanning/QRScan';
 import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import async_state from '../service/state/async_state';
@@ -29,6 +29,9 @@ export const DefectComponent = observer(() => {
   const [query, setQuery] = useState(false);
   const [dmFull, setDmFull] = useState(null);
   const [typeTask, setTypeTask] = useState('');
+
+  const operationInProgressRef = useRef(false);
+  operationInProgressRef.current = dmDefected || aggrDefected || query;
 
   const defectedDM = async () => {
     if (dmValue.parent !== null && dmValue.parent !== '') {
@@ -180,7 +183,7 @@ export const DefectComponent = observer(() => {
     if (res) {
       state_aggregation.updateItemAggregationCollection('level', res.level);
       setAggregate(res);
-      setDmValue({ ...dmValue, dm: res.unit_id, parent: res.parent_id });
+      setDmValue(prev => ({ ...prev, dm: res.unit_id, parent: res.parent_id }));
       setAggrDefected(true);
       setQuery(false);
     }
@@ -219,7 +222,7 @@ export const DefectComponent = observer(() => {
 
   const scanDefected = async dm_id => {
     try {
-      if (dmDefected || aggrDefected || query) {
+      if (operationInProgressRef.current) {
         return state.visibleMessageServer(
           true,
           'Сперва завершите или отмените операцию с текущем кодом',
@@ -233,12 +236,12 @@ export const DefectComponent = observer(() => {
 
         setDmFull(res);
 
-        setDmValue({
-          ...dmValue,
+        setDmValue(prev => ({
+          ...prev,
           dm: dm_id.dm,
           type: 'dm',
           parent: res.aggregate,
-        });
+        }));
         if (res.aggregate === null) {
           setDmDefected(true);
         } else {
@@ -256,12 +259,12 @@ export const DefectComponent = observer(() => {
             'task',
             resAggr.taskid,
           );
-          setDmValue({
-            ...dmValue,
+          setDmValue(prev => ({
+            ...prev,
             dm: resAggr.unit_id,
             type: 'aggr',
             parent: resAggr.parent_id,
-          });
+          }));
           setAggregate(resAggr);
           if (resAggr.parent_id === null) {
             setAggrDefected(true);

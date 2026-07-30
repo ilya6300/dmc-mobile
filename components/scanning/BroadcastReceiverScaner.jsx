@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 // import {BroadcastReceiver} from 'react-native-broadcast-receiver';
 import { BroadcastReceiver } from '../modules/react-native-broadcast-receiver/src/index';
 
@@ -10,18 +10,19 @@ import { AutoScan } from '../test/componentsTest/AutoScan';
 export const BroadcastReceiverScaner = props => {
   BroadcastReceiver.setIntentActionConfig(state_broadcast.broadcast_data);
 
-  const onScan = value => {
-    try {
-      props.scanFunc(state_scan_code.scaningCode(value));
-    } catch (e) {
-      console.error(e);
-    }
-  };
+  const scanFuncRef = useRef(props.scanFunc);
+  scanFuncRef.current = props.scanFunc;
 
   useEffect(() => {
-    const sub = BroadcastReceiver.addEventListner(d => onScan(d.data));
+    const sub = BroadcastReceiver.addEventListner(d => {
+      try {
+        scanFuncRef.current(state_scan_code.scaningCode(d.data));
+      } catch (e) {
+        console.error(e);
+      }
+    });
     return () => sub.remove();
   }, []);
   //  Добавляет кнопку которая перехватывает сканирование и берёт коды из массива state.debug
-  return <AutoScan onScan={onScan}/>;
+  return <AutoScan onScan={value => scanFuncRef.current(state_scan_code.scaningCode(value))} />;
 };

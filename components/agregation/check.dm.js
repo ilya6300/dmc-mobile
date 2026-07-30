@@ -73,6 +73,7 @@ class checkDM {
         return state_status.writeErrorCode(1, dm_id);
       }
       if (code.status === 50) {
+        console.log('!50 2')
         return state_status.writeErrorCode(7, dm_id);
       }
       if (code.status >= 30) {
@@ -132,6 +133,7 @@ class checkDM {
         return state_status.writeErrorCode(22, '');
       }
       if (code.status === 50) {
+        console.log('!50 2')
         return state_status.writeErrorCode(7, '');
       }
       // Проверка на то, что в состав кода агрегата добавляются коды в одно и том же статусе
