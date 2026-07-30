@@ -176,11 +176,15 @@ export const Serialization = observer(
 
         // Проверка на срок жизни
         if (JSON.stringify(dmScan) !== '{}') {
+          if (state.supported_product_groups == null) {
+            await apiRequest.listCrptProductions();
+          }
+          const burnoutDays = taskUtils.productsFromTheTask(
+            task.product.pg_name,
+          );
           if (
-            !dataUtils.isDateValid(
-              dmScan.emission_date,
-              taskUtils.productsFromTheTask(task.product.pg_name),
-            )
+            burnoutDays != null &&
+            !dataUtils.isDateValid(dmScan.emission_date, burnoutDays)
           ) {
             audio_state.soundError();
             setClsBarcodeColor(error);

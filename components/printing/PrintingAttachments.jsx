@@ -52,9 +52,13 @@ export const PrintingAttachments = observer(() => {
         JSON.parse(async_state.template_reprinting).template;
       const res = await apiRequest.printingAttachments(dm_id.dm);
       if (res) {
+        if (res.length === 0) {
+          return state.visibleMessageServer(
+            true,
+            'Отсканирован агрегат без вложений',
+          );
+        }
         const freePrinter = JSON.parse(async_state.printer_reprinting);
-
-        let indxDM = 0;
         state.visibleMessageServer(
           true,
           `Отправлено на печать ${res.length} кодов \n ${res.map(

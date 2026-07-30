@@ -77,6 +77,7 @@ export const DefectComponent = observer(() => {
           state_aggregation.aggregationCollection.task,
         );
         if (resCountDM) {
+          console.log('resCountDM', resCountDM, res);
           await apiRequest.updateCountTask(
             state_aggregation.aggregationCollection.task,
             {

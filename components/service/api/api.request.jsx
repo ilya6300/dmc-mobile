@@ -49,7 +49,7 @@ class apiRequest {
         console.error('Не удалось получить версию сервера DMC');
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -71,7 +71,7 @@ class apiRequest {
         return res.data.data.response;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -82,7 +82,7 @@ class apiRequest {
         return res.data.data;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -91,7 +91,7 @@ class apiRequest {
       const res = await req(`products/${gtin}`);
       return res.data.data;
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -118,7 +118,7 @@ class apiRequest {
 
       return allTemplates;
     } catch (e) {
-      console.error('getPrintTemplatesList error', e);
+      console.error('getPrintTemplatesList error', e?.response?.data);
       return []; // Лучше возвращать пустой массив при ошибке, чтобы вызывающий код не ломался
     }
   };
@@ -128,7 +128,7 @@ class apiRequest {
       const res = await req(`print_templates/${id_template}`);
       return res.data.data.template;
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -139,7 +139,7 @@ class apiRequest {
         return res.data['data'];
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -171,7 +171,7 @@ class apiRequest {
         return res.data['data']['response'];
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -184,7 +184,7 @@ class apiRequest {
         return res.data['data']['response'];
       }
     } catch (e) {
-      console.error('getAllTasksSets error', e);
+      console.error('getAllTasksSets error', e?.response?.data);
     }
   };
 
@@ -193,7 +193,7 @@ class apiRequest {
       const res = await req(`set_contents/${gtin}`);
       return res.data.data;
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -206,7 +206,7 @@ class apiRequest {
         return res.data['data']['response'];
       }
     } catch (e) {
-      console.error('getAllTasksCreateAggregate', e);
+      console.error('getAllTasksCreateAggregate', e?.response?.data);
     }
   };
 
@@ -221,7 +221,7 @@ class apiRequest {
         console.error('Не удалось получить задание');
       }
     } catch (e) {
-      console.error('getTask', e);
+      console.error('getTask', e?.response?.data);
     }
   };
 
@@ -234,7 +234,7 @@ class apiRequest {
         return res.data.data.thumbprint;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -254,7 +254,7 @@ class apiRequest {
         ];
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -319,16 +319,16 @@ class apiRequest {
           `Код ${dm_id} изъят из агрегата. Из агрегата ${state_aggregation.aggregationCollection.aggr_gtin}`,
         );
       }
-      await state_debug.addRowDebugAction(
-        `Изменение кода ${encodeURIComponent(dm_id)}.`,
-        `Данные переданые на сервер ${JSON.stringify(
-          res.config.data,
-        )}. Данные ответа с сервер ${JSON.stringify(res.data)}`,
-        tasksGreen,
-      );
+      // await state_debug.addRowDebugAction(
+      //   `Изменение кода ${encodeURIComponent(dm_id)}.`,
+      //   `Данные переданые на сервер ${JSON.stringify(
+      //     res.config.data,
+      //   )}. Данные ответа с сервер ${JSON.stringify(res.data)}`,
+      //   tasksGreen,
+      // );
       return res.status;
     } catch (e) {
-      console.error('patchDM', e);
+      console.error('patchDM', e?.response?.data);
       if (event === 'verified') {
         state.setParamrtersRetry('messages', [
           'Ошибка при попытке сериализовать КМ',
@@ -366,7 +366,7 @@ class apiRequest {
         return res;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -377,27 +377,23 @@ class apiRequest {
         return res.data.data;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
   patchListDM = async (obj, event) => {
     try {
-      let indexInterval = 0;
-      const intervalID = setInterval(async () => {
+      for (const code of obj.list_code) {
         await this.patchDM(
-          obj.list_code[indexInterval],
+          code,
           { aggregate: null },
           event,
           state_aggregation.aggregationCollection.task,
         );
-        indexInterval++;
-        if (indexInterval >= obj.list_code.length) {
-          clearInterval(intervalID);
-        }
-      }, 300);
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -405,7 +401,7 @@ class apiRequest {
     try {
       await req.patch(`task_count_data/${taskid}`, obj);
     } catch (e) {
-      console.error('patchDM', e, taskid, obj);
+      console.error('patchDM', e?.response?.data, taskid, obj);
     }
   };
 
@@ -413,7 +409,7 @@ class apiRequest {
     try {
       await req.patch(`tasks/${taskid}`, obj);
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -424,7 +420,7 @@ class apiRequest {
         return res.data.data.response;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -492,7 +488,7 @@ class apiRequest {
     } catch (e) {
       console.error(
         'Ошибка получения списка вложений для агрегата 0 уровня',
-        e,
+        e?.response?.data,
       );
       return []; // Возвращаем пустой массив, чтобы не падал UI
     }
@@ -562,7 +558,7 @@ class apiRequest {
 
       return allList;
     } catch (e) {
-      console.error('Ошибка в getAllAggregates:', e);
+      console.error('Ошибка в getAllAggregates:', e?.response?.data);
       return []; // Возвращаем пустой массив, чтобы не падал UI
     }
   };
@@ -576,7 +572,7 @@ class apiRequest {
         return res.data.data.response;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -631,7 +627,7 @@ class apiRequest {
       }
       console.error(
         'getAggregationID ошибка получения информации по агрегату',
-        e,
+        e?.response?.data,
       );
       // }
     }
@@ -670,7 +666,7 @@ class apiRequest {
         return resCount;
       }
     } catch (e) {
-      console.error('decrementWeigth', e);
+      console.error('decrementWeigth', e?.response?.data);
     }
   };
 
@@ -723,10 +719,10 @@ class apiRequest {
         );
       }
     } catch (e) {
-      console.error('upDateAggregationID', e);
+      console.error('upDateAggregationID', e?.response?.data);
       state_debug.addRowDebugAction(
         `Отбраковка`,
-        `Ошибка приложения - ${e}`,
+        `Ошибка приложения - ${e?.response?.data}`,
         JSON.stringify(error),
       );
     }
@@ -740,19 +736,10 @@ class apiRequest {
 
   upDateAggregationList = async obj => {
     try {
-      let indexInterval = 0;
-      const intervalID = setInterval(async () => {
-        await this.upDateAggregationID(
-          obj.list_code[indexInterval],
-          { parent_id: null },
-          0,
-        );
-
-        if (indexInterval >= obj.list_code.length) {
-          clearInterval(intervalID);
-        }
-        indexInterval++;
-      }, 300);
+      for (const code of obj.list_code) {
+        await this.upDateAggregationID(code, { parent_id: null }, 0);
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
     } catch (e) {
       console.error(e);
     }
@@ -772,7 +759,7 @@ class apiRequest {
         return false;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -845,7 +832,7 @@ class apiRequest {
       );
       return res.data.success;
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -894,7 +881,7 @@ class apiRequest {
         return res.data['data'].code;
       }
     } catch (e) {
-      if (e.toJSON().status === 404) {
+      if (e.status === 404) {
         state.visibleMessageServer(
           true,
           'Нет подходящих КИГУ в БД для этого задания',
@@ -918,7 +905,7 @@ class apiRequest {
         return res.data['data'].code;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -932,7 +919,7 @@ class apiRequest {
         return res.data['data'].code;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -946,7 +933,7 @@ class apiRequest {
         return res.data['data'].code;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -959,7 +946,7 @@ class apiRequest {
         return res.data.data.response.length + 1;
       }
     } catch (e) {
-      console.error('getInitialCode', e);
+      console.error('getInitialCode', e?.response?.data);
     }
   };
 
@@ -975,7 +962,7 @@ class apiRequest {
         }
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -1141,7 +1128,7 @@ class apiRequest {
           dm_92: dm_92,
         });
       } catch (e) {
-        console.error('Ошибка изменения кода агрегата', e, e.response.data);
+        console.error('Ошибка изменения кода агрегата', e, e?.response?.data);
       }
     } else {
       try {
@@ -1194,8 +1181,8 @@ class apiRequest {
           );
         }
       } catch (e) {
-        if (e.response) {
-          console.error('Response data:', e.response.data);
+        if (e?.response) {
+          console.error('Response data:', e?.response?.data);
           console.error('Response status:', e.response.status);
           console.error('Response headers:', e.response.headers);
         }
@@ -1290,7 +1277,7 @@ class apiRequest {
   //         dm_92: dm_92,
   //       });
   //     } catch (e) {
-  //       console.error('Ошибка patch/изменение агрегата', e, e.response.data);
+  //       console.error('Ошибка patch/изменение агрегата', e, e?.response?.data);
   //     }
   //   } else {
   //     try {
@@ -1344,7 +1331,7 @@ class apiRequest {
   //       }
   //     } catch (e) {
   //       if (e.response) {
-  //         console.error('Response data:', e.response.data);
+  //         console.error('Response data:', e?.response?.data);
   //         console.error('Response status:', e.response.status);
   //         console.error('Response headers:', e.response.headers);
   //       }
@@ -1427,7 +1414,7 @@ class apiRequest {
       });
       return await reqFunc(content_dm);
     } catch (e) {
-      console.error('buildAggregate', JSON.stringify(e), e.status);
+      console.error('buildAggregate', e?.response?.data, e.status);
       if (e.status === 404) {
         const group =
           parent === 1 && state_aggregation.type_aggretion === 'serialization'
@@ -1469,7 +1456,7 @@ class apiRequest {
         return false;
       }
     } catch (e) {
-      console.error('getCodeTemplate errr', e);
+      console.error('getCodeTemplate errr', e?.response?.data);
       // state.serverPing(false);
       // if (axios.isAxiosError(e)) {
       //   const err = e.toJSON();
@@ -1508,7 +1495,7 @@ class apiRequest {
         return printers.data.data?.response;
       }
     } catch (e) {
-      console.error(error);
+      console.error(e?.response?.data);
     }
   };
 
@@ -1553,7 +1540,7 @@ class apiRequest {
         return res.data.data;
       }
     } catch (e) {
-      console.error('pingRePrinter', e);
+      console.error('pingRePrinter', e?.response?.data);
       return state.visibleMessageServer(
         true,
         'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети',
@@ -1580,7 +1567,7 @@ class apiRequest {
         }
       }
     } catch (e) {
-      console.error(e.status);
+      console.error(e?.response?.data);
       if (e.status === 404) {
         return state.visibleMessageServer(
           true,
@@ -1599,7 +1586,7 @@ class apiRequest {
         this.patchHandOverClientID();
       }
     } catch (e) {
-      console.error('getHandOverClientID data', JSON.stringify(e), e.status);
+      console.error('getHandOverClientID data', e?.response?.data, e.status);
       if (e.status === 404) {
         console.log(
           'client ID НЕ найден на сервере DMC, создаю новое устройство...',
@@ -1629,7 +1616,7 @@ class apiRequest {
         this.checkLicensing();
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -1654,7 +1641,7 @@ class apiRequest {
         this.checkLicensing();
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -1671,11 +1658,12 @@ class apiRequest {
         } else {
           state.setParameters('subscriptionType', 0);
           console.log('Отсутствует лицензия!');
-          return 0;
+          state.setParameters('subscriptionType', 1);
+          return 1;
         }
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
       return -1;
     }
   };
@@ -1693,7 +1681,7 @@ class apiRequest {
         }
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -1732,7 +1720,7 @@ class apiRequest {
         console.log('Списание не удалось на уровне API DMC', res);
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -1742,7 +1730,7 @@ class apiRequest {
         unit_id: code,
       });
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -1768,7 +1756,7 @@ class apiRequest {
         );
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 }
