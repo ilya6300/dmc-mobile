@@ -75,12 +75,26 @@ const writeErrorResponse = res => {
         '',
       );
     }
+
     console.error(
       'Ошибка по API-запросу - ',
       `${res?.config?.baseURL}${res?.config?.url}. Метод: ${res?.config.method}`,
     );
-    const errorMsg = res?.response?.data?.data || `${res?.message}`;
-    console.error(`Ошибка: ${errorMsg}`);
+
+    let errorMsg = '';
+    // Проверяем есть ли detail c массивом объектов
+    if (Array.isArray(res?.response?.data?.detail)) {
+      for (const item of res.response.data.detail) {
+        if (item?.msg) {
+          errorMsg += item.msg + '\n';
+        }
+      }
+    }
+    // Если ничего не собрали из detail, пытаемся взять из data или message
+    if (!errorMsg) {
+      errorMsg = res?.response?.data?.data || `${res?.message}`;
+    }
+    console.error(`Ошибка: ${errorMsg}`, res?.response?.data);
     return state.visibleMessageServer(false, errorMsg, 'error');
   }
 };

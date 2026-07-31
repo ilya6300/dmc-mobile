@@ -118,10 +118,7 @@ class asyncState {
   };
 
   setUrlAggregation = async () => {
-    // 'http://10.76.9.148:8026/api/v2/'
     this.url_aggr = `http://${this.server}:${Number(this.port) + 1}/api/v2/`;
-    // this.url_aggr = 'http://10.76.9.148:8026/api/v2/';
-
     reqAggr.defaults.baseURL = this.url_aggr;
   };
 

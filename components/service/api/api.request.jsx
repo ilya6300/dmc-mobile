@@ -155,7 +155,13 @@ class apiRequest {
         lines += `lines=${line.lineid}&`;
       });
       let res = null;
-      if (String(state.version_server).includes('1047')) {
+      console.log(
+        '!getAllTasks 1',
+        typeof state.version_server,
+        state.version_server,
+        String(state.version_server).includes('1047'),
+      );
+      if (!String(state.version_server).includes('1047')) {
         res = await req(
           `tasks/unified_query?size=${size}&number=${countPage}&${lines}${statuses}`,
         );
@@ -847,7 +853,7 @@ class apiRequest {
       const res = await reqAggr.post(
         `codegen/sscc?aggregation_level=${lvl}${
           glnBoolean === 2 ? '' : '&gln=' + gln
-        }&taskid=${state_aggregation.aggregationCollection.task}`,
+        }&task_id=${state_aggregation.aggregationCollection.task}`,
       );
       if (res) {
         console.log(
@@ -1044,16 +1050,6 @@ class apiRequest {
 
   //новая не в ней
   postAggregation = async parent => {
-    if (async_state.aggr_tipografiya) {
-      state_aggregation.aggregationCollection.aggr_dm = state_scan_code.scan_dm;
-      console.log(
-        `Отсканирован типографский агрегат ${state_aggregation.aggregationCollection.aggr_dm}`,
-      );
-    } else {
-      console.log(
-        `Получен агрегат из БД ${state_aggregation.aggregationCollection.aggr_dm}`,
-      );
-    }
     const aggr = state_aggregation.aggregationCollection.aggr_dm.replace(
       state.reg_x_tail,
       '',
@@ -1067,9 +1063,9 @@ class apiRequest {
     const numberTail93 = String(
       state_aggregation.aggregationCollection.aggr_dm.match(/93.*/),
     );
-    const numberTail3103 = String(
-      state_aggregation.aggregationCollection.aggr_dm.match(/3103.*/),
-    );
+    // const numberTail3103 = String(
+    //   state_aggregation.aggregationCollection.aggr_dm.match(/3103.*/),
+    // );
     const checkAggrIDinBD = await this.getAggregationID(aggr);
     const typeAggregate =
       parent === 1 && state_aggregation.type_aggretion === 'serialization'
@@ -1093,7 +1089,7 @@ class apiRequest {
         checkAggrIDinBD.dm_92?.length !== '' &&
         checkAggrIDinBD.dm_92 !== null
           ? checkAggrIDinBD.dm_92
-          : checkAggrIDinBD.dm_91?.length !== 6 &&
+          : checkAggrIDinBD.dm_92?.length !== 6 &&
             checkAggrIDinBD.dm_92?.length !== '' &&
             checkAggrIDinBD.dm_92 !== null
           ? `92${checkAggrIDinBD.dm_92}`
@@ -1102,20 +1098,13 @@ class apiRequest {
         state_aggregation.aggregationCollection.aggr_dm =
           checkAggrIDinBD.unit_id;
 
-        const typeAggregate =
+        const weight =
           parent === 1 && state_aggregation.type_aggretion === 'serialization'
-            ? 'ser1'
-            : parent !== 1 &&
-              state_aggregation.type_aggretion === 'serialization'
-            ? 'ser0'
-            : 'aggr';
+            ? state_aggregation.weight_parent
+            : state_aggregation.weight;
 
-        await this.upDateAggregationID(checkAggrIDinBD.unit_id, {
+        const data = {
           status: 30,
-          weight:
-            parent === 1 && state_aggregation.type_aggretion === 'serialization'
-              ? state_aggregation.weight_parent
-              : state_aggregation.weight,
           number_in_task:
             typeAggregate === 'ser1'
               ? state_aggregation.structure_list_aggregation[1].verified + 1
@@ -1124,9 +1113,27 @@ class apiRequest {
               : state_aggregation.structure_list_aggregation[
                   state_aggregation.aggregationCollection.level
                 ].verified + 1,
-          dm_91: dm_91,
-          dm_92: dm_92,
-        });
+        };
+
+        if (weight !== 0) {
+          data.weight = weight;
+        }
+        if (dm_91 != null) data.dm_91 = dm_91;
+        if (dm_92 != null) data.dm_92 = dm_92;
+        if (async_state.aggr_tipografiya) {
+          state_aggregation.aggregationCollection.aggr_dm =
+            state_scan_code.scan_dm;
+          console.log(
+            `Отсканирован типографский агрегат ${state_aggregation.aggregationCollection.aggr_dm}`,
+          );
+          data.taskid = state_aggregation.aggregationCollection.task;
+        } else {
+          console.log(
+            `Получен агрегат из БД ${state_aggregation.aggregationCollection.aggr_dm}`,
+          );
+        }
+
+        await this.upDateAggregationID(checkAggrIDinBD.unit_id, data);
       } catch (e) {
         console.error('Ошибка изменения кода агрегата', e, e?.response?.data);
       }
@@ -1499,43 +1506,31 @@ class apiRequest {
     }
   };
 
-  pingRePrinter = async () => {
+  pingRePrinter = async (host, port, _no_message) => {
     try {
+      const no_message = _no_message ?? false;
       const printer = JSON.parse(async_state.printer_reprinting);
-      let lang_printer = '';
-      if (
-        printer.type !== 0 &&
-        printer.type !== 4 &&
-        printer.type !== 8 &&
-        printer.type !== 9
-      ) {
-        return state.visibleMessageServer(
-          true,
-          'Работа с данным принтером не поддерживается. В текущей версии реализована работа с TSC (tspl) и Godex (ezpl)',
-        );
-      } else if (printer.type === 4 || printer.type === 8) {
-        lang_printer = 'tspl';
-      } else if (printer.type === 0 || printer.type === 9) {
-        lang_printer = 'ezpl';
-      }
+      const lang_printer = state_printing.checkTypePrint(printer.type);
+      if (lang_printer === null || lang_printer === undefined) return;
       const res = await reqPrinter.post('trial_printing/ping', {
-        host: printer.host,
-        port: printer.port,
+        host: host,
+        port: port,
         type_printer: lang_printer,
       });
-      if (res) {
-        if (res.data.success) {
-          if (res.data.data !== 'Готов к работе') {
+
+      if (res.data.success) {
+        if (res.data.data === 'Готов к работе') {
+          if (no_message !== true) {
             state.visibleMessageServer(
               true,
               `Ошибка принтера. ${res.data.data}`,
             );
-          } else {
-            state.visibleMessageServer(
-              true,
-              `Ответ от принтера. ${res.data.data}`,
-            );
           }
+        } else {
+          state.visibleMessageServer(
+            true,
+            `Ответ от принтера. ${res.data.data}`,
+          );
         }
         return res.data.data;
       }
@@ -1544,6 +1539,7 @@ class apiRequest {
       return state.visibleMessageServer(
         true,
         'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети',
+        'error',
       );
     }
   };

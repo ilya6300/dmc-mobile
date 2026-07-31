@@ -110,6 +110,13 @@ class State {
     messages: '',
   };
 
+  // Список типов продукции вес, объём, штуки
+  list_measure_unit = [
+    { unit: 'W', unitRu: 'Вес', measureUnit: 'кг' },
+    { unit: 'V', unitRu: 'Объём', measureUnit: 'л' },
+    { unit: 'U', unitRu: 'Штуки', measureUnit: 'шт' },
+  ];
+
   isChecking = false; // для корректного счётчика запросов
   pingTimer = null; // для корректного счётчика запросов
 

@@ -609,28 +609,11 @@ class stateAggregation {
 
   getTypePrinter = printer => {
     let print = printer.printers[0];
-    // if (!print) {
-    //   return this.setParameters(true);
-    // }
     if (print?.name === null || !print) {
       return state_status.writeErrorPrinter(2);
     }
-    let lang_printer;
-    if (
-      print.type !== 0 &&
-      print.type !== 4 &&
-      print.type !== 6 &&
-      print.type !== 8 &&
-      print.type !== 9
-    ) {
-      return state_status.writeErrorPrinter(3);
-    } else if (print.type === 4 || print.type === 8) {
-      lang_printer = 'tspl';
-    } else if (print.type === 0 || print.type === 9) {
-      lang_printer = 'ezpl';
-    } else if (print.type === 6) {
-      lang_printer = async_state.old_printer;
-    }
+    const lang_printer = state_printing.checkTypePrint(print.type);
+    if (lang_printer === null || lang_printer === undefined) return;
     return lang_printer;
   };
 
@@ -1039,7 +1022,6 @@ class stateAggregation {
       if (!this.sscc_from_db) {
         await apiRequest.postAggregation(parent);
       } else {
-        
       }
 
       await apiRequest.buildAggregate(

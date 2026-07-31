@@ -1,6 +1,7 @@
 import { makeAutoObservable } from 'mobx';
 import apiRequest from '../api/api.request';
 import async_state from './async_state';
+import state_status from './state_status';
 
 class statePrinting {
   constructor() {
@@ -52,6 +53,22 @@ class statePrinting {
       id: 9,
     },
   ];
+
+  printingPing = async () => {};
+
+  checkTypePrint = type => {
+    let lang_printer;
+    if (type !== 0 && type !== 4 && type !== 6 && type !== 8 && type !== 9) {
+      return state_status.writeErrorPrinter(3);
+    } else if (type === 4 || type === 8) {
+      lang_printer = 'tspl';
+    } else if (type === 0 || type === 9) {
+      lang_printer = 'ezpl';
+    } else if (type === 6) {
+      lang_printer = async_state.old_printer;
+    }
+    return lang_printer || null;
+  };
 
   getListPrinter = async () => {
     const res = await apiRequest.getUnusedPrinters();

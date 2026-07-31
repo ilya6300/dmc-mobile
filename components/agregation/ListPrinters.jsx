@@ -50,7 +50,8 @@ export const ListPrinters = observer(props => {
   // const [listPrintersFlag, props.setlistPrintersFlag] = useState(false);
   const [listPrinters, setListPrinters] = useState([]);
   const testPrint = async () => {
-    await apiRequest.pingRePrinter();
+    const printer = JSON.parse(async_state.printer_reprinting);
+    await apiRequest.pingRePrinter(printer.host, printer.port);
   };
 
   // const getListPrinter = async () => {

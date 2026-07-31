@@ -8,9 +8,31 @@ import { AggrResultStructura } from './AggrResultStructura';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state from '../service/state/state';
 import PublicCss from '../../style/PublicCss';
+import { RenderMeasureUnit } from './RenderMeasureUnit';
 
 export const ResultComponent = observer(
   ({ setModalInfo, result, setDMFlag }) => {
+    const styles = StyleSheet.create({
+      resultContainerScanning: {
+        // flex: 1,
+        justifyContent: 'space-between',
+        // paddingBottom: 40,
+        width: '100%',
+      },
+      infoContainer: {
+        // paddingTopTop: 20,
+        // marginBottom: 10,
+        fontSize: 17,
+        height: '90%',
+      },
+      textMargin: {
+        marginBottom: 8,
+      },
+      textResult: {
+        fontWeight: '700',
+      },
+    });
+
     useEffect(() => {
       if (auto_test_state.auto_test) {
         setTimeout(() => {
@@ -48,33 +70,26 @@ export const ResultComponent = observer(
           <LoaderBlueRow dm={result.code} />
           <MyText style={styles.textMargin}>
             Дата производства:{' '}
-            <Text style={styles.textResult}>
-              {result.dateProduction}
-            </Text>
+            <Text style={styles.textResult}>{result.dateProduction}</Text>
           </MyText>
           {result.dateSer !== null ? (
             <MyText style={styles.textMargin}>
               Дата сериализации:{' '}
-              <Text style={styles.textResult}>
-                {result.dateSer}
-              </Text>
+              <Text style={styles.textResult}>{result.dateSer}</Text>
             </MyText>
           ) : null}
           <MyText style={styles.textMargin}>
             Дата эмиссии:{' '}
-            <Text style={styles.textResult}>
-              {result.emission_date}
-            </Text>
+            <Text style={styles.textResult}>{result.emission_date}</Text>
           </MyText>
           <MyText style={styles.textMargin}>
             Номер задания: <Text style={styles.textResult}>{result.task}</Text>
           </MyText>
           <MyText style={styles.textMargin}>
             Дата задания:{' '}
-            <Text style={styles.textResult}>
-              {result.date_task}
-            </Text>
+            <Text style={styles.textResult}>{result.date_task}</Text>
           </MyText>
+          <RenderMeasureUnit result={result} styles={styles} />
           <MyText style={styles.textMargin}>
             Статус задания:{' '}
             <Text style={styles.textResult}>{result.status_task}</Text>
@@ -89,24 +104,3 @@ export const ResultComponent = observer(
     );
   },
 );
-
-const styles = StyleSheet.create({
-  resultContainerScanning: {
-    // flex: 1,
-    justifyContent: 'space-between',
-    // paddingBottom: 40,
-    width: '100%',
-  },
-  infoContainer: {
-    // paddingTopTop: 20,
-    // marginBottom: 10,
-    fontSize: 17,
-    height: '90%',
-  },
-  textMargin: {
-    marginBottom: 8,
-  },
-  textResult: {
-    fontWeight: '700',
-  },
-});

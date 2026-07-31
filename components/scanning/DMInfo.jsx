@@ -54,6 +54,7 @@ const DMInfo = observer(() => {
         aggregate: '',
         status_dm: '',
         crpt_status: undefined,
+        weight: 0,
       };
       if (state.server_status !== 200) {
         return state.setParameters('scan_allowed', true);
@@ -64,6 +65,8 @@ const DMInfo = observer(() => {
         try {
           barcode.code = dm.dm;
           barcode.gtin = dm.gtin;
+          barcode.weight = dm.weight;
+
           barcode.dateSer =
             dm.scandate !== '' && dm.scandate !== null && dm.scandate
               ? new Date(dm.scandate).toLocaleDateString()
@@ -80,6 +83,7 @@ const DMInfo = observer(() => {
               : '';
           const production = await apiRequest.getGtin(dm.gtin);
           barcode.production = production.name;
+          barcode.unit = production.measure_unit;
           if (dm.taskid !== null) {
             barcode.task = dm.taskid;
             const task = await apiRequest.getTask(dm.taskid);
@@ -125,27 +129,15 @@ const DMInfo = observer(() => {
         }
       } else {
         try {
-          const barcode = {
-            type: '',
-            code: '',
-            gtin: '',
-            production: '',
-            status: '',
-            dateProduction: '',
-            dateSer: '',
-            emission_date: '',
-            task: '',
-            date_task: '',
-            status_task: '',
-            aggregate: '',
-            status_dm: '',
-            crpt_status: undefined,
-          };
           state_aggregation.setParameters('type_aggretion', 'dm_info');
           const aggregatInfo = await apiRequest.getAggregationID(dm_id.dm);
           const aggregate = await state_aggregation.createListAgrehate(
             dm_id.dm,
             true,
+          );
+          console.log(
+            '!state_aggregation.all_product',
+            state_aggregation.all_product,
           );
           if (!aggregatInfo) {
             state.setParameters('scan_allowed', true);
@@ -158,6 +150,8 @@ const DMInfo = observer(() => {
           }
           if (aggregate !== null && aggregate) {
             barcode.code = aggregatInfo.unit_id;
+            barcode.weight = aggregatInfo.weight;
+            barcode.unit = state_aggregation.all_product.measure_unit;
             const _dm_status_task = state_status.status_dm_info.find(
               s => aggregatInfo.status === s.status,
             );

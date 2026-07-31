@@ -42,6 +42,13 @@ export const PrintingAttachments = observer(() => {
       if (!selectedLang) {
         return state.visibleMessageServer(true, 'Вы не выбрали язык принтера');
       }
+      const freePrinter = JSON.parse(async_state.printer_reprinting);
+      const ping = await apiRequest.pingRePrinter(
+        freePrinter.host,
+        freePrinter.port,
+        true,
+      );
+      if (!ping) return;
       state_aggregation.aggregationCollection.printing_date = {
         template_str: {
           template: '',
@@ -58,7 +65,7 @@ export const PrintingAttachments = observer(() => {
             'Отсканирован агрегат без вложений',
           );
         }
-        const freePrinter = JSON.parse(async_state.printer_reprinting);
+
         state.visibleMessageServer(
           true,
           `Отправлено на печать ${res.length} кодов \n ${res.map(
@@ -122,6 +129,7 @@ export const PrintingAttachments = observer(() => {
       printer.map(pr => {
         pr.active = e === pr.name;
         if (e === pr.name) {
+          console.log('язык принтера изменен на', pr.name);
           state_template.setParameters('lang_printer_attach', pr.name);
         }
 

@@ -94,13 +94,15 @@ const ListTemplates = observer(props => {
   useLayoutEffect(() => {
     getListTemplate();
     const asyncTemplate = JSON.parse(async_state.template_reprinting);
-    if (asyncTemplate.name === null && !state_printing.listPrintersFlag) {
-      state_template.setParameters('flag_visible_list_templates', true);
+    if (asyncTemplate?.name === null && !state_printing.listPrintersFlag) {
+      return state_template.setParameters('flag_visible_list_templates', true);
     }
+    setTemplatePrinter(asyncTemplate);
   }, []);
 
   useEffect(() => {
     if (templatePrinter === null) return;
+
     state_template.selectedTemplate(templatePrinter);
     state_template.setParameters('flag_visible_list_templates', false);
   }, [props.lang, templatePrinter]);

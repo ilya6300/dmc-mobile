@@ -8,13 +8,68 @@ import { AggrResultStructura } from './AggrResultStructura';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state from '../service/state/state';
 import PublicCss from '../../style/PublicCss';
+import { RenderMeasureUnit } from './RenderMeasureUnit';
 
 export const ResultAggregate = observer(
   ({ setModalInfo, setAggregateFlag, result }) => {
+    const styles = StyleSheet.create({
+      resultContainerScanning: {
+        // height: '100%',
+        height: '90%',
+        width: '100%',
+        // paddingBottom: 40,
+      },
+      infoContainer: {
+        marginTop: 10,
+        // height: '80%',
+        // marginBottom: 20,
+        fontSize: 17,
+      },
+      textMargin: {
+        marginBottom: 10,
+      },
+      textResult: {
+        fontWeight: '700',
+      },
+    });
+
     const closeResultContainer = () => {
       setAggregateFlag(false);
       setModalInfo(false);
     };
+
+    // const RenderMeasureUnit = () => {
+    //   if (
+    //     result.weight !== 0 &&
+    //     result.weight &&
+    //     result.unit !== 'U' &&
+    //     result.unit
+    //   ) {
+    //     return (
+    //       <MyText style={styles.textMargin}>
+    //         {
+    //           state.list_measure_unit.find(item => item.unit === result.unit)
+    //             .unitRu
+    //         }{' '}
+    //         агрегата:{' '}
+    //         <Text style={styles.textResult}>
+    //           {Number(result.weight / 1000)
+    //             .toLocaleString('ru-RU', {
+    //               minimumFractionDigits: 3,
+    //               maximumFractionDigits: 3,
+    //             })
+    //             .replace(',', '.')}
+    //         </Text>
+    //         <Text>
+    //           {
+    //             state.list_measure_unit.find(item => item.unit === result.unit)
+    //               .measureUnit
+    //           }
+    //         </Text>
+    //       </MyText>
+    //     );
+    //   }
+    // };
     return (
       <View style={PublicCss.styles.containerAgregation}>
         <ScrollView style={styles.resultContainerScanning}>
@@ -74,6 +129,7 @@ export const ResultAggregate = observer(
               ).toLocaleDateString()}
             </Text>
           </MyText>
+          <RenderMeasureUnit result={result} styles={styles} />
           <MyText style={styles.textMargin}>
             Комплектность:{' '}
             <Text style={styles.textResult}>
@@ -101,24 +157,3 @@ export const ResultAggregate = observer(
     );
   },
 );
-
-const styles = StyleSheet.create({
-  resultContainerScanning: {
-    // height: '100%',
-    height: '90%',
-    width: '100%',
-    // paddingBottom: 40,
-  },
-  infoContainer: {
-    marginTop: 10,
-    // height: '80%',
-    // marginBottom: 20,
-    fontSize: 17,
-  },
-  textMargin: {
-    marginBottom: 10,
-  },
-  textResult: {
-    fontWeight: '700',
-  },
-});
