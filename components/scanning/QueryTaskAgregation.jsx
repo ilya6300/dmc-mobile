@@ -1,14 +1,14 @@
 import { View, StyleSheet, Button } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
 import { observer } from 'mobx-react-lite';
 import PublicCss from '../../style/PublicCss';
+import autoTestStore from '../service/autoTest/store/autoTestStore';
 
 export const QueryTaskAgregation = observer(
   ({
     setQuery,
-    // setAggregationActive,
     autoScanBuffer,
     autoFlag,
     task,
@@ -16,6 +16,8 @@ export const QueryTaskAgregation = observer(
     setAutoFlag,
   }) => {
     const [lvlAggr, setLvlAggr] = useState(null);
+    const noAggrRef = useRef(async () => {});
+
     useEffect(() => {
       if (!autoFlag) {
         state_aggregation.getInfoThisAggregate(task.taskid);
@@ -30,6 +32,44 @@ export const QueryTaskAgregation = observer(
         setLvlAggr(aggrList);
       }
     }, []);
+
+    const noAggr = async () => {
+      console.log('Выбран режим сериализации без агрегации');
+      setLoadingPage(true);
+      setQuery(false);
+      state_aggregation.updateActiveLvlAggrSer('yes', false);
+      setAutoFlag(false);
+      await state_aggregation.createListAgrehate(autoScanBuffer);
+      if (autoFlag) {
+        state_aggregation.getInfoThisAggregate(task.taskid);
+      }
+    };
+
+    noAggrRef.current = noAggr;
+
+    useLayoutEffect(() => {
+      if (!__DEV__ || lvlAggr === null || !lvlAggr?.length) {
+        return undefined;
+      }
+
+      const answerNo = () => noAggrRef.current();
+      autoTestStore.setQueryAggregationControls({ answerNo });
+      autoTestStore.notifyQueryAggregationVisible();
+
+      if (
+        autoTestStore.autoAnswerNoAggregation &&
+        autoTestStore.runStatus === 'running'
+      ) {
+        autoTestStore.setAutoAnswerNoAggregation(false);
+        queueMicrotask(() => {
+          answerNo();
+        });
+      }
+
+      return () => {
+        autoTestStore.setQueryAggregationControls(null);
+      };
+    }, [lvlAggr]);
 
     const yesAggr = async e => {
       try {
@@ -50,30 +90,11 @@ export const QueryTaskAgregation = observer(
       setAutoFlag(false);
       setTimeout(() => {
         console.log(`Выбран режим сериализации с агрегацией ${e.level} уровня`);
-        // state_aggregation.setParameters('aggregationActive', {
-        //   yes: true,
-        //   level: e.level,
-        // });
         state_aggregation.updateActiveLvlAggrSer('yes', true);
         state_aggregation.updateActiveLvlAggrSer('level', e.level);
         setLoadingPage(true);
         setQuery(false);
       }, 400);
-    };
-
-    const noAggr = async () => {
-      console.log('Выбран режим сериализации без агрегации');
-      setLoadingPage(true);
-      setQuery(false);
-      // state_aggregation.setParameters('aggregationActive', false);
-      state_aggregation.updateActiveLvlAggrSer('yes', false);
-
-      // setAggregationActive(false);
-      setAutoFlag(false);
-      await state_aggregation.createListAgrehate(autoScanBuffer);
-      if (autoFlag) {
-        state_aggregation.getInfoThisAggregate(task.taskid);
-      }
     };
 
     if (lvlAggr === null || !lvlAggr) {
@@ -82,17 +103,10 @@ export const QueryTaskAgregation = observer(
       return (
         <View style={PublicCss.styles.containerAgregation}>
           <View style={{ gap: 15 }}>
-            {/* {state_aggregation.structure_list_aggregation.length > 1 ? ( */}
             <MyText>
               Вы хотите произвести агрегацию во время сериализации? Выберите
               упаковку, до какого уровня будет происходит агрегация
             </MyText>
-            {/* // ) : (
-            //   <MyText>
-            //     Вы хотите произвести агрегацию во время сериализации? Нажмите -
-            //     "Агрегировать"
-            //   </MyText>
-            // )} */}
             <MyText>
               Если у Вас процесс агрегации это отдельная процедура, выберите -
               "Нет"
@@ -111,18 +125,9 @@ export const QueryTaskAgregation = observer(
 );
 
 const styles = StyleSheet.create({
-  // containerSerialization: {
-  //   flex: 1,
-  //   width: '100%',
-  //   alignItems: 'center',
-  //   justifyContent: 'center',
-  //   gap: 50,
-  // },
   btnContainer: {
     width: '100%',
-    // display: 'flex',
     flexDirection: 'column',
     gap: 15,
-    // justifyContent: 'space-between',
   },
 });

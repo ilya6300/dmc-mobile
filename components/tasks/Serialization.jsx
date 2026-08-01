@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native';
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useLayoutEffect, useState, useEffect, useRef } from 'react';
 import { blackBack, error, tasksGreen, whiteBack } from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
@@ -26,6 +26,8 @@ import state_status from '../service/state/state_status';
 import checkDm from '../agregation/check.dm';
 import dataUtils from '../service/utils/data.utils';
 import taskUtils from '../service/utils/task.utils';
+import autoTestStore from '../service/autoTest/store/autoTestStore';
+import { SCAN_HANDLER_SERIALIZATION } from '../service/autoTest/utils/constants';
 
 export const Serialization = observer(
   ({
@@ -88,6 +90,9 @@ export const Serialization = observer(
       if (JSON.stringify(task.dimensions) === '{}') {
         setQuery(false);
         setLoadingPage(true);
+        if (__DEV__) {
+          autoTestStore.skipQueryAggregationWait();
+        }
       }
       state_aggregation.aggregationCollection.task = task.taskid;
     }, []);
@@ -130,6 +135,11 @@ export const Serialization = observer(
       setClsBarcodeColor(error);
       state.setScanAllowed(true);
       state.writeScanMessage(state_status.status_dm.message);
+      if (__DEV__) {
+        autoTestStore.notifyPatchError(
+          new Error(state_status.status_dm.message || 'Ошибка сканирования'),
+        );
+      }
     };
     let useDM = [];
 
@@ -301,6 +311,13 @@ export const Serialization = observer(
             state.setScanAllowed(false);
             if (patch_res === 200) {
               scanSeccess(dm_id.dm);
+              if (__DEV__) {
+                autoTestStore.notifyPatchComplete({
+                  success: true,
+                  status: patch_res,
+                  dm: dm_id.dm,
+                });
+              }
               const completeTasks = async () => {
                 if (
                   task.amount === state.count_verification &&
@@ -352,10 +369,20 @@ export const Serialization = observer(
               }
             } else {
               state.setScanAllowed(true);
+              if (__DEV__) {
+                autoTestStore.notifyPatchComplete({
+                  success: false,
+                  status: patch_res,
+                  dm: dm_id.dm,
+                });
+              }
             }
           } catch (e) {
             state.setScanAllowed(true);
             console.error(e);
+            if (__DEV__) {
+              autoTestStore.notifyPatchError(e);
+            }
           } finally {
             return true;
           }
@@ -740,6 +767,43 @@ export const Serialization = observer(
         );
       }
     });
+
+    const serializationRef = useRef(serialization);
+    serializationRef.current = serialization;
+
+    const interruptTaskRef = useRef(interruptTask);
+    interruptTaskRef.current = interruptTask;
+
+    useLayoutEffect(() => {
+      if (!__DEV__) {
+        return undefined;
+      }
+
+      if (queryClosed) {
+        autoTestStore.setSerializationControls({
+          confirmInterrupt: () => interruptTaskRef.current(),
+          cancelInterrupt: () => setQueryClosed(false),
+        });
+        return () => {
+          autoTestStore.setSerializationControls(null);
+        };
+      }
+
+      if (!loadingPage || query) {
+        return undefined;
+      }
+
+      const handler = dm_id => serializationRef.current(dm_id);
+      autoTestStore.registerScanHandler(handler, SCAN_HANDLER_SERIALIZATION);
+      autoTestStore.setSerializationPhase('serializing');
+      autoTestStore.setSerializationControls({
+        interrupt: () => setQueryClosed(true),
+      });
+      return () => {
+        autoTestStore.unregisterScanHandler();
+        autoTestStore.setSerializationControls(null);
+      };
+    }, [loadingPage, query, queryClosed]);
 
     if (queryAggrTypografiya) {
       return (

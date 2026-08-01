@@ -1,14 +1,20 @@
-import { ROUTE_DM_INFO } from '../utils/constants';
+import { ROUTE_DM_INFO, SCAN_HANDLER_DM_INFO } from '../utils/constants';
 import {
   assertDmInfoResult,
   assertRouteActive,
 } from '../engine/assertionEngine';
+import state from '../../state/state';
 
 const dmInfoTestCase = {
   id: 'dm-info',
   name: 'Информация по коду',
 
   preconditions: async ctx => {
+    if (state.server_status !== 200) {
+      throw new Error(
+        `Сервер недоступен: server_status = ${state.server_status}`,
+      );
+    }
     if (!ctx.store.autoTestData.list_dm.length) {
       throw new Error('list_dm пуст — загрузите данные задания');
     }
@@ -16,7 +22,7 @@ const dmInfoTestCase = {
   },
 
   run: async ctx => {
-    const { store, navigation, scanner, report, delay } = ctx;
+    const { store, navigation, scanner, report, delay, shouldStop } = ctx;
     const { autoTestData, config } = store;
 
     const routeStepId = report.startStep('Переход на «Информация по коду»');
@@ -30,8 +36,11 @@ const dmInfoTestCase = {
     report.passStep(routeStepId, routeAssert.message);
 
     const renderStepId = report.startStep('Рендер DMInfo');
-    await delay(500);
-    if (!store._scanHandler) {
+    const handlerReady = await navigation.waitForScanHandler(
+      SCAN_HANDLER_DM_INFO,
+      15000,
+    );
+    if (!handlerReady) {
       const message = 'DMInfo не зарегистрировал scan handler';
       report.failStep(renderStepId, message, message);
       throw new Error(message);
@@ -39,6 +48,10 @@ const dmInfoTestCase = {
     report.passStep(renderStepId, 'DMInfo готов к сканированию');
 
     for (let i = 0; i < config.scanCount; i++) {
+      if (shouldStop?.()) {
+        throw new Error('Прогон остановлен пользователем');
+      }
+
       const scanIndex = store.autoTestData.index_scan;
       const listItem = autoTestData.list_dm[scanIndex];
       if (!listItem) {
@@ -92,6 +105,9 @@ const dmInfoTestCase = {
         throw error;
       }
     }
+
+    store.closeDmInfoResult?.();
+    await delay(300);
   },
 };
 

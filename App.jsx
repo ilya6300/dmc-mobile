@@ -272,6 +272,23 @@ const App = observer(() => {
     }
   };
 
+  useEffect(() => {
+    if (!__DEV__) {
+      return undefined;
+    }
+    const autoTestStore =
+      require('./components/service/autoTest/store/autoTestStore').default;
+    autoTestStore.setAppControls({
+      closeMenus: () => {
+        setMenu(false);
+        setAggregateMenu(false);
+        setSetsMenu(false);
+        state.setBtnCamVisible(true);
+      },
+    });
+    return () => autoTestStore.setAppControls(null);
+  }, []);
+
   // if (!state.licensing) {
   //   return <NotFoundLicenging />;
   // }

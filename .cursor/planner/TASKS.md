@@ -36,7 +36,7 @@
 
 ### TASK-001: Удаление мёртвого кода auto_test
 
-- **Статус:** DEVELOPMENT_COMPLETE
+- **Статус:** IN_REVIEW
 - **Приоритет:** High
 - **Исполнитель:** React Native Developer
 - **Зависимости:** нет
@@ -47,9 +47,9 @@
 - [x] ARCHITECTURE
 - [x] IN_DEVELOPMENT
 - [x] DEVELOPMENT_COMPLETE
-- [ ] IN_TESTING
-- [ ] TESTING_COMPLETE
-- [ ] IN_REVIEW
+- [x] IN_TESTING
+- [x] TESTING_COMPLETE
+- [x] IN_REVIEW
 - [ ] REVIEW_APPROVED
 - [ ] IN_DOCUMENTATION
 - [ ] DONE
@@ -78,9 +78,9 @@
 
 #### Критерии готовности
 
-- [ ] Перечисленные файлы удалены
-- [ ] Нет импортов `auto_test_*`, `state_autotest_*`, `TestComponent` вне `components/test/`
-- [ ] `components/test/*` не изменён
+- [x] Перечисленные файлы удалены
+- [x] Нет импортов `auto_test_*`, `state_autotest_*`, `TestComponent` вне `components/test/`
+- [x] `components/test/*` не изменён
 - [ ] Приложение собирается; ручная проверка DMInfo, Сериализация, Агрегация, Повтор печати — без регрессий
 - [ ] Документация заполнена на этапе `IN_DOCUMENTATION` (см. `docs/qa/`, `docs/release-notes/`, `docs/technical/`, `PROJECT_DOCS.md`)
 
@@ -93,11 +93,13 @@
 - @docs `components/scanning/DMInfo.jsx`, `TaskStart.jsx`, `RePrinting.jsx`, `ResultComponent.jsx`, `QueryTaskAgregation.jsx`
 
 #### Циклы Developer→Test→Review
-0
+1
 
 #### История
 - 2026-07-29 — создано Planner
 - 2026-07-29 — план Approved, задача создана Orchestrator
+- 2026-07-31 — cleanup подтверждён, передано Test Writer (TASK-001..005)
+- 2026-07-31 — Review цикл 1: замечания исправлены (DMInfo useEffect, assert dateSer/emission_date, runner stop/load)
 
 ---
 
@@ -165,7 +167,7 @@
 
 ### TASK-003: Ядро модуля (Store, Data Loader, Drivers, Runner, Assertions, Report)
 
-- **Статус:** DEVELOPMENT_COMPLETE
+- **Статус:** IN_REVIEW
 - **Приоритет:** Critical
 - **Исполнитель:** React Native Developer
 - **Зависимости:** TASK-001, TASK-002 (SPEC Approved)
@@ -176,9 +178,9 @@
 - [x] ARCHITECTURE
 - [x] IN_DEVELOPMENT
 - [x] DEVELOPMENT_COMPLETE
-- [ ] IN_TESTING
-- [ ] TESTING_COMPLETE
-- [ ] IN_REVIEW
+- [x] IN_TESTING
+- [x] TESTING_COMPLETE
+- [x] IN_REVIEW
 - [ ] REVIEW_APPROVED
 - [ ] IN_DOCUMENTATION
 - [ ] DONE
@@ -215,16 +217,17 @@
 - @web https://jestjs.io/docs/getting-started
 
 #### Циклы Developer→Test→Review
-0
+1
 
 #### История
 - 2026-07-29 — создано Orchestrator (объединение TASK-003..009 Planner)
+- 2026-07-31 — Jest-тесты ядра (52), исправления по Review цикл 1
 
 ---
 
 ### TASK-004: UI overlay — панель управления и отчёт
 
-- **Статус:** DEVELOPMENT_COMPLETE
+- **Статус:** IN_REVIEW
 - **Приоритет:** High
 - **Исполнитель:** React Native Developer
 - **Зависимости:** TASK-003
@@ -235,9 +238,9 @@
 - [x] ARCHITECTURE
 - [x] IN_DEVELOPMENT
 - [x] DEVELOPMENT_COMPLETE
-- [ ] IN_TESTING
-- [ ] TESTING_COMPLETE
-- [ ] IN_REVIEW
+- [x] IN_TESTING
+- [x] TESTING_COMPLETE
+- [x] IN_REVIEW
 - [ ] REVIEW_APPROVED
 - [ ] IN_DOCUMENTATION
 - [ ] DONE
@@ -267,16 +270,17 @@ Overlay-компонент поверх всего UI (`zIndex` максимал
 - @docs `components/UI/buttons/`, `components/UI/modal/`
 
 #### Циклы Developer→Test→Review
-0
+1
 
 #### История
 - 2026-07-29 — создано Orchestrator
+- 2026-07-31 — Jest-тесты overlay (в составе autoTest suite)
 
 ---
 
 ### TASK-005: Test case — «Информация по коду» (DMInfo)
 
-- **Статус:** DEVELOPMENT_COMPLETE
+- **Статус:** IN_REVIEW
 - **Приоритет:** High
 - **Исполнитель:** React Native Developer
 - **Зависимости:** TASK-003, TASK-004
@@ -287,9 +291,9 @@ Overlay-компонент поверх всего UI (`zIndex` максимал
 - [x] ARCHITECTURE
 - [x] IN_DEVELOPMENT
 - [x] DEVELOPMENT_COMPLETE
-- [ ] IN_TESTING
-- [ ] TESTING_COMPLETE
-- [ ] IN_REVIEW
+- [x] IN_TESTING
+- [x] TESTING_COMPLETE
+- [x] IN_REVIEW
 - [ ] REVIEW_APPROVED
 - [ ] IN_DOCUMENTATION
 - [ ] DONE
@@ -320,10 +324,11 @@ Overlay-компонент поверх всего UI (`zIndex` максимал
 - @web https://callstack.github.io/react-native-testing-library/
 
 #### Циклы Developer→Test→Review
-0
+1
 
 #### История
 - 2026-07-29 — создано Orchestrator
+- 2026-07-31 — Jest-тесты dmInfoTestCase, server_status precondition, assert dateSer/emission_date
 
 ---
 

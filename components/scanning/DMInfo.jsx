@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ResultComponent } from './ResultComponent';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
@@ -12,6 +12,7 @@ import { error, mastBlue, tasksGreen } from '../../style/var_style';
 import { ResultAggregate } from './ResultAggregate';
 import state_aggregation from '../service/state/state_aggregation';
 import autoTestStore from '../service/autoTest/store/autoTestStore';
+import { SCAN_HANDLER_DM_INFO } from '../service/autoTest/utils/constants';
 import { observer } from 'mobx-react-lite';
 import PublicCss from '../../style/PublicCss';
 
@@ -206,11 +207,15 @@ const DMInfo = observer(() => {
     }
   };
 
-  useEffect(() => {
+  const requestDmRef = useRef(requestDm);
+  requestDmRef.current = requestDm;
+
+  useLayoutEffect(() => {
     if (!__DEV__) {
       return undefined;
     }
-    autoTestStore.registerScanHandler(requestDm);
+    const scanHandler = dm_id => requestDmRef.current(dm_id);
+    autoTestStore.registerScanHandler(scanHandler, SCAN_HANDLER_DM_INFO);
     autoTestStore.setDmInfoControls({
       closeResult: () => {
         setModalInfo(false);
@@ -222,7 +227,7 @@ const DMInfo = observer(() => {
       autoTestStore.unregisterScanHandler();
       autoTestStore.setDmInfoControls(null);
     };
-  });
+  }, []);
 
   if (!modalInfo) {
     return (

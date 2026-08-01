@@ -44,6 +44,15 @@ export const assertRouteActive = (isActive, path) => {
 };
 
 export const assertDmInfoResult = (result, task, listDmItem) => {
+  const expectedDateSer =
+    listDmItem.scandate != null && listDmItem.scandate !== ''
+      ? formatDate(listDmItem.scandate)
+      : '';
+  const expectedEmissionDate =
+    listDmItem.emission_date != null && listDmItem.emission_date !== ''
+      ? formatDate(listDmItem.emission_date)
+      : '';
+
   const checks = [
     assertEqual(
       result.code,
@@ -58,6 +67,8 @@ export const assertDmInfoResult = (result, task, listDmItem) => {
     assertEqual(result.date_task, formatDate(task.taskdate), 'date_task'),
     assertNotEmpty(result.status_task, 'status_task'),
     assertEqual(result.aggregate, 'Не в агрегате', 'aggregate'),
+    assertEqual(result.dateSer, expectedDateSer, 'dateSer'),
+    assertEqual(result.emission_date, expectedEmissionDate, 'emission_date'),
   ];
 
   const failed = checks.find(check => !check.pass);
@@ -77,4 +88,16 @@ export const runAssertions = checks => {
     return failed;
   }
   return { pass: true, message: 'OK' };
+};
+
+export const assertSerializationCounters = (
+  countVerification,
+  expectedVerified,
+  dbCount,
+) => {
+  const checks = [
+    assertEqual(countVerification, expectedVerified, 'count_verification'),
+    assertEqual(dbCount?.verified, expectedVerified, 'checkCountDM.verified'),
+  ];
+  return runAssertions(checks);
 };

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   TextInput,
   TouchableOpacity,
   Pressable,
+  Dimensions,
 } from 'react-native';
 import { observer } from 'mobx-react-lite';
 import autoTestStore from '../store/autoTestStore';
@@ -23,8 +24,29 @@ const statusLabels = {
   stopped: 'Остановлено',
 };
 
+const REPORT_SCROLL_MAX_HEIGHT = Math.min(
+  Dimensions.get('window').height * 0.55,
+  520,
+);
+
 export const AutoTestOverlay = observer(() => {
   const [expanded, setExpanded] = useState(true);
+
+  const stepsSummary = useMemo(() => {
+    const pass = reportManager.steps.filter(step => step.status === 'pass').length;
+    const fail = reportManager.steps.filter(step => step.status === 'fail').length;
+    const pending = reportManager.steps.filter(step => step.status === 'pending').length;
+    return { pass, fail, pending, total: reportManager.steps.length };
+  }, [reportManager.steps]);
+
+  useEffect(() => {
+    if (
+      autoTestStore.runStatus === 'running' ||
+      autoTestStore.runStatus === 'loading'
+    ) {
+      setExpanded(false);
+    }
+  }, [autoTestStore.runStatus]);
 
   const handleToggleModule = () => {
     autoTestStore.setModuleEnabled(!autoTestStore.moduleEnabled);
@@ -55,8 +77,11 @@ export const AutoTestOverlay = observer(() => {
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
-      <View style={styles.panel}>
-        <View style={styles.header}>
+      <View
+        style={[styles.panel, !expanded && styles.panelCollapsed]}
+        pointerEvents="box-none"
+      >
+        <View style={styles.header} pointerEvents="auto">
           <View style={styles.headerLeft}>
             <Text style={styles.headerTitle}>Автотест</Text>
             <Text style={styles.headerSub}>
@@ -81,7 +106,7 @@ export const AutoTestOverlay = observer(() => {
         </View>
 
         {expanded ? (
-          <>
+          <View pointerEvents="auto">
             <View style={styles.controls}>
               <TextInput
                 style={styles.input}
@@ -109,9 +134,22 @@ export const AutoTestOverlay = observer(() => {
               </TouchableOpacity>
             </View>
 
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryText}>
+                Шагов: {stepsSummary.total} | ✓ {stepsSummary.pass} | ✗{' '}
+                {stepsSummary.fail}
+                {stepsSummary.pending > 0
+                  ? ` | … ${stepsSummary.pending}`
+                  : ''}
+              </Text>
+            </View>
+
             {reportManager.showErrorDetail && reportManager.selectedErrorStep ? (
               <View style={styles.body}>
-                <ScrollView style={styles.scroll}>
+                <ScrollView
+                  style={styles.scroll}
+                  contentContainerStyle={styles.scrollContent}
+                >
                   <Text style={styles.errorTitle}>
                     {reportManager.selectedErrorStep.stepName}
                   </Text>
@@ -128,7 +166,11 @@ export const AutoTestOverlay = observer(() => {
                 </TouchableOpacity>
               </View>
             ) : (
-              <ScrollView style={styles.scroll}>
+              <ScrollView
+                style={styles.scroll}
+                contentContainerStyle={styles.scrollContent}
+                nestedScrollEnabled
+              >
                 {reportManager.steps.map(step => (
                   <Pressable
                     key={step.id}
@@ -153,15 +195,27 @@ export const AutoTestOverlay = observer(() => {
                           : '…'}
                       </Text>
                       <View style={styles.stepContent}>
-                        <Text style={styles.stepName}>{step.stepName}</Text>
-                        <Text style={styles.stepMessage}>{step.message}</Text>
+                        <Text style={styles.stepName}>
+                          {step.testCaseId !== 'dm-info'
+                            ? `[${step.testCaseId}] `
+                            : ''}
+                          {step.stepName}
+                        </Text>
+                        {step.message ? (
+                          <Text style={styles.stepMessage}>{step.message}</Text>
+                        ) : null}
+                        {step.status === 'fail' && step.errorDetail ? (
+                          <Text style={styles.stepErrorPreview} numberOfLines={4}>
+                            {step.errorDetail}
+                          </Text>
+                        ) : null}
                       </View>
                     </View>
                   </Pressable>
                 ))}
               </ScrollView>
             )}
-          </>
+          </View>
         ) : null}
       </View>
     </View>
@@ -199,13 +253,18 @@ const styles = StyleSheet.create({
   },
   panel: {
     margin: 8,
-    maxHeight: '55%',
+    maxHeight: '82%',
     backgroundColor: whiteBack,
     borderRadius: 10,
     borderWidth: 2,
     borderColor: tasksGreen,
     overflow: 'hidden',
     elevation: 10,
+  },
+  panelCollapsed: {
+    maxHeight: 52,
+    alignSelf: 'flex-end',
+    width: '70%',
   },
   header: {
     flexDirection: 'row',
@@ -278,12 +337,24 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   body: {
-    flex: 1,
+    flexShrink: 1,
+  },
+  summaryRow: {
+    paddingHorizontal: 10,
+    paddingBottom: 6,
+  },
+  summaryText: {
+    fontSize: 12,
+    color: '#333',
+    fontWeight: '600',
   },
   scroll: {
-    maxHeight: 220,
+    maxHeight: REPORT_SCROLL_MAX_HEIGHT,
     paddingHorizontal: 10,
     paddingBottom: 10,
+  },
+  scrollContent: {
+    paddingBottom: 16,
   },
   stepRow: {
     flexDirection: 'row',
@@ -311,9 +382,15 @@ const styles = StyleSheet.create({
     color: '#000',
   },
   stepMessage: {
-    fontSize: 12,
-    color: '#555',
+    fontSize: 11,
+    color: '#444',
     marginTop: 2,
+    flexWrap: 'wrap',
+  },
+  stepErrorPreview: {
+    fontSize: 10,
+    color: error,
+    marginTop: 4,
   },
   errorTitle: {
     fontWeight: '700',
@@ -322,7 +399,8 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: '#333',
-    fontSize: 12,
+    fontSize: 11,
+    lineHeight: 16,
   },
   backBtn: {
     margin: 10,

@@ -22,4 +22,6 @@ export const mapDmListItem = item => ({
   code: buildDmCode(item),
   status: item.status,
   aggregate: false,
+  scandate: item.scandate ?? null,
+  emission_date: item.emission_date ?? null,
 });
