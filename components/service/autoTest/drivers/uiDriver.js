@@ -1,6 +1,7 @@
 const QUERY_CONTROLS_TIMEOUT_MS = 15000;
 const SERIALIZATION_SCREEN_TIMEOUT_MS = 15000;
 const EXIT_SERIALIZATION_TIMEOUT_MS = 15000;
+const NO_COMPECT_TIMEOUT_MS = 15000;
 
 export const waitForQueryAggregationControls = async (store, delay) => {
   const started = Date.now();
@@ -38,6 +39,17 @@ export const waitForExitSerializationControls = async (store, delay) => {
   throw new Error('Таймаут ожидания ModalExitSerialization');
 };
 
+export const waitForNoCompectControls = async (store, delay) => {
+  const started = Date.now();
+  while (Date.now() - started < NO_COMPECT_TIMEOUT_MS) {
+    if (store.noCompectControls?.complete) {
+      return true;
+    }
+    await delay(100);
+  }
+  throw new Error('Таймаут ожидания NoCompectCheck');
+};
+
 export const answerQueryNoAggregation = async (store, delay) => {
   let queryShown = false;
 
@@ -59,6 +71,38 @@ export const answerQueryNoAggregation = async (store, delay) => {
   await answerNo();
   await waitForSerializationScreen(store, delay);
   return true;
+};
+
+export const answerQueryLevel0Aggregation = async (store, delay) => {
+  let queryShown = false;
+
+  try {
+    queryShown = await store.waitForQueryAggregation();
+  } catch {
+    queryShown = await waitForQueryAggregationControls(store, delay);
+  }
+
+  if (!queryShown) {
+    return false;
+  }
+
+  const answerLevel = store.queryAggregationControls?.answerLevel;
+  if (!answerLevel) {
+    throw new Error('QueryTaskAgregation: нет обработчика выбора уровня');
+  }
+
+  await answerLevel(0);
+  await waitForSerializationScreen(store, delay);
+  return true;
+};
+
+export const confirmNoCompectCheck = async (store, delay) => {
+  await waitForNoCompectControls(store, delay);
+  const complete = store.noCompectControls?.complete;
+  if (!complete) {
+    throw new Error('NoCompectCheck: нет обработчика «Собрать»');
+  }
+  await complete();
 };
 
 export const confirmSerializationInterrupt = async (store, delay) => {

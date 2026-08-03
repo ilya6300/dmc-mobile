@@ -119,7 +119,9 @@ describe('dmInfoTestCase', () => {
         incrementIndexScan: jest.fn(() => {
           store.autoTestData.index_scan += 1;
         }),
-        closeDmInfoResult: jest.fn(),
+        resetIndexScan: jest.fn(() => {
+          store.autoTestData.index_scan = 0;
+        }),
         setLastScanResult: jest.fn(result => {
           store.lastScanResult = result;
         }),
@@ -172,6 +174,7 @@ describe('dmInfoTestCase', () => {
       expect(ctx.navigation.navigateTo).toHaveBeenCalledWith(ROUTE_DM_INFO);
       expect(ctx.scanner.scan).toHaveBeenCalledWith(listItem.code);
       expect(ctx.store.incrementIndexScan).toHaveBeenCalled();
+      expect(ctx.store.resetIndexScan).toHaveBeenCalled();
       expect(ctx.report.passStep).toHaveBeenCalled();
       expect(ctx.report.steps.every(s => s.status !== 'pending')).toBe(true);
     });

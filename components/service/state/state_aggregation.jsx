@@ -11,6 +11,7 @@ import state_task from './state_task';
 import state_scan_code from './state_scan_code';
 import state_status from './state_status';
 import state_printing from './state_printing';
+import autoTestStore from '../autoTest/store/autoTestStore';
 
 class stateAggregation {
   constructor() {
@@ -1071,11 +1072,20 @@ class stateAggregation {
             parent,
           );
         }
+        const verifiedCount =
+          patchRes?.data?.data?.verified ?? getCountAgg.verified + 1;
         if (patchRes) {
-          this.setCompleteSizeAggregation(parent, patchRes.data.data.verified);
+          this.setCompleteSizeAggregation(parent, verifiedCount);
           if (state_sets.type_sets === 'new') {
             state_sets.clearSet();
           }
+        }
+        if (__DEV__ && autoTestStore.runStatus === 'running') {
+          autoTestStore.notifyNextAggregationComplete({
+            level: parent,
+            verified:
+              this.structure_list_aggregation[parent]?.verified ?? verifiedCount,
+          });
         }
         // Сбрасываем уровень для сериализации если напечатан 1 уровень
         if (
@@ -1100,6 +1110,9 @@ class stateAggregation {
       }
     } catch (e) {
       console.error('nextAggregation', e);
+      if (__DEV__ && autoTestStore.runStatus === 'running') {
+        autoTestStore.notifyNextAggregationError(e);
+      }
     }
   };
 

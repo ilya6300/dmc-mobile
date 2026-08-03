@@ -24,6 +24,12 @@ describe('serializationErrors', () => {
     expect(isAlreadySerializedError(null)).toBe(true);
   });
 
+  it('должен определять ошибку «уже верифицирован»', () => {
+    expect(
+      isAlreadySerializedError(new Error('Код уже верифицирован')),
+    ).toBe(true);
+  });
+
   it('должен возвращать false для других ошибок', () => {
     expect(isAlreadySerializedError(new Error('Код не найден'))).toBe(false);
   });

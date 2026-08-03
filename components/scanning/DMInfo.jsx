@@ -28,6 +28,12 @@ const DMInfo = observer(() => {
   const requestDm = async dm_id => {
     try {
       setDMFlag(false);
+      if (!dm_id?.dm) {
+        if (__DEV__) {
+          autoTestStore.notifyScanError(new Error('Пустой код для dmInfo'));
+        }
+        return;
+      }
       if (!state.scan_allowed) {
         if (__DEV__) {
           autoTestStore.notifyScanError(new Error('scan_allowed = false'));

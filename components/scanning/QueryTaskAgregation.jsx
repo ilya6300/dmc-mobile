@@ -17,6 +17,7 @@ export const QueryTaskAgregation = observer(
   }) => {
     const [lvlAggr, setLvlAggr] = useState(null);
     const noAggrRef = useRef(async () => {});
+    const yesAggrRef = useRef(async () => {});
 
     useEffect(() => {
       if (!autoFlag) {
@@ -53,7 +54,14 @@ export const QueryTaskAgregation = observer(
       }
 
       const answerNo = () => noAggrRef.current();
-      autoTestStore.setQueryAggregationControls({ answerNo });
+      const answerLevel = level => {
+        const item = lvlAggr.find(entry => entry.level === level);
+        if (!item) {
+          throw new Error(`QueryTaskAgregation: уровень ${level} не найден`);
+        }
+        return yesAggrRef.current(item);
+      };
+      autoTestStore.setQueryAggregationControls({ answerNo, answerLevel });
       autoTestStore.notifyQueryAggregationVisible();
 
       if (
@@ -63,6 +71,16 @@ export const QueryTaskAgregation = observer(
         autoTestStore.setAutoAnswerNoAggregation(false);
         queueMicrotask(() => {
           answerNo();
+        });
+      }
+
+      if (
+        autoTestStore.autoAnswerLevel0Aggregation &&
+        autoTestStore.runStatus === 'running'
+      ) {
+        autoTestStore.setAutoAnswerLevel0Aggregation(false);
+        queueMicrotask(() => {
+          answerLevel(0);
         });
       }
 
@@ -96,6 +114,8 @@ export const QueryTaskAgregation = observer(
         setQuery(false);
       }, 400);
     };
+
+    yesAggrRef.current = yesAggr;
 
     if (lvlAggr === null || !lvlAggr) {
       return;

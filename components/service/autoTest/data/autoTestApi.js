@@ -13,8 +13,15 @@ export const fetchDmListByTaskId = async (
     if (res?.status === 200) {
       return res.data.data.response;
     }
+    throw new Error(
+      `Не удалось загрузить список КМ для задания ${taskid} (status: ${res?.status ?? 'unknown'})`,
+    );
   } catch (e) {
     console.error('autoTestApi.fetchDmListByTaskId', e);
+    throw new Error(
+      e?.response?.data?.detail ||
+        e?.message ||
+        `Ошибка загрузки списка КМ для задания ${taskid}`,
+    );
   }
-  return null;
 };

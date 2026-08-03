@@ -4,6 +4,7 @@ jest.mock('../../state/state_scan_code', () => ({
 }));
 
 import {
+  answerQueryLevel0Aggregation,
   answerQueryNoAggregation,
   confirmSerializationInterrupt,
 } from '../drivers/uiDriver';
@@ -29,6 +30,26 @@ describe('uiDriver', () => {
     const result = await waitPromise;
     expect(result).toBe(true);
     expect(answerNo).toHaveBeenCalled();
+  });
+
+  it('должен вызывать answerLevel(0) и ждать экран сериализации', async () => {
+    const answerLevel = jest.fn().mockResolvedValue(undefined);
+    const store = {
+      queryAggregationControls: { answerLevel },
+      serializationControls: null,
+      serializationPhase: 'queryAggregation',
+      waitForQueryAggregation: jest.fn().mockResolvedValue(true),
+    };
+
+    const waitPromise = answerQueryLevel0Aggregation(store, delay);
+
+    await delay();
+    store.serializationControls = { interrupt: jest.fn() };
+    await delay();
+
+    const result = await waitPromise;
+    expect(result).toBe(true);
+    expect(answerLevel).toHaveBeenCalledWith(0);
   });
 
   it('должен возвращать false если диалог агрегации не нужен', async () => {

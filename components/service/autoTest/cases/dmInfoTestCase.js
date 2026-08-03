@@ -108,6 +108,7 @@ const dmInfoTestCase = {
 
     store.closeDmInfoResult?.();
     await delay(300);
+    store.resetIndexScan();
   },
 };
 

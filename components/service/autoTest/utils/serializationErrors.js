@@ -1,6 +1,6 @@
 import state_status from '../../state/state_status';
 
-const ALREADY_SERIALIZED_PATTERN = /уже сериализован/i;
+const ALREADY_SERIALIZED_PATTERN = /уже (сериализован|верифицирован)/i;
 
 export const isAlreadySerializedError = error => {
   const message = String(

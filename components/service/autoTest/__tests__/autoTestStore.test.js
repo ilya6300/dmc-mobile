@@ -118,6 +118,28 @@ describe('autoTestStore', () => {
 
       autoTestStore._clearSerializationWaiters();
     });
+
+    it('должен ожидать nextAggregation', async () => {
+      autoTestStore.prepareNextAggregationWait(1000);
+      const waitPromise = autoTestStore.waitForNextAggregation();
+      autoTestStore.notifyNextAggregationComplete({ level: 0, verified: 1 });
+
+      await expect(waitPromise).resolves.toEqual({
+        level: 0,
+        verified: 1,
+      });
+    });
+  });
+
+  describe('enabled test cases', () => {
+    it('должен возвращать только включённые тесты', () => {
+      autoTestStore.setTestCaseEnabled('dm-info', false);
+      autoTestStore.setTestCaseEnabled('serialization-db-no-agg', true);
+
+      const ids = autoTestStore.getEnabledTestCaseIds();
+      expect(ids).toContain('serialization-db-no-agg');
+      expect(ids).not.toContain('dm-info');
+    });
   });
 
   describe('reset', () => {

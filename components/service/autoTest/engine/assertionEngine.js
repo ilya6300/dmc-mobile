@@ -101,3 +101,23 @@ export const assertSerializationCounters = (
   ];
   return runAssertions(checks);
 };
+
+export const assertLevel0AggregationCounters = (
+  structureVerified,
+  expectedLevel0Verified,
+  dbAggrCount,
+) => {
+  const checks = [
+    assertEqual(
+      structureVerified,
+      expectedLevel0Verified,
+      'structure_list_aggregation[0].verified',
+    ),
+    assertEqual(
+      dbAggrCount?.verified,
+      expectedLevel0Verified,
+      'checkCountAggr.verified',
+    ),
+  ];
+  return runAssertions(checks);
+};

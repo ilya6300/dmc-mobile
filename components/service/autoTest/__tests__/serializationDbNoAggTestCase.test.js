@@ -68,6 +68,14 @@ const createMockReport = () => {
         step.errorDetail = detail;
       }
     }),
+    skipStep: jest.fn((id, message, detail) => {
+      const step = steps.find(s => s.id === id);
+      if (step) {
+        step.status = 'skip';
+        step.message = message;
+        step.errorDetail = detail;
+      }
+    }),
   };
 };
 
@@ -106,9 +114,26 @@ describe('serializationDbNoAggTestCase', () => {
       waitForQueryAggregation: jest.fn().mockResolvedValue(true),
       skipQueryAggregationWait: jest.fn(),
       serializationPhase: 'serializing',
-      waitForPatchComplete: jest
-        .fn()
-        .mockResolvedValue({ success: true, status: 200 }),
+      waitForPatchComplete: jest.fn().mockImplementation(async () => {
+        state.count_verification += 1;
+        apiRequest.checkCountDM.mockResolvedValue({
+          verified: state.count_verification,
+        });
+        return { success: true, status: 200 };
+      }),
+      setAutoTestData: jest.fn(partial => {
+        if (partial.counters) {
+          store.autoTestData.counters = {
+            ...store.autoTestData.counters,
+            ...partial.counters,
+            dm: {
+              ...store.autoTestData.counters.dm,
+              ...(partial.counters.dm || {}),
+            },
+          };
+        }
+        Object.assign(store.autoTestData, partial);
+      }),
       resetIndexScan: jest.fn(() => {
         indexScan = 0;
         store.autoTestData.index_scan = 0;
@@ -147,10 +172,6 @@ describe('serializationDbNoAggTestCase', () => {
           throw error;
         }
         successfulPatches += 1;
-        state.count_verification = 5 + successfulPatches;
-        apiRequest.checkCountDM.mockResolvedValue({
-          verified: 5 + successfulPatches,
-        });
       }),
     };
 
@@ -172,8 +193,8 @@ describe('serializationDbNoAggTestCase', () => {
     expect(ctx.navigation.navigateTo).toHaveBeenCalledWith(ROUTE_TASKS);
     expect(scanner.scan).toHaveBeenCalledTimes(7);
     expect(store.incrementIndexScan).toHaveBeenCalledTimes(7);
-    expect(store.incrementVerifiedCounter).toHaveBeenCalledTimes(5);
-    expect(report.failStep).toHaveBeenCalledTimes(2);
+    expect(store.setAutoTestData).toHaveBeenCalled();
+    expect(report.skipStep).toHaveBeenCalledTimes(2);
     expect(store.serializationControls.interrupt).toHaveBeenCalled();
     expect(store.serializationControls.confirmInterrupt).toHaveBeenCalled();
   });
@@ -187,10 +208,6 @@ describe('serializationDbNoAggTestCase', () => {
     const scanner = {
       scan: jest.fn(async () => {
         scanCount += 1;
-        state.count_verification = 5 + scanCount;
-        apiRequest.checkCountDM.mockResolvedValue({
-          verified: 5 + scanCount,
-        });
       }),
     };
 

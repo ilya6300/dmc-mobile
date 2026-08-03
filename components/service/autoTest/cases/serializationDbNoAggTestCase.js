@@ -7,18 +7,24 @@ import {
 } from '../utils/constants';
 import { assertRouteActive, assertSerializationCounters } from '../engine/assertionEngine';
 import { isAlreadySerializedError } from '../utils/serializationErrors';
+import {
+  syncStoreDmVerifiedFromState,
+  verifySerializationCountersAfterPatch,
+} from '../utils/serializationCounters';
 import settingsDriver from '../drivers/settingsDriver';
 import { answerQueryNoAggregation, confirmSerializationInterrupt } from '../drivers/uiDriver';
-import apiRequest from '../../api/api.request';
 import state from '../../state/state';
 
 const markAlreadySerializedSkip = (report, stepId, code) => {
-  report.failStep(
+  report.skipStep(
     stepId,
-    `✗ Пропуск: код уже сериализован`,
+    'Код уже верифицирован — пропуск',
     `Код: ${code}`,
   );
 };
+
+const pauseAfterSerializationScan = delay =>
+  delay(SERIALIZATION_SCAN_INTERVAL_MS);
 
 const formatScanStepMessage = ({
   listItem,
@@ -70,10 +76,9 @@ const serializationDbNoAggTestCase = {
       'Подготовка сериализации',
       'serialization-db-no-agg',
     );
-    store.resetIndexScan();
     store.closeDmInfoResult?.();
     await settingsDriver.ensureModeScanToPrintStatus();
-    report.passStep(prepStepId, 'index_scan=0, mode_scan_to_print_status=true');
+    report.passStep(prepStepId, 'mode_scan_to_print_status=true');
 
     const routeStepId = report.startStep(
       'Переход на «Сериализация»',
@@ -103,7 +108,6 @@ const serializationDbNoAggTestCase = {
     }
     report.passStep(renderStepId, 'TaskStart готов к сканированию');
 
-    let verifiedCounter = autoTestData.counters.dm.verified;
     let successfulVerifications = 0;
     let enteredSerialization = false;
     let attemptNumber = 0;
@@ -131,6 +135,7 @@ const serializationDbNoAggTestCase = {
 
       try {
         store.prepareSerializationWaits();
+        let baselineVerified;
 
         if (!enteredSerialization) {
           store.setAutoAnswerNoAggregation(true);
@@ -142,6 +147,7 @@ const serializationDbNoAggTestCase = {
             if (isAlreadySerializedError(error)) {
               markAlreadySerializedSkip(report, scanStepId, listItem.code);
               store.incrementIndexScan();
+              await pauseAfterSerializationScan(delay);
               continue;
             }
             throw error;
@@ -158,7 +164,9 @@ const serializationDbNoAggTestCase = {
           }
 
           enteredSerialization = true;
+          baselineVerified = state.count_verification;
         } else {
+          baselineVerified = state.count_verification;
           const serializationHandlerReady = await navigation.waitForScanHandler(
             SCAN_HANDLER_SERIALIZATION,
             15000,
@@ -174,6 +182,7 @@ const serializationDbNoAggTestCase = {
             if (isAlreadySerializedError(error)) {
               markAlreadySerializedSkip(report, scanStepId, listItem.code);
               store.incrementIndexScan();
+              await pauseAfterSerializationScan(delay);
               continue;
             }
             throw error;
@@ -187,10 +196,13 @@ const serializationDbNoAggTestCase = {
           if (isAlreadySerializedError(error)) {
             markAlreadySerializedSkip(report, scanStepId, listItem.code);
             store.incrementIndexScan();
+            await pauseAfterSerializationScan(delay);
             continue;
           }
           throw error;
         }
+
+        await pauseAfterSerializationScan(delay);
 
         if (!patchResult?.success) {
           const patchError = new Error(
@@ -200,17 +212,16 @@ const serializationDbNoAggTestCase = {
           if (isAlreadySerializedError(patchError)) {
             markAlreadySerializedSkip(report, scanStepId, listItem.code);
             store.incrementIndexScan();
+            await pauseAfterSerializationScan(delay);
             continue;
           }
           report.failStep(scanStepId, patchError.message, patchError.message);
           throw patchError;
         }
 
-        const expectedVerified = verifiedCounter + 1;
-        const counterAssert = assertSerializationCounters(
-          state.count_verification,
-          expectedVerified,
-          await apiRequest.checkCountDM(task.taskid),
+        const counterAssert = await verifySerializationCountersAfterPatch(
+          task,
+          baselineVerified,
         );
         if (!counterAssert.pass) {
           report.failStep(
@@ -221,7 +232,7 @@ const serializationDbNoAggTestCase = {
           throw new Error(counterAssert.message);
         }
 
-        verifiedCounter = store.incrementVerifiedCounter();
+        const verifiedCounter = syncStoreDmVerifiedFromState(store);
         store.incrementIndexScan();
         successfulVerifications += 1;
         report.passStep(
@@ -242,6 +253,7 @@ const serializationDbNoAggTestCase = {
         if (isAlreadySerializedError(error)) {
           markAlreadySerializedSkip(report, scanStepId, listItem.code);
           store.incrementIndexScan();
+          await pauseAfterSerializationScan(delay);
           continue;
         }
 

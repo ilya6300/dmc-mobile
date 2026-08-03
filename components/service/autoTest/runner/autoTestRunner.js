@@ -6,10 +6,13 @@ import { loadAutoTestData } from '../data/dataLoader';
 import { getTestCases } from '../cases/testCaseRegistry';
 import dmInfoTestCase from '../cases/dmInfoTestCase';
 import serializationDbNoAggTestCase from '../cases/serializationDbNoAggTestCase';
+import serializationDbLvl0AggTestCase from '../cases/serializationDbLvl0AggTestCase';
 import { registerTestCase } from '../cases/testCaseRegistry';
+import { ROUTE_TASKS } from '../utils/constants';
 
 registerTestCase(dmInfoTestCase);
 registerTestCase(serializationDbNoAggTestCase);
+registerTestCase(serializationDbLvl0AggTestCase);
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -36,6 +39,14 @@ class AutoTestRunner {
       throw new Error('Укажите taskid перед запуском');
     }
 
+    const enabledIds = testCaseIds || autoTestStore.getEnabledTestCaseIds();
+    const cases = getTestCases(enabledIds);
+    if (!cases.length) {
+      autoTestStore.setRunStatus('failed');
+      this._running = false;
+      throw new Error('Включите хотя бы один тест в настройках автотеста');
+    }
+
     let loadStepId = null;
 
     try {
@@ -48,9 +59,15 @@ class AutoTestRunner {
       );
 
       autoTestStore.setRunStatus('running');
-      const cases = getTestCases(
-        testCaseIds || ['dm-info', 'serialization-db-no-agg'],
-      );
+
+      const runsDmInfo = cases.some(testCase => testCase.id === 'dm-info');
+      if (!runsDmInfo) {
+        autoTestStore.closeDmInfoResult?.();
+        autoTestStore.resetIndexScan();
+        navigationDriver.navigateTo(ROUTE_TASKS);
+        await navigationDriver.waitForRoute(ROUTE_TASKS, 10000);
+      }
+
       const context = {
         store: autoTestStore,
         navigation: navigationDriver,

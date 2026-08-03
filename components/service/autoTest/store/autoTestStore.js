@@ -3,7 +3,16 @@ import state_scan_code from '../../state/state_scan_code';
 import {
   SCAN_COUNT_DEFAULT,
   SCAN_INTERVAL_MS,
+  TEST_CASE_OPTIONS,
 } from '../utils/constants';
+
+const buildDefaultEnabledTestCases = () => {
+  const enabled = {};
+  TEST_CASE_OPTIONS.forEach(option => {
+    enabled[option.id] = option.implemented;
+  });
+  return enabled;
+};
 
 export const createInitialAutoTestData = taskid => ({
   taskid,
@@ -57,6 +66,8 @@ class AutoTestStore {
     scanIntervalMs: SCAN_INTERVAL_MS,
     scanCount: SCAN_COUNT_DEFAULT,
   };
+  enabledTestCases = buildDefaultEnabledTestCases();
+  showSettings = false;
   lastScanResult = null;
   _scanHandler = null;
   _scanHandlerOwner = null;
@@ -67,16 +78,20 @@ class AutoTestStore {
   serializationPhase = 'idle';
   queryAggregationControls = null;
   serializationControls = null;
+  noCompectControls = null;
   appControls = null;
   autoAnswerNoAggregation = false;
+  autoAnswerLevel0Aggregation = false;
   _enterSerializationWaiter = null;
   _queryAggregationWaiter = null;
   _patchCompleteWaiter = null;
+  _nextAggregationWaiter = null;
   _pendingPatchResult = null;
   _pendingPatchError = null;
 
   reset() {
     this.runStatus = 'idle';
+    this.showSettings = false;
     this.autoTestData = createInitialAutoTestData(
       this.config.taskid ? Number(this.config.taskid) : null,
     );
@@ -89,7 +104,9 @@ class AutoTestStore {
     this.serializationPhase = 'idle';
     this.queryAggregationControls = null;
     this.serializationControls = null;
+    this.noCompectControls = null;
     this.autoAnswerNoAggregation = false;
+    this.autoAnswerLevel0Aggregation = false;
     this._clearSerializationWaiters();
   }
 
@@ -97,6 +114,7 @@ class AutoTestStore {
     this._enterSerializationWaiter = null;
     this._queryAggregationWaiter = null;
     this._patchCompleteWaiter = null;
+    this._nextAggregationWaiter = null;
     this._pendingPatchResult = null;
     this._pendingPatchError = null;
   }
@@ -111,6 +129,20 @@ class AutoTestStore {
   setConfigTaskid = value => {
     this.config = { ...this.config, taskid: value };
   };
+
+  setShowSettings(value) {
+    this.showSettings = value;
+  }
+
+  setTestCaseEnabled(id, value) {
+    this.enabledTestCases = { ...this.enabledTestCases, [id]: value };
+  }
+
+  getEnabledTestCaseIds() {
+    return TEST_CASE_OPTIONS
+      .filter(option => this.enabledTestCases[option.id])
+      .map(option => option.id);
+  }
 
   setAutoTestData(partial) {
     this.autoTestData = { ...this.autoTestData, ...partial };
@@ -138,6 +170,26 @@ class AutoTestStore {
         ...this.autoTestData.counters,
         dm: {
           ...this.autoTestData.counters.dm,
+          verified,
+        },
+      },
+    };
+    return verified;
+  }
+
+  incrementLevel0VerifiedCounter() {
+    const current = this.autoTestData.counters.level_0 ?? {
+      verified: 0,
+      printed: 0,
+      defects: 0,
+    };
+    const verified = current.verified + 1;
+    this.autoTestData = {
+      ...this.autoTestData,
+      counters: {
+        ...this.autoTestData.counters,
+        level_0: {
+          ...current,
           verified,
         },
       },
@@ -190,12 +242,20 @@ class AutoTestStore {
     this.serializationControls = controls;
   }
 
+  setNoCompectControls(controls) {
+    this.noCompectControls = controls;
+  }
+
   setAppControls(controls) {
     this.appControls = controls;
   }
 
   setAutoAnswerNoAggregation(value) {
     this.autoAnswerNoAggregation = value;
+  }
+
+  setAutoAnswerLevel0Aggregation(value) {
+    this.autoAnswerLevel0Aggregation = value;
   }
 
   prepareSerializationWaits(timeoutMs = 30000) {
@@ -248,6 +308,35 @@ class AutoTestStore {
       return Promise.reject(new Error('Ожидание patchDM не подготовлено'));
     }
     return this._patchCompleteWaiter.promise;
+  }
+
+  prepareNextAggregationWait(timeoutMs = 120000) {
+    this._nextAggregationWaiter = createWaiter(timeoutMs, 'nextAggregation');
+  }
+
+  waitForNextAggregation() {
+    if (!this._nextAggregationWaiter) {
+      return Promise.reject(
+        new Error('Ожидание nextAggregation не подготовлено'),
+      );
+    }
+    return this._nextAggregationWaiter.promise;
+  }
+
+  notifyNextAggregationComplete(result) {
+    if (this._nextAggregationWaiter) {
+      this._nextAggregationWaiter.resolve(result);
+      this._nextAggregationWaiter = null;
+    }
+  }
+
+  notifyNextAggregationError(error) {
+    const aggregationError =
+      error instanceof Error ? error : new Error(String(error));
+    if (this._nextAggregationWaiter) {
+      this._nextAggregationWaiter.reject(aggregationError);
+      this._nextAggregationWaiter = null;
+    }
   }
 
   notifyEnterSerialization() {

@@ -36,6 +36,18 @@ describe('reportManager', () => {
     });
   });
 
+  describe('skipStep', () => {
+    it('должен обновлять статус шага на skip', () => {
+      const stepId = reportManager.startStep('Шаг');
+      reportManager.skipStep(stepId, 'Пропуск', 'Код: 123');
+      const step = reportManager.steps.find(s => s.id === stepId);
+
+      expect(step.status).toBe('skip');
+      expect(step.message).toBe('Пропуск');
+      expect(step.errorDetail).toBe('Код: 123');
+    });
+  });
+
   describe('failStep', () => {
     it('должен обновлять статус шага на fail с деталями ошибки', () => {
       const stepId = reportManager.startStep('Шаг');

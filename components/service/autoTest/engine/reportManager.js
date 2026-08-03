@@ -37,6 +37,10 @@ class ReportManager {
     this._updateStep(stepId, 'pass', message);
   }
 
+  skipStep(stepId, message, detail = null) {
+    this._updateStep(stepId, 'skip', message, detail);
+  }
+
   failStep(stepId, message, errorDetail = null) {
     this._updateStep(stepId, 'fail', message, errorDetail);
   }

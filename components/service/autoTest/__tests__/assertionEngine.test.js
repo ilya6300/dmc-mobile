@@ -14,6 +14,7 @@ import {
   formatDate,
   runAssertions,
   assertSerializationCounters,
+  assertLevel0AggregationCounters,
 } from '../engine/assertionEngine';
 
 describe('assertionEngine', () => {
@@ -166,6 +167,18 @@ describe('assertionEngine', () => {
 
     it('должен возвращать fail при расхождении счётчиков', () => {
       const result = assertSerializationCounters(5, 6, { verified: 6 });
+      expect(result.pass).toBe(false);
+    });
+  });
+
+  describe('assertLevel0AggregationCounters', () => {
+    it('должен проверять structure_list_aggregation и checkCountAggr', () => {
+      const result = assertLevel0AggregationCounters(2, 2, { verified: 2 });
+      expect(result.pass).toBe(true);
+    });
+
+    it('должен возвращать fail при расхождении счётчиков level_0', () => {
+      const result = assertLevel0AggregationCounters(1, 2, { verified: 2 });
       expect(result.pass).toBe(false);
     });
   });

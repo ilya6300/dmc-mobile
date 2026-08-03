@@ -12,6 +12,52 @@
 
 ## Текущая задача
 
+- **ID:** TASK-007
+- **Название:** Scroll 2x + нейтральный статус «уже верифицирован»
+- **Исполнитель:** React Native Developer
+
+### Scroll
+
+- `REPORT_SCROLL_MAX_HEIGHT`: `height * 1.1`, max 1040 (было 0.55 / 520)
+- `panel.maxHeight`: 92%
+
+### Статус skip
+
+- `reportManager.skipStep(stepId, message, detail?)` — status `skip`
+- Сериализация: `markAlreadySerializedSkip` → `skipStep`, не `failStep`
+- UI: серый SKIP, `computeStepsSummary` — progress без skip
+
+---
+
+## Предыдущая задача (TASK-006)
+
+- **ID:** TASK-006
+- **Название:** Overlay UI v2 + index_scan + настройки
+- **Исполнитель:** React Native Developer
+
+**Зависимости:** TASK-003, TASK-004.
+
+### UI overlay v2
+
+- Компоненты: `SummaryCard`, `TestCard`, `CounterTable`, `ErrorDetailCard`, `CollapsibleSection`
+- Утилиты: `ui/utils/stepPresentation.js`, `ui/utils/copyText.js`
+- Группировка шагов по `testCaseId`, фильтры, поиск, ProgressBar в Summary
+- Парсинг counter-assert из `message`/`errorDetail` для таблицы Expected/UI/DB
+
+### index_scan
+
+- `dmInfoTestCase` вызывает `resetIndexScan()` после завершения сценария
+- Сценарии сериализации **не** сбрасывают `index_scan` в подготовке
+- Runner: сброс при запуске без dm-info (без изменений)
+
+### Настройки
+
+- Кнопка «Выйти из настроек» удалена; выход через ← в шапке
+
+---
+
+## Предыдущая задача (TASK-002..005)
+
 - **ID:** TASK-002
 - **Название:** Архитектура модуля автоматического тестирования
 - **Исполнитель:** React Native Developer (TASK-003..005)

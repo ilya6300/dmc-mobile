@@ -7,8 +7,9 @@
 - [x] План согласован (`PLAN.md` → Approved)
 - [x] Задачи созданы
 - [x] Архитектура готова (`SPEC.md` → Approved)
-- [ ] Разработка завершена
-- [ ] Тесты написаны
+- [x] TASK-006: планирование и архитектура
+- [x] Разработка завершена (TASK-006)
+- [x] TASK-007: scroll 2x + skip status
 - [ ] Review пройден
 - [ ] Документация обновлена (после `REVIEW_APPROVED`):
   - [ ] `docs/qa/<TASK-ID>.md`
@@ -329,6 +330,100 @@ Overlay-компонент поверх всего UI (`zIndex` максимал
 #### История
 - 2026-07-29 — создано Orchestrator
 - 2026-07-31 — Jest-тесты dmInfoTestCase, server_status precondition, assert dateSer/emission_date
+
+---
+
+### TASK-006: Overlay UI v2 + index_scan + настройки
+
+- **Статус:** DONE
+- **Приоритет:** High
+- **Исполнитель:** React Native Developer
+- **Зависимости:** TASK-003, TASK-004
+
+#### Чекпоинты задачи
+
+- [x] PLANNED
+- [x] ARCHITECTURE
+- [x] IN_DEVELOPMENT
+- [x] DEVELOPMENT_COMPLETE
+- [x] IN_TESTING
+- [x] TESTING_COMPLETE
+- [x] IN_REVIEW
+- [x] REVIEW_APPROVED
+- [x] IN_DOCUMENTATION
+- [x] DONE
+
+#### Описание
+
+По `PLAN.md` (текущая задача):
+
+1. **index_scan:** сброс только при переходе с «Информация по коду»; между сценариями сериализации индекс не сбрасывать.
+2. **Настройки:** убрать кнопку «Выйти из настроек» снизу (выход через ← в шапке).
+3. **UI overlay:** карточки шагов, Summary + ProgressBar, группировка по test case, сворачиваемые секции, ErrorDetailCard, CounterTable, поиск/фильтры, копирование, время шагов.
+
+**Ограничения:** не менять MobX Store, AutoTestRunner, ReportManager; только UI-слой и test cases (index_scan).
+
+#### Критерии готовности
+
+- [x] index_scan сбрасывается после dm-info, не между serialization test cases
+- [x] Кнопка выхода из настроек удалена
+- [x] Новый UI overlay по спецификации
+- [x] Jest-тесты (83 в autoTest suite)
+- [x] Документация на этапе `IN_DOCUMENTATION`
+
+#### Документация
+
+- @docs `.cursor/planner/PLAN.md` (текущая задача)
+- @docs `components/service/autoTest/ui/AutoTestOverlay.jsx`
+- @docs `components/service/autoTest/engine/reportManager.js`
+- @docs `components/UI/ProgressBarSeccess.jsx`
+
+#### Циклы Developer→Test→Review
+0
+
+#### История
+- 2026-08-03 — создано Orchestrator (PLAN.md текущая задача)
+- 2026-08-03 — реализация, 83 Jest-тестов, документация, DONE
+
+---
+
+### TASK-007: Scroll 2x + нейтральный статус «уже верифицирован»
+
+- **Статус:** DONE
+- **Приоритет:** High
+- **Исполнитель:** React Native Developer
+- **Зависимости:** TASK-006
+
+#### Чекпоинты задачи
+
+- [x] PLANNED
+- [x] ARCHITECTURE
+- [x] IN_DEVELOPMENT
+- [x] DEVELOPMENT_COMPLETE
+- [x] IN_TESTING
+- [x] TESTING_COMPLETE
+- [x] IN_REVIEW
+- [x] REVIEW_APPROVED
+- [x] IN_DOCUMENTATION
+- [x] DONE
+
+#### Описание
+
+По `PLAN.md` (текущая задача):
+
+1. Увеличить область скролла отчёта в 2 раза.
+2. «Код уже верифицирован» — статус `skip` (серый), не FAIL; не влияет на % прогресса.
+
+#### Критерии готовности
+
+- [x] `REPORT_SCROLL_MAX_HEIGHT` удвоен, панель расширена
+- [x] `reportManager.skipStep()`, UI серый SKIP
+- [x] Progress = pass / (pass + fail + pending), skip исключён
+- [x] Jest 85 тестов
+- [x] Документация
+
+#### История
+- 2026-08-03 — PLAN.md текущая задача, реализация, DONE
 
 ---
 
