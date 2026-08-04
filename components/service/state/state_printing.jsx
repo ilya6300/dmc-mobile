@@ -85,11 +85,6 @@ class statePrinting {
         'printer_reprinting',
         JSON.stringify(printerStateID),
       );
-      console.log(
-        '!printerStateID 3',
-        printerStateID,
-        async_state.printer_reprinting,
-      );
     }
     return res;
     // setListPrinters(res);

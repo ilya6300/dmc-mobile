@@ -42,12 +42,6 @@ class apiRequest {
         `http://${async_state.server}:${async_state.port}/info`,
       );
       if (res) {
-        // 10460058
-        console.log(
-          '!serverInfo 1',
-          res.data.dmc_version,
-          res.data.dmc_version.replace(/[^0-9]/g, ''),
-        );
         const serverVersion = Number(
           res.data.dmc_version.replace(/[^0-9]/g, ''),
         );
@@ -169,12 +163,6 @@ class apiRequest {
         lines += `lines=${line.lineid}&`;
       });
       let res = null;
-      console.log(
-        '!getAllTasks 1',
-        typeof state.version_server,
-        state.version_server,
-        String(state.version_server).includes('1047'),
-      );
       if (!String(state.version_server).includes('1047')) {
         res = await req(
           `tasks/unified_query?size=${size}&number=${countPage}&${lines}${statuses}`,
@@ -288,14 +276,12 @@ class apiRequest {
   };
 
   patchDM = async (_dm_id, obj, event, task) => {
-    console.log('!patchDM 0', _dm_id, obj, event, task);
     let dm_id = _dm_id;
     // if (
     //   (dm_id.length === 20 && obj.aggregate) ||
     //   (dm_id.length === 18 && obj.aggregate)
     // ) {
     //   const checkSSCCDM = this.getAggregationID(dm_id);
-    //   console.log('!patchDM 1', dm_id, checkSSCCDM);
     //   if (checkSSCCDM.status === 200) {
     //     dm_id = checkSSCCDM.unit_id;
     //   } else {
@@ -304,12 +290,10 @@ class apiRequest {
     // }
     try {
       const resDm = await this.dmInfo(dm_id);
-      console.log('!patchDM 1', dm_id, resDm);
       const res = await req.patch(
         `dm/dm?dm_id=${encodeURIComponent(dm_id)}`,
         obj,
       );
-      console.log('!patchDM 3', res);
       if (res) {
         state.setParamrtersRetry('modal', false);
       }
@@ -367,7 +351,6 @@ class apiRequest {
 
   patchDMGroup = async (codes, task, obj, event) => {
     for (const code of codes) {
-      console.log('!patchDMGroup 1', code, obj, event, task);
       await this.patchDM(code.dm, obj, event, task);
     }
   };
@@ -1680,7 +1663,7 @@ class apiRequest {
         } else {
           state.setParameters('subscriptionType', 0);
           console.log('Отсутствует лицензия!');
-          state.setParameters('subscriptionType', 1);
+          // state.setParameters('subscriptionType', 1);
           return 1;
         }
       }

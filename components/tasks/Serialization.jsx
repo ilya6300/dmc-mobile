@@ -467,11 +467,7 @@ export const Serialization = observer(
               state_aggregation.aggregationActive.activeLvl === 0
             ) {
               if (aggrID) {
-                console.log(
-                  '!nextAggregationFunc 5',
-                  state_aggregation.aggregationCollection.groupParent,
-                );
-                const checkParent = state_aggregation.addDMGroupParent(
+                  const checkParent = state_aggregation.addDMGroupParent(
                   state_aggregation.aggregationCollection.aggr_dm,
                   state_aggregation.aggregationActive.activeLvl,
                   aggrID.weight,

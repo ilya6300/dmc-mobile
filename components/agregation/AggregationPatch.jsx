@@ -141,7 +141,6 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
       const parentAggr = state_aggregation.aggregationCollection.aggr_gtin;
 
       if (state_aggregation.aggregationCollection.level === 0) {
-        console.log('!removeData 1', removeData);
         if (removeData && removeData.length !== 0) {
           await apiRequest.patchDMGroup(
             removeData,
@@ -154,7 +153,6 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
           }
         }
         if (newData && newData.length !== 0) {
-          console.log('!newData 1', newData);
           await apiRequest.patchDMGroup(
             newData,
             state_aggregation.aggregationCollection.task,
@@ -209,7 +207,6 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             } else {
               await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
             }
-            console.log('!ungroupDm 1', a.dm, a);
             await state_aggregation.updateWeightAggr(
               a.dm,
               state_aggregation.aggregationCollection.aggr_gtin,
@@ -228,7 +225,6 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             } else {
               await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
             }
-            console.log('!ungroupDm 2', a.dm, a);
             await state_aggregation.updateWeightAggr(
               a.dm,
               state_aggregation.aggregationCollection.aggr_gtin,

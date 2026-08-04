@@ -81,7 +81,6 @@ const writeErrorResponse = res => {
       'Ошибка по API-запросу - ',
       `${res?.config?.baseURL}${res?.config?.url}. Метод: ${res?.config.method}`,
     );
-    console.log('!res.response.data.detail', res.response);
     // Проверяем есть ли detail c массивом объектов
     if (Array.isArray(res?.response?.data?.detail)) {
       for (const item of res.response.data.detail) {

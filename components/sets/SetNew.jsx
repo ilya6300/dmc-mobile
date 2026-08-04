@@ -137,10 +137,6 @@ const SetNew = observer(({ setNewSet }) => {
             /310.*/,
             '',
           );
-          console.log(
-            '!state_aggregation.aggregationCollection?.task',
-            state_aggregation.aggregationCollection,
-          );
           const postObj = {
             status: 80,
             gtin: checkStructuteCode?.gtin,
@@ -148,7 +144,7 @@ const SetNew = observer(({ setNewSet }) => {
             crpt_state: 80,
             dm_tail:
               numberTail93 !== 'null' ? numberTail93.replace(/^/, '') : '',
-            task: state_aggregation.aggregationCollection?.task,
+            taskid: state_aggregation.aggregationCollection?.task,
             verification_device: 'T',
             volume: 0,
             weight: 0, // 3103 далее 6 знаков

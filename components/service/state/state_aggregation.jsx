@@ -1161,46 +1161,7 @@ class stateAggregation {
     await updateChain(parent_id);
   };
 
-  // updateWeightAggr = async (dm_id, parent_id, increment) => {
-  //   // code - код вес которого вычитаем, parent_id - агрегат, increment - true + вес
-  //   let code = null;
-  //   if (this.aggregationCollection.level === 0) {
-  //     code = await apiRequest.dmInfo(dm_id);
-  //   } else {
-  //     code = await apiRequest.getAggregationID(dm_id);
-  //   }
-  //   const parent = await apiRequest.getAggregationID(parent_id);
-  //   console.log(
-  //     '!updateWeightAggr ===> ',
-  //     'code - ',
-  //     code,
-  //     'parent.unit_id -',
-  //     parent.unit_id,
-  //     ' parent.weight-',
-  //     parent.weight,
-  //     'code.weight -',
-  //     code.weight,
-  //     'increment -',
-  //     increment,
-  //     'вес -',
-  //     increment ? parent.weight + code.weight : parent.weight - code.weight,
-  //   );
-  //   // Первый запрос на изменение веса (Может быть любым уровнем)
-  //   const res1 = await apiRequest.upDateAggregationID(parent.unit_id, {
-  //     weight: increment
-  //       ? parent.weight + code.weight
-  //       : parent.weight - code.weight,
-  //   });
-  //   if (res1) {
-  //     const paren1 = await apiRequest.getAggregationID(parent.unit_id);
-  //     if (paren1) {
-  //       // Проверка на родителя
-  //       if (paren1.parent_id !== null && paren1.parent_id !== '') {
 
-  //       }
-  //     }
-  //   }
-  // };
 }
 
 export default new stateAggregation();

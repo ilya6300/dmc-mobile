@@ -135,10 +135,6 @@ const DMInfo = observer(() => {
             dm_id.dm,
             true,
           );
-          console.log(
-            '!state_aggregation.all_product',
-            state_aggregation.all_product,
-          );
           if (!aggregatInfo) {
             state.setParameters('scan_allowed', true);
             console.warn(`КМ "${dm_id.dm}" - отсутствует в базе!`);
