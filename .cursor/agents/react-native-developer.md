@@ -69,6 +69,7 @@
 
 Всегда соблюдай:
 
+- safe-changes.mdc — проверка влияния перед любым изменением или удалением кода
 - workflow.mdc
 - documentation-sources.mdc
 - react-native-development.mdc

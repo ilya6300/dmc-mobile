@@ -62,6 +62,7 @@ const writeErrorResponse = res => {
     console.error(errorMsg);
     return state.visibleMessageServer(false, errorMsg, 'error');
   } else {
+    let errorMsg = '';
     if (
       res?.config?.url.includes('aggregate/unit_id?unit_id=') &&
       res?.status === 404
@@ -80,8 +81,7 @@ const writeErrorResponse = res => {
       'Ошибка по API-запросу - ',
       `${res?.config?.baseURL}${res?.config?.url}. Метод: ${res?.config.method}`,
     );
-
-    let errorMsg = '';
+    console.log('!res.response.data.detail', res.response);
     // Проверяем есть ли detail c массивом объектов
     if (Array.isArray(res?.response?.data?.detail)) {
       for (const item of res.response.data.detail) {
@@ -92,7 +92,10 @@ const writeErrorResponse = res => {
     }
     // Если ничего не собрали из detail, пытаемся взять из data или message
     if (!errorMsg) {
-      errorMsg = res?.response?.data?.data || `${res?.message}`;
+      errorMsg =
+        res?.response?.data?.data ||
+        res?.response?.data?.message ||
+        `${res?.message}`;
     }
     console.error(`Ошибка: ${errorMsg}`, res?.response?.data);
     return state.visibleMessageServer(false, errorMsg, 'error');
@@ -103,7 +106,7 @@ const writeErrorResponse = res => {
 // Основной класс для большенства запросов по api
 export const req = axios.create({
   baseURL: async_state.url,
-  timeout: 6000,
+  timeout: 26000,
 });
 axiosRetry(req, {
   retries: 3,

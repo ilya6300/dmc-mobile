@@ -74,6 +74,7 @@
 
 Во время проверки руководствуйся:
 
+- safe-changes.mdc — проверка влияния перед любым изменением или удалением кода
 - workflow.mdc
 - react-native-development.mdc
 - logging.mdc

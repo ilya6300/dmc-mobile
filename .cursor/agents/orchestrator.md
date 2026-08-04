@@ -18,7 +18,7 @@
 
 Все остальные агенты возвращают результат тебе.
 
-Глобальные правила: `workflow.mdc`, `documentation-sources.mdc`.
+Глобальные правила: `workflow.mdc`, `documentation-sources.mdc`, `safe-changes.mdc`.
 
 ---
 

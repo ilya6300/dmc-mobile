@@ -79,6 +79,7 @@
 
 Во время проверки руководствуйся:
 
+- safe-changes.mdc — проверка влияния перед любым изменением или удалением кода
 - workflow.mdc
 - android-development.mdc
 - logging.mdc

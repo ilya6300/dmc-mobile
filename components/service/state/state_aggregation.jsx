@@ -1086,6 +1086,35 @@ class stateAggregation {
   };
 
   updateWeightAggr = async (dm_id, parent_id, increment) => {
+    const resolveDeltaWeight = (code, id) => {
+      if (
+        code?.weight !== undefined &&
+        code?.weight !== null &&
+        code?.weight !== ''
+      ) {
+        const weight = Number(code.weight);
+        if (!Number.isNaN(weight)) {
+          return weight;
+        }
+      }
+      const ids = [id, code?.dm, code?.unit_id].filter(Boolean);
+      for (const candidate of ids) {
+        const match = String(candidate).match(/3103(\d{6})/);
+        if (match) {
+          return Number(match[1]);
+        }
+      }
+      return null;
+    };
+
+    const getNextParentId = aggregate => {
+      const parentId = aggregate?.parent_id;
+      if (parentId !== null && parentId !== '' && parentId !== undefined) {
+        return parentId;
+      }
+      return null;
+    };
+
     // 1. Получаем объект, чей вес является эталоном для изменения
     let code = null;
     if (this?.aggregationCollection?.level === 0) {
@@ -1093,25 +1122,38 @@ class stateAggregation {
     } else {
       code = await apiRequest.getAggregationID(dm_id);
     }
-    // Высчитываем фиксированную дельту веса один раз
-    const deltaWeight = code.weight;
+    const deltaWeight = resolveDeltaWeight(code, dm_id);
+    if (deltaWeight === null || Number.isNaN(deltaWeight)) {
+      return;
+    }
+    const visited = new Set();
     // 2. Запускаем внутреннюю рекурсивную функцию для прохода по дереву вверх
     const updateChain = async currentParentId => {
+      if (!currentParentId) {
+        return;
+      }
       const parent = await apiRequest.getAggregationID(currentParentId);
+      if (!parent?.unit_id) {
+        return;
+      }
+      if (visited.has(parent.unit_id)) {
+        return;
+      }
+      visited.add(parent.unit_id);
 
-      // Вычисляем новый вес для текущего родителя
+      const parentWeight = Number(parent.weight);
+      const baseWeight = Number.isNaN(parentWeight) ? 0 : parentWeight;
       const newWeight = increment
-        ? parent.weight + deltaWeight
-        : parent.weight - deltaWeight;
-      // Обновляем вес
+        ? baseWeight + deltaWeight
+        : baseWeight - deltaWeight;
       const res = await apiRequest.upDateAggregationID(parent.unit_id, {
         weight: newWeight,
       });
       if (res) {
         const updatedParent = await apiRequest.getAggregationID(parent.unit_id);
-        // Если есть родитель выше — идем дальше, передавая ТОЛЬКО id нового родителя
-        if (updatedParent && updatedParent.parent_id) {
-          await updateChain(updatedParent.parent_id); // Обязательный await
+        const nextParentId = getNextParentId(updatedParent);
+        if (nextParentId) {
+          await updateChain(nextParentId);
         }
       }
     };

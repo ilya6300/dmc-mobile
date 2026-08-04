@@ -138,7 +138,10 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
       }
       const removeData = await removeCodes();
       const newData = await newCodes();
+      const parentAggr = state_aggregation.aggregationCollection.aggr_gtin;
+
       if (state_aggregation.aggregationCollection.level === 0) {
+        console.log('!removeData 1', removeData);
         if (removeData && removeData.length !== 0) {
           await apiRequest.patchDMGroup(
             removeData,
@@ -146,20 +149,33 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             { aggregate: null },
             'drop',
           );
+          for (const code of removeData) {
+            await state_aggregation.updateWeightAggr(code.dm, parentAggr, false);
+          }
         }
         if (newData && newData.length !== 0) {
+          console.log('!newData 1', newData);
           await apiRequest.patchDMGroup(
             newData,
             state_aggregation.aggregationCollection.task,
             { aggregate: value },
           );
+          for (const code of newData) {
+            await state_aggregation.updateWeightAggr(code.dm, parentAggr, true);
+          }
         }
       } else {
         if (removeData && removeData.length !== 0) {
           await apiRequest.upDateAggregationIDGroup(removeData, null);
+          for (const code of removeData) {
+            await state_aggregation.updateWeightAggr(code.dm, parentAggr, false);
+          }
         }
         if (newData && newData.length !== 0) {
           await apiRequest.upDateAggregationIDGroup(newData, value);
+          for (const code of newData) {
+            await state_aggregation.updateWeightAggr(code.dm, parentAggr, true);
+          }
         }
       }
       if (
@@ -193,6 +209,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             } else {
               await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
             }
+            console.log('!ungroupDm 1', a.dm, a);
             await state_aggregation.updateWeightAggr(
               a.dm,
               state_aggregation.aggregationCollection.aggr_gtin,
@@ -211,6 +228,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             } else {
               await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
             }
+            console.log('!ungroupDm 2', a.dm, a);
             await state_aggregation.updateWeightAggr(
               a.dm,
               state_aggregation.aggregationCollection.aggr_gtin,
@@ -392,10 +410,10 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             новые отсканированные марки и автоматически изъять не
             отсканированные
           </MyText>
-          <MyText style={styles.infoText}>
+          {/* <MyText style={styles.infoText}>
             <Text style={{ color: tasksGreen }}>Изъять</Text> -
             неотсканированные марки будут изъяты из текущего агрегата
-          </MyText>
+          </MyText> */}
 
           <MyText style={styles.infoText}>
             <Text style={{ color: mastBlue }}>Продолжить</Text> - продолжить
@@ -414,12 +432,12 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             style={{ width: state.wDisplay * 0.4 }}
             onPress={continueAgregation}
           />
-          <BtnStyle
+          {/* <BtnStyle
             title="Изъять"
             color={tasksGreen}
             style={{ width: state.wDisplay * 0.4 }}
             onPress={() => writeNameAction('ungroup')}
-          />
+          /> */}
         </View>
       </View>
     );
@@ -471,7 +489,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
                 <BtnStyle
                   title="Изъять"
                   style={{ width: state.wDisplay * 0.4 }}
-                  onPress={ungroupDm}
+                  onPress={null}
                 />
 
                 <BtnStyle

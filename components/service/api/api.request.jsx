@@ -21,6 +21,20 @@ import state_version from '../state/state_version';
 import stateDebug from '../../test/state.debug';
 import state_printing from '../state/state_printing';
 
+const PRINTER_TIMEOUT_MSG =
+  'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети';
+
+const getPrinterServerErrorMessage = (responseData, defaultMsg) => {
+  const raw = responseData?.message;
+  if (raw && String(raw).includes('timed out')) {
+    return PRINTER_TIMEOUT_MSG;
+  }
+  if (raw) {
+    return String(raw);
+  }
+  return defaultMsg;
+};
+
 class apiRequest {
   serverInfo = async () => {
     try {
@@ -274,24 +288,28 @@ class apiRequest {
   };
 
   patchDM = async (_dm_id, obj, event, task) => {
+    console.log('!patchDM 0', _dm_id, obj, event, task);
     let dm_id = _dm_id;
-    if (
-      (dm_id.length === 20 && obj.aggregate) ||
-      (dm_id.length === 18 && obj.aggregate)
-    ) {
-      const checkSSCCDM = this.getAggregationID(dm_id);
-      if (checkSSCCDM.status === 200) {
-        dm_id = checkSSCCDM.unit_id;
-      } else {
-        console.error('patchDM, проверка checkSSCCDM', checkSSCCDM);
-      }
-    }
+    // if (
+    //   (dm_id.length === 20 && obj.aggregate) ||
+    //   (dm_id.length === 18 && obj.aggregate)
+    // ) {
+    //   const checkSSCCDM = this.getAggregationID(dm_id);
+    //   console.log('!patchDM 1', dm_id, checkSSCCDM);
+    //   if (checkSSCCDM.status === 200) {
+    //     dm_id = checkSSCCDM.unit_id;
+    //   } else {
+    //     console.error('patchDM, проверка checkSSCCDM', checkSSCCDM);
+    //   }
+    // }
     try {
       const resDm = await this.dmInfo(dm_id);
+      console.log('!patchDM 1', dm_id, resDm);
       const res = await req.patch(
         `dm/dm?dm_id=${encodeURIComponent(dm_id)}`,
         obj,
       );
+      console.log('!patchDM 3', res);
       if (res) {
         state.setParamrtersRetry('modal', false);
       }
@@ -349,6 +367,7 @@ class apiRequest {
 
   patchDMGroup = async (codes, task, obj, event) => {
     for (const code of codes) {
+      console.log('!patchDMGroup 1', code, obj, event, task);
       await this.patchDM(code.dm, obj, event, task);
     }
   };
@@ -685,8 +704,9 @@ class apiRequest {
       let obj = _obj;
       const resID = await this.getAggregationID(id);
       if (
-        state_aggregation.reg_x_sscc20.test(obj.parent_id) ||
-        state_aggregation.reg_x_sscc18.test(obj.parent_id)
+        obj.parent_id &&
+        (state_aggregation.reg_x_sscc20.test(obj.parent_id) ||
+          state_aggregation.reg_x_sscc18.test(obj.parent_id))
       ) {
         const parentID = await this.getAggregationID(obj.parent_id);
         if (parentID) {
@@ -723,7 +743,9 @@ class apiRequest {
           )}`,
           tasksGreen,
         );
+        return res.status === 200;
       }
+      return false;
     } catch (e) {
       console.error('upDateAggregationID', e?.response?.data);
       state_debug.addRowDebugAction(
@@ -731,6 +753,7 @@ class apiRequest {
         `Ошибка приложения - ${e?.response?.data}`,
         JSON.stringify(error),
       );
+      return false;
     }
   };
 
@@ -1438,7 +1461,19 @@ class apiRequest {
 
   // Получить юникодшаблона
   getCodeTemplate = async (id, printer, type) => {
-    if (!type) return;
+    if (!type) return false;
+
+    const showTemplateError = responseData => {
+      state.visibleMessageServer(
+        true,
+        getPrinterServerErrorMessage(
+          responseData,
+          'Не удалось получить шаблон с принтера',
+        ),
+        'error',
+      );
+    };
+
     try {
       const res = await reqPrinter.post('printing/str_template', {
         template: {
@@ -1459,27 +1494,13 @@ class apiRequest {
       });
       if (res.data.success) {
         return res.data.data;
-      } else {
-        return false;
       }
+      showTemplateError(res.data);
+      return false;
     } catch (e) {
-      console.error('getCodeTemplate errr', e?.response?.data);
-      // state.serverPing(false);
-      // if (axios.isAxiosError(e)) {
-      //   const err = e.toJSON();
-      //   console.error(JSON.stringify(err));
-      //   console.error('message', err.message);
-      //   state.visibleMessageServer(
-      //     false,
-      //     `Ошибка от от сервера: ${err.message}. Настройки принтера: ${err.config.data}`,
-      //   );
-      //   if (err.message === 'Network Error') {
-      //     state.visibleMessageServer(
-      //       false,
-      //       'Печать невозможна! Не установлен редактор этикеток DMC!',
-      //     );
-      //   }
-      // }
+      console.log('getCodeTemplate', e?.response?.data || e?.message);
+      showTemplateError(e?.response?.data);
+      return false;
     }
   };
 
@@ -1507,40 +1528,45 @@ class apiRequest {
   };
 
   pingRePrinter = async (host, port, _no_message) => {
+    const no_message = _no_message ?? false;
+
+    const showPrinterPingError = responseData => {
+      state.visibleMessageServer(
+        true,
+        getPrinterServerErrorMessage(responseData, PRINTER_TIMEOUT_MSG),
+        'error',
+      );
+    };
+
     try {
-      const no_message = _no_message ?? false;
       const printer = JSON.parse(async_state.printer_reprinting);
       const lang_printer = state_printing.checkTypePrint(printer.type);
-      if (lang_printer === null || lang_printer === undefined) return;
+      if (lang_printer === null || lang_printer === undefined) {
+        return false;
+      }
       const res = await reqPrinter.post('trial_printing/ping', {
         host: host,
         port: port,
         type_printer: lang_printer,
       });
 
-      if (res.data.success) {
-        if (res.data.data === 'Готов к работе') {
-          if (no_message !== true) {
-            state.visibleMessageServer(
-              true,
-              `Ошибка принтера. ${res.data.data}`,
-            );
-          }
-        } else {
-          state.visibleMessageServer(
-            true,
-            `Ответ от принтера. ${res.data.data}`,
-          );
-        }
-        return res.data.data;
+      if (!res.data.success) {
+        showPrinterPingError(res.data);
+        return false;
       }
+
+      if (res.data.data === 'Готов к работе') {
+        if (no_message !== true) {
+          state.visibleMessageServer(true, `Ошибка принтера. ${res.data.data}`);
+        }
+      } else if (no_message !== true) {
+        state.visibleMessageServer(true, `Ответ от принтера. ${res.data.data}`);
+      }
+      return res.data.data;
     } catch (e) {
-      console.error('pingRePrinter', e?.response?.data);
-      return state.visibleMessageServer(
-        true,
-        'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети',
-        'error',
-      );
+      console.log('pingRePrinter', e?.response?.data || e?.message);
+      showPrinterPingError(e?.response?.data);
+      return false;
     }
   };
 

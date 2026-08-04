@@ -273,27 +273,8 @@ class stateVariable {
       state_aggregation.all_product.assortment_number || '0',
     );
     // если вес не найден считаем из карты
-    if (weight_gramm == 0 || !weight_gramm || weight_gramm === null) {
-      if (routing.pages.find(p => p.path === 'attachments' && p.active)) {
-        weight_gramm = state_aggregation.aggregationCollection.beer_volume_ml;
-      } else {
-        for (
-          let i = 0;
-          i <= state_aggregation.aggregationCollection.level;
-          i++
-        ) {
-          if (i === 0) {
-            weight_gramm =
-              Number(weight_gramm) +
-              state_aggregation.aggregationCollection.dimensions[i].size *
-                state_aggregation.aggregationCollection.beer_volume_ml;
-          } else {
-            weight_gramm =
-              Number(weight_gramm) *
-              state_aggregation.aggregationCollection.dimensions[i].size;
-          }
-        }
-      }
+    if (!weight_gramm || weight_gramm === null) {
+      weight_gramm = 0;
     }
     // Формируем первые 12 цифр
     const ean12 =
@@ -428,8 +409,6 @@ class stateVariable {
       } else {
         return '';
       }
-
-      // return state_aggregation.structure_list_aggregation[lvl].verified;
     } else {
       return state_aggregation.structure_list_aggregation[lvl].verified + 1;
     }
@@ -437,8 +416,7 @@ class stateVariable {
   //cell
   getCell = async code => {
     try {
-      const aggr = await apiRequest.getAggregationID(code);
-
+      const aggr = await apiRequest.getAggregationID(code.replace(/.*/, ''));
       let place_in_warehouse;
       if (aggr) {
         if (aggr.place_in_warehouse !== null) {

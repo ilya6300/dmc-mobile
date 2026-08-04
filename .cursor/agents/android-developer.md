@@ -74,6 +74,7 @@ Java используется только при явном требовани�
 
 Всегда соблюдай:
 
+- safe-changes.mdc — проверка влияния перед любым изменением или удалением кода
 - workflow.mdc
 - documentation-sources.mdc
 - android-development.mdc
