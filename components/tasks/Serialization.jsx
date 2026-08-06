@@ -531,7 +531,7 @@ export const Serialization = observer(
           {task.amount === state.count_verification ? (
             <GrayInfo text="Задание полностью собрано, завершить?" />
           ) : (
-            <GrayInfo text="Задание собрано не польностью, вы уверены , что хотите завершить его?" />
+            <GrayInfo text="Задание собрано не полностью, вы уверены , что хотите завершить его?" />
           )}
 
           <View style={PublicCss.styles.btnContainer_sb}>

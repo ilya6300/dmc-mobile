@@ -893,6 +893,10 @@ class stateAggregation {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrKituAlt2();
       }
+      if (line === 9) {
+        this.aggregationCollection.aggr_dm =
+          await apiRequest.codegenAggrKituAlt3();
+      }
       if (this.aggregationCollection.aggr_dm?.status === 404)
         return state.visibleMessageServer(
           true,
@@ -913,10 +917,11 @@ class stateAggregation {
           'Сбор агрегата. Не удалось получить шаблон для печати. Проверьте уровни агрегации в продукции или на линии',
         );
       }
-      await state_variable.writeVariable(
+      const resVar = await state_variable.writeVariable(
         lvl,
         this.aggregationCollection.aggr_dm,
       );
+      if (!resVar) return;
 
       const res = await apiRequest.tsdPrinting(
         this.aggregationCollection.printing_date,
@@ -1160,8 +1165,6 @@ class stateAggregation {
     // Запуск цепочки обновлений для первого родителя
     await updateChain(parent_id);
   };
-
-
 }
 
 export default new stateAggregation();

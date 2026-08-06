@@ -948,6 +948,19 @@ class apiRequest {
       console.error(e?.response?.data);
     }
   };
+  codegenAggrKituAlt3 = async () => {
+    try {
+      const gtin = state_aggregation.getAggrGTIN();
+      const res = await reqAggr.post(
+        `codegen/kitu_alt3?gtin=${gtin}&mandate=${state_aggregation.aggregationCollection.mandate}`,
+      );
+      if (res) {
+        return res.data['data'].code;
+      }
+    } catch (e) {
+      console.error(e?.response?.data);
+    }
+  };
 
   getInitialCode = async () => {
     try {
@@ -1663,7 +1676,7 @@ class apiRequest {
         } else {
           state.setParameters('subscriptionType', 0);
           console.log('Отсутствует лицензия!');
-          // state.setParameters('subscriptionType', 1);
+          state.setParameters('subscriptionType', 1);
           return 1;
         }
       }

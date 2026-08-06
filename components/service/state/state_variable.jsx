@@ -9,6 +9,67 @@ import state_scan_code from './state_scan_code';
 import state_sets from './state_sets';
 
 class stateVariable {
+  templateVariables = [];
+
+  initTemplateVariables = () => {
+    try {
+      const template =
+        state_aggregation.aggregationCollection.printing_date.template_str
+          .template;
+      if (!template) {
+        this.templateVariables = [];
+        return;
+      }
+      const matches = template.match(/\{([^}:]+)(?::[^}]*)?\}/g) || [];
+      const uniqueNames = [
+        ...new Set(matches.map(m => m.replace(/\{([^}:]+).*/, '$1'))),
+      ];
+      this.templateVariables = uniqueNames.map(varName => ({
+        var: varName,
+        processed: false,
+      }));
+    } catch (e) {
+      console.error('initTemplateVariables', e);
+      this.templateVariables = [];
+    }
+  };
+
+  markVariableProcessed = variable => {
+    const item = this.templateVariables.find(v => v.var === variable);
+    if (item) {
+      item.processed = true;
+    }
+  };
+
+  getUnprocessedVariables = () => {
+    return this.templateVariables.filter(v => !v.processed);
+  };
+
+  applyVariable = async (variable, valueOrFn) => {
+    if (!this.checkLifeVariable(variable)) return;
+    const value =
+      typeof valueOrFn === 'function' ? await valueOrFn() : valueOrFn;
+    this.checkVariable(variable, value);
+    this.markVariableProcessed(variable);
+  };
+
+  notifyUnknownVariables = () => {
+    const unknown = this.getUnprocessedVariables();
+    if (unknown.length === 0) return true;
+    const names = unknown.map(v => `{${v.var}}`).join(', ');
+    state_debug.addRowDebugAction(
+      'Неизвестные переменные в шаблоне',
+      names,
+      error,
+    );
+    state.visibleMessageServer(
+      true,
+      `Неизвестные переменные в шаблоне: ${names}`,
+      'error',
+    );
+    return false;
+  };
+
   checkLifeVariable = variable => {
     try {
       const template =
@@ -184,12 +245,14 @@ class stateVariable {
       } else {
         this.checkVariable(`product${i}`, bodyProducs[i]);
       }
+      this.markVariableProcessed(`product${i}`);
     });
     if (this.checkLifeVariable('product')) {
       this.checkVariable(
         'product',
         state_aggregation.aggregationCollection.product,
       );
+      this.markVariableProcessed('product');
     }
   };
 
@@ -454,425 +517,211 @@ class stateVariable {
 
   writeVariable = async (lvl, code) => {
     this.getAllVariable();
+    this.initTemplateVariables();
     try {
-      //mandate_dot_mmdd
-      // const convertorMandateDotMmDd = date => {
-      //   const d = new Date(date);
-      //   const m = (d.getMonth() + 1).toString().padStart(2, '0');
-      //   const day = d.getDate().toString().padStart(2, '0');
-      //   const createStringDate = `${m}.${day}`;
-      //   return createStringDate;
-      // };
-
-      //
-
-      // sscc
-      if (this.checkLifeVariable('sscc')) {
-        this.checkVariable(
-          'sscc',
-          state_aggregation.reg_x_sscc20.test(code)
-            ? code.replace(/^00/, '')
-            : code,
-        );
-      }
-      // pack_name
-      if (this.checkLifeVariable('pack_name')) {
-        this.checkVariable(
-          'pack_name',
-          state_aggregation.structure_list_aggregation[lvl].name,
-        );
-      }
-      // taskid
-      if (this.checkLifeVariable('taskid')) {
-        this.checkVariable(
-          'taskid',
-          state_aggregation.aggregationCollection.task,
-        );
-      }
-
-      // mandate
-      if (this.checkLifeVariable('mandate')) {
-        this.checkVariable(
-          'mandate',
-          String(
-            new Date(
-              state_aggregation.aggregationCollection.mandate,
-            ).toLocaleDateString(),
-          ),
-        );
-      }
-
-      // smandate
-      if (this.checkLifeVariable('smandate')) {
-        this.checkVariable(
-          'smandate',
-          this.createSDate(state_aggregation.aggregationCollection.mandate),
-        );
-      }
-
-      // product_name
-      if (this.checkLifeVariable('product_name')) {
-        this.checkVariable(
-          'product_name',
-          state_aggregation.aggregationCollection.product_name,
-        );
-      }
-
-      // lifetime
-      if (this.checkLifeVariable('lifetime')) {
-        const l_Time = this.lifeTime();
-        this.checkVariable('lifetime', this.toLocaleDateFormat(l_Time));
-      }
-
-      // slifetime
-      if (this.checkLifeVariable('slifetime')) {
-        const l_Time = this.lifeTime();
-        this.checkVariable('slifetime', this.createSDate(l_Time));
-      }
-
-      // expdate_17
-      if (this.checkLifeVariable('expdate_17')) {
-        const l_Time = this.lifeTime();
-        this.checkVariable('expdate_17', this.convertorGGMMDD(l_Time));
-      }
-
-      // slifetime_mmddyy
-      if (this.checkLifeVariable('slifetime_mmddyy')) {
-        const l_Time = this.lifeTime();
-        this.checkVariable('slifetime_mmddyy', this.convertorMMDDGG(l_Time));
-      }
-      // expdate_yyyymm
-      if (this.checkLifeVariable('expdate_yyyymm')) {
-        const l_Time = this.lifeTime();
-        this.checkVariable('expdate_yyyymm', this.convertorDateYYYYMM(l_Time));
-      }
-      // expdate_mm_dot_yyyy
-      if (this.checkLifeVariable('expdate_mm_dot_yyyy')) {
-        const l_Time = this.lifeTime();
-        this.checkVariable(
-          'expdate_mm_dot_yyyy',
-          this.convertorDateDotMmGggg(l_Time),
-        );
-      }
-
-      // mandate_mm_dot_yyyy
-      if (this.checkLifeVariable('mandate_mm_dot_yyyy')) {
-        this.checkVariable(
-          'mandate_mm_dot_yyyy',
-          this.convertorDateDotMmGggg(
+      await this.applyVariable(
+        'sscc',
+        state_aggregation.reg_x_sscc20.test(code)
+          ? code.replace(/^00/, '')
+          : code,
+      );
+      await this.applyVariable(
+        'pack_name',
+        state_aggregation.structure_list_aggregation[lvl].name,
+      );
+      await this.applyVariable(
+        'taskid',
+        state_aggregation.aggregationCollection.task,
+      );
+      await this.applyVariable(
+        'mandate',
+        String(
+          new Date(
             state_aggregation.aggregationCollection.mandate,
-          ),
-        );
-      }
-
-      // mandate_mmdd
-      if (this.checkLifeVariable('mandate_mmdd')) {
-        this.checkVariable(
-          'mandate_mmdd',
-          this.convertorMMDD(state_aggregation.aggregationCollection.mandate),
-        );
-      }
-
-      // smandate_mmddyy
-      if (this.checkLifeVariable('smandate_mmddyy')) {
-        this.checkVariable(
-          'smandate_mmddyy',
-          this.convertorMMDDGG(state_aggregation.aggregationCollection.mandate),
-        );
-      }
-      //mandate_dot_mmdd
-      if (this.checkLifeVariable('mandate_dot_mmdd')) {
-        this.checkVariable(
-          'mandate_dot_mmdd',
-          this.convertorDateDotMmGggg(
-            state_aggregation.aggregationCollection.mandate,
-          ),
-        );
-      }
-      // assortment_number
-      // if (this.checkLifeVariable('mandate_mmdd')) {}
-      if (this.checkLifeVariable('serial')) {
-        this.checkVariable(
-          'serial',
-          state_aggregation.aggregationCollection.assortment_number,
-        );
-      }
-      // expdate_month_name_yyyy
-      if (this.checkLifeVariable('expdate_month_name_yyyy')) {
+          ).toLocaleDateString(),
+        ),
+      );
+      await this.applyVariable(
+        'smandate',
+        this.createSDate(state_aggregation.aggregationCollection.mandate),
+      );
+      await this.applyVariable(
+        'product_name',
+        state_aggregation.aggregationCollection.product_name,
+      );
+      await this.applyVariable('lifetime', () => {
         const l_Time = this.lifeTime();
-        this.checkVariable(
-          'expdate_month_name_yyyy',
-          this.convertorMountNameGG(l_Time),
-        );
-      }
-
-      // mandate_month_name_yyyy
-      if (this.checkLifeVariable('mandate_month_name_yyyy')) {
-        this.checkVariable(
-          'mandate_month_name_yyyy',
-          this.convertorMountNameGG(
-            state_aggregation.aggregationCollection.mandate,
-          ),
-        );
-      }
-      // shift
-      if (this.checkLifeVariable('shift')) {
-        this.checkVariable(
-          'shift',
-          state_aggregation.aggregationCollection.shift_number,
-        );
-      }
-
-      // batch
-      if (this.checkLifeVariable('batch')) {
-        this.checkVariable(
-          'batch',
-          state_aggregation.aggregationCollection.stock_number,
-        );
-      }
-
-      // boil
-      if (this.checkLifeVariable('boil')) {
-        this.checkVariable(
-          'boil',
-          state_aggregation.aggregationCollection.boiler_number,
-        );
-      }
-
-      // factory
-      if (this.checkLifeVariable('factory')) {
-        this.checkVariable(
-          'factory',
-          await this.factoryID(state_aggregation.aggregationCollection.factory),
-        );
-      }
-
-      // gtin
-      if (this.checkLifeVariable('gtin')) {
-        this.checkVariable(
-          'gtin',
-          state_aggregation.aggregationCollection.gtin,
-        );
-      }
-
-      // product
-      // if (this.checkLifeVariable('product')) {
-      this.getProduct();
-      // }
-
-      // additional_text
-      if (this.checkLifeVariable('additional_text')) {
-        this.checkVariable(
-          'additional_text',
-          state_aggregation.aggregationCollection.additional_text,
-        );
-      }
-
-      // weight
-      if (this.checkLifeVariable('weight')) {
-        this.checkVariable('weight', await this.getWeight(lvl, code));
-      }
-
-      //weight_g
-      if (this.checkLifeVariable('weight_g')) {
-        this.checkVariable('weight_g', await this.getWeightGramm(lvl, code));
-      }
-
-      //aggregate_size
-      if (this.checkLifeVariable('aggregate_size')) {
-        this.checkVariable(
-          'aggregate_size',
-          state_aggregation.structure_list_aggregation[lvl].size,
-        );
-      }
-
-      //package_size
-      if (this.checkLifeVariable('package_size')) {
-        this.checkVariable(
-          'package_size',
-          state_aggregation.type_aggretion === 'serialization' && lvl === 1
-            ? state_aggregation.aggregationCollection.groupParent.length
-            : state_aggregation.aggregationCollection.group.length,
-        );
-      }
-
-      //package_size_units
-      if (this.checkLifeVariable('package_size_units')) {
-        this.checkVariable('package_size_units', this.allUnits(lvl));
-      }
-
-      // ean13
-      if (this.checkLifeVariable('ean13')) {
-        this.checkVariable(
-          'ean13',
-          await this.generatorEAN13('22', 5, 5, lvl, code),
-        );
-      }
-      if (this.checkLifeVariable('ean13_2')) {
-        this.checkVariable(
-          'ean13_2',
-          await this.generatorEAN13('2', 6, 5, lvl, code),
-        );
-      }
-      if (this.checkLifeVariable('ean13_3')) {
-        this.checkVariable(
-          'ean13_3',
-          await this.generatorEAN13('23', 6, 4, lvl, code),
-        );
-      }
-
-      // mandate_11
-      if (this.checkLifeVariable('mandate_11')) {
-        this.checkVariable(
-          'mandate_11',
-          this.convertorGGMMDD(
-            String(state_aggregation.aggregationCollection.mandate),
-          ).replace(/\./gm, ''),
-        );
-      }
-
-      // weight_3103
-      if (this.checkLifeVariable('weight_3103')) {
-        this.checkVariable(
-          'weight_3103',
-          await this.getWeightLiderZero(6, lvl, code),
-        );
-      }
-
-      // weight_04
-      if (this.checkLifeVariable('weight_04')) {
-        this.checkVariable(
-          'weight_04',
-          await this.getWeightLiderZero(4, lvl, code),
-        );
-      }
-
-      // weight_05
-      if (this.checkLifeVariable('weight_05')) {
-        this.checkVariable(
-          'weight_05',
-          await this.getWeightLiderZero(5, lvl, code),
-        );
-      }
-
-      // ean13barcode
-      if (this.checkLifeVariable('ean13barcode')) {
-        this.checkVariable(
-          'ean13barcode',
-          state_aggregation.aggregationCollection.ean13barcode,
-        );
-      }
-      // pack_ean13barcode
-      if (this.checkLifeVariable('pack_ean13barcode')) {
-        this.checkVariable(
-          'pack_ean13barcode',
-          state_aggregation.aggregationCollection.pack_ean13barcode,
-        );
-      }
-      // batch_10
-      if (this.checkLifeVariable('batch_10')) {
-        this.checkVariable(
-          'batch_10',
-          state_aggregation.aggregationCollection.stock_number !== null
-            ? state_aggregation.aggregationCollection.stock_number.padStart(
-                10,
-                '0',
-              )
-            : '',
-        );
-      }
-
-      // boil_10;
-      if (this.checkLifeVariable('batch_10')) {
-        this.checkVariable(
-          'boil_10',
-          state_aggregation.aggregationCollection.boiler_number !== null
-            ? state_aggregation.aggregationCollection.boiler_number.padStart(
-                10,
-                '0',
-              )
-            : '',
-        );
-      }
-
-      // pack_gtin
-      if (this.checkLifeVariable('pack_gtin')) {
-        this.checkVariable(
-          'pack_gtin',
-          this.getDimensions(lvl).gtin !== null
-            ? this.getDimensions(lvl).gtin
-            : '',
-        );
-      }
-
-      // pack_name
-      // this.checkVariable('name', getDimensions().name);
-      // counter
-      if (this.checkLifeVariable('counter')) {
-        this.checkVariable('counter', await this.getCount(lvl, code));
-      }
-
-      // count
-      if (this.checkLifeVariable('count')) {
-        this.checkVariable('count', await this.getCount(lvl, code));
-      }
-
-      // sizing_s
-      if (this.checkLifeVariable('sizing_s')) {
-        this.checkVariable(
-          'sizing_s',
-          state_aggregation.aggregationCollection.beer_volume_ml,
-        );
-      }
-
-      // sizing_l
-      if (this.checkLifeVariable('sizing_l')) {
-        this.checkVariable(
-          'sizing_l',
-          state_aggregation.aggregationCollection.beer_volume_ml / 1000,
-        );
-      }
-      // cell
-      if (this.checkLifeVariable('cell')) {
-        this.checkVariable('cell', await this.getCell(code));
-      }
-
-      if (this.checkLifeVariable('gs')) {
-        this.checkVariable('gs', ``);
-      }
-      // ai21
-      if (this.checkLifeVariable('ai21')) {
-        this.checkVariable('ai21', await this.ai21(code)); // ai21
-      }
-      // barcode
+        return this.toLocaleDateFormat(l_Time);
+      });
+      await this.applyVariable('slifetime', () => {
+        const l_Time = this.lifeTime();
+        return this.createSDate(l_Time);
+      });
+      await this.applyVariable('expdate_17', () => {
+        const l_Time = this.lifeTime();
+        return this.convertorGGMMDD(l_Time);
+      });
+      await this.applyVariable('slifetime_mmddyy', () => {
+        const l_Time = this.lifeTime();
+        return this.convertorMMDDGG(l_Time);
+      });
+      await this.applyVariable('expdate_yyyymm', () => {
+        const l_Time = this.lifeTime();
+        return this.convertorDateYYYYMM(l_Time);
+      });
+      await this.applyVariable('expdate_mm_dot_yyyy', () => {
+        const l_Time = this.lifeTime();
+        return this.convertorDateDotMmGggg(l_Time);
+      });
+      await this.applyVariable('mandate_mm_dot_yyyy', () =>
+        this.convertorDateDotMmGggg(
+          state_aggregation.aggregationCollection.mandate,
+        ),
+      );
+      await this.applyVariable('mandate_mmdd', () =>
+        this.convertorMMDD(state_aggregation.aggregationCollection.mandate),
+      );
+      await this.applyVariable('smandate_mmddyy', () =>
+        this.convertorMMDDGG(state_aggregation.aggregationCollection.mandate),
+      );
+      await this.applyVariable('mandate_dot_mmdd', () =>
+        this.convertorDateDotMmGggg(
+          state_aggregation.aggregationCollection.mandate,
+        ),
+      );
+      await this.applyVariable(
+        'serial',
+        state_aggregation.aggregationCollection.assortment_number,
+      );
+      await this.applyVariable('expdate_month_name_yyyy', () => {
+        const l_Time = this.lifeTime();
+        return this.convertorMountNameGG(l_Time);
+      });
+      await this.applyVariable('mandate_month_name_yyyy', () =>
+        this.convertorMountNameGG(
+          state_aggregation.aggregationCollection.mandate,
+        ),
+      );
+      await this.applyVariable(
+        'shift',
+        state_aggregation.aggregationCollection.shift_number,
+      );
+      await this.applyVariable(
+        'batch',
+        state_aggregation.aggregationCollection.stock_number,
+      );
+      await this.applyVariable(
+        'boil',
+        state_aggregation.aggregationCollection.boiler_number,
+      );
+      await this.applyVariable('factory', () =>
+        this.factoryID(state_aggregation.aggregationCollection.factory),
+      );
+      await this.applyVariable(
+        'gtin',
+        state_aggregation.aggregationCollection.gtin,
+      );
+      await this.getProduct();
+      await this.applyVariable(
+        'additional_text',
+        state_aggregation.aggregationCollection.additional_text,
+      );
+      await this.applyVariable('weight', () => this.getWeight(lvl, code));
+      await this.applyVariable('weight_g', () => this.getWeightGramm(lvl, code));
+      await this.applyVariable(
+        'aggregate_size',
+        state_aggregation.structure_list_aggregation[lvl].size,
+      );
+      await this.applyVariable('package_size', () =>
+        state_aggregation.type_aggretion === 'serialization' && lvl === 1
+          ? state_aggregation.aggregationCollection.groupParent.length
+          : state_aggregation.aggregationCollection.group.length,
+      );
+      await this.applyVariable('package_size_units', () => this.allUnits(lvl));
+      await this.applyVariable('ean13', () =>
+        this.generatorEAN13('22', 5, 5, lvl, code),
+      );
+      await this.applyVariable('ean13_2', () =>
+        this.generatorEAN13('2', 6, 5, lvl, code),
+      );
+      await this.applyVariable('ean13_3', () =>
+        this.generatorEAN13('23', 6, 4, lvl, code),
+      );
+      await this.applyVariable('mandate_11', () =>
+        this.convertorGGMMDD(
+          String(state_aggregation.aggregationCollection.mandate),
+        ).replace(/\./gm, ''),
+      );
+      await this.applyVariable('weight_3103', () =>
+        this.getWeightLiderZero(6, lvl, code),
+      );
+      await this.applyVariable('weight_04', () =>
+        this.getWeightLiderZero(4, lvl, code),
+      );
+      await this.applyVariable('weight_05', () =>
+        this.getWeightLiderZero(5, lvl, code),
+      );
+      await this.applyVariable(
+        'ean13barcode',
+        state_aggregation.aggregationCollection.ean13barcode,
+      );
+      await this.applyVariable(
+        'pack_ean13barcode',
+        state_aggregation.aggregationCollection.pack_ean13barcode,
+      );
+      await this.applyVariable('batch_10', () =>
+        state_aggregation.aggregationCollection.stock_number !== null
+          ? state_aggregation.aggregationCollection.stock_number.padStart(
+              10,
+              '0',
+            )
+          : '',
+      );
+      await this.applyVariable('boil_10', () =>
+        state_aggregation.aggregationCollection.boiler_number !== null
+          ? state_aggregation.aggregationCollection.boiler_number.padStart(
+              10,
+              '0',
+            )
+          : '',
+      );
+      await this.applyVariable('pack_gtin', () =>
+        this.getDimensions(lvl).gtin !== null ? this.getDimensions(lvl).gtin : '',
+      );
+      await this.applyVariable('counter', () => this.getCount(lvl, code));
+      await this.applyVariable('count', () => this.getCount(lvl, code));
+      await this.applyVariable(
+        'sizing_s',
+        state_aggregation.aggregationCollection.beer_volume_ml,
+      );
+      await this.applyVariable(
+        'sizing_l',
+        state_aggregation.aggregationCollection.beer_volume_ml / 1000,
+      );
+      await this.applyVariable('cell', () => this.getCell(code));
+      await this.applyVariable('gs', `\u001d`);
+      await this.applyVariable('ai21', () => this.ai21(code));
       if (this.checkLifeVariable('barcode')) {
         const BuTsplGsReG = /BARCODE.*{barcode}/;
-        // Беларусы godex
         const BuReG = /BU.*{barcode}/;
         let barcode = code;
-        let gs = ``;
         const BuStringBarcodeGodex = BuReG.test(
           state_aggregation.aggregationCollection.printing_date.template_str
             .template,
         );
-        // Беларусы tspl
         const BuStringBarcodeTSPL = BuTsplGsReG.test(
           state_aggregation.aggregationCollection.printing_date.template_str
             .template,
         );
         if (state_aggregation.reprint) {
-          // Беларусы godex
           if (BuStringBarcodeGodex) {
-            gs = '&G';
             state_debug.addRowDebugAction(
               `Код агрегата. Символ gs изменён на &G`,
               ``,
               tasksGreen,
             );
           }
-          // Беларусы tspl
           if (BuStringBarcodeTSPL) {
-            gs = '!102';
             state_debug.addRowDebugAction(
               `Код агрегата. Символ gs изменён на !102`,
               ``,
@@ -880,11 +729,11 @@ class stateVariable {
             );
           }
         }
-        const checkSSCCBarcode = barcode => {
-          if (!barcode) return;
-          return barcode.match(state_aggregation.reg_x_sscc18)
-            ? `00${barcode}`
-            : barcode;
+        const checkSSCCBarcode = barcodeValue => {
+          if (!barcodeValue) return;
+          return barcodeValue.match(state_aggregation.reg_x_sscc18)
+            ? `00${barcodeValue}`
+            : barcodeValue;
         };
         if (!state_aggregation.reprint) {
           if (!state_aggregation.kigu) {
@@ -897,8 +746,8 @@ class stateVariable {
             'barcode',
             `${checkSSCCBarcode(barcode)}${
               state_aggregation.tail !== null &&
-              state_aggregation.tail.replace(//gm, '') !== 'null' &&
-              state_aggregation.tail !== 'null'
+              state_aggregation.tail.replace(/\u001d/g, '') !== 'null' &&
+              state_aggregation.tail !== '\u001dnull'
                 ? state_aggregation.tail
                 : ''
             }`,
@@ -911,31 +760,24 @@ class stateVariable {
               : state_scan_code.scan_dm.replace(/null$/, ''),
           );
         }
+        this.markVariableProcessed('barcode');
       }
-      // brutto_weight_g
-      if (this.checkLifeVariable('brutto_weight_g')) {
-        this.checkVariable(
-          'brutto_weight_g',
-          await this.getBruttoWeightGramm(code),
-        );
-      }
-      if (this.checkLifeVariable('brutto_weight_kg')) {
-        this.checkVariable(
-          'brutto_weight_kg',
-          (await this.getBruttoWeightGramm(code)) / 1000,
-        );
-      }
-      if (this.checkLifeVariable('line_name')) {
-        this.checkVariable(
-          'line_name',
-          state_aggregation.aggregationCollection.line_name,
-        );
-      }
+      await this.applyVariable('brutto_weight_g', () =>
+        this.getBruttoWeightGramm(code),
+      );
+      await this.applyVariable('brutto_weight_kg', async () =>
+        (await this.getBruttoWeightGramm(code)) / 1000,
+      );
+      await this.applyVariable(
+        'line_name',
+        state_aggregation.aggregationCollection.line_name,
+      );
+
+      return this.notifyUnknownVariables();
     } catch (e) {
       console.error('writeVariable', e);
       state_debug.addRowDebugAction(`writeVariable`, `${e}`, error);
-    } finally {
-      return true;
+      return false;
     }
   };
 }
