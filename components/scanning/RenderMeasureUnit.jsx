@@ -4,25 +4,26 @@ import { MyText } from '../UI/MyText';
 import { observer } from 'mobx-react-lite';
 import state from '../service/state/state';
 
-
 export const RenderMeasureUnit = ({ result, styles }) => {
   if (
-    result.weight !== 0 &&
-    result.weight &&
+    result.weight !== null &&
+    result.weight !== undefined &&
     result.unit !== 'U' &&
     result.unit
   ) {
     return (
       <MyText style={styles.textMargin}>
         {state.list_measure_unit.find(item => item.unit === result.unit).unitRu}{' '}
-        агрегата:{' '}
+        :{' '}
         <Text style={styles.textResult}>
-          {Number(result.weight / 1000)
-            .toLocaleString('ru-RU', {
-              minimumFractionDigits: 3,
-              maximumFractionDigits: 3,
-            })
-            .replace(',', '.')}
+          {result.weight > 0
+            ? `${Number(result.weight / 1000)
+                .toLocaleString('ru-RU', {
+                  minimumFractionDigits: 3,
+                  maximumFractionDigits: 3,
+                })
+                .replace(',', '.')} `
+            : '0 '}
         </Text>
         <Text>
           {

@@ -81,6 +81,8 @@ export const ListPrinters = observer(props => {
     state_aggregation.setParameters('printer_free', e);
     await async_state.getStoreData('printer_reprinting', JSON.stringify(e));
     state_printing.setParameters('listPrintersFlag', false);
+    // Включение update
+    state_printing.setParameters('template_is_update', true);
     // props.setlistPrintersFlag(false);
   };
 

@@ -222,7 +222,7 @@ axiosRetry(req, {
 // Класс для запросов без /api/v2/ в URL
 export const reqWithoutV2 = axios.create({
   baseURL: async_state.url_without_v2,
-  timeout: 10000,
+  timeout: 5000,
 });
 axiosRetry(reqWithoutV2, {
   retries: 3,
