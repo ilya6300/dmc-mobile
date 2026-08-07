@@ -19,7 +19,7 @@ import { observer } from 'mobx-react-lite';
 import { SelectStartPage } from './components/setting/SelectStartPage';
 import { DefectComponent } from './components/defect/DefectComponent';
 import { DebugPage } from './components/debug/DebugPage';
-import { NotFoundLicenging } from './components/error/NotFoundLicenging';
+// import { NotFoundLicenging } from './components/error/NotFoundLicenging';
 import { SetsStart } from './components/sets/SetsStart';
 import state_sets from './components/service/state/state_sets';
 import { LoadingPage } from './components/device/LoadingPage';
@@ -60,21 +60,23 @@ const App = observer(() => {
         const pingServer = await apiRequest.testServer();
         if (pingServer) {
           await apiRequest.serverInfo();
+          if (state.subscriptionType === 0) {
+            return state.visibleMessageServer(
+              false,
+              'Лицензия не найдена!',
+              'error',
+            );
+          }
           state_funcional.getStartPageList();
           setTimeout(() => {
             const page = state_funcional.collectionMenu.find(
               p => p.start_active === true,
             );
-            if (page) {
+            if (page && state.subscriptionType === 1) {
               selectMenu(page);
             }
           }, 200);
         } else {
-          state.visibleMessageServer(
-            false,
-            'Внимание! Не удалось подключиться к серверу!',
-            'error',
-          );
           routing.navigate('diag_net');
         }
       }
@@ -188,8 +190,7 @@ const App = observer(() => {
       await state_template.getListTemplates();
       await state_printing.getListPrinter();
       // Запрашиваем весь список продукции
-      await apiRequest.listCrptProductions()
-
+      await apiRequest.listCrptProductions();
     };
     init();
   }, []);
@@ -353,7 +354,7 @@ const App = observer(() => {
             <Component1C />
           ) : null}
         </ConteinerApp>
-        {/* Проверка на наличие лицензии каждый час */}
+        {/* Проверка на наличие лицензии каждые 15 минут */}
         <CheckLicensing />
       </View>
     );

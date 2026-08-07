@@ -1,5 +1,6 @@
 import { makeAutoObservable } from 'mobx';
 import state_version from '../state/state_version';
+import state from '../state/state';
 
 class routing {
   constructor() {
@@ -125,6 +126,15 @@ class routing {
       }
       return { ...page, active: page.path === path };
     });
+  };
+
+  noLicensing = (name) => {
+    state.visibleMessageServer(
+      false,
+      'Не найдена лицензия для данного устройства',
+      'error',
+    );
+    this.navigate(name);
   };
 }
 export default new routing();

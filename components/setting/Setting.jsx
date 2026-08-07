@@ -460,7 +460,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   </Pressable>
                 </Modal>
                 {/* <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" /> */}
-                {async_state._1с
+                {state.subscriptionType >= 1 && async_state._1с
                   ? connection1C.map(parameter => (
                       <OptionsComponent
                         parameter={parameter}
@@ -475,27 +475,32 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   name="Разрешить уходить в сон"
                 /> */}
                 <BroadCastInstruction />
-                <MyText
-                  style={styles.textSelectedTheme}
-                  onPress={() => setModalTheme(true)}
-                >
-                  Тема приложения
-                </MyText>
-                <SubMenuSetting body="Закрытые настройки" />
-                <SwiftSettingComponentState
-                  name="Закрытые настройки"
-                  onChange={handleToggleSettings}
-                  active={state.private_settings}
-                />
-                {state.private_settings && (
-                  <SwiftSettingComponentState
-                    name="Разрешить типографские вложения для наборов"
-                    onChange={() =>
-                      state.setTypographySets(!state.typography_sets)
-                    }
-                    active={state.typography_sets}
-                  />
-                )}
+
+                {state.subscriptionType >= 1 ? (
+                  <>
+                    <MyText
+                      style={styles.textSelectedTheme}
+                      onPress={() => setModalTheme(true)}
+                    >
+                      Тема приложения
+                    </MyText>
+                    <SubMenuSetting body="Закрытые настройки" />
+                    <SwiftSettingComponentState
+                      name="Закрытые настройки"
+                      onChange={handleToggleSettings}
+                      active={state.private_settings}
+                    />
+                    {state.private_settings && (
+                      <SwiftSettingComponentState
+                        name="Разрешить типографские вложения для наборов"
+                        onChange={() =>
+                          state.setTypographySets(!state.typography_sets)
+                        }
+                        active={state.typography_sets}
+                      />
+                    )}
+                  </>
+                ) : null}
               </View>
             ) : (
               <View style={styles.myModal}>

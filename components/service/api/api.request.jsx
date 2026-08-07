@@ -270,7 +270,7 @@ class apiRequest {
     const count = await this.checkCountAggr(
       state_aggregation.aggregationCollection.task,
     );
-    if (count) {
+    if (count && !async_state.aggr_tipografiya) {
       this.patchAggrCount({ printed: count.printed + 1 }, lvl);
     }
   };
@@ -890,6 +890,9 @@ class apiRequest {
       );
       if (res) {
         state_aggregation.setParameters('data_kigu', res.data.data.code);
+        this.updateCountAggrPrinting(
+          state_aggregation.aggregationCollection.level,
+        );
         return res.data['data'].code;
       }
     } catch (e) {
@@ -1676,8 +1679,8 @@ class apiRequest {
         } else {
           state.setParameters('subscriptionType', 0);
           console.log('Отсутствует лицензия!');
-          state.setParameters('subscriptionType', 1);
-          return 1;
+          // state.setParameters('subscriptionType', 1);
+          return 0;
         }
       }
     } catch (e) {

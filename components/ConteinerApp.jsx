@@ -27,7 +27,7 @@ import { PortStatisticsItem } from './device/PortStatisticsItem';
 export const ConteinerApp = observer(props => {
   const [modalStatistics, setModalStatistics] = useState(false);
   const [message, setMessage] = useState('');
-  const baseColor = !async_state.black_theme ? '255, 255, 255' : '0, 0, 0';
+  // const baseColor = !async_state.black_theme ? '255, 255, 255' : '0, 0, 0';
   const styles = StyleSheet.create({
     containerApp: {
       flex: 1,

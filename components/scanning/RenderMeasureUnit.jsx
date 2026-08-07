@@ -13,7 +13,7 @@ export const RenderMeasureUnit = ({ result, styles }) => {
   ) {
     return (
       <MyText style={styles.textMargin}>
-        {state.list_measure_unit.find(item => item.unit === result.unit).unitRu}{' '}
+        {state.list_measure_unit.find(item => item.unit === result.unit).unitRu}
         :{' '}
         <Text style={styles.textResult}>
           {result.weight > 0

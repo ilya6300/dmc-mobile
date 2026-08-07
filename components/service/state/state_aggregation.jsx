@@ -533,7 +533,6 @@ class stateAggregation {
       ) {
         state_status.writeErrorCode(7, agrid);
         return { status: 50 };
-        return null;
       }
       this.aggregationCollection.aggregated = resLevel.aggregated;
       if (
@@ -872,30 +871,37 @@ class stateAggregation {
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,
+          apiRequest.updateCountAggrPrinting(lvl),
         );
       } else if (line === 2 || line === 5) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrSscc(
           lvl,
           line,
         );
+        apiRequest.updateCountAggrPrinting(lvl);
       } else if (line === 3) {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrBelarus(lvl);
+        apiRequest.updateCountAggrPrinting(lvl);
       } else if (line === 6) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKitu();
+        apiRequest.updateCountAggrPrinting(lvl);
       } else if (line === 7) {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrKituAlt1();
+        apiRequest.updateCountAggrPrinting(lvl);
       } else if (line === 99) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu();
       }
       if (line === 8) {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrKituAlt2();
+        apiRequest.updateCountAggrPrinting(lvl);
       }
       if (line === 9) {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrKituAlt3();
+        apiRequest.updateCountAggrPrinting(lvl);
       }
       if (this.aggregationCollection.aggr_dm?.status === 404)
         return state.visibleMessageServer(
@@ -1046,18 +1052,19 @@ class stateAggregation {
           });
           state_sets.incrementCounterSet(getCountAgg.verified + 1);
         }
+        // if (!async_state.aggr_tipografiya) {
+        //   await apiRequest.patchAggrCount(
+        //     { printed: getCountAgg.printed + 1 },
+        //     parent,
+        //   );
+        // }
         const patchRes = await apiRequest.patchAggrCount(
           {
             verified: getCountAgg.verified + 1,
           },
           parent,
         );
-        if (!async_state.aggr_tipografiya) {
-          apiRequest.patchAggrCount(
-            { printed: getCountAgg.printed + 1 },
-            parent,
-          );
-        }
+
         if (patchRes) {
           this.setCompleteSizeAggregation(parent, patchRes.data.data.verified);
           if (state_sets.type_sets === 'new') {

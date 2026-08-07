@@ -9,8 +9,7 @@ export const CheckLicensing = () => {
   const checkLicensingFunc = async () => {
     const resLic = await apiRequest.checkLicensing();
     if (resLic === 0) {
-      state.visibleMessageServer(false, 'Не найдена лицензия для данного устройства', 'error');
-      routing.navigate('setting');
+      routing.noLicensing('setting');
     }
   };
   useEffect(() => {
