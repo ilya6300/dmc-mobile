@@ -5,6 +5,8 @@ import { error, mastBlue, tasksGreen } from '../../../style/var_style';
 import state_debug from './state_debug';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FileLogger, LogLevel } from 'react-native-file-logger';
+import taskUtils from '../utils/task.utils';
+import dataUtils from '../utils/data.utils';
 
 class State {
   constructor() {
@@ -108,6 +110,19 @@ class State {
     function: null,
     modal: false,
     messages: '',
+  };
+
+  checkLifeCode = async (pg_name, emission_date) => {
+    if (this.supported_product_groups === null) {
+      await apiRequest.listCrptProductions();
+    }
+    const burnoutDays = taskUtils.productsFromTheTask(pg_name);
+    if (
+      burnoutDays != null &&
+      !dataUtils.isDateValid(emission_date, burnoutDays)
+    ) {
+      return 'expired'; // истёкший
+    }
   };
 
   // Список типов продукции вес, объём, штуки

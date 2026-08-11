@@ -242,6 +242,13 @@ class checkDM {
         ) {
           return state_status.writeErrorCode(19, dm_id);
         }
+        // Если сбор агрегатов
+        if (
+          (lenghtAggr?.length === 0 || !lenghtAggr) &&
+          state_aggregation.type_aggretion === 'new'
+        ) {
+          return state_status.writeErrorCode(24, dm_id);
+        }
       }
       // if (code.status === 50) {
       //   return state_status.writeErrorCode(7, code.status);

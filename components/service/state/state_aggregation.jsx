@@ -1050,7 +1050,7 @@ class stateAggregation {
             verified: getCountAgg.verified + 1,
             printed: getCountAgg.printed + 1,
           });
-          state_sets.incrementCounterSet(getCountAgg.verified + 1);
+          state_sets.incrementCounterSet(state_sets.setCollection.counter + 1);
         }
         // if (!async_state.aggr_tipografiya) {
         //   await apiRequest.patchAggrCount(

@@ -50,14 +50,14 @@ const PatchSet = observer(({ setPatchSet }) => {
       const checkGTIN = state_sets.setCollection.set.find(
         g => g.gtin === resDM.gtin,
       );
-
+      console.log('!checkDMForPatch', resDM, checkGTIN);
+      if (!checkGTIN) {
+        setMessage(`Gtin не соответствует набору`);
+        setClsMsg(error);
+        audio_state.soundError();
+        return;
+      }
       if (resDM.aggregate === null || resDM.aggregate === '') {
-        if (!checkGTIN) {
-          setMessage(`Gtin не соответствует набору`);
-          setClsMsg(error);
-          audio_state.soundError();
-          return;
-        }
         const isAlreadyAdded = checkGTIN.data.find(d => d?.dm === dm_id.dm);
         if (isAlreadyAdded) {
           setMessage(`КМ ${dm_id.dm} уже добавлена в набор`);

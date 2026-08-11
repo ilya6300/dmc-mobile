@@ -158,6 +158,8 @@ class stateScanCode {
   // контрольное окно печати
   completePrinting = async (aggr_id, lvl) => {
     let result;
+
+    // const lifeCode = await state.checkLifeCode(state_aggregation.all_product, aggr_id.emission_date);
     if (!async_state.aggr_tipografiya) {
       result = await this.controlScreenAggregate(aggr_id);
     } else {
@@ -262,7 +264,6 @@ class stateScanCode {
       state.visibleMessageServer(false, 'Найдено несоответствие по gtin');
       return true;
     }
-
   };
 
   controlScreenAggregateTipografiya = async (aggr_id, lvl) => {
@@ -275,6 +276,19 @@ class stateScanCode {
       // проверяем есть ли в БД
       const res = await apiRequest.getAggregationID(aggr_id.dm);
       if (res) {
+        // console.log(
+        //   '!controlScreenAggregateTipografiya',
+        //   res,
+        //   state_aggregation.all_product,
+        // );
+        const lifeCode = await state.checkLifeCode(
+          state_aggregation.all_product.pg_name,
+          res.emission_date,
+        );
+        if (lifeCode === 'expired') {
+          state.setScanAllowed(true);
+          return state.visibleMessageServer(false, `Срок жизни кода истёк!`);
+        }
         if (res.status > 20) {
           return state.visibleMessageServer(
             false,

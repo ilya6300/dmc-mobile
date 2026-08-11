@@ -1604,7 +1604,7 @@ class apiRequest {
       const res = await req(`clients/${state.device_id}`);
       if (res) {
         console.log('client ID найден на сервере DMC');
-        this.patchHandOverClientID();
+        await this.patchHandOverClientID();
       }
     } catch (e) {
       console.error('getHandOverClientID data', e?.response?.data, e.status);
@@ -1612,7 +1612,7 @@ class apiRequest {
         console.log(
           'client ID НЕ найден на сервере DMC, создаю новое устройство...',
         );
-        this.postHandOverClientID();
+        await this.postHandOverClientID();
       }
     }
   };
@@ -1634,7 +1634,7 @@ class apiRequest {
         id: state.device_id,
       });
       if (res.status === 200) {
-        this.checkLicensing();
+        await this.checkLicensing();
       }
     } catch (e) {
       console.error(e?.response?.data);
@@ -1659,7 +1659,7 @@ class apiRequest {
         },
       );
       if (res.status === 200) {
-        this.checkLicensing();
+        await this.checkLicensing();
       }
     } catch (e) {
       console.error(e?.response?.data);

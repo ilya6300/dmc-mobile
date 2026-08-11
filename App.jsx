@@ -56,29 +56,33 @@ const App = observer(() => {
           'Введите адрес сервера, для продложения работы',
         );
         routing.navigate('setting');
-      } else {
-        const pingServer = await apiRequest.testServer();
-        if (pingServer) {
-          await apiRequest.serverInfo();
-          if (state.subscriptionType === 0) {
-            return state.visibleMessageServer(
-              false,
-              'Лицензия не найдена!',
-              'error',
-            );
-          }
-          state_funcional.getStartPageList();
-          setTimeout(() => {
-            const page = state_funcional.collectionMenu.find(
-              p => p.start_active === true,
-            );
-            if (page && state.subscriptionType === 1) {
-              selectMenu(page);
-            }
-          }, 200);
-        } else {
-          routing.navigate('diag_net');
-        }
+        return;
+      }
+
+      const pingServer = await apiRequest.testServer();
+      if (!pingServer) {
+        routing.navigate('diag_net');
+        return;
+      }
+
+      await apiRequest.serverInfo();
+
+      if (state.subscriptionType === 0) {
+        state.visibleMessageServer(
+          false,
+          'Лицензия не найдена!',
+          'error',
+        );
+        return;
+      }
+
+      await state_funcional.getStartPageList();
+
+      const page = state_funcional.collectionMenu.find(
+        p => p.start_active === true,
+      );
+      if (page && state.subscriptionType === 1) {
+        selectMenu(page);
       }
     } catch (e) {
       console.error(e);
@@ -200,7 +204,6 @@ const App = observer(() => {
   // };
 
   useEffect(() => {
-    getStartPage();
     if (async_state._loaded === true) {
       console.log('Настройки подключения:');
       console.log(

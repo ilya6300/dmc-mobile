@@ -63,8 +63,15 @@ const writeErrorResponse = res => {
     return state.visibleMessageServer(false, errorMsg, 'error');
   } else {
     let errorMsg = '';
+    const ignoredUrls = [
+      'aggregate/unit_id?unit_id=',
+      'client_licencing/licencing',
+      '/v2/clients',
+    ];
+    // Метод some() проверяет, проходит ли хотя бы один элемент массива тест, заданный в функции-колбэке.
     if (
-      res?.config?.url.includes('aggregate/unit_id?unit_id=') &&
+      res?.config?.url &&
+      ignoredUrls.some(url => res.config.url.includes(url)) &&
       res?.status === 404
     ) {
       return;

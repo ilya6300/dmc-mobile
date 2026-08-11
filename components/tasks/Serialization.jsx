@@ -176,16 +176,11 @@ export const Serialization = observer(
 
         // Проверка на срок жизни
         if (JSON.stringify(dmScan) !== '{}') {
-          if (state.supported_product_groups == null) {
-            await apiRequest.listCrptProductions();
-          }
-          const burnoutDays = taskUtils.productsFromTheTask(
+          const lifeCode = await state.checkLifeCode(
             task.product.pg_name,
+            dmScan.emission_date,
           );
-          if (
-            burnoutDays != null &&
-            !dataUtils.isDateValid(dmScan.emission_date, burnoutDays)
-          ) {
+          if (lifeCode === 'expired') {
             audio_state.soundError();
             setClsBarcodeColor(error);
             state.setScanAllowed(true);
@@ -467,7 +462,7 @@ export const Serialization = observer(
               state_aggregation.aggregationActive.activeLvl === 0
             ) {
               if (aggrID) {
-                  const checkParent = state_aggregation.addDMGroupParent(
+                const checkParent = state_aggregation.addDMGroupParent(
                   state_aggregation.aggregationCollection.aggr_dm,
                   state_aggregation.aggregationActive.activeLvl,
                   aggrID.weight,

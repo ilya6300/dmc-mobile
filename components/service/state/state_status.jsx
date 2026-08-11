@@ -465,6 +465,11 @@ class stateStatus {
         message: 'Отсканирвоан код текущего агрегат',
         event: 'aggregate',
       },
+      {
+        status: 24,
+        message: 'Операция запрещена! Вы пытаетесь собрать агергат из пустого агрегата',
+        event: 'aggregate',
+      },
     ],
   };
 }

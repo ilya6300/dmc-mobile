@@ -149,7 +149,11 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             'drop',
           );
           for (const code of removeData) {
-            await state_aggregation.updateWeightAggr(code.dm, parentAggr, false);
+            await state_aggregation.updateWeightAggr(
+              code.dm,
+              parentAggr,
+              false,
+            );
           }
         }
         if (newData && newData.length !== 0) {
@@ -166,7 +170,11 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
         if (removeData && removeData.length !== 0) {
           await apiRequest.upDateAggregationIDGroup(removeData, null);
           for (const code of removeData) {
-            await state_aggregation.updateWeightAggr(code.dm, parentAggr, false);
+            await state_aggregation.updateWeightAggr(
+              code.dm,
+              parentAggr,
+              false,
+            );
           }
         }
         if (newData && newData.length !== 0) {
@@ -421,7 +429,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             title="Пересобрать"
             color={tasksGreen}
             style={{ width: state.wDisplay * 0.4 }}
-            onPress={() => writeNameAction('complete')}
+            onPress={completeAggrigate}
           />
           <BtnStyle
             title="Продолжить"
@@ -535,8 +543,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             Агрегат {state_aggregation.aggregationCollection.aggr_gtin}
           </MyText>
           <MyText>
-            Задание
-            {state_aggregation.aggregationCollection.task}
+            Задание {state_aggregation.aggregationCollection.task}
           </MyText>
         </View>
         {async_state.scan_camera && !state_aggregation.modal_printer_flag ? (
