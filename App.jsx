@@ -26,6 +26,7 @@ import { LoadingPage } from './components/device/LoadingPage';
 // import KeepAwake from 'react-native-keep-awake';
 import { FileLogger } from 'react-native-file-logger';
 import { DiagnosticNet } from './components/device/DiagnosticNet';
+import { DiagnosticNet_v2 } from './components/device/DiagnosticNet_v2';
 import { WriteOff } from './components/write_off/WriteOff';
 import routing from './components/service/routing/routing';
 import { Component1C } from './components/1c/Component1C';
@@ -340,7 +341,8 @@ const App = observer(() => {
           ) : null}
           {routing.pages.find(p => p.path === 'diag_net' && p.active) &&
           !menu ? (
-            <DiagnosticNet />
+            // <DiagnosticNet />
+            <DiagnosticNet_v2 />
           ) : null}
           {routing.pages.find(p => p.path === 'write_off' && p.active) &&
           !menu ? (

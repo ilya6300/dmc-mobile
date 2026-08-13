@@ -1,51 +1,33 @@
 # Задачи DMC Mobile
 
 > **Только Orchestrator** изменяет этот файл и статусы задач.
-> Planner подготавливает содержание новых записей и возвращает Orchestrator.
 
 ## Чекпоинты плана
 
-- [ ] План согласован (`PLAN.md` → Approved)
-- [ ] Задачи созданы
-- [ ] Архитектура готова (`SPEC.md`)
-- [ ] Разработка завершена
+- [x] План согласован (`PLAN.md` → Approved)
+- [x] Задачи созданы
+- [x] Архитектура готова (`SPEC.md`)
+- [x] Разработка завершена
 - [ ] Тесты написаны
 - [ ] Review пройден
 - [ ] Документация обновлена (`PROJECT_DOCS.md` — после завершения)
 - [ ] Задачи перенесены в `DONE.md`
 
-## Статусы
+## Активные задачи
 
-| Статус | Описание |
-|---|---|
-| `PLANNED` | Задача сформирована Planner |
-| `ARCHITECTURE` | Техническая спецификация готова (`SPEC.md`) |
-| `IN_DEVELOPMENT` | Разработчик в работе |
-| `DEVELOPMENT_COMPLETE` | Код готов, ждёт тестов |
-| `IN_TESTING` | Test Writer в работе |
-| `TESTING_COMPLETE` | Тесты готовы, ждёт Review |
-| `IN_REVIEW` | Reviewer в работе |
-| `REVIEW_APPROVED` | Review пройден |
-| `IN_DOCUMENTATION` | Документация в работе |
-| `DONE` | Задача завершена |
-| `BLOCKED` | Остановлена (зацикливание, блокер) |
+### TASK-001: DiagnosticNet_v2 — последовательная сетевая диагностика
 
-## Шаблон задачи
-
-```markdown
-### TASK-XXX: [Короткое название]
-
-- **Статус:** PLANNED
-- **Приоритет:** Medium
-- **Исполнитель:** React Native Developer | Android Developer
-- **Зависимости:** TASK-YYY (если есть)
+- **Статус:** DEVELOPMENT_COMPLETE
+- **Приоритет:** High
+- **Исполнитель:** React Native Developer
+- **Зависимости:** —
 
 #### Чекпоинты задачи
 
-- [ ] PLANNED
-- [ ] ARCHITECTURE
-- [ ] IN_DEVELOPMENT
-- [ ] DEVELOPMENT_COMPLETE
+- [x] PLANNED
+- [x] ARCHITECTURE
+- [x] IN_DEVELOPMENT
+- [x] DEVELOPMENT_COMPLETE
 - [ ] IN_TESTING
 - [ ] TESTING_COMPLETE
 - [ ] IN_REVIEW
@@ -54,26 +36,32 @@
 - [ ] DONE
 
 #### Описание
-[Что нужно сделать и зачем]
+
+Создать `components/device/DiagnosticNet_v2.jsx` — новый экран диагностики сети с последовательным сценарием: HTTP-проверка портов → пауза 1 с → ICMP-пинг. Статусы ожидания, цветовая индикация, кнопка «Отчёт» с модальной сводкой. Существующие файлы не изменять; подключение в `App.jsx` выполняет пользователь.
 
 #### Критерии готовности
-- [ ] ...
-- [ ] ...
+
+- [ ] Создан только `DiagnosticNet_v2.jsx`
+- [ ] Последовательный цикл: порты (`Promise.all`) → пауза 1 с → ICMP
+- [ ] Статусы фаз и портов с цветовой индикацией
+- [ ] Кнопка «Отчёт» при `diagnosticPhase !== 'idle'`, модалка со сводкой
+- [ ] Остановка диагностики, debounce 3 с, сброс при новом запуске
 
 #### Документация
-- @docs [путь к файлу проекта]
-- @web [URL] — [что проверить]
+
+- @docs `.cursor/planner/PLAN.md`
+- @docs `components/device/DiagnosticNet.jsx` — эталон UI v1
+- @docs `components/service/api/api.request.jsx` — `testServer`, `codegenAggrDmcTestPort`, `testBdPrintService`
+- @docs `components/UI/modal/ModalUI_v1.jsx` — модалка отчёта
+- @docs `node_modules/ping-react-native` — `useICMP`, `PingStatus`
 
 #### Циклы Developer→Test→Review
+
 0
 
 #### История
-- YYYY-MM-DD — создано Planner
-```
 
-## Активные задачи
-
-_(задачи добавляет Orchestrator после согласования `PLAN.md` Planner)_
+- 2026-08-13 — создано Orchestrator по `PLAN.md`
 
 ## Завершённые
 
