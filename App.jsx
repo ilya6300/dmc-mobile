@@ -68,11 +68,11 @@ const App = observer(() => {
       await apiRequest.serverInfo();
 
       if (state.subscriptionType === 0) {
-        state.visibleMessageServer(
-          false,
-          'Лицензия не найдена!',
-          'error',
-        );
+        // state.visibleMessageServer(
+        //   false,
+        //   'Лицензия не найдена!',
+        //   'error',
+        // );
         return;
       }
 

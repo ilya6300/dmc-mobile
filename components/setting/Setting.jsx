@@ -224,6 +224,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
       console.error(e);
     } finally {
       await async_state.setUrlServer();
+      await async_state.setUrlPrinter();
       await async_state.setUrl1C();
     }
   };

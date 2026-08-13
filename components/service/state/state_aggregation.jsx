@@ -1172,6 +1172,24 @@ class stateAggregation {
     // Запуск цепочки обновлений для первого родителя
     await updateChain(parent_id);
   };
+
+  checkLifeCodeKigu = async code => {
+    const res = await apiRequest.getAggregationID(
+      code.replace(state.reg_x_tail, ''),
+    );
+    if (res) {
+      const lifeCode = await state.checkLifeCode(
+        this.all_product.pg_name,
+        res.emission_date,
+      );
+      if (lifeCode === 'expired') {
+        state.setScanAllowed(true);
+        this.setParameters('data_kigu', null);
+        state.visibleMessageServer(false, `Срок жизни кода истёк!`);
+        return lifeCode;
+      }
+    }
+  };
 }
 
 export default new stateAggregation();

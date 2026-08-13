@@ -36,7 +36,7 @@ class routing {
       path: 'printing',
       name: 'Повтор печати',
       active: false,
-      subscription: 0,
+      subscription: 1,
     },
     {
       path: 'attachments',
@@ -102,7 +102,7 @@ class routing {
       path: 'diag_net',
       name: 'Диагностика сети',
       active: false,
-      subscription: 1,
+      subscription: 0,
     },
     {
       path: 'write_off',

@@ -50,7 +50,6 @@ const PatchSet = observer(({ setPatchSet }) => {
       const checkGTIN = state_sets.setCollection.set.find(
         g => g.gtin === resDM.gtin,
       );
-      console.log('!checkDMForPatch', resDM, checkGTIN);
       if (!checkGTIN) {
         setMessage(`Gtin не соответствует набору`);
         setClsMsg(error);

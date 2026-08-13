@@ -613,6 +613,7 @@ class apiRequest {
       const resAggr = await req(
         `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
       );
+      console.log('!getAggregationID 1', id, resAggr);
       if (resAggr.status === 200) {
         return resAggr.data.data;
       } else {
@@ -884,18 +885,35 @@ class apiRequest {
     if (state_aggregation.data_kigu !== null) {
       return state_aggregation.data_kigu;
     }
+    let kiguIsLife = false;
     try {
-      const res = await reqAggr.post(
-        `codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
-      );
+      let res = null;
+
+      while (!kiguIsLife) {
+        res = await reqAggr.post(
+          `codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
+        );
+        if (!res) return null;
+        const lifeCode = await state_aggregation.checkLifeCodeKigu(
+          res.data.data.code,
+        );
+        if (lifeCode === 'expired') {
+          continue;
+          // return await getKigu(); // запросить следующий КИГУ
+        } else {
+          state.setParameters('server_msg_modal', false);
+          kiguIsLife = true;
+        }
+      }
       if (res) {
         state_aggregation.setParameters('data_kigu', res.data.data.code);
         this.updateCountAggrPrinting(
           state_aggregation.aggregationCollection.level,
         );
-        return res.data['data'].code;
+        return res.data.data.code;
       }
     } catch (e) {
+      kiguIsLife = true;
       if (e.status === 404) {
         state.visibleMessageServer(
           true,
@@ -983,7 +1001,7 @@ class apiRequest {
     try {
       if (number) {
         const res = await reqAggr.post(
-          `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
+          `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}&task_id=${state_aggregation.aggregationCollection.task}`,
         );
         if (res) {
           return res.data['data'].code;

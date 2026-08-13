@@ -66,13 +66,25 @@ const writeErrorResponse = res => {
     const ignoredUrls = [
       'aggregate/unit_id?unit_id=',
       'client_licencing/licencing',
-      '/v2/clients',
+      'clients',
     ];
+    console.log(
+      '!res',
+      res.status,
+      res?.response?.data,
+      res?.config,
+      res?.config?.method === 'get',
+      ignoredUrls.some(url => res.config.url.includes(url)),
+      !res?.success,
+      res?.config?.method === 'get' &&
+        ignoredUrls.some(url => res.config.url.includes(url)) &&
+        !res?.success,
+    );
     // Метод some() проверяет, проходит ли хотя бы один элемент массива тест, заданный в функции-колбэке.
     if (
-      res?.config?.url &&
+      // res?.config?.method === 'get' &&
       ignoredUrls.some(url => res.config.url.includes(url)) &&
-      res?.status === 404
+      res.status === 404
     ) {
       return;
     }

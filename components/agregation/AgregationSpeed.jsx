@@ -146,7 +146,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     if (!state.scan_allowed) return;
     state.setScanAllowed(false);
     if (state_aggregation.aggregationCollection.aggr_gtin === dm_id.dm) {
-      scanError('Отсканирвоан код текущего агрегат');
+      scanError('Отсканирован код текущего агрегата');
       return state.setScanAllowed(true);
     }
     if (dm_id.dm === dubleAgregate) {
@@ -317,10 +317,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
         <MyText>
           Агрегат {state_aggregation.aggregationCollection.aggr_gtin}
         </MyText>
-        <MyText>
-          Задание
-          {state_aggregation.aggregationCollection.task}
-        </MyText>
+        <MyText>Задание {state_aggregation.aggregationCollection.task}</MyText>
       </View>
       {async_state.scan_camera && !state_aggregation.modal_printer_flag ? (
         <>

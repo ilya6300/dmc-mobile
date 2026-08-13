@@ -71,6 +71,8 @@ def enableProguardInReleaseBuilds = false
  * this variant is about 6MiB larger per architecture than default.
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
+def versionFile = file("../../appConfig.json")
+def versionData = new groovy.json.JsonSlurper().parseText(versionFile.text)
 
 android {
     ndkVersion rootProject.ext.ndkVersion
@@ -82,8 +84,8 @@ android {
         applicationId "com.dmc_mobile"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 26
-        versionName "26"
+        versionCode versionData.version
+        versionName "${versionData.version}"
     }
     signingConfigs {
         debug {

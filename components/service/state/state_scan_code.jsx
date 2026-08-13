@@ -169,7 +169,8 @@ class stateScanCode {
     return result;
   };
 
-  controlScreenAggregate = aggr_id => {
+  controlScreenAggregate = async aggr_id => {
+
     // const checkGS =
     //   state_aggregation.aggregationCollection.aggr_dm.includes(``);
     const checkGS = state.reg_x_tail.test(
