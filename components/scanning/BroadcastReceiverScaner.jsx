@@ -25,15 +25,15 @@ export const BroadcastReceiverScaner = props => {
   }, []);
   //  Добавляет кнопку которая перехватывает сканирование и берёт коды из массива state.debug
   // return <AutoScan onScan={value => scanFuncRef.current(state_scan_code.scaningCode(value))} />;
-  if (__DEV__) {
-    const { AutoScan } = require('../test/componentsTest/AutoScan');
-    return (
-      <AutoScan
-        onScan={value =>
-          scanFuncRef.current(state_scan_code.scaningCode(value))
-        }
-      />
-    );
-  }
+  // if (__DEV__) {
+  //   const { AutoScan } = require('../test/componentsTest/AutoScan');
+  //   return (
+  //     <AutoScan
+  //       onScan={value =>
+  //         scanFuncRef.current(state_scan_code.scaningCode(value))
+  //       }
+  //     />
+  //   );
+  // }
   return null;
 };

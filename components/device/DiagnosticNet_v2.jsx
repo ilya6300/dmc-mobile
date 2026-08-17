@@ -368,7 +368,7 @@ export const DiagnosticNet_v2 = observer(() => {
   const styles = StyleSheet.create({
     container: {
       justifyContent: 'flex-start',
-      gap: 4,
+      gap: 2,
       padding: 6,
     },
     phaseRow: {
@@ -461,7 +461,7 @@ export const DiagnosticNet_v2 = observer(() => {
     pingList: {
       flex: 1,
       width: '100%',
-      minHeight: 72,
+      minHeight: 45,
     },
     pingListEmpty: {
       flexGrow: 1,
@@ -478,6 +478,7 @@ export const DiagnosticNet_v2 = observer(() => {
       fontSize: 16,
       fontWeight: '700',
       marginBottom: 8,
+      color: 'white',
     },
     reportLine: {
       fontSize: 14,
@@ -569,9 +570,6 @@ export const DiagnosticNet_v2 = observer(() => {
         <Text style={styles.btnCheckPing}>{mainButtonLabel}</Text>
       </Pressable>
 
-      <MyText style={styles.sectionTitle}>
-        ICMP до {async_state.server}
-      </MyText>
       <Text style={styles.icmpPhaseText}>{icmpStatusLabel}</Text>
 
       <ScrollView
