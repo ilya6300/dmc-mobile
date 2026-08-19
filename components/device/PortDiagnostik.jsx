@@ -6,7 +6,7 @@ import { observer } from 'mobx-react-lite';
 
 
 export const PortDiagnostik = observer(() => {
-  return state_diagostik.port_list.map(port => (
+  return state_diagostik.port_list?.map(port => (
     <View key={port.port} style={PublicCss.styles.btnContainer_sb}>
       <MyText>порт: {port.port}</MyText>
       <View

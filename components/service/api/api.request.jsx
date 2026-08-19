@@ -126,7 +126,10 @@ class apiRequest {
 
       return allTemplates;
     } catch (e) {
-      console.error('getPrintTemplatesList error', e?.response?.data);
+      console.error(
+        'Ошибка получения списка шаблонов печати',
+        e?.response?.data,
+      );
       return []; // Лучше возвращать пустой массив при ошибке, чтобы вызывающий код не ломался
     }
   };
@@ -613,7 +616,6 @@ class apiRequest {
       const resAggr = await req(
         `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
       );
-      console.log('!getAggregationID 1', id, resAggr);
       if (resAggr.status === 200) {
         return resAggr.data.data;
       } else {
@@ -842,10 +844,13 @@ class apiRequest {
     try {
       const res = await reqAggr.post(
         `codegen/dmc?aggregation_level=${0}&product_gtin=${0}&line_id=${0}`,
+        null,
+        { timeout: 3000 },
       );
       return res.data.success;
     } catch (e) {
       console.error(e?.response?.data);
+      return false;
     }
   };
 
@@ -1571,10 +1576,9 @@ class apiRequest {
         showPrinterPingError(res.data);
         return false;
       }
-
       if (res.data.data === 'Готов к работе') {
         if (no_message !== true) {
-          state.visibleMessageServer(true, `Ошибка принтера. ${res.data.data}`);
+          state.visibleMessageServer(true, `Ответ от принтера. ${res.data.data}`);
         }
       } else if (no_message !== true) {
         state.visibleMessageServer(true, `Ответ от принтера. ${res.data.data}`);
@@ -1625,8 +1629,15 @@ class apiRequest {
         await this.patchHandOverClientID();
       }
     } catch (e) {
-      console.error('getHandOverClientID data', e?.response?.data, e.status);
-      if (e.status === 404) {
+      if (axios.isCancel(e)) {
+        return;
+      }
+      console.error(
+        'getHandOverClientID data',
+        e?.response?.data,
+        e?.response?.status,
+      );
+      if (e?.response?.status === 404) {
         console.log(
           'client ID НЕ найден на сервере DMC, создаю новое устройство...',
         );

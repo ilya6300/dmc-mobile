@@ -18,6 +18,7 @@ import { OldPrinter } from './OldPrinter';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
 import state from '../service/state/state';
+import state_template from '../service/state/state_template';
 import { MyText } from '../UI/MyText';
 import { observer } from 'mobx-react-lite';
 import state_funcional from '../service/state/state_funcional';
@@ -94,6 +95,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
   const checkConnection = async () => {
     const test = await apiRequest.testServer();
     if (test) {
+      await async_state.loadServerDataAfterSettings();
       const resLic = await apiRequest.checkLicensing();
       if (resLic === 0) {
         state.visibleMessageServer(
@@ -223,9 +225,18 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     } catch (e) {
       console.error(e);
     } finally {
+      async_state.updateValidServer();
       await async_state.setUrlServer();
+      await async_state.setUrlServerWithoutV2();
+      await async_state.setUrlAggregation();
       await async_state.setUrlPrinter();
       await async_state.setUrl1C();
+      if (
+        async_state.valid_server &&
+        (name === 'server' || name === 'port' || name === 'port_print_station')
+      ) {
+        await state_template.getListTemplates();
+      }
     }
   };
   const changeOptions = async e => {

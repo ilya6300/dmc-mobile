@@ -24,7 +24,7 @@ export const PingServer = observer(({ setModalStatistics }) => {
           onPress={() => setModalStatistics(true)}
           style={styles.indicatorAllContainer}
         >
-          {state_diagostik.port_list.map(port => (
+          {state_diagostik.port_list?.map(port => (
             <Text
               style={[{ backgroundColor: port.color }, styles.tileIndicator]}
             >

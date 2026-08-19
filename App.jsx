@@ -50,8 +50,7 @@ const App = observer(() => {
   const getStartPage = async () => {
     try {
       if (!async_state._loaded) return;
-      // первая установка адрес сервера - 0.0.0.0
-      if (async_state.server === '0.0.0.0') {
+      if (!async_state.valid_server) {
         state.visibleMessageServer(
           false,
           'Введите адрес сервера, для продложения работы',
@@ -168,6 +167,12 @@ const App = observer(() => {
     }
   }, []);
 
+  const newApp = async () => {
+    await async_state.getStoreData('newApp', false);
+    async_state.setParameters('_loaded', true);
+    routing.navigate('setting');
+  };
+
   useEffect(() => {
     const init = async () => {
       // 1. Сначала загружаем настройки из памяти (там появится log_ID)
@@ -176,25 +181,42 @@ const App = observer(() => {
       // 2. Получаем ID устройства
       const deviceInfo = await DeviceInfo.getAndroidId();
       state.setParameters('device_id', deviceInfo);
-      // await getDevice(deviceInfo);
 
       // 3. Инициализируем логи (теперь log_ID точно загружен)
       await loggerInit();
-      // 4 Задержка
 
+      // 4 Задержка
       await new Promise(resolve => setTimeout(resolve, 500));
 
       // Применяем настройки
       await async_state.checkSettings();
-      // 5. Проверяем лицензию
-      await apiRequest.getHandOverClientID();
-      // 6.  проверяем сервер и переходим на страницы
+
+      if (!async_state.valid_server) {
+        if (state_template.list_templates === null) {
+          state_template.setParameters('list_templates', []);
+        }
+        state.visibleMessageServer(
+          false,
+          'Введите адрес сервера, для продолжения работы',
+        );
+        routing.navigate('setting');
+        return;
+      }
+
+      // Проверяем доступность сервера до тяжёлых запросов
       await getStartPage();
 
-      // Проверяем свободный шаблон и  принтер
-      await state_template.getListTemplates();
+      const skipInitAfterRouting = routing.pages.some(
+        p =>
+          (p.path === 'diag_net' || p.path === 'setting') && p.active,
+      );
+      if (skipInitAfterRouting) {
+        return;
+      }
+
+      await async_state.loadServerDataAfterSettings();
+      await apiRequest.getHandOverClientID();
       await state_printing.getListPrinter();
-      // Запрашиваем весь список продукции
       await apiRequest.listCrptProductions();
     };
     init();
@@ -276,7 +298,7 @@ const App = observer(() => {
   // if (!state.licensing) {
   //   return <NotFoundLicenging />;
   // }
-  if (!async_state._loaded || state_template.list_templates === null) {
+  if (!async_state._loaded) {
     return <LoadingPage />;
   } else if (async_state._loaded && !state_funcional.visible_start_select) {
     return (

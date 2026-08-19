@@ -627,7 +627,9 @@ class stateVariable {
         state_aggregation.aggregationCollection.additional_text,
       );
       await this.applyVariable('weight', () => this.getWeight(lvl, code));
-      await this.applyVariable('weight_g', () => this.getWeightGramm(lvl, code));
+      await this.applyVariable('weight_g', () =>
+        this.getWeightGramm(lvl, code),
+      );
       await this.applyVariable(
         'aggregate_size',
         state_aggregation.structure_list_aggregation[lvl].size,
@@ -686,7 +688,9 @@ class stateVariable {
           : '',
       );
       await this.applyVariable('pack_gtin', () =>
-        this.getDimensions(lvl).gtin !== null ? this.getDimensions(lvl).gtin : '',
+        this.getDimensions(lvl).gtin !== null
+          ? this.getDimensions(lvl).gtin
+          : '',
       );
       await this.applyVariable('counter', () => this.getCount(lvl, code));
       await this.applyVariable('count', () => this.getCount(lvl, code));
@@ -701,6 +705,7 @@ class stateVariable {
       await this.applyVariable('cell', () => this.getCell(code));
       await this.applyVariable('gs', `\u001d`);
       await this.applyVariable('ai21', () => this.ai21(code));
+      await this.applyVariable('len_barcode', () => code.length);
       if (this.checkLifeVariable('barcode')) {
         const BuTsplGsReG = /BARCODE.*{barcode}/;
         const BuReG = /BU.*{barcode}/;
@@ -735,6 +740,7 @@ class stateVariable {
             ? `00${barcodeValue}`
             : barcodeValue;
         };
+
         if (!state_aggregation.reprint) {
           if (!state_aggregation.kigu) {
             this.checkVariable('barcode', checkSSCCBarcode(barcode));
@@ -765,8 +771,9 @@ class stateVariable {
       await this.applyVariable('brutto_weight_g', () =>
         this.getBruttoWeightGramm(code),
       );
-      await this.applyVariable('brutto_weight_kg', async () =>
-        (await this.getBruttoWeightGramm(code)) / 1000,
+      await this.applyVariable(
+        'brutto_weight_kg',
+        async () => (await this.getBruttoWeightGramm(code)) / 1000,
       );
       await this.applyVariable(
         'line_name',

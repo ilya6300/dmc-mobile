@@ -35,8 +35,9 @@ class asyncState {
           this[`${name}`] = false;
         });
       } else {
-        runInAction(async () => {
-          this[`${name}`] = await AsyncStorage.getItem(name);
+        const stored = await AsyncStorage.getItem(name);
+        runInAction(() => {
+          this[`${name}`] = stored;
         });
       }
       await state.initAsyncSetting(name);
@@ -100,11 +101,20 @@ class asyncState {
       await AsyncStorage.setItem('aggr_tipografiya', 'false');
       this.aggr_tipografiya = false;
     }
+    this.updateValidServer();
     await this.setUrlServer();
     await this.setUrlServerWithoutV2();
     await this.setUrlAggregation();
     await this.setUrlPrinter();
     await this.setUrl1C();
+  };
+
+  // true — сервер настроен (не 0.0.0.0 и не пустой)
+  updateValidServer = () => {
+    this.setParameters(
+      'valid_server',
+      Boolean(this.server) && this.server !== '0.0.0.0',
+    );
   };
 
   setUrlServer = async () => {
@@ -132,6 +142,7 @@ class asyncState {
     req1C.defaults.baseURL = this.url_1c;
   };
 
+  newApp = true; // Флаг говорящий о том, что приложение только что поставили впервые
   url = '';
   url_without_v2 = '';
   url_aggr = '';
@@ -177,6 +188,8 @@ class asyncState {
   _1с_port = '';
   _1с_name_bd = '';
 
+  valid_server = false;
+
   checkSettings = async () => {
     try {
       await this.getStoreDataStart('server', '0.0.0.0');
@@ -220,20 +233,41 @@ class asyncState {
       await this.getStoreDataStart('_1с_port', '80');
       await this.getStoreDataStart('_1с_name_bd', 'ut11_mobile');
       // await this.getStoreDataStart('log_ID', 0);
+      this.updateValidServer();
+      if (!this.valid_server) {
+        state_template.setParameters('list_templates', []);
+        this.setParameters('_loaded', true);
+        return;
+      }
+
       await this.setUrlServer();
       await this.setUrlServerWithoutV2();
       await this.setUrlAggregation();
       await this.setUrlPrinter();
-
       await this.setUrl1C();
-
       await this.getStoreTheme();
-      await state_template.getListTemplates();
-      await apiRequest.getWriteOffEvent();
-      state_diagostik.writePortList();
+      state_template.setParameters('list_templates', []);
       this.setParameters('_loaded', true);
     } catch (e) {
       console.error(e);
+      state_template.setParameters('list_templates', []);
+      this.setParameters('_loaded', true);
+    }
+  };
+
+  loadServerDataAfterSettings = async () => {
+    if (!this.valid_server) {
+      return;
+    }
+    try {
+      await state_template.getListTemplates();
+      await apiRequest.getWriteOffEvent();
+      state_diagostik.writePortList();
+    } catch (e) {
+      console.error(e);
+      if (state_template.list_templates === null) {
+        state_template.setParameters('list_templates', []);
+      }
     }
   };
 }

@@ -4,7 +4,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   StatusBar,
-}  from 'react-native';
+} from 'react-native';
 import React, { useState } from 'react';
 import { blackBack, mastBlue, tasksGreen, whiteBack } from '../style/var_style';
 import state from './service/state/state';
@@ -128,7 +128,6 @@ export const ConteinerApp = observer(props => {
       right: 0,
     },
   });
-  
 
   return (
     <View
@@ -221,7 +220,9 @@ export const ConteinerApp = observer(props => {
           <View style={PublicCss.styles.p3} />
         </ModalUI_v1>
       ) : null}
-      <DeviceInfoComponent setModalStatistics={setModalStatistics} />
+      {async_state.valid_server ? (
+        <DeviceInfoComponent setModalStatistics={setModalStatistics} />
+      ) : null}
     </View>
   );
 });

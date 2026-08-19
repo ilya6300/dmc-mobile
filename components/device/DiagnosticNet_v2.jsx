@@ -55,7 +55,26 @@ const PORT_STATUS_LABELS = {
   error: 'Недоступен',
 };
 
+const PORT_CHECK_TIMEOUT_MS = 6000;
+
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+const withPortCheckTimeout = (promise, ms = PORT_CHECK_TIMEOUT_MS) =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error('PORT_CHECK_TIMEOUT')),
+      ms,
+    );
+    promise
+      .then(value => {
+        clearTimeout(timer);
+        resolve(value);
+      })
+      .catch(error => {
+        clearTimeout(timer);
+        reject(error);
+      });
+  });
 
 const getHttpPortColor = (status, ms) => {
   if (status === 'error') return error;
@@ -240,6 +259,18 @@ export const DiagnosticNet_v2 = observer(() => {
     runIdRef.current += 1;
     icmpSessionActiveRef.current = false;
     icmpStop();
+    setPorts(prev =>
+      prev.map(port =>
+        port.status === 'checking'
+          ? {
+              ...port,
+              status: 'error',
+              ms: port.ms,
+              color: error,
+            }
+          : port,
+      ),
+    );
     setDiagnosticPhase('stopped');
     if (listPing.length > 0) {
       setIcmpPhaseStatus('done');
@@ -279,7 +310,7 @@ export const DiagnosticNet_v2 = observer(() => {
       portDefs.map(async (portDef, index) => {
         const startTime = Date.now();
         try {
-          const ok = await portDef.func();
+          const ok = await withPortCheckTimeout(portDef.func());
           return {
             index,
             ok: !!ok,

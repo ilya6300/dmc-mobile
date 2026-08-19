@@ -57,6 +57,9 @@ const writeResponse = response => {
 
 // обработка ошибок с сервера
 const writeErrorResponse = res => {
+  if (axios.isCancel(res) || res?.code === 'ERR_CANCELED') {
+    return;
+  }
   if (res.code === 'ERR_NETWORK') {
     const errorMsg = 'Ошибка обмена с сервером.';
     console.error(errorMsg);
@@ -120,6 +123,13 @@ const writeErrorResponse = res => {
   }
 };
 
+const rejectIfServerNotConfigured = config => {
+  if (!async_state.valid_server) {
+    return Promise.reject(new axios.CanceledError('Сервер не настроен'));
+  }
+  return config;
+};
+
 // export const deviceId = DeviceInfo.getAndroidId();
 // Основной класс для большенства запросов по api
 export const req = axios.create({
@@ -154,7 +164,12 @@ axiosRetry(req, {
   // Важно: обрабатываем мгновенные сетевые ошибки
   shouldResetTimeout: true,
 });
-!req.interceptors.request.use(async request => {
+req.interceptors.request.use(async request => {
+  const blocked = rejectIfServerNotConfigured(request);
+  if (blocked !== request) {
+    return blocked;
+  }
+
   if (state.device_id) {
     request.headers['dmc-client-type'] = 'TSD';
     request.headers['dmc-client-id'] = state.device_id;
@@ -184,7 +199,7 @@ axiosRetry(req, {
 
   return request;
 });
-!req.interceptors.response.use(
+req.interceptors.response.use(
   response => {
     state.setServerStatus(response.status);
     // Уменьшаем счетчик, только если этот запрос его увеличивал
@@ -259,7 +274,11 @@ axiosRetry(reqWithoutV2, {
   },
   shouldResetTimeout: true,
 });
-!reqWithoutV2.interceptors.request.use(async request => {
+reqWithoutV2.interceptors.request.use(async request => {
+  const blocked = rejectIfServerNotConfigured(request);
+  if (blocked !== request) {
+    return blocked;
+  }
   if (state.device_id) {
     request.headers['dmc-client-type'] = 'TSD';
     request.headers['dmc-client-id'] = state.device_id;
@@ -279,7 +298,7 @@ axiosRetry(reqWithoutV2, {
 
   return request;
 });
-!reqWithoutV2.interceptors.response.use(
+reqWithoutV2.interceptors.response.use(
   response => {
     state.setServerStatus(response.status);
     if (response.config._incremented) {
@@ -308,7 +327,7 @@ axiosRetry(reqWithoutV2, {
 // Запрос на получение кода агрегата api 8026
 export const reqAggr = axios.create({
   baseURL: async_state.url_aggr,
-  // timeout: 3000,
+  timeout: 5000,
 });
 axiosRetry(reqAggr, {
   retries: 3,
@@ -327,6 +346,10 @@ axiosRetry(reqAggr, {
   shouldResetTimeout: true,
 });
 reqAggr.interceptors.request.use(request => {
+  const blocked = rejectIfServerNotConfigured(request);
+  if (blocked !== request) {
+    return blocked;
+  }
   if (state.device_id) {
     request.headers['dmc-client-type'] = 'TSD';
     request.headers['dmc-client-id'] = state.device_id;
@@ -407,6 +430,10 @@ axiosRetry(reqPrinter, {
   shouldResetTimeout: true,
 });
 reqPrinter.interceptors.request.use(async request => {
+  const blocked = rejectIfServerNotConfigured(request);
+  if (blocked !== request) {
+    return blocked;
+  }
   const isRetry =
     request['__retryCount'] !== undefined && request['__retryCount'] > 0;
   if (!isRetry) {
