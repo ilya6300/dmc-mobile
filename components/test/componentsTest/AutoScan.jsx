@@ -24,8 +24,7 @@ export const AutoScan = ({ onScan }) => {
     stateDebug.number_scan_code,
   );
   const [countAutoClick, setCountAutoClick] = useState(
-    // stateDebug.count_auto_click,
-    15,
+    stateDebug.count_auto_click,
   );
   const [valueCode, setValueCode] = useState('');
 
@@ -136,9 +135,9 @@ export const AutoScan = ({ onScan }) => {
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
   const scanCode = async () => {
-    // for (let i = 0; i < countAutoClick; i++) {
+    setValueCode('');
     for (let i = 0; i < countAutoClick; i++) {
-      await delay(600);
+      await delay(800);
       const isAggregate = valueTypeCode === 'a';
       let codeID = null;
       if (listDataBD.find(el => el.active).name === 'arrayDebug1C') {
@@ -156,14 +155,7 @@ export const AutoScan = ({ onScan }) => {
     }
   };
 
-  useEffect(() => {
-    stateDebug.setParameter('test_taskid', 1352196);
-    setTimeout(() => {
-      scanCode();
-    }, 1500);
-  }, []);
-
-  return;
+  // return;
   const Selected1C = () => {
     return (
       <View style={styles.container}>
@@ -342,7 +334,7 @@ export const AutoScan = ({ onScan }) => {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 115,
+    bottom: 105,
     justifyContent: 'space-evenly',
     flexDirection: 'row',
     alignItems: 'center',

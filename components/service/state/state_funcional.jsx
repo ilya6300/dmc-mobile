@@ -84,16 +84,16 @@ class stateFuncional {
   ];
 
   getStartPageList = async () => {
-    if ((await AsyncStorage.getItem('start_page')) === null) {
-      return this.setVisibleSelectFlag(true);
+    const savedPage = await AsyncStorage.getItem('start_page');
+
+    if (savedPage === null) {
+      this.setVisibleSelectFlag(true);
+      return;
     }
-    this.collectionMenu.forEach(async item => {
-      if ((await AsyncStorage.getItem('start_page')) === item.event) {
-        item.start_active = true;
-      } else {
-        item.start_active = false;
-      }
-    });
+
+    for (const item of this.collectionMenu) {
+      item.start_active = item.event === savedPage;
+    }
   };
 
   setStartActive = async e => {

@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, Button } from 'react-native';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import QRScan from '../scanning/QRScan';
 import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import async_state from '../service/state/async_state';
@@ -25,10 +25,13 @@ export const DefectComponent = observer(() => {
     parent: null,
     parent_update: false,
   });
-  const [countTask, setCountTask] = useState(null);
   const [aggregate, setAggregate] = useState(null);
   const [query, setQuery] = useState(false);
   const [dmFull, setDmFull] = useState(null);
+  const [typeTask, setTypeTask] = useState('');
+
+  const operationInProgressRef = useRef(false);
+  operationInProgressRef.current = dmDefected || aggrDefected || query;
 
   const defectedDM = async () => {
     if (dmValue.parent !== null && dmValue.parent !== '') {
@@ -44,14 +47,11 @@ export const DefectComponent = observer(() => {
           status: 50,
           aggregate: null,
         },
-        dmFull.status >= 30 ? 'defects_v' : 'defects',
-        dmFull.taskid,
+        dmFull?.status >= 30 ? 'defects_v' : 'defects',
+        dmFull?.taskid,
       );
-      console.log('!res', res, dmValue);
       if (res) {
-        await state_task.createStructureCounts(
-          dmFull.taskid,
-        );
+        await state_task.createStructureCounts(dmFull.taskid);
         setDmDefected(false);
       }
     } catch (e) {
@@ -77,6 +77,7 @@ export const DefectComponent = observer(() => {
           state_aggregation.aggregationCollection.task,
         );
         if (resCountDM) {
+          console.log('resCountDM', resCountDM, res);
           await apiRequest.updateCountTask(
             state_aggregation.aggregationCollection.task,
             {
@@ -178,16 +179,12 @@ export const DefectComponent = observer(() => {
     const res = await apiRequest.getAggregationID(dmValue.parent);
 
     const taskRes = await apiRequest.getTask(res.taskid);
-    if (taskRes.product.type === 'BUNDLE') {
-      return state.visibleMessageServer(
-        false,
-        'Запрещено отбраковывать код набора',
-      );
-    }
+    setTypeTask(taskRes.product.type);
+
     if (res) {
       state_aggregation.updateItemAggregationCollection('level', res.level);
       setAggregate(res);
-      setDmValue({ ...dmValue, dm: res.unit_id, parent: res.parent_id });
+      setDmValue(prev => ({ ...prev, dm: res.unit_id, parent: res.parent_id }));
       setAggrDefected(true);
       setQuery(false);
     }
@@ -207,6 +204,7 @@ export const DefectComponent = observer(() => {
             title="Этот код"
             style={{ width: state.wDisplay * 0.4 }}
             onPress={updateThisCode}
+            disabled={dmFull?.status > 30}
           />
           <BtnStyle
             title="Его агрегат"
@@ -225,6 +223,12 @@ export const DefectComponent = observer(() => {
 
   const scanDefected = async dm_id => {
     try {
+      if (operationInProgressRef.current) {
+        return state.visibleMessageServer(
+          true,
+          'Сперва завершите или отмените операцию с текущем кодом',
+        );
+      }
       let res = await apiRequest.dmInfo(dm_id.dm);
       if (JSON.stringify(res) !== '{}' && res !== undefined) {
         if (res.status === 50) {
@@ -233,12 +237,12 @@ export const DefectComponent = observer(() => {
 
         setDmFull(res);
 
-        setDmValue({
-          ...dmValue,
+        setDmValue(prev => ({
+          ...prev,
           dm: dm_id.dm,
           type: 'dm',
           parent: res.aggregate,
-        });
+        }));
         if (res.aggregate === null) {
           setDmDefected(true);
         } else {
@@ -251,22 +255,17 @@ export const DefectComponent = observer(() => {
             return state.visibleMessageServer(true, 'Уже отбракован');
           }
           const taskRes = await apiRequest.getTask(resAggr.taskid);
-          if (taskRes.product.type === 'BUNDLE') {
-            return state.visibleMessageServer(
-              false,
-              'Запрещено отбраковывать код набора',
-            );
-          }
+          setTypeTask(taskRes.product.type);
           state_aggregation.updateItemAggregationCollection(
             'task',
             resAggr.taskid,
           );
-          setDmValue({
-            ...dmValue,
+          setDmValue(prev => ({
+            ...prev,
             dm: resAggr.unit_id,
             type: 'aggr',
             parent: resAggr.parent_id,
-          });
+          }));
           setAggregate(resAggr);
           if (resAggr.parent_id === null) {
             setAggrDefected(true);
@@ -297,12 +296,16 @@ export const DefectComponent = observer(() => {
               color={error}
               onPress={() => defectedAggrNew(false)}
             />
-            <MyText>Отбракововать этот код агрегата и его вложения</MyText>
-            <Button
-              title="Отбр. агрегат и вложения"
-              color={error}
-              onPress={() => defectedAggrNew(true)}
-            />
+            {typeTask !== 'BUNDLE' && (
+              <>
+                <MyText>Отбракововать этот код агрегата и его вложения</MyText>
+                <Button
+                  title="Отбр. агрегат и вложения"
+                  color={error}
+                  onPress={() => defectedAggrNew(true)}
+                />
+              </>
+            )}
           </>
         ) : (
           <>
@@ -314,23 +317,31 @@ export const DefectComponent = observer(() => {
               color={error}
               onPress={defectedAggr}
             />
-            <MyText>
-              Отбракововать этот код и всю цепочку агрегатов, но не
-              отбраковывать штучные коды
-            </MyText>
-            <Button
-              title="Отбр. агрегат и его вложения"
-              color={error}
-              onPress={() => defectedAggrNew(false)}
-            />
-            <MyText>
-              Отбракововать этот код и всю цепочку, включая штучные коды
-            </MyText>
-            <Button
-              title="Отбраковать всю цепочку"
-              color={error}
-              onPress={() => defectedAggrNew(true)}
-            />
+            {
+              <>
+                <MyText>
+                  Отбракововать этот код и всю цепочку агрегатов, но не
+                  отбраковывать штучные коды
+                </MyText>
+                <Button
+                  title="Отбр. агрегат и его вложения"
+                  color={error}
+                  onPress={() => defectedAggrNew(false)}
+                />
+              </>
+            }
+            {typeTask !== 'BUNDLE' && (
+              <>
+                <MyText>
+                  Отбракововать этот код и всю цепочку, включая штучные коды
+                </MyText>
+                <Button
+                  title="Отбраковать всю цепочку"
+                  color={error}
+                  onPress={() => defectedAggrNew(true)}
+                />
+              </>
+            )}
           </>
         )}
 

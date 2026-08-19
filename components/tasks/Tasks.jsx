@@ -26,7 +26,12 @@ const Tasks = () => {
   const getTasks = async () => {
     try {
       const oldTasks = tasks;
-      const res = await apiRequest.getAllTasks(countPage + 1);
+      const res = await apiRequest.getAllTasks(
+        countPage + 1,
+        8,
+        'statuses=6&statuses=7',
+        'full',
+      );
       if (res.length === 0) {
         return;
       }
@@ -52,7 +57,12 @@ const Tasks = () => {
 
   const getStartTasks = async count => {
     try {
-      const res = await apiRequest.getAllTasks(count);
+      const res = await apiRequest.getAllTasks(
+        count,
+        8,
+        'statuses=6&statuses=7',
+        'full',
+      );
       setTasks(filter.sortBA(res, 'taskid'));
     } catch (e) {
       console.error(e);

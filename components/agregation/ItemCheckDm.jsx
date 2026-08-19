@@ -56,23 +56,44 @@ export const ItemCheckDm = observer(props => {
           {...panResponder.panHandlers}
           style={
             (!props.agrdm.check &&
-              !state_aggregation.type_aggretion === 'speed') ||
-            (state_aggregation.type_aggretion === 'patch' &&
-              !props.agrdm.check &&
               !props.agrdm.new &&
-              !async_state.mode_scan_unit) ||
+              !async_state.mode_scan_unit &&
+              state_sets.type_sets !== 'patch' &&
+              state_aggregation.type_aggretion !== 'speed') ||
+            // Проверка агрегата ещё не отсканированные отсканированные
             (state_aggregation.type_aggretion === 'check' &&
               !props.agrdm.check) ||
+            //
             (!props.agrdm.check && state_sets.type_sets === 'check')
               ? styles.containerItemAgrDm
-              : !async_state.mode_scan_unit &&
-                props.agrdm.check &&
-                props.agrdm.new
+              : // Проверка агрегата отсканированные
+              (state_aggregation.type_aggretion === 'check' &&
+                  props.agrdm.check) ||
+                //
+                // Сбор агрегата отсканированно
+                (props.agrdm.check &&
+                  state_aggregation.type_aggretion === 'new') ||
+                (!async_state.mode_scan_unit &&
+                  props.agrdm.check &&
+                  props.agrdm.new) ||
+                (props.agrdm.check &&
+                  !props.agrdm.new &&
+                  state_sets.type_sets === 'patch') ||
+                // Быстрая агрегация
+                (props.agrdm.check &&
+                  state_aggregation.type_aggretion === 'speed') ||
+                (props.agrdm.check &&
+                  props.agrdm.new &&
+                  state_sets.type_sets === 'patch') ||
+                // Проверка набора отсканированный
+                (props.agrdm.check && state_sets.type_sets === 'check')
               ? styles.containerItemAgrDmCheck
-              : async_state.mode_scan_unit &&
-                props.agrdm.check &&
-                !props.agrdm.new &&
-                state_aggregation.type_aggretion === 'patch'
+              : (async_state.mode_scan_unit &&
+                  props.agrdm.check &&
+                  !props.agrdm.new) ||
+                (!props.agrdm.check &&
+                  !props.agrdm.new &&
+                  state_sets.type_sets === 'patch')
               ? styles.containerItemAgrDmErrorColor
               : styles.containerItemAgrDmCheck
           }

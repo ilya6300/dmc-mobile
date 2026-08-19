@@ -19,13 +19,14 @@ import { observer } from 'mobx-react-lite';
 import { SelectStartPage } from './components/setting/SelectStartPage';
 import { DefectComponent } from './components/defect/DefectComponent';
 import { DebugPage } from './components/debug/DebugPage';
-import { NotFoundLicenging } from './components/error/NotFoundLicenging';
+// import { NotFoundLicenging } from './components/error/NotFoundLicenging';
 import { SetsStart } from './components/sets/SetsStart';
 import state_sets from './components/service/state/state_sets';
 import { LoadingPage } from './components/device/LoadingPage';
 // import KeepAwake from 'react-native-keep-awake';
 import { FileLogger } from 'react-native-file-logger';
 import { DiagnosticNet } from './components/device/DiagnosticNet';
+import { DiagnosticNet_v2 } from './components/device/DiagnosticNet_v2';
 import { WriteOff } from './components/write_off/WriteOff';
 import routing from './components/service/routing/routing';
 import { Component1C } from './components/1c/Component1C';
@@ -34,6 +35,7 @@ import DeviceInfo from 'react-native-device-info';
 import state_version from './components/service/state/state_version';
 import state_printing from './components/service/state/state_printing';
 import state_task from './components/service/state/state_task';
+import { CheckLicensing } from './components/service/service_components/CheckLicensing';
 
 const App = observer(() => {
   const [menu, setMenu] = useState(false);
@@ -48,34 +50,39 @@ const App = observer(() => {
   const getStartPage = async () => {
     try {
       if (!async_state._loaded) return;
-      // первая установка адрес сервера - 0.0.0.0
-      if (async_state.server === '0.0.0.0') {
+      if (!async_state.valid_server) {
         state.visibleMessageServer(
           false,
           'Введите адрес сервера, для продложения работы',
         );
         routing.navigate('setting');
-      } else {
-        const pingServer = await apiRequest.testServer();
-        if (pingServer) {
-          await apiRequest.serverInfo();
-          state_funcional.getStartPageList();
-          setTimeout(() => {
-            const page = state_funcional.collectionMenu.find(
-              p => p.start_active === true,
-            );
-            if (page) {
-              selectMenu(page);
-            }
-          }, 200);
-        } else {
-          state.visibleMessageServer(
-            false,
-            'Внимание! Не удалось подключиться к серверу!',
-            'error',
-          );
-          routing.navigate('diag_net');
-        }
+        return;
+      }
+
+      const pingServer = await apiRequest.testServer();
+      if (!pingServer) {
+        routing.navigate('diag_net');
+        return;
+      }
+
+      await apiRequest.serverInfo();
+
+      if (state.subscriptionType === 0) {
+        // state.visibleMessageServer(
+        //   false,
+        //   'Лицензия не найдена!',
+        //   'error',
+        // );
+        return;
+      }
+
+      await state_funcional.getStartPageList();
+
+      const page = state_funcional.collectionMenu.find(
+        p => p.start_active === true,
+      );
+      if (page && state.subscriptionType === 1) {
+        selectMenu(page);
       }
     } catch (e) {
       console.error(e);
@@ -160,6 +167,12 @@ const App = observer(() => {
     }
   }, []);
 
+  const newApp = async () => {
+    await async_state.getStoreData('newApp', false);
+    async_state.setParameters('_loaded', true);
+    routing.navigate('setting');
+  };
+
   useEffect(() => {
     const init = async () => {
       // 1. Сначала загружаем настройки из памяти (там появится log_ID)
@@ -168,24 +181,43 @@ const App = observer(() => {
       // 2. Получаем ID устройства
       const deviceInfo = await DeviceInfo.getAndroidId();
       state.setParameters('device_id', deviceInfo);
-      // await getDevice(deviceInfo);
 
       // 3. Инициализируем логи (теперь log_ID точно загружен)
       await loggerInit();
-      // 4 Задержка
 
+      // 4 Задержка
       await new Promise(resolve => setTimeout(resolve, 500));
 
       // Применяем настройки
       await async_state.checkSettings();
-      // 5. Проверяем лицензию
-      await apiRequest.getHandOverClientID();
-      // 6.  проверяем сервер и переходим на страницы
+
+      if (!async_state.valid_server) {
+        if (state_template.list_templates === null) {
+          state_template.setParameters('list_templates', []);
+        }
+        state.visibleMessageServer(
+          false,
+          'Введите адрес сервера, для продолжения работы',
+        );
+        routing.navigate('setting');
+        return;
+      }
+
+      // Проверяем доступность сервера до тяжёлых запросов
       await getStartPage();
 
-      // Проверяем свободный шаблон и  принтер
-      state_template.getListTemplates();
-      state_printing.getListPrinter();
+      const skipInitAfterRouting = routing.pages.some(
+        p =>
+          (p.path === 'diag_net' || p.path === 'setting') && p.active,
+      );
+      if (skipInitAfterRouting) {
+        return;
+      }
+
+      await async_state.loadServerDataAfterSettings();
+      await apiRequest.getHandOverClientID();
+      await state_printing.getListPrinter();
+      await apiRequest.listCrptProductions();
     };
     init();
   }, []);
@@ -195,7 +227,6 @@ const App = observer(() => {
   // };
 
   useEffect(() => {
-    getStartPage();
     if (async_state._loaded === true) {
       console.log('Настройки подключения:');
       console.log(
@@ -242,6 +273,9 @@ const App = observer(() => {
     if (e.event === 'setsCheck') {
       state_sets.setParameters('type_sets', 'check');
     }
+    if (e.event === 'setsPatch') {
+      state_sets.setParameters('type_sets', 'patch');
+    }
     // Сбрасываем счётчики для отбраковки
     state_task.setParameters('counts_task', null);
     routing.navigate(e.event);
@@ -264,7 +298,7 @@ const App = observer(() => {
   // if (!state.licensing) {
   //   return <NotFoundLicenging />;
   // }
-  if (!async_state._loaded || state_template.list_templates === null) {
+  if (!async_state._loaded) {
     return <LoadingPage />;
   } else if (async_state._loaded && !state_funcional.visible_start_select) {
     return (
@@ -316,6 +350,7 @@ const App = observer(() => {
             p =>
               (p.path === 'setsNew' && p.active) ||
               (p.path === 'setsCheck' && p.active) ||
+              (p.path === 'setsPatch' && p.active) ||
               (p.path === 'setsExit' && p.active),
           ) && !menu ? (
             <SetsStart setLocation={setLocation} />
@@ -328,7 +363,8 @@ const App = observer(() => {
           ) : null}
           {routing.pages.find(p => p.path === 'diag_net' && p.active) &&
           !menu ? (
-            <DiagnosticNet />
+            // <DiagnosticNet />
+            <DiagnosticNet_v2 />
           ) : null}
           {routing.pages.find(p => p.path === 'write_off' && p.active) &&
           !menu ? (
@@ -345,6 +381,8 @@ const App = observer(() => {
             <Component1C />
           ) : null}
         </ConteinerApp>
+        {/* Проверка на наличие лицензии каждые 15 минут */}
+        <CheckLicensing />
       </View>
     );
   } else {

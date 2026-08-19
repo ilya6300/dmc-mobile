@@ -50,7 +50,8 @@ export const ListPrinters = observer(props => {
   // const [listPrintersFlag, props.setlistPrintersFlag] = useState(false);
   const [listPrinters, setListPrinters] = useState([]);
   const testPrint = async () => {
-    await apiRequest.pingRePrinter();
+    const printer = JSON.parse(async_state.printer_reprinting);
+    await apiRequest.pingRePrinter(printer.host, printer.port);
   };
 
   // const getListPrinter = async () => {
@@ -80,7 +81,16 @@ export const ListPrinters = observer(props => {
     state_aggregation.setParameters('printer_free', e);
     await async_state.getStoreData('printer_reprinting', JSON.stringify(e));
     state_printing.setParameters('listPrintersFlag', false);
+    // Включение update
+    state_printing.setParameters('template_is_update', true);
     // props.setlistPrintersFlag(false);
+  };
+
+  const changeVisibleListPrinters = () => {
+    state_printing.setParameters(
+      'listPrintersFlag',
+      !state_printing.listPrintersFlag,
+    );
   };
 
   useEffect(() => {
@@ -102,14 +112,7 @@ export const ListPrinters = observer(props => {
         {async_state.printer_reprinting === '{"name":null}' ? (
           <MyText
             style={styles.namePrinter}
-            // state_printing.setParameters('listPrintersFlag', false);
-            // onPress={() => props.setlistPrintersFlag(!props.listPrintersFlag)}
-            onPress={() =>
-              state_printing.setParameters(
-                'listPrintersFlag',
-                !state_printing.listPrintersFlag,
-              )
-            }
+            onPress={changeVisibleListPrinters}
           >
             Выберите принтер
           </MyText>

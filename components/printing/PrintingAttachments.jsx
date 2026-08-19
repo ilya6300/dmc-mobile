@@ -14,8 +14,10 @@ import state_aggregation from '../service/state/state_aggregation';
 import state_scan_code from '../service/state/state_scan_code';
 import { RadioBtn_v1 } from '../UI/buttons/RadioBtn_v1';
 import state_template from '../service/state/state_template';
+import { observer } from 'mobx-react-lite';
+import state_printing from '../service/state/state_printing';
 
-export const PrintingAttachments = () => {
+export const PrintingAttachments = observer(() => {
   const [listPrintersFlag, setlistPrintersFlag] = useState(false);
   useLayoutEffect(() => {
     state_scan_code.setParametrs('this_lvl', false);
@@ -40,6 +42,13 @@ export const PrintingAttachments = () => {
       if (!selectedLang) {
         return state.visibleMessageServer(true, 'Вы не выбрали язык принтера');
       }
+      const freePrinter = JSON.parse(async_state.printer_reprinting);
+      const ping = await apiRequest.pingRePrinter(
+        freePrinter.host,
+        freePrinter.port,
+        true,
+      );
+      if (!ping) return;
       state_aggregation.aggregationCollection.printing_date = {
         template_str: {
           template: '',
@@ -50,57 +59,56 @@ export const PrintingAttachments = () => {
         JSON.parse(async_state.template_reprinting).template;
       const res = await apiRequest.printingAttachments(dm_id.dm);
       if (res) {
-        const freePrinter = JSON.parse(async_state.printer_reprinting);
+        if (res.length === 0) {
+          return state.visibleMessageServer(
+            true,
+            'Отсканирован агрегат без вложений',
+          );
+        }
 
-        let indxDM = 0;
         state.visibleMessageServer(
           true,
           `Отправлено на печать ${res.length} кодов \n ${res.map(
             dm => dm.dm + ', ',
           )}`,
         );
-        const intervalPrinting = setInterval(async () => {
-          let barcode = res[indxDM].dm;
-          if (res[indxDM].dm_93 && res[indxDM].dm_93 !== '') {
-            barcode += `${res[indxDM].dm_93}`;
-          }
-          if (res[indxDM].dm_91 && res[indxDM].dm_91 !== '') {
-            barcode += `${res[indxDM].dm_91}${res[indxDM].dm_92}`;
-          }
-          const resTask = await state_aggregation.getInfoThisAggregate(
-            res[0].taskid,
-          );
-          if (resTask) {
-            const resVar = await state_variable.writeVariable(0, barcode);
-            // return clearInterval(intervalPrinting);
-            if (resVar) {
-              state.setPrintingInProgress(true);
-              await apiRequest.tsdPrinting({
-                template_str: {
-                  template:
-                    state_aggregation.aggregationCollection.printing_date
-                      .template_str.template,
-                  variable:
-                    state_aggregation.aggregationCollection.printing_date
-                      .template_str.variable,
-                },
-                setting_printer: {
-                  host: freePrinter.host,
-                  port: freePrinter.port,
-                  type_printer: printers.find(p => p.active).name,
-                  number_labels: 1,
-                  printer_resolution: 300,
-                },
-              });
 
-              if (indxDM + 1 === res.length) {
-                clearInterval(intervalPrinting);
-              }
-            }
+        const resTask = await state_aggregation.getInfoThisAggregate(
+          res[0].taskid,
+        );
+        if (!resTask) return;
+
+        for (const item of res) {
+          let barcode = item.dm;
+          if (item.dm_93 && item.dm_93 !== '') {
+            barcode += `\u001d${item.dm_93}`;
+          }
+          if (item.dm_91 && item.dm_91 !== '') {
+            barcode += `\u001d${item.dm_91}\u001d${item.dm_92}`;
           }
 
-          indxDM++;
-        }, 1000);
+          const resVar = await state_variable.writeVariable(0, barcode);
+          if (resVar) {
+            state.setPrintingInProgress(true);
+            await apiRequest.tsdPrinting({
+              template_str: {
+                template:
+                  state_aggregation.aggregationCollection.printing_date
+                    .template_str.template,
+                variable:
+                  state_aggregation.aggregationCollection.printing_date
+                    .template_str.variable,
+              },
+              setting_printer: {
+                host: freePrinter.host,
+                port: freePrinter.port,
+                type_printer: printers.find(p => p.active).name,
+                number_labels: 1,
+                printer_resolution: 300,
+              },
+            });
+          }
+        }
       } else {
         state.visibleMessageServer(
           true,
@@ -121,8 +129,8 @@ export const PrintingAttachments = () => {
       printer.map(pr => {
         pr.active = e === pr.name;
         if (e === pr.name) {
+          console.log('язык принтера изменен на', pr.name);
           state_template.setParameters('lang_printer_attach', pr.name);
-          console.log('!setOldPrinter', pr);
         }
 
         return pr;
@@ -150,12 +158,11 @@ export const PrintingAttachments = () => {
             listPrintersFlag={listPrintersFlag}
             setlistPrintersFlag={setlistPrintersFlag}
           />
-          {!listPrintersFlag ? (
-            <ListTemplates
-              height={state.hDisplay * 0.45}
-              lang={printers.find(lang => lang.active)}
-            />
-          ) : null}
+
+          <ListTemplates
+            height={state.hDisplay * 0.45}
+            lang={printers.find(lang => lang.active)}
+          />
         </>
       ) : null}
 
@@ -176,7 +183,7 @@ export const PrintingAttachments = () => {
       </View>
     </View>
   );
-};
+});
 const styles = StyleSheet.create({
   containerRe: {
     // flex: 1,

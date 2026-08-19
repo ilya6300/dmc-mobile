@@ -5,6 +5,8 @@ import { error, mastBlue, tasksGreen } from '../../../style/var_style';
 import state_debug from './state_debug';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FileLogger, LogLevel } from 'react-native-file-logger';
+import taskUtils from '../utils/task.utils';
+import dataUtils from '../utils/data.utils';
 
 class State {
   constructor() {
@@ -14,7 +16,7 @@ class State {
   version_server = '';
   device_id = ''; // id устройства
   device_tsd = true; // true - устройство ТСД, false - смартфон
-  size_response = 500; // размер запросов
+  size_response = 50; // размер запросов
   count_verification = 0; // счётчик верификации (?)
   count_defects = 0;
   btn_cam_vivible = true; // ?
@@ -35,7 +37,7 @@ class State {
   // Закрытые настройки
   typography_sets = false; // Флаг активации режима типографских наборов
   private_settings = false; // Флаг разблокировки приватного раздела настроек
-
+  supported_product_groups = null; // список поддерживаемых товарах групп в DMC
   ports_api = {
     port_8025: {
       start_time: null,
@@ -109,6 +111,26 @@ class State {
     modal: false,
     messages: '',
   };
+
+  checkLifeCode = async (pg_name, emission_date) => {
+    if (this.supported_product_groups === null) {
+      await apiRequest.listCrptProductions();
+    }
+    const burnoutDays = taskUtils.productsFromTheTask(pg_name);
+    if (
+      burnoutDays != null &&
+      !dataUtils.isDateValid(emission_date, burnoutDays)
+    ) {
+      return 'expired'; // истёкший
+    }
+  };
+
+  // Список типов продукции вес, объём, штуки
+  list_measure_unit = [
+    { unit: 'W', unitRu: 'Вес', measureUnit: 'кг' },
+    { unit: 'V', unitRu: 'Объём', measureUnit: 'л' },
+    { unit: 'U', unitRu: 'Штуки', measureUnit: 'шт' },
+  ];
 
   isChecking = false; // для корректного счётчика запросов
   pingTimer = null; // для корректного счётчика запросов
@@ -205,7 +227,7 @@ class State {
     },
     {
       name: 'old_printer',
-      nameRu: 'Язык принетра для old printer',
+      nameRu: 'Язык принтера для old printer',
       description:
         'Если на линии выбран old printer, DMC mobile будет подставлять в язык для печати указанную настройку',
     },
@@ -218,7 +240,7 @@ class State {
       name: 'check_modal_speed_aggr',
       nameRu: 'Окно подтверждения при быстром изменение',
       description:
-        'Если данная настройка включена, то при быстром изменение агрегата будет появляется окно для подтверждения действий изъять или добавить код',
+        'Если данная настройка включена, то при быстром изменении агрегата будет появляется окно для подтверждения действий изъять или добавить код',
     },
     {
       name: 'debug_mode',

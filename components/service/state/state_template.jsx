@@ -20,33 +20,38 @@ class stateTemplates {
   };
 
   getListTemplates = async () => {
-    const res = await apiRequest.getPrintTemplatesList();
-    if (res === undefined || res.length === 0) {
+    try {
+      const res = await apiRequest.getPrintTemplatesList();
+      if (res === undefined || res.length === 0) {
+        this.setParameters('list_templates', []);
+        this.setParameters('list_templates_original', []);
+        return;
+      }
+
+      const printerStateID = res?.find(
+        p => p.id === JSON.parse(async_state.template_reprinting).id,
+      );
+
+      if (!printerStateID) {
+        await async_state.getStoreData(
+          'template_reprinting',
+          JSON.stringify({ name: null }),
+        );
+        this.setParameters('flag_visible_list_templates', true);
+      } else {
+        await this.selectedTemplate(printerStateID);
+      }
+      this.setParameters('list_templates', res);
+      this.setParameters('list_templates_original', res);
+    } catch (e) {
+      console.error('getListTemplates error', e);
       this.setParameters('list_templates', []);
       this.setParameters('list_templates_original', []);
-      return;
     }
-    const printerStateID = res.find(
-      p => p.id === JSON.parse(async_state.template_reprinting).id,
-    );
-    if (!printerStateID) {
-      await async_state.getStoreData(
-        'template_reprinting',
-        JSON.stringify({ name: null }),
-      );
-      this.setParameters('flag_visible_list_templates', true);
-    } else {
-      this.selectedTemplate(printerStateID);
-    }
-    this.setParameters('list_templates', res);
-    this.setParameters('list_templates_original', res);
   };
-
-  
 
   selectedTemplate = async t => {
     try {
-      console.log('!t', t, this.lang_printer_attach);
       let dateTemplate = JSON.parse(async_state.template_reprinting);
       if (t.template.includes('labeleditor_')) {
         const templateID = t.template.replace(/labeleditor_/, '');

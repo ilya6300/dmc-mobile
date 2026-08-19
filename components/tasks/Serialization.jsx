@@ -24,6 +24,8 @@ import { BtnStyle } from '../UI/buttons/BtnStyle';
 import { BtnTimer } from '../UI/buttons/BtnTimer';
 import state_status from '../service/state/state_status';
 import checkDm from '../agregation/check.dm';
+import dataUtils from '../service/utils/data.utils';
+import taskUtils from '../service/utils/task.utils';
 
 export const Serialization = observer(
   ({
@@ -171,6 +173,21 @@ export const Serialization = observer(
         }
         let dmScan = await apiRequest.dmInfo(dm_id.dm);
         // Сценарий с типографскими КМ
+
+        // Проверка на срок жизни
+        if (JSON.stringify(dmScan) !== '{}') {
+          const lifeCode = await state.checkLifeCode(
+            task.product.pg_name,
+            dmScan.emission_date,
+          );
+          if (lifeCode === 'expired') {
+            audio_state.soundError();
+            setClsBarcodeColor(error);
+            state.setScanAllowed(true);
+            return state.writeScanMessage(`Срок жизни кода истёк!`);
+          }
+        }
+
         if (
           task.use_printed_dm &&
           task.use_printed_dm !== null &&
@@ -183,6 +200,7 @@ export const Serialization = observer(
           //   /^\d\d/,
           //   '',
           // );
+          // Проверка на gtin
           if (validate.gtin !== task?.product?.gtin) {
             return state.visibleMessageServer(
               true,
@@ -248,6 +266,8 @@ export const Serialization = observer(
           useDM = [...useDM, dm_id.dm];
         }
         await checkDm.checkResultCodeDM(dm_id.dm, false, dmScan);
+        // Проверка на срок жизни
+
         if (state_status.status_dm.error) {
           return scanError();
           return state_status.showMessageStatusCode();
@@ -442,10 +462,6 @@ export const Serialization = observer(
               state_aggregation.aggregationActive.activeLvl === 0
             ) {
               if (aggrID) {
-                console.log(
-                  '!nextAggregationFunc 5',
-                  state_aggregation.aggregationCollection.groupParent,
-                );
                 const checkParent = state_aggregation.addDMGroupParent(
                   state_aggregation.aggregationCollection.aggr_dm,
                   state_aggregation.aggregationActive.activeLvl,
@@ -510,7 +526,7 @@ export const Serialization = observer(
           {task.amount === state.count_verification ? (
             <GrayInfo text="Задание полностью собрано, завершить?" />
           ) : (
-            <GrayInfo text="Задание собрано не польностью, вы уверены , что хотите завершить его?" />
+            <GrayInfo text="Задание собрано не полностью, вы уверены , что хотите завершить его?" />
           )}
 
           <View style={PublicCss.styles.btnContainer_sb}>

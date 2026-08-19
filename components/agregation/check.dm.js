@@ -235,13 +235,19 @@ class checkDM {
         } else {
           lenghtAggr = await apiRequest.getAllAggregates(dm_id);
         }
-        console.log('!lenghtAggr', lenghtAggr, this.result, code);
         // если изменение агрегатов
         if (
           (lenghtAggr?.length === 0 || !lenghtAggr) &&
           state_aggregation.agregationLoading
         ) {
           return state_status.writeErrorCode(19, dm_id);
+        }
+        // Если сбор агрегатов
+        if (
+          (lenghtAggr?.length === 0 || !lenghtAggr) &&
+          state_aggregation.type_aggretion === 'new'
+        ) {
+          return state_status.writeErrorCode(24, dm_id);
         }
       }
       // if (code.status === 50) {

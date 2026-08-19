@@ -34,6 +34,7 @@ const DMInfo = observer(() => {
     try {
       setDMFlag(false);
       if (!state.scan_allowed) return;
+      setMessgae(dm_id.dm);
       state.setParameters('scan_allowed', false);
 
       let dm = null;
@@ -53,6 +54,7 @@ const DMInfo = observer(() => {
         aggregate: '',
         status_dm: '',
         crpt_status: undefined,
+        weight: 0,
       };
       if (state.server_status !== 200) {
         return state.setParameters('scan_allowed', true);
@@ -63,6 +65,8 @@ const DMInfo = observer(() => {
         try {
           barcode.code = dm.dm;
           barcode.gtin = dm.gtin;
+          barcode.weight = dm.weight;
+
           barcode.dateSer =
             dm.scandate !== '' && dm.scandate !== null && dm.scandate
               ? new Date(dm.scandate).toLocaleDateString()
@@ -79,6 +83,7 @@ const DMInfo = observer(() => {
               : '';
           const production = await apiRequest.getGtin(dm.gtin);
           barcode.production = production.name;
+          barcode.unit = production.measure_unit;
           if (dm.taskid !== null) {
             barcode.task = dm.taskid;
             const task = await apiRequest.getTask(dm.taskid);
@@ -117,7 +122,6 @@ const DMInfo = observer(() => {
         } catch (e) {
           console.error(e);
         } finally {
-          setMessgae(dm_id.dm);
           setDMFlag(true);
           setResult(barcode);
           setModalInfo(true);
@@ -125,22 +129,6 @@ const DMInfo = observer(() => {
         }
       } else {
         try {
-          const barcode = {
-            type: '',
-            code: '',
-            gtin: '',
-            production: '',
-            status: '',
-            dateProduction: '',
-            dateSer: '',
-            emission_date: '',
-            task: '',
-            date_task: '',
-            status_task: '',
-            aggregate: '',
-            status_dm: '',
-            crpt_status: undefined,
-          };
           state_aggregation.setParameters('type_aggretion', 'dm_info');
           const aggregatInfo = await apiRequest.getAggregationID(dm_id.dm);
           const aggregate = await state_aggregation.createListAgrehate(
@@ -158,6 +146,8 @@ const DMInfo = observer(() => {
           }
           if (aggregate !== null && aggregate) {
             barcode.code = aggregatInfo.unit_id;
+            barcode.weight = aggregatInfo.weight;
+            barcode.unit = state_aggregation.all_product.measure_unit;
             const _dm_status_task = state_status.status_dm_info.find(
               s => aggregatInfo.status === s.status,
             );
@@ -178,27 +168,16 @@ const DMInfo = observer(() => {
             setAggregateFlag(true);
             state.setParameters('scan_allowed', true);
             state.setParametersStructureDM(null, false);
-            console.log('!check_structure_dm 1');
             return setModalInfo(true);
           } else {
-            setMessgae(dm_id.dm);
-            // const gs = //;
-            // const datamatrix = gs.test(dm_id.dm);
-            console.log('!check_structure_dm 2');
             state.setParameters('scan_allowed', true);
-            // if (!datamatrix) {
-            //   return;
-            // }
           }
-          console.log('!check_structure_dm 3');
         } catch (e) {
           console.error(e);
         }
       }
       // Инициализация валидации структуры ДО запроса к БД
-      console.log('!check_structure_dm 5');
       if (async_state.check_structure_dm) {
-        console.log('!check_structure_dm 4');
         state.setParametersStructureDM(dm_id.all_dm, true);
       }
     } catch (e) {
@@ -211,7 +190,7 @@ const DMInfo = observer(() => {
         {async_state.scan_camera ? (
           <QRScan scanFunc={requestDm} color={clsBarcodeColor}>
             <Text style={styles.scanInfo}>
-              Отсканируйте, код маркировки для получения информации по нему
+              Отсканируйте код маркировки для получения информации по нему
             </Text>
             <View style={styles.messageContainer}>
               <Text style={styles.messageContainerText}>{message}</Text>
@@ -220,7 +199,7 @@ const DMInfo = observer(() => {
         ) : (
           <View>
             <BroadcastReceiverScaner scanFunc={requestDm} />
-            <GrayInfo text="Отсканируйте, код маркировки для получения информации по нему" />
+            <GrayInfo text="Отсканируйте код маркировки для получения информации по нему" />
             <View style={styles.messageContainer}>
               <Text style={styles.messageContainerText}>{message}</Text>
             </View>

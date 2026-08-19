@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { req, reqAggr, reqPrinter } from '../api/api.config';
+import { req, reqAggr, reqPrinter, reqWithoutV2 } from '../api/api.config';
 import { Appearance } from 'react-native';
 import { makeAutoObservable, runInAction } from 'mobx';
 import state_template from './state_template';
@@ -35,8 +35,9 @@ class asyncState {
           this[`${name}`] = false;
         });
       } else {
-        runInAction(async () => {
-          this[`${name}`] = await AsyncStorage.getItem(name);
+        const stored = await AsyncStorage.getItem(name);
+        runInAction(() => {
+          this[`${name}`] = stored;
         });
       }
       await state.initAsyncSetting(name);
@@ -83,7 +84,6 @@ class asyncState {
   };
 
   getStoreData = async (name, value) => {
-    console.log('!checkSettings 0');
     this[`${name}`] = value;
     console.log(`Изменение настроек ${name} на ${value}`);
 
@@ -101,17 +101,30 @@ class asyncState {
       await AsyncStorage.setItem('aggr_tipografiya', 'false');
       this.aggr_tipografiya = false;
     }
-
-    console.log('!checkSettings 1');
+    this.updateValidServer();
     await this.setUrlServer();
+    await this.setUrlServerWithoutV2();
     await this.setUrlAggregation();
     await this.setUrlPrinter();
     await this.setUrl1C();
   };
 
+  // true — сервер настроен (не 0.0.0.0 и не пустой)
+  updateValidServer = () => {
+    this.setParameters(
+      'valid_server',
+      Boolean(this.server) && this.server !== '0.0.0.0',
+    );
+  };
+
   setUrlServer = async () => {
     this.url = `http://${this.server}:${this.port}/api/v2/`;
     req.defaults.baseURL = this.url;
+  };
+
+  setUrlServerWithoutV2 = async () => {
+    this.url_without_v2 = `http://${this.server}:${this.port}/`;
+    reqWithoutV2.defaults.baseURL = this.url_without_v2;
   };
 
   setUrlAggregation = async () => {
@@ -127,10 +140,11 @@ class asyncState {
   setUrl1C = async () => {
     this.url_1c = `http://${this._1с_url}:${this._1с_port}/${this._1с_name_bd}/hs/mobile/v1/`;
     req1C.defaults.baseURL = this.url_1c;
-    console.log('!res', this.url_1c, req1C.defaults.baseURL);
   };
 
+  newApp = true; // Флаг говорящий о том, что приложение только что поставили впервые
   url = '';
+  url_without_v2 = '';
   url_aggr = '';
   url_1c = '';
   url_printer = '';
@@ -173,6 +187,8 @@ class asyncState {
   _1с_url = '';
   _1с_port = '';
   _1с_name_bd = '';
+
+  valid_server = false;
 
   checkSettings = async () => {
     try {
@@ -217,19 +233,41 @@ class asyncState {
       await this.getStoreDataStart('_1с_port', '80');
       await this.getStoreDataStart('_1с_name_bd', 'ut11_mobile');
       // await this.getStoreDataStart('log_ID', 0);
+      this.updateValidServer();
+      if (!this.valid_server) {
+        state_template.setParameters('list_templates', []);
+        this.setParameters('_loaded', true);
+        return;
+      }
+
       await this.setUrlServer();
+      await this.setUrlServerWithoutV2();
       await this.setUrlAggregation();
       await this.setUrlPrinter();
-
       await this.setUrl1C();
-
       await this.getStoreTheme();
-      await state_template.getListTemplates();
-      await apiRequest.getWriteOffEvent();
-      state_diagostik.writePortList();
+      state_template.setParameters('list_templates', []);
       this.setParameters('_loaded', true);
     } catch (e) {
       console.error(e);
+      state_template.setParameters('list_templates', []);
+      this.setParameters('_loaded', true);
+    }
+  };
+
+  loadServerDataAfterSettings = async () => {
+    if (!this.valid_server) {
+      return;
+    }
+    try {
+      await state_template.getListTemplates();
+      await apiRequest.getWriteOffEvent();
+      state_diagostik.writePortList();
+    } catch (e) {
+      console.error(e);
+      if (state_template.list_templates === null) {
+        state_template.setParameters('list_templates', []);
+      }
     }
   };
 }

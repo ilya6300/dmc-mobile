@@ -87,7 +87,11 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
             {state_aggregation.aggregationCollection.group.length}
           </MyText>
         </ProgressBarSeccess>
-        <MyText style={{ color: clsMsg }}>{message}</MyText>
+        <MyText
+          style={{ color: clsMsg, height: 46, flexShrink: 1, width: '100%' }}
+        >
+          {message.split('').join('\u200B')}
+        </MyText>
         <ListChecAgrDm height={state.hDisplay * 0.55} />
       </>
     );
@@ -114,9 +118,7 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
           <QRScan scanFunc={checkDM}>
             <AgregateInfo />
           </QRScan>
-        ) : (
-          null
-        )
+        ) : null
       ) : (
         <>
           <BroadcastReceiverScaner scanFunc={checkDM} />

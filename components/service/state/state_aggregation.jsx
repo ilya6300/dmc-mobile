@@ -59,6 +59,7 @@ class stateAggregation {
   status_scan_dm = 0; // При проверке кодов для агрегата, записывается статус кода
 
   modal_no_line_aggregate = false; // когда здесь true, появляется модальное окно которое предупреждает, что линия настроена некорректно и предложит начать работать с ранее напечтанными кодами агрегата
+  sscc_from_db = false;
 
   activatedtipografyMode = () => {
     async_state.getStoreData('control_print_aggregation', true);
@@ -270,7 +271,6 @@ class stateAggregation {
 
       // Прибавляем вес к текущему значению
       this.setParameters('weight', Number(this.weight) + _weight);
-      console.log('!checkWeight', tail, _weight, this.weight);
     }
   };
 
@@ -503,6 +503,7 @@ class stateAggregation {
 
   createListAgrehate = async (agrid, info) => {
     // Сбрасываем значения
+    this.sscc_from_db = false;
     this.weight = 0;
     this.request_is_resolved = true;
     this.resetCountAggr();
@@ -532,7 +533,6 @@ class stateAggregation {
       ) {
         state_status.writeErrorCode(7, agrid);
         return { status: 50 };
-        return null;
       }
       this.aggregationCollection.aggregated = resLevel.aggregated;
       if (
@@ -574,7 +574,6 @@ class stateAggregation {
           this.aggregationCollection.gtin = resAggregateList[0].gtin;
         } else {
           const aggr_res = await apiRequest.getAllAggregates(agrid);
-          console.log('!aggr_res', aggr_res, this.aggregationCollection.group);
           if (aggr_res) {
             this.aggregationCollection.group = aggr_res.map(a => ({
               dm: a.unit_id,
@@ -609,28 +608,11 @@ class stateAggregation {
 
   getTypePrinter = printer => {
     let print = printer.printers[0];
-    // if (!print) {
-    //   return this.setParameters(true);
-    // }
     if (print?.name === null || !print) {
       return state_status.writeErrorPrinter(2);
     }
-    let lang_printer;
-    if (
-      print.type !== 0 &&
-      print.type !== 4 &&
-      print.type !== 6 &&
-      print.type !== 8 &&
-      print.type !== 9
-    ) {
-      return state_status.writeErrorPrinter(3);
-    } else if (print.type === 4 || print.type === 8) {
-      lang_printer = 'tspl';
-    } else if (print.type === 0 || print.type === 9) {
-      lang_printer = 'ezpl';
-    } else if (print.type === 6) {
-      lang_printer = async_state.old_printer;
-    }
+    const lang_printer = state_printing.checkTypePrint(print.type);
+    if (lang_printer === null || lang_printer === undefined) return;
     return lang_printer;
   };
 
@@ -717,7 +699,8 @@ class stateAggregation {
     const kigu = regGtin.test(gtin0Line);
     if (
       (kigu && lvl === 0) ||
-      this.aggregationCollection.type_product === 'BUNDLE'
+      (this.aggregationCollection.type_product === 'BUNDLE' &&
+        this.aggregationCollection.level === 0)
     ) {
       this.kigu = true;
       console.log(
@@ -761,8 +744,6 @@ class stateAggregation {
           count_lvl = count_lvl - 1;
         }
       }
-      console.log('!l', l);
-      // this.updateItemAggregationCollection('line_name', l.line.name);
       if (l.lineID) {
         let lang_printer = '';
         this.aggregationCollection.aggregation_components = l.lineID;
@@ -890,26 +871,37 @@ class stateAggregation {
       if (line === 0) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
           lvl,
+          apiRequest.updateCountAggrPrinting(lvl),
         );
       } else if (line === 2 || line === 5) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrSscc(
           lvl,
           line,
         );
+        apiRequest.updateCountAggrPrinting(lvl);
       } else if (line === 3) {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrBelarus(lvl);
+        apiRequest.updateCountAggrPrinting(lvl);
       } else if (line === 6) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKitu();
+        apiRequest.updateCountAggrPrinting(lvl);
       } else if (line === 7) {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrKituAlt1();
+        apiRequest.updateCountAggrPrinting(lvl);
       } else if (line === 99) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu();
       }
       if (line === 8) {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrKituAlt2();
+        apiRequest.updateCountAggrPrinting(lvl);
+      }
+      if (line === 9) {
+        this.aggregationCollection.aggr_dm =
+          await apiRequest.codegenAggrKituAlt3();
+        apiRequest.updateCountAggrPrinting(lvl);
       }
       if (this.aggregationCollection.aggr_dm?.status === 404)
         return state.visibleMessageServer(
@@ -931,10 +923,11 @@ class stateAggregation {
           'Сбор агрегата. Не удалось получить шаблон для печати. Проверьте уровни агрегации в продукции или на линии',
         );
       }
-      await state_variable.writeVariable(
+      const resVar = await state_variable.writeVariable(
         lvl,
         this.aggregationCollection.aggr_dm,
       );
+      if (!resVar) return;
 
       const res = await apiRequest.tsdPrinting(
         this.aggregationCollection.printing_date,
@@ -1037,7 +1030,11 @@ class stateAggregation {
 
   nextAggregation = async (parent, propsObj) => {
     try {
-      await apiRequest.postAggregation(parent);
+      if (!this.sscc_from_db) {
+        await apiRequest.postAggregation(parent);
+      } else {
+      }
+
       await apiRequest.buildAggregate(
         this.aggregationCollection.aggr_dm.replace(state.reg_x_tail, ''),
         parent,
@@ -1053,20 +1050,21 @@ class stateAggregation {
             verified: getCountAgg.verified + 1,
             printed: getCountAgg.printed + 1,
           });
-          state_sets.incrementCounterSet(getCountAgg.verified + 1);
+          state_sets.incrementCounterSet(state_sets.setCollection.counter + 1);
         }
+        // if (!async_state.aggr_tipografiya) {
+        //   await apiRequest.patchAggrCount(
+        //     { printed: getCountAgg.printed + 1 },
+        //     parent,
+        //   );
+        // }
         const patchRes = await apiRequest.patchAggrCount(
           {
             verified: getCountAgg.verified + 1,
           },
           parent,
         );
-        if (!async_state.aggr_tipografiya) {
-          apiRequest.patchAggrCount(
-            { printed: getCountAgg.printed + 1 },
-            parent,
-          );
-        }
+
         if (patchRes) {
           this.setCompleteSizeAggregation(parent, patchRes.data.data.verified);
           if (state_sets.type_sets === 'new') {
@@ -1100,6 +1098,35 @@ class stateAggregation {
   };
 
   updateWeightAggr = async (dm_id, parent_id, increment) => {
+    const resolveDeltaWeight = (code, id) => {
+      if (
+        code?.weight !== undefined &&
+        code?.weight !== null &&
+        code?.weight !== ''
+      ) {
+        const weight = Number(code.weight);
+        if (!Number.isNaN(weight)) {
+          return weight;
+        }
+      }
+      const ids = [id, code?.dm, code?.unit_id].filter(Boolean);
+      for (const candidate of ids) {
+        const match = String(candidate).match(/3103(\d{6})/);
+        if (match) {
+          return Number(match[1]);
+        }
+      }
+      return null;
+    };
+
+    const getNextParentId = aggregate => {
+      const parentId = aggregate?.parent_id;
+      if (parentId !== null && parentId !== '' && parentId !== undefined) {
+        return parentId;
+      }
+      return null;
+    };
+
     // 1. Получаем объект, чей вес является эталоном для изменения
     let code = null;
     if (this?.aggregationCollection?.level === 0) {
@@ -1107,25 +1134,38 @@ class stateAggregation {
     } else {
       code = await apiRequest.getAggregationID(dm_id);
     }
-    // Высчитываем фиксированную дельту веса один раз
-    const deltaWeight = code.weight;
+    const deltaWeight = resolveDeltaWeight(code, dm_id);
+    if (deltaWeight === null || Number.isNaN(deltaWeight)) {
+      return;
+    }
+    const visited = new Set();
     // 2. Запускаем внутреннюю рекурсивную функцию для прохода по дереву вверх
     const updateChain = async currentParentId => {
+      if (!currentParentId) {
+        return;
+      }
       const parent = await apiRequest.getAggregationID(currentParentId);
+      if (!parent?.unit_id) {
+        return;
+      }
+      if (visited.has(parent.unit_id)) {
+        return;
+      }
+      visited.add(parent.unit_id);
 
-      // Вычисляем новый вес для текущего родителя
+      const parentWeight = Number(parent.weight);
+      const baseWeight = Number.isNaN(parentWeight) ? 0 : parentWeight;
       const newWeight = increment
-        ? parent.weight + deltaWeight
-        : parent.weight - deltaWeight;
-      // Обновляем вес
+        ? baseWeight + deltaWeight
+        : baseWeight - deltaWeight;
       const res = await apiRequest.upDateAggregationID(parent.unit_id, {
         weight: newWeight,
       });
       if (res) {
         const updatedParent = await apiRequest.getAggregationID(parent.unit_id);
-        // Если есть родитель выше — идем дальше, передавая ТОЛЬКО id нового родителя
-        if (updatedParent && updatedParent.parent_id) {
-          await updateChain(updatedParent.parent_id); // Обязательный await
+        const nextParentId = getNextParentId(updatedParent);
+        if (nextParentId) {
+          await updateChain(nextParentId);
         }
       }
     };
@@ -1133,46 +1173,23 @@ class stateAggregation {
     await updateChain(parent_id);
   };
 
-  // updateWeightAggr = async (dm_id, parent_id, increment) => {
-  //   // code - код вес которого вычитаем, parent_id - агрегат, increment - true + вес
-  //   let code = null;
-  //   if (this.aggregationCollection.level === 0) {
-  //     code = await apiRequest.dmInfo(dm_id);
-  //   } else {
-  //     code = await apiRequest.getAggregationID(dm_id);
-  //   }
-  //   const parent = await apiRequest.getAggregationID(parent_id);
-  //   console.log(
-  //     '!updateWeightAggr ===> ',
-  //     'code - ',
-  //     code,
-  //     'parent.unit_id -',
-  //     parent.unit_id,
-  //     ' parent.weight-',
-  //     parent.weight,
-  //     'code.weight -',
-  //     code.weight,
-  //     'increment -',
-  //     increment,
-  //     'вес -',
-  //     increment ? parent.weight + code.weight : parent.weight - code.weight,
-  //   );
-  //   // Первый запрос на изменение веса (Может быть любым уровнем)
-  //   const res1 = await apiRequest.upDateAggregationID(parent.unit_id, {
-  //     weight: increment
-  //       ? parent.weight + code.weight
-  //       : parent.weight - code.weight,
-  //   });
-  //   if (res1) {
-  //     const paren1 = await apiRequest.getAggregationID(parent.unit_id);
-  //     if (paren1) {
-  //       // Проверка на родителя
-  //       if (paren1.parent_id !== null && paren1.parent_id !== '') {
-
-  //       }
-  //     }
-  //   }
-  // };
+  checkLifeCodeKigu = async code => {
+    const res = await apiRequest.getAggregationID(
+      code.replace(state.reg_x_tail, ''),
+    );
+    if (res) {
+      const lifeCode = await state.checkLifeCode(
+        this.all_product.pg_name,
+        res.emission_date,
+      );
+      if (lifeCode === 'expired') {
+        state.setScanAllowed(true);
+        this.setParameters('data_kigu', null);
+        state.visibleMessageServer(false, `Срок жизни кода истёк!`);
+        return lifeCode;
+      }
+    }
+  };
 }
 
 export default new stateAggregation();

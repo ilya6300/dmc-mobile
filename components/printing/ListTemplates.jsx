@@ -14,6 +14,7 @@ import { observer } from 'mobx-react-lite';
 import state_template from '../service/state/state_template';
 import PublicCss from '../../style/PublicCss';
 import { InputText_v1 } from '../UI/input/InputText_v1';
+import state_printing from '../service/state/state_printing';
 
 const ListTemplates = observer(props => {
   const styles = StyleSheet.create({
@@ -64,7 +65,6 @@ const ListTemplates = observer(props => {
   const filterListTemplates = e => {
     setTemplateFilterValue(e);
     if (e.length > 1) {
-      console.log('!templateFilterValue', e);
       setListTemplates(
         listTemplatesOriginal.filter(t =>
           t.name.toLowerCase().includes(e.toLowerCase()),
@@ -83,18 +83,28 @@ const ListTemplates = observer(props => {
     }
   };
 
+  const changeVisibleListTemplates = () => {
+    state_printing.setParameters('listPrintersFlag', false);
+    state_template.setParameters(
+      'flag_visible_list_templates',
+      !state_template.flag_visible_list_templates,
+    );
+  };
+
   useLayoutEffect(() => {
     getListTemplate();
     const asyncTemplate = JSON.parse(async_state.template_reprinting);
-    if (asyncTemplate.name === null) {
-      setListTemplatesFlag(true);
+    if (asyncTemplate?.name === null && !state_printing.listPrintersFlag) {
+      return state_template.setParameters('flag_visible_list_templates', true);
     }
+    setTemplatePrinter(asyncTemplate);
   }, []);
 
   useEffect(() => {
     if (templatePrinter === null) return;
+
     state_template.selectedTemplate(templatePrinter);
-    setListTemplatesFlag(false);
+    state_template.setParameters('flag_visible_list_templates', false);
   }, [props.lang, templatePrinter]);
 
   if (async_state.printer_reprinting === '{"name":null}') return;
@@ -104,7 +114,7 @@ const ListTemplates = observer(props => {
         {async_state.template_reprinting === '{"name":null}' ? (
           <MyText
             style={styles.namePrinter}
-            onPress={() => setListTemplatesFlag(!listTemplatesFlag)}
+            onPress={changeVisibleListTemplates}
           >
             Выберите шаблон
           </MyText>
@@ -112,7 +122,7 @@ const ListTemplates = observer(props => {
           <View style={styles.namePrintingContainer}>
             <MyText
               style={styles.namePrinter}
-              onPress={() => setListTemplatesFlag(!listTemplatesFlag)}
+              onPress={changeVisibleListTemplates}
             >
               Шаблон:
               {JSON.parse(async_state.template_reprinting).name}
@@ -120,7 +130,7 @@ const ListTemplates = observer(props => {
           </View>
         )}
       </View>
-      {listTemplatesFlag ? (
+      {state_template.flag_visible_list_templates ? (
         <ScrollView style={styles.listPrintersContainer}>
           <InputText_v1
             defaultValue={templateFilterValue}

@@ -1,7 +1,13 @@
 import axios from 'axios';
 import state from '../state/state';
 import state_aggregation from '../state/state_aggregation';
-import { req, reqAggr, reqPrinter, reqUtrace } from './api.config';
+import {
+  req,
+  reqAggr,
+  reqPrinter,
+  reqUtrace,
+  reqWithoutV2,
+} from './api.config';
 import async_state from '../state/async_state';
 import { error, tasksGreen } from '../../../style/var_style';
 import state_debug from '../state/state_debug';
@@ -15,6 +21,20 @@ import state_version from '../state/state_version';
 import stateDebug from '../../test/state.debug';
 import state_printing from '../state/state_printing';
 
+const PRINTER_TIMEOUT_MSG =
+  'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети';
+
+const getPrinterServerErrorMessage = (responseData, defaultMsg) => {
+  const raw = responseData?.message;
+  if (raw && String(raw).includes('timed out')) {
+    return PRINTER_TIMEOUT_MSG;
+  }
+  if (raw) {
+    return String(raw);
+  }
+  return defaultMsg;
+};
+
 class apiRequest {
   serverInfo = async () => {
     try {
@@ -22,12 +42,6 @@ class apiRequest {
         `http://${async_state.server}:${async_state.port}/info`,
       );
       if (res) {
-        // 10460058
-        console.log(
-          '!serverInfo 1',
-          res.data.dmc_version,
-          res.data.dmc_version.replace(/[^0-9]/g, ''),
-        );
         const serverVersion = Number(
           res.data.dmc_version.replace(/[^0-9]/g, ''),
         );
@@ -43,7 +57,7 @@ class apiRequest {
         console.error('Не удалось получить версию сервера DMC');
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -65,7 +79,7 @@ class apiRequest {
         return res.data.data.response;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -76,7 +90,7 @@ class apiRequest {
         return res.data.data;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -85,16 +99,38 @@ class apiRequest {
       const res = await req(`products/${gtin}`);
       return res.data.data;
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
   getPrintTemplatesList = async () => {
     try {
-      const res = await req(`print_templates/?size=300`);
-      return res.data.data.response;
+      const size = 50;
+      let number = 0;
+      let allTemplates = [];
+      let hasMore = true;
+
+      while (hasMore) {
+        const res = await req(`print_templates/?size=${size}&number=${number}`);
+        const pageData = res.data?.data?.response || [];
+
+        allTemplates = [...allTemplates, ...pageData];
+
+        // Прерываем цикл, если сервер вернул пустую страницу или меньше элементов, чем размер страницы
+        if (pageData.length < size) {
+          hasMore = false;
+        } else {
+          number++;
+        }
+      }
+
+      return allTemplates;
     } catch (e) {
-      console.error(e);
+      console.error(
+        'Ошибка получения списка шаблонов печати',
+        e?.response?.data,
+      );
+      return []; // Лучше возвращать пустой массив при ошибке, чтобы вызывающий код не ломался
     }
   };
 
@@ -103,7 +139,7 @@ class apiRequest {
       const res = await req(`print_templates/${id_template}`);
       return res.data.data.template;
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -114,31 +150,39 @@ class apiRequest {
         return res.data['data'];
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
-  getAllTasks = async countPage => {
+  getAllTasks = async (countPage, size, statuses, view) => {
     try {
       const allManualLine = await req(
         'lines/?size=100&number=0&is_manual=True',
       );
-      const resManualLine = JSON.parse(allManualLine.request._response).data[
-        'response'
-      ];
+      const resManualLine = JSON.parse(allManualLine.request._response).data
+        .response;
       let lines = '';
       resManualLine.map(line => {
         lines += `lines=${line.lineid}&`;
       });
-      const res = await req(
-        `tasks/unified_query?size=5&number=${countPage}&${lines}statuses=6&statuses=7`,
-      );
+      let res = null;
+      if (!String(state.version_server).includes('1047')) {
+        res = await req(
+          `tasks/unified_query?size=${size}&number=${countPage}&${lines}${statuses}`,
+        );
+      } else {
+        res = await req(
+          `tasks/list?${lines}${statuses}&size=${size}&view=${view}`,
+        );
+      }
+
+      //tasks/list?lines=-2&statuses=60&statuses=61&size=3&number=0&view=full
       if (res) {
         console.log(res.data['data']['response']);
         return res.data['data']['response'];
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -151,7 +195,7 @@ class apiRequest {
         return res.data['data']['response'];
       }
     } catch (e) {
-      console.error('getAllTasksSets error', e);
+      console.error('getAllTasksSets error', e?.response?.data);
     }
   };
 
@@ -160,7 +204,7 @@ class apiRequest {
       const res = await req(`set_contents/${gtin}`);
       return res.data.data;
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -173,7 +217,7 @@ class apiRequest {
         return res.data['data']['response'];
       }
     } catch (e) {
-      console.error('getAllTasksCreateAggregate', e);
+      console.error('getAllTasksCreateAggregate', e?.response?.data);
     }
   };
 
@@ -188,7 +232,7 @@ class apiRequest {
         console.error('Не удалось получить задание');
       }
     } catch (e) {
-      console.error('getTask', e);
+      console.error('getTask', e?.response?.data);
     }
   };
 
@@ -201,14 +245,13 @@ class apiRequest {
         return res.data.data.thumbprint;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
   checkCountDM = async task => {
     const res = await req(`task_count_data/${task}`);
     if (res) {
-      console.log('!checkCountDM', res.data.data);
       return res.data.data;
     }
   };
@@ -217,13 +260,12 @@ class apiRequest {
     try {
       const res = await req(`task_aggr_count_data/${task}`);
       if (res) {
-        console.log('!checkCountAggr', res.data.data.response);
         return res.data.data.response[
           lvl ? lvl : state_aggregation.aggregationCollection.level
         ];
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -231,24 +273,24 @@ class apiRequest {
     const count = await this.checkCountAggr(
       state_aggregation.aggregationCollection.task,
     );
-    if (count) {
+    if (count && !async_state.aggr_tipografiya) {
       this.patchAggrCount({ printed: count.printed + 1 }, lvl);
     }
   };
 
   patchDM = async (_dm_id, obj, event, task) => {
     let dm_id = _dm_id;
-    if (
-      (dm_id.length === 20 && obj.aggregate) ||
-      (dm_id.length === 18 && obj.aggregate)
-    ) {
-      const checkSSCCDM = this.getAggregationID(dm_id);
-      if (checkSSCCDM.status === 200) {
-        dm_id = checkSSCCDM.unit_id;
-      } else {
-        console.error('patchDM, проверка checkSSCCDM', checkSSCCDM);
-      }
-    }
+    // if (
+    //   (dm_id.length === 20 && obj.aggregate) ||
+    //   (dm_id.length === 18 && obj.aggregate)
+    // ) {
+    //   const checkSSCCDM = this.getAggregationID(dm_id);
+    //   if (checkSSCCDM.status === 200) {
+    //     dm_id = checkSSCCDM.unit_id;
+    //   } else {
+    //     console.error('patchDM, проверка checkSSCCDM', checkSSCCDM);
+    //   }
+    // }
     try {
       const resDm = await this.dmInfo(dm_id);
       const res = await req.patch(
@@ -288,19 +330,19 @@ class apiRequest {
           `Код ${dm_id} изъят из агрегата. Из агрегата ${state_aggregation.aggregationCollection.aggr_gtin}`,
         );
       }
-      await state_debug.addRowDebugAction(
-        `Изменение кода ${encodeURIComponent(dm_id)}.`,
-        `Данные переданые на сервер ${JSON.stringify(
-          res.config.data,
-        )}. Данные ответа с сервер ${JSON.stringify(res.data)}`,
-        tasksGreen,
-      );
+      // await state_debug.addRowDebugAction(
+      //   `Изменение кода ${encodeURIComponent(dm_id)}.`,
+      //   `Данные переданые на сервер ${JSON.stringify(
+      //     res.config.data,
+      //   )}. Данные ответа с сервер ${JSON.stringify(res.data)}`,
+      //   tasksGreen,
+      // );
       return res.status;
     } catch (e) {
-      console.error('patchDM', e);
+      console.error('patchDM', e?.response?.data);
       if (event === 'verified') {
         state.setParamrtersRetry('messages', [
-          'Ошибка при попытки сериализовать КМ',
+          'Ошибка при попытке сериализовать КМ',
           'проверьте наличие интернет соединения и доступность до сервера',
         ]);
         state.setParamrtersRetry('modal', true);
@@ -310,15 +352,14 @@ class apiRequest {
     }
   };
 
+  patchDMGroup = async (codes, task, obj, event) => {
+    for (const code of codes) {
+      await this.patchDM(code.dm, obj, event, task);
+    }
+  };
+
   patchAggrCount = async (obj, parent) => {
     try {
-      console.log(
-        '! obj, parent',
-        obj,
-        parent,
-        state_aggregation.aggregationCollection.level,
-        state_aggregation.type_aggretion,
-      );
       const res = await req.patch(
         `task_aggr_count_data/?taskid=${
           state_aggregation.aggregationCollection.task
@@ -333,11 +374,10 @@ class apiRequest {
         obj,
       );
       if (res.status === 200) {
-        console.log('!patchAggrCount', res);
         return res;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -348,27 +388,23 @@ class apiRequest {
         return res.data.data;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
   patchListDM = async (obj, event) => {
     try {
-      let indexInterval = 0;
-      const intervalID = setInterval(async () => {
+      for (const code of obj.list_code) {
         await this.patchDM(
-          obj.list_code[indexInterval],
+          code,
           { aggregate: null },
           event,
           state_aggregation.aggregationCollection.task,
         );
-        indexInterval++;
-        if (indexInterval >= obj.list_code.length) {
-          clearInterval(intervalID);
-        }
-      }, 300);
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -376,7 +412,7 @@ class apiRequest {
     try {
       await req.patch(`task_count_data/${taskid}`, obj);
     } catch (e) {
-      console.error('patchDM', e, taskid, obj);
+      console.error('patchDM', e?.response?.data, taskid, obj);
     }
   };
 
@@ -384,7 +420,7 @@ class apiRequest {
     try {
       await req.patch(`tasks/${taskid}`, obj);
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -395,57 +431,146 @@ class apiRequest {
         return res.data.data.response;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
   getAggregateList = async agrid => {
     try {
-      let res = await req(
-        `dm?size=${state.size_response}&aggregate=${encodeURIComponent(agrid)}`,
-      );
-      if (res) {
-        if (res.data['data']['response'].length !== 0) {
-          return res.data['data']['response'];
+      let number = 0;
+      let allList = [];
+      let hasMore = true;
+      let ssccFlag = false;
+
+      while (hasMore) {
+        if (!ssccFlag) {
+          // Обычный запрос
+          const res = await req(
+            `dm?size=${state.size_response}&aggregate=${encodeURIComponent(
+              agrid,
+            )}&number=${number}`,
+          );
+
+          const pageData = res?.data?.data?.response || [];
+
+          // ТРИГГЕР: Если на САМОЙ ПЕРВОЙ странице пусто, переключаемся на SSCC и сбрасываем цикл
+          if (number === 0 && pageData.length === 0) {
+            ssccFlag = true;
+            continue; // Переходим на следующую итерацию while уже с ssccFlag = true
+          }
+
+          // Если данные есть, наполняем массив
+          allList = [...allList, ...pageData];
+
+          // Управляем пагинацией обычного запроса
+          if (pageData.length < state.size_response) {
+            hasMore = false;
+          } else {
+            number++;
+          }
         } else {
-          const resAggr = await this.mutationSSCCCode(
+          // Запрос с вариацией SSCC кода
+          const res = await this.mutationSSCCCode(
             agrid,
-            `dm?size=${state.size_response}&aggregate`,
+            `dm?size=${state.size_response}&number=${number}&aggregate`,
             'get',
           );
-          if (resAggr) {
-            return resAggr.response;
+
+          const pageData = res?.response || [];
+
+          // Если и SSCC запрос ничего не вернул (или страницы кончились), завершаем
+          if (pageData.length === 0) {
+            hasMore = false;
+            break;
+          }
+
+          allList = [...allList, ...pageData];
+
+          // Управляем пагинацией SSCC запроса
+          if (pageData.length < state.size_response) {
+            hasMore = false;
           } else {
-            return [];
+            number++;
           }
         }
       }
+
+      return allList;
     } catch (e) {
-      console.error('getTask', e);
+      console.error(
+        'Ошибка получения списка вложений для агрегата 0 уровня',
+        e?.response?.data,
+      );
+      return []; // Возвращаем пустой массив, чтобы не падал UI
     }
   };
 
   getAllAggregates = async agrid => {
     try {
-      const res = await req(
-        `aggregate/?size=${
-          state.size_response
-        }&number=0&parent_id=${encodeURIComponent(agrid)}`,
-      );
-      console.log('!getAllAggregates', res.data);
-      if (res.data.data.response.length !== 0) {
-        return res.data.data?.response;
-      } else {
-        const mutation = await this.mutationSSCCCode(
-          agrid,
-          `aggregate/?size=${state.size_response}&number=0&parent_id`,
-          'get',
-        );
-        state.setParameters('size_response', 500);
-        return mutation?.response;
+      let number = 0;
+      let allList = [];
+      let hasMore = true;
+      let ssccFlag = false;
+
+      while (hasMore) {
+        if (!ssccFlag) {
+          // Обычный запрос
+          const res = await req(
+            `aggregate/?size=${
+              state.size_response
+            }&number=${number}&parent_id=${encodeURIComponent(agrid)}`,
+          );
+
+          const pageData = res?.data?.data?.response || [];
+
+          // ТРИГГЕР: Если на САМОЙ ПЕРВОЙ странице пусто, переключаемся на SSCC и сбрасываем цикл
+          if (number === 0 && pageData.length === 0) {
+            ssccFlag = true;
+            // Меняем размер страницы, как в вашем исходном коде для SSCC-сценария
+            // state.setParameters('size_response', 500);
+            continue;
+          }
+
+          // Если данные есть, наполняем массив
+          allList = [...allList, ...pageData];
+
+          // Управляем пагинацией обычного запроса
+          if (pageData.length < state.size_response) {
+            hasMore = false;
+          } else {
+            number++;
+          }
+        } else {
+          // Запрос с вариацией SSCC кода
+          const res = await this.mutationSSCCCode(
+            agrid,
+            `aggregate/?size=${state.size_response}&number=${number}&parent_id`,
+            'get',
+          );
+
+          const pageData = res?.response || [];
+
+          // Если и SSCC запрос ничего не вернул (или страницы кончились), завершаем
+          if (pageData.length === 0) {
+            hasMore = false;
+            break;
+          }
+
+          allList = [...allList, ...pageData];
+
+          // Управляем пагинацией SSCC запроса
+          if (pageData.length < state.size_response) {
+            hasMore = false;
+          } else {
+            number++;
+          }
+        }
       }
+
+      return allList;
     } catch (e) {
-      console.error(e);
+      console.error('Ошибка в getAllAggregates:', e?.response?.data);
+      return []; // Возвращаем пустой массив, чтобы не падал UI
     }
   };
 
@@ -458,7 +583,7 @@ class apiRequest {
         return res.data.data.response;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -491,7 +616,6 @@ class apiRequest {
       const resAggr = await req(
         `aggregate/unit_id?unit_id=${encodeURIComponent(id)}`,
       );
-
       if (resAggr.status === 200) {
         return resAggr.data.data;
       } else {
@@ -514,7 +638,7 @@ class apiRequest {
       }
       console.error(
         'getAggregationID ошибка получения информации по агрегату',
-        e,
+        e?.response?.data,
       );
       // }
     }
@@ -553,7 +677,7 @@ class apiRequest {
         return resCount;
       }
     } catch (e) {
-      console.error('decrementWeigth', e);
+      console.error('decrementWeigth', e?.response?.data);
     }
   };
 
@@ -566,8 +690,9 @@ class apiRequest {
       let obj = _obj;
       const resID = await this.getAggregationID(id);
       if (
-        state_aggregation.reg_x_sscc20.test(obj.parent_id) ||
-        state_aggregation.reg_x_sscc18.test(obj.parent_id)
+        obj.parent_id &&
+        (state_aggregation.reg_x_sscc20.test(obj.parent_id) ||
+          state_aggregation.reg_x_sscc18.test(obj.parent_id))
       ) {
         const parentID = await this.getAggregationID(obj.parent_id);
         if (parentID) {
@@ -581,7 +706,7 @@ class apiRequest {
           obj,
         );
         if (res.status === 200) {
-          if (obj.status === 50) {
+          if (obj.status === 50 && count) {
             const resCount = await this.decrementWeigth(resID);
             if (resCount) {
               await this.patchAggrCount(
@@ -604,34 +729,32 @@ class apiRequest {
           )}`,
           tasksGreen,
         );
+        return res.status === 200;
       }
+      return false;
     } catch (e) {
-      console.error('upDateAggregationID', e);
+      console.error('upDateAggregationID', e?.response?.data);
       state_debug.addRowDebugAction(
         `Отбраковка`,
-        `Ошибка приложения - ${e}`,
+        `Ошибка приложения - ${e?.response?.data}`,
         JSON.stringify(error),
       );
-    } finally {
-      return true;
+      return false;
+    }
+  };
+
+  upDateAggregationIDGroup = async (codes, value) => {
+    for (const code of codes) {
+      await this.upDateAggregationID(code.dm, { parent_id: value });
     }
   };
 
   upDateAggregationList = async obj => {
     try {
-      let indexInterval = 0;
-      const intervalID = setInterval(async () => {
-        await this.upDateAggregationID(
-          obj.list_code[indexInterval],
-          { parent_id: null },
-          0,
-        );
-
-        if (indexInterval >= obj.list_code.length) {
-          clearInterval(intervalID);
-        }
-        indexInterval++;
-      }, 300);
+      for (const code of obj.list_code) {
+        await this.upDateAggregationID(code, { parent_id: null }, 0);
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
     } catch (e) {
       console.error(e);
     }
@@ -651,7 +774,7 @@ class apiRequest {
         return false;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -721,10 +844,13 @@ class apiRequest {
     try {
       const res = await reqAggr.post(
         `codegen/dmc?aggregation_level=${0}&product_gtin=${0}&line_id=${0}`,
+        null,
+        { timeout: 3000 },
       );
       return res.data.success;
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
+      return false;
     }
   };
 
@@ -739,7 +865,7 @@ class apiRequest {
       const res = await reqAggr.post(
         `codegen/sscc?aggregation_level=${lvl}${
           glnBoolean === 2 ? '' : '&gln=' + gln
-        }`,
+        }&task_id=${state_aggregation.aggregationCollection.task}`,
       );
       if (res) {
         console.log(
@@ -748,6 +874,11 @@ class apiRequest {
           }`,
           gln,
         );
+        if (res.data?.from_db) {
+          state_aggregation.setParameters('sscc_from_db', true);
+        } else {
+          state_aggregation.setParameters('sscc_from_db', false);
+        }
         return state_scan_code.checkSSCC(res.data['data'].code);
       }
     } catch (e) {
@@ -759,16 +890,36 @@ class apiRequest {
     if (state_aggregation.data_kigu !== null) {
       return state_aggregation.data_kigu;
     }
+    let kiguIsLife = false;
     try {
-      const res = await reqAggr.post(
-        `codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
-      );
+      let res = null;
+
+      while (!kiguIsLife) {
+        res = await reqAggr.post(
+          `codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
+        );
+        if (!res) return null;
+        const lifeCode = await state_aggregation.checkLifeCodeKigu(
+          res.data.data.code,
+        );
+        if (lifeCode === 'expired') {
+          continue;
+          // return await getKigu(); // запросить следующий КИГУ
+        } else {
+          state.setParameters('server_msg_modal', false);
+          kiguIsLife = true;
+        }
+      }
       if (res) {
         state_aggregation.setParameters('data_kigu', res.data.data.code);
-        return res.data['data'].code;
+        this.updateCountAggrPrinting(
+          state_aggregation.aggregationCollection.level,
+        );
+        return res.data.data.code;
       }
     } catch (e) {
-      if (e.toJSON().status === 404) {
+      kiguIsLife = true;
+      if (e.status === 404) {
         state.visibleMessageServer(
           true,
           'Нет подходящих КИГУ в БД для этого задания',
@@ -792,7 +943,7 @@ class apiRequest {
         return res.data['data'].code;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -806,7 +957,7 @@ class apiRequest {
         return res.data['data'].code;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -820,7 +971,20 @@ class apiRequest {
         return res.data['data'].code;
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
+    }
+  };
+  codegenAggrKituAlt3 = async () => {
+    try {
+      const gtin = state_aggregation.getAggrGTIN();
+      const res = await reqAggr.post(
+        `codegen/kitu_alt3?gtin=${gtin}&mandate=${state_aggregation.aggregationCollection.mandate}`,
+      );
+      if (res) {
+        return res.data['data'].code;
+      }
+    } catch (e) {
+      console.error(e?.response?.data);
     }
   };
 
@@ -833,7 +997,7 @@ class apiRequest {
         return res.data.data.response.length + 1;
       }
     } catch (e) {
-      console.error('getInitialCode', e);
+      console.error('getInitialCode', e?.response?.data);
     }
   };
 
@@ -842,14 +1006,14 @@ class apiRequest {
     try {
       if (number) {
         const res = await reqAggr.post(
-          `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}`,
+          `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}&task_id=${state_aggregation.aggregationCollection.task}`,
         );
         if (res) {
           return res.data['data'].code;
         }
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -931,16 +1095,6 @@ class apiRequest {
 
   //новая не в ней
   postAggregation = async parent => {
-    if (async_state.aggr_tipografiya) {
-      state_aggregation.aggregationCollection.aggr_dm = state_scan_code.scan_dm;
-      console.log(
-        `Отсканирован типографский агрегат ${state_aggregation.aggregationCollection.aggr_dm}`,
-      );
-    } else {
-      console.log(
-        `Получен агрегат из БД ${state_aggregation.aggregationCollection.aggr_dm}`,
-      );
-    }
     const aggr = state_aggregation.aggregationCollection.aggr_dm.replace(
       state.reg_x_tail,
       '',
@@ -954,9 +1108,9 @@ class apiRequest {
     const numberTail93 = String(
       state_aggregation.aggregationCollection.aggr_dm.match(/93.*/),
     );
-    const numberTail3103 = String(
-      state_aggregation.aggregationCollection.aggr_dm.match(/3103.*/),
-    );
+    // const numberTail3103 = String(
+    //   state_aggregation.aggregationCollection.aggr_dm.match(/3103.*/),
+    // );
     const checkAggrIDinBD = await this.getAggregationID(aggr);
     const typeAggregate =
       parent === 1 && state_aggregation.type_aggretion === 'serialization'
@@ -980,7 +1134,7 @@ class apiRequest {
         checkAggrIDinBD.dm_92?.length !== '' &&
         checkAggrIDinBD.dm_92 !== null
           ? checkAggrIDinBD.dm_92
-          : checkAggrIDinBD.dm_91?.length !== 6 &&
+          : checkAggrIDinBD.dm_92?.length !== 6 &&
             checkAggrIDinBD.dm_92?.length !== '' &&
             checkAggrIDinBD.dm_92 !== null
           ? `92${checkAggrIDinBD.dm_92}`
@@ -989,20 +1143,13 @@ class apiRequest {
         state_aggregation.aggregationCollection.aggr_dm =
           checkAggrIDinBD.unit_id;
 
-        const typeAggregate =
+        const weight =
           parent === 1 && state_aggregation.type_aggretion === 'serialization'
-            ? 'ser1'
-            : parent !== 1 &&
-              state_aggregation.type_aggretion === 'serialization'
-            ? 'ser0'
-            : 'aggr';
+            ? state_aggregation.weight_parent
+            : state_aggregation.weight;
 
-        await this.upDateAggregationID(checkAggrIDinBD.unit_id, {
+        const data = {
           status: 30,
-          weight:
-            parent === 1 && state_aggregation.type_aggretion === 'serialization'
-              ? state_aggregation.weight_parent
-              : state_aggregation.weight,
           number_in_task:
             typeAggregate === 'ser1'
               ? state_aggregation.structure_list_aggregation[1].verified + 1
@@ -1011,11 +1158,29 @@ class apiRequest {
               : state_aggregation.structure_list_aggregation[
                   state_aggregation.aggregationCollection.level
                 ].verified + 1,
-          dm_91: dm_91,
-          dm_92: dm_92,
-        });
+        };
+
+        if (weight !== 0) {
+          data.weight = weight;
+        }
+        if (dm_91 != null) data.dm_91 = dm_91;
+        if (dm_92 != null) data.dm_92 = dm_92;
+        if (async_state.aggr_tipografiya) {
+          state_aggregation.aggregationCollection.aggr_dm =
+            state_scan_code.scan_dm;
+          console.log(
+            `Отсканирован типографский агрегат ${state_aggregation.aggregationCollection.aggr_dm}`,
+          );
+          data.taskid = state_aggregation.aggregationCollection.task;
+        } else {
+          console.log(
+            `Получен агрегат из БД ${state_aggregation.aggregationCollection.aggr_dm}`,
+          );
+        }
+
+        await this.upDateAggregationID(checkAggrIDinBD.unit_id, data);
       } catch (e) {
-        console.error('postAggregation 4', e, e.response.data);
+        console.error('Ошибка изменения кода агрегата', e, e?.response?.data);
       }
     } else {
       try {
@@ -1068,12 +1233,8 @@ class apiRequest {
           );
         }
       } catch (e) {
-        console.log(
-          'Запись агрегата в БД. api/v2/aggregate метод POST',
-          res.config,
-        );
-        if (e.response) {
-          console.error('Response data:', e.response.data);
+        if (e?.response) {
+          console.error('Response data:', e?.response?.data);
           console.error('Response status:', e.response.status);
           console.error('Response headers:', e.response.headers);
         }
@@ -1082,6 +1243,155 @@ class apiRequest {
       }
     }
   };
+
+  // patchAggregation = async parent => {
+  //   if (async_state.aggr_tipografiya) {
+  //     state_aggregation.aggregationCollection.aggr_dm = state_scan_code.scan_dm;
+  //     console.log(
+  //       `Отсканирован типографский агрегат ${state_aggregation.aggregationCollection.aggr_dm}`,
+  //     );
+  //   } else {
+  //     console.log(
+  //       `Получен агрегат из БД ${state_aggregation.aggregationCollection.aggr_dm}`,
+  //     );
+  //   }
+  //   const aggr = state_aggregation.aggregationCollection.aggr_dm.replace(
+  //     state.reg_x_tail,
+  //     '',
+  //   );
+  //   const numberTail91 = String(
+  //     state_aggregation.aggregationCollection.aggr_dm.match(/91.*/),
+  //   );
+  //   const numberTail92 = String(
+  //     state_aggregation.aggregationCollection.aggr_dm.match(/92.*/),
+  //   );
+  //   const numberTail93 = String(
+  //     state_aggregation.aggregationCollection.aggr_dm.match(/93.*/),
+  //   );
+  //   const numberTail3103 = String(
+  //     state_aggregation.aggregationCollection.aggr_dm.match(/3103.*/),
+  //   );
+  //   const checkAggrIDinBD = await this.getAggregationID(aggr);
+  //   const typeAggregate =
+  //     parent === 1 && state_aggregation.type_aggretion === 'serialization'
+  //       ? 'ser1'
+  //       : parent !== 1 && state_aggregation.type_aggretion === 'serialization'
+  //       ? 'ser0'
+  //       : 'aggr';
+  //   if (checkAggrIDinBD) {
+  //     const dm_91 =
+  //       checkAggrIDinBD.dm_91?.length === 6 &&
+  //       checkAggrIDinBD.dm_91?.length !== '' &&
+  //       checkAggrIDinBD.dm_91 !== null
+  //         ? checkAggrIDinBD.dm_91
+  //         : checkAggrIDinBD.dm_91?.length !== 6 &&
+  //           checkAggrIDinBD.dm_91?.length !== '' &&
+  //           checkAggrIDinBD.dm_91 !== null
+  //         ? `91${checkAggrIDinBD.dm_91}`
+  //         : null;
+  //     const dm_92 =
+  //       checkAggrIDinBD.dm_92?.length === 6 &&
+  //       checkAggrIDinBD.dm_92?.length !== '' &&
+  //       checkAggrIDinBD.dm_92 !== null
+  //         ? checkAggrIDinBD.dm_92
+  //         : checkAggrIDinBD.dm_91?.length !== 6 &&
+  //           checkAggrIDinBD.dm_92?.length !== '' &&
+  //           checkAggrIDinBD.dm_92 !== null
+  //         ? `92${checkAggrIDinBD.dm_92}`
+  //         : null;
+  //     try {
+  //       state_aggregation.aggregationCollection.aggr_dm =
+  //         checkAggrIDinBD.unit_id;
+
+  //       const typeAggregate =
+  //         parent === 1 && state_aggregation.type_aggretion === 'serialization'
+  //           ? 'ser1'
+  //           : parent !== 1 &&
+  //             state_aggregation.type_aggretion === 'serialization'
+  //           ? 'ser0'
+  //           : 'aggr';
+
+  //       await this.upDateAggregationID(checkAggrIDinBD.unit_id, {
+  //         status: 30,
+  //         weight:
+  //           parent === 1 && state_aggregation.type_aggretion === 'serialization'
+  //             ? state_aggregation.weight_parent
+  //             : state_aggregation.weight,
+  //         number_in_task:
+  //           typeAggregate === 'ser1'
+  //             ? state_aggregation.structure_list_aggregation[1].verified + 1
+  //             : typeAggregate === 'ser0'
+  //             ? state_aggregation.structure_list_aggregation[0].verified + 1
+  //             : state_aggregation.structure_list_aggregation[
+  //                 state_aggregation.aggregationCollection.level
+  //               ].verified + 1,
+  //         dm_91: dm_91,
+  //         dm_92: dm_92,
+  //       });
+  //     } catch (e) {
+  //       console.error('Ошибка patch/изменение агрегата', e, e?.response?.data);
+  //     }
+  //   } else {
+  //     try {
+  //       const dateZ = new Date();
+  //       const dateString = JSON.stringify(dateZ);
+  //       const date = dateString.replace(/.d*Z/g, '');
+  //       const res = await axios.post(
+  //         `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
+  //         {
+  //           unit_id: aggr,
+  //           level:
+  //             parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
+  //           taskid: state_aggregation.aggregationCollection.task,
+  //           emission_date: JSON.parse(date),
+  //           status: 30,
+  //           datetime: JSON.parse(date),
+  //           weight:
+  //             parent === 1 &&
+  //             state_aggregation.type_aggretion === 'serialization'
+  //               ? state_aggregation.weight_parent
+  //               : state_aggregation.weight,
+  //           number_in_task:
+  //             typeAggregate === 'ser1'
+  //               ? state_aggregation.structure_list_aggregation[1].verified + 1
+  //               : typeAggregate === 'ser0'
+  //               ? state_aggregation.structure_list_aggregation[0].verified + 1
+  //               : state_aggregation.structure_list_aggregation[
+  //                   state_aggregation.aggregationCollection.level
+  //                 ].verified + 1,
+  //           serial:
+  //             numberTail93 !== 'null' ? numberTail93.replace(/^93/, '') : '',
+  //           dm_91:
+  //             numberTail91 && numberTail91 !== 'null'
+  //               ? `${numberTail91.replace(/^/, '').replace(/92.*/, '')}`
+  //               : null,
+  //           dm_92:
+  //             numberTail92 && numberTail92 !== 'null'
+  //               ? `${numberTail92.replace(/^/, '').replace(/93.*/, '')}`
+  //               : null,
+  //           dm_93:
+  //             numberTail93 && numberTail93 !== 'null'
+  //               ? `${numberTail93.replace(/^/, '').replace(/$/gm, '')}`
+  //               : null,
+  //         },
+  //       );
+  //       if (res) {
+  //         console.log(
+  //           'Запись агрегата в БД. api/v2/aggregate метод POST',
+  //           res.config,
+  //         );
+  //       }
+  //     } catch (e) {
+  //       if (e.response) {
+  //         console.error('Response data:', e?.response?.data);
+  //         console.error('Response status:', e.response.status);
+  //         console.error('Response headers:', e.response.headers);
+  //       }
+  //     } finally {
+  //       return true;
+  //     }
+  //   }
+  // };
 
   buildAggregate = async (aggregat, parent) => {
     const reqFunc = async content_dm => {
@@ -1156,7 +1466,7 @@ class apiRequest {
       });
       return await reqFunc(content_dm);
     } catch (e) {
-      console.error('buildAggregate', JSON.stringify(e), e.status);
+      console.error('buildAggregate', e?.response?.data, e.status);
       if (e.status === 404) {
         const group =
           parent === 1 && state_aggregation.type_aggretion === 'serialization'
@@ -1173,7 +1483,19 @@ class apiRequest {
 
   // Получить юникодшаблона
   getCodeTemplate = async (id, printer, type) => {
-    if (!type) return;
+    if (!type) return false;
+
+    const showTemplateError = responseData => {
+      state.visibleMessageServer(
+        true,
+        getPrinterServerErrorMessage(
+          responseData,
+          'Не удалось получить шаблон с принтера',
+        ),
+        'error',
+      );
+    };
+
     try {
       const res = await reqPrinter.post('printing/str_template', {
         template: {
@@ -1194,27 +1516,13 @@ class apiRequest {
       });
       if (res.data.success) {
         return res.data.data;
-      } else {
-        return false;
       }
+      showTemplateError(res.data);
+      return false;
     } catch (e) {
-      console.error('getCodeTemplate errr', e);
-      // state.serverPing(false);
-      // if (axios.isAxiosError(e)) {
-      //   const err = e.toJSON();
-      //   console.error(JSON.stringify(err));
-      //   console.error('message', err.message);
-      //   state.visibleMessageServer(
-      //     false,
-      //     `Ошибка от от сервера: ${err.message}. Настройки принтера: ${err.config.data}`,
-      //   );
-      //   if (err.message === 'Network Error') {
-      //     state.visibleMessageServer(
-      //       false,
-      //       'Печать невозможна! Не установлен редактор этикеток DMC!',
-      //     );
-      //   }
-      // }
+      console.log('getCodeTemplate', e?.response?.data || e?.message);
+      showTemplateError(e?.response?.data);
+      return false;
     }
   };
 
@@ -1237,56 +1545,49 @@ class apiRequest {
         return printers.data.data?.response;
       }
     } catch (e) {
-      console.error(error);
+      console.error(e?.response?.data);
     }
   };
 
-  pingRePrinter = async () => {
+  pingRePrinter = async (host, port, _no_message) => {
+    const no_message = _no_message ?? false;
+
+    const showPrinterPingError = responseData => {
+      state.visibleMessageServer(
+        true,
+        getPrinterServerErrorMessage(responseData, PRINTER_TIMEOUT_MSG),
+        'error',
+      );
+    };
+
     try {
       const printer = JSON.parse(async_state.printer_reprinting);
-      let lang_printer = '';
-      if (
-        printer.type !== 0 &&
-        printer.type !== 4 &&
-        printer.type !== 8 &&
-        printer.type !== 9
-      ) {
-        return state.visibleMessageServer(
-          true,
-          'Работа с данным принтером не поддерживается. В текущей версии реализована работа с TSC (tspl) и Godex (ezpl)',
-        );
-      } else if (printer.type === 4 || printer.type === 8) {
-        lang_printer = 'tspl';
-      } else if (printer.type === 0 || printer.type === 9) {
-        lang_printer = 'ezpl';
+      const lang_printer = state_printing.checkTypePrint(printer.type);
+      if (lang_printer === null || lang_printer === undefined) {
+        return false;
       }
       const res = await reqPrinter.post('trial_printing/ping', {
-        host: printer.host,
-        port: printer.port,
+        host: host,
+        port: port,
         type_printer: lang_printer,
       });
-      if (res) {
-        if (res.data.success) {
-          if (res.data.data !== 'Готов к работе') {
-            state.visibleMessageServer(
-              true,
-              `Ошибка принтера. ${res.data.data}`,
-            );
-          } else {
-            state.visibleMessageServer(
-              true,
-              `Ответ от принтера. ${res.data.data}`,
-            );
-          }
-        }
-        return res.data.data;
+
+      if (!res.data.success) {
+        showPrinterPingError(res.data);
+        return false;
       }
+      if (res.data.data === 'Готов к работе') {
+        if (no_message !== true) {
+          state.visibleMessageServer(true, `Ответ от принтера. ${res.data.data}`);
+        }
+      } else if (no_message !== true) {
+        state.visibleMessageServer(true, `Ответ от принтера. ${res.data.data}`);
+      }
+      return res.data.data;
     } catch (e) {
-      console.error('pingRePrinter', e);
-      return state.visibleMessageServer(
-        true,
-        'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети',
-      );
+      console.log('pingRePrinter', e?.response?.data || e?.message);
+      showPrinterPingError(e?.response?.data);
+      return false;
     }
   };
 
@@ -1309,7 +1610,7 @@ class apiRequest {
         }
       }
     } catch (e) {
-      console.error(e.status);
+      console.error(e?.response?.data);
       if (e.status === 404) {
         return state.visibleMessageServer(
           true,
@@ -1325,16 +1626,22 @@ class apiRequest {
       const res = await req(`clients/${state.device_id}`);
       if (res) {
         console.log('client ID найден на сервере DMC');
-        this.patchHandOverClientID();
-      } else {
+        await this.patchHandOverClientID();
       }
     } catch (e) {
-      console.error('getHandOverClientID data', JSON.stringify(e), e.status);
-      if (e.status === 404) {
+      if (axios.isCancel(e)) {
+        return;
+      }
+      console.error(
+        'getHandOverClientID data',
+        e?.response?.data,
+        e?.response?.status,
+      );
+      if (e?.response?.status === 404) {
         console.log(
           'client ID НЕ найден на сервере DMC, создаю новое устройство...',
         );
-        this.postHandOverClientID();
+        await this.postHandOverClientID();
       }
     }
   };
@@ -1356,10 +1663,10 @@ class apiRequest {
         id: state.device_id,
       });
       if (res.status === 200) {
-        this.checkLicensing();
+        await this.checkLicensing();
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -1381,17 +1688,15 @@ class apiRequest {
         },
       );
       if (res.status === 200) {
-        this.checkLicensing();
+        await this.checkLicensing();
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
   checkLicensing = async () => {
     try {
-      state.setParameters('subscriptionType', 1);
-      return;
       const res = await req(
         `client_licencing/licencing/${encodeURIComponent(state.device_id)}`,
       );
@@ -1399,14 +1704,17 @@ class apiRequest {
         if (res.data.data.licence_key) {
           console.log('Лицензия найдена');
           state.setParameters('subscriptionType', 1);
+          return 1;
         } else {
-          console.log('!ДЛЯ ТЕСТОВ прибавляем лицензию');
-          state.setParameters('subscriptionType', 1);
-          console.log('Отсутствцет лицензия!');
+          state.setParameters('subscriptionType', 0);
+          console.log('Отсутствует лицензия!');
+          // state.setParameters('subscriptionType', 1);
+          return 0;
         }
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
+      return -1;
     }
   };
 
@@ -1423,7 +1731,7 @@ class apiRequest {
         }
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -1462,7 +1770,7 @@ class apiRequest {
         console.log('Списание не удалось на уровне API DMC', res);
       }
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -1472,7 +1780,7 @@ class apiRequest {
         unit_id: code,
       });
     } catch (e) {
-      console.error(e);
+      console.error(e?.response?.data);
     }
   };
 
@@ -1484,6 +1792,21 @@ class apiRequest {
       return res.data.success;
     } catch (e) {
       return false;
+    }
+  };
+
+  // получение списка продукции из бд зарегестрированные в ЦРПТ
+  listCrptProductions = async () => {
+    try {
+      const res = await reqWithoutV2('info');
+      if (res.status === 200) {
+        state.setParameters(
+          'supported_product_groups',
+          res.data.supported_product_groups,
+        );
+      }
+    } catch (e) {
+      console.error(e?.response?.data);
     }
   };
 }

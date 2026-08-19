@@ -69,11 +69,9 @@ export const CheckSet = observer(({ setCheckSet }) => {
         {!state_aggregation.modal_printer_flag ? (
           <>
             {async_state.scan_camera ? (
-              <>
-                <QRScan scanFunc={scanFunc}>
-                  <SetsInfo message={message} clsMsg={clsMsg} />
-                </QRScan>
-              </>
+              <QRScan scanFunc={scanFunc}>
+                <SetsInfo message={message} clsMsg={clsMsg} />
+              </QRScan>
             ) : (
               <>
                 <BroadcastReceiverScaner scanFunc={scanFunc} />

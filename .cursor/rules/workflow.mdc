@@ -1,0 +1,55 @@
+---
+description: Глобальные правила workflow агентов DMC Mobile. Разделение ролей, переключение агентов, статусы задач.
+alwaysApply: true
+---
+
+# Workflow агентов DMC Mobile
+
+## Разделение ролей (строго)
+
+| Действие | Кто может |
+|---|---|
+| Писать production-код | React Native Developer, Android Developer |
+| Писать автотесты | React Native Test Writer, Android Test Writer |
+| Code Review | React Native Reviewer, Android Reviewer |
+| Менять TASKS.md, SPEC.md, DONE.md и статусы | **только Orchestrator** |
+| Писать план в PLAN.md | **пользователь** (Planner прорабатывает) |
+| Переключать на другого агента | **только Orchestrator** |
+
+Ни один агент, кроме Orchestrator, не передаёт задачу другому агенту самостоятельно.
+Агент завершает свою часть и возвращает результат Orchestrator.
+
+## Файлы планирования
+
+| Файл | Назначение | Кто заполняет |
+|---|---|---|
+| `PLAN.md` | План пользователя | Пользователь + Planner |
+| `TASKS.md` | Список задач с чекпоинтами | Orchestrator (текст от Planner) |
+| `SPEC.md` | Техническая спецификация для разработчика | Orchestrator (текст от Architect) |
+| `SOURCES.md` | Реестр документации и внешних источников | Orchestrator (дополняют Planner/Architect) |
+| `PROJECT_DOCS.md` | Постоянная техдокументация проекта | Technical Documentation Writer **после** завершения задачи |
+
+## Жизненный цикл задачи
+
+```
+Пользователь (PLAN.md) → Planner → TASKS.md → Architect → SPEC.md → Developer → Test Writer → Reviewer → [документация] → DONE
+```
+
+При замечаниях Reviewer цикл: Developer → Test Writer → Reviewer (макс. 5 раз).
+
+## Зацикливание
+
+При 3-м цикле Developer→Test Writer→Reviewer Orchestrator запрашивает анализ причины у Architect.
+При 5-м цикле — остановка, отчёт пользователю с анализом и рекомендациями.
+
+## Документация и внешние источники
+
+Перед реализацией разработчик **обязан** читать `SPEC.md` и обращаться к источникам из поля «Документация» в задаче (`TASKS.md`) и `SOURCES.md`.
+`PROJECT_DOCS.md` обновляется **только после** завершения задачи (Technical Documentation Writer).
+Не выдумывать API, поведение библиотек и бизнес-правила.
+Подробности: `documentation-sources.mdc`.
+
+## Orchestrator
+
+Единственная точка входа для пользователя. Координирует всех агентов.
+Описание: `.cursor/agents/orchestrator.md`

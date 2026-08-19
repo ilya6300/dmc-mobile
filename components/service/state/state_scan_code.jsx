@@ -158,6 +158,8 @@ class stateScanCode {
   // контрольное окно печати
   completePrinting = async (aggr_id, lvl) => {
     let result;
+
+    // const lifeCode = await state.checkLifeCode(state_aggregation.all_product, aggr_id.emission_date);
     if (!async_state.aggr_tipografiya) {
       result = await this.controlScreenAggregate(aggr_id);
     } else {
@@ -167,7 +169,8 @@ class stateScanCode {
     return result;
   };
 
-  controlScreenAggregate = aggr_id => {
+  controlScreenAggregate = async aggr_id => {
+
     // const checkGS =
     //   state_aggregation.aggregationCollection.aggr_dm.includes(``);
     const checkGS = state.reg_x_tail.test(
@@ -245,22 +248,11 @@ class stateScanCode {
 
   checkDmCodeTipografiya = async code => {
     // проверяем есть ли в БД
+    //  проверяь по дате эмиссии и задание
     const resCode = await apiRequest.dmInfo(code.dm);
-    console.log('!controlScreenAggregateTipografiya 2', resCode);
     const checkDM = this.checkDmCode(code);
-    console.log(
-      '!controlScreenAggregateTipografiya 3',
-      checkDM,
-      state_aggregation.aggregationCollection.gtin,
-    );
-    console.log(
-      '!controlScreenAggregateTipografiya 5',
-      resCode,
-      checkDM.gtin,
-      state_aggregation.aggregationCollection.gtin,
-      state_aggregation.aggregationCollection.type_product,
-      code.tail,
-    );
+
+    // Проверка на gtin
     if (
       (resCode && JSON.stringify(resCode) !== '{}') ||
       (checkDM.gtin === state_aggregation.aggregationCollection.gtin &&
@@ -270,32 +262,34 @@ class stateScanCode {
         state_aggregation.aggregationCollection.type_product === 'BUNDLE' &&
         code.tail !== 'null')
     ) {
-      state.visibleMessageServer(
-        false,
-        'Найдено несоответствие по gtin',
-      );
+      state.visibleMessageServer(false, 'Найдено несоответствие по gtin');
       return true;
     }
   };
 
   controlScreenAggregateTipografiya = async (aggr_id, lvl) => {
-    // this.setParametrsTypeTipografiya('exists_aggr', false); // ????
-
-    // const regDM = new RegExp(
-    //   `01${state_aggregation.aggregationCollection.gtin}.*.*`,
-    // );
     try {
       // проверяем не штучный ли это код
       const resCodeDM = await this.checkDmCodeTipografiya(aggr_id);
-      console.log('!controlScreenAggregateTipografiya 1', resCodeDM);
       if (resCodeDM) {
         return;
       }
-      console.log('!controlScreenAggregateTipografiya 4');
-      // return;
       // проверяем есть ли в БД
       const res = await apiRequest.getAggregationID(aggr_id.dm);
       if (res) {
+        // console.log(
+        //   '!controlScreenAggregateTipografiya',
+        //   res,
+        //   state_aggregation.all_product,
+        // );
+        const lifeCode = await state.checkLifeCode(
+          state_aggregation.all_product.pg_name,
+          res.emission_date,
+        );
+        if (lifeCode === 'expired') {
+          state.setScanAllowed(true);
+          return state.visibleMessageServer(false, `Срок жизни кода истёк!`);
+        }
         if (res.status > 20) {
           return state.visibleMessageServer(
             false,

@@ -83,12 +83,52 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
     setConfirmName(name);
   };
 
+  const removeCodes = async () => {
+    try {
+      let removeCodes;
+      // Если работа с отскаинрованными
+      if (!async_state.mode_scan_unit) {
+        removeCodes = state_aggregation.aggregationCollection.group.filter(
+          code => !code.check,
+        );
+      } else {
+        removeCodes = state_aggregation.aggregationCollection.group.filter(
+          code => code.check && !code.new,
+        );
+      }
+      return removeCodes;
+    } catch (e) {
+      console.error(
+        'Ошибка изъятия кода из агрегата в режиме "Изменение агрегата"',
+        e,
+      );
+    }
+  };
+
+  const newCodes = async () => {
+    try {
+      let newCodes;
+      // Если работа с отскаинрованными
+      if (!async_state.mode_scan_unit) {
+        newCodes = state_aggregation.aggregationCollection.group.filter(
+          code => code.check,
+        );
+      } else {
+        newCodes = state_aggregation.aggregationCollection.group.filter(
+          code => code.new,
+        );
+      }
+      return newCodes;
+    } catch (e) {
+      console.error(
+        'Ошибка добавления кода из агрегата в режиме "Изменение агрегата"',
+        e,
+      );
+    }
+  };
+
   const completeAggrigate = async () => {
     try {
-      const group = JSON.parse(
-        JSON.stringify(state_aggregation.aggregationCollection.group),
-      );
-      state_aggregation.filterNewAggregate();
       let value = state_aggregation.aggregationCollection.aggr_gtin;
       if (value?.length === 20 || value?.length === 18) {
         const res = await apiRequest.getAggregationID(value);
@@ -96,19 +136,54 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
           value = res.unit_id;
         }
       }
-      state_aggregation.saveCollectionGroup(
-        state_aggregation.aggregationCollection.group.filter(code => code.new),
-      );
-      for (const item of state_aggregation.aggregationCollection.group) {
-        await state_aggregation.updateWeightAggr(
-          item.dm,
-          state_aggregation.aggregationCollection.aggr_gtin,
-          true,
-        );
+      const removeData = await removeCodes();
+      const newData = await newCodes();
+      const parentAggr = state_aggregation.aggregationCollection.aggr_gtin;
+
+      if (state_aggregation.aggregationCollection.level === 0) {
+        if (removeData && removeData.length !== 0) {
+          await apiRequest.patchDMGroup(
+            removeData,
+            state_aggregation.aggregationCollection.task,
+            { aggregate: null },
+            'drop',
+          );
+          for (const code of removeData) {
+            await state_aggregation.updateWeightAggr(
+              code.dm,
+              parentAggr,
+              false,
+            );
+          }
+        }
+        if (newData && newData.length !== 0) {
+          await apiRequest.patchDMGroup(
+            newData,
+            state_aggregation.aggregationCollection.task,
+            { aggregate: value },
+          );
+          for (const code of newData) {
+            await state_aggregation.updateWeightAggr(code.dm, parentAggr, true);
+          }
+        }
+      } else {
+        if (removeData && removeData.length !== 0) {
+          await apiRequest.upDateAggregationIDGroup(removeData, null);
+          for (const code of removeData) {
+            await state_aggregation.updateWeightAggr(
+              code.dm,
+              parentAggr,
+              false,
+            );
+          }
+        }
+        if (newData && newData.length !== 0) {
+          await apiRequest.upDateAggregationIDGroup(newData, value);
+          for (const code of newData) {
+            await state_aggregation.updateWeightAggr(code.dm, parentAggr, true);
+          }
+        }
       }
-      await apiRequest.buildAggregate(value);
-      state_aggregation.saveCollectionGroup(group);
-      await ungroupDm();
       if (
         state_aggregation.aggregationCollection.marking_system === 'UT' &&
         state_aggregation.aggregationCollection.aggregated
@@ -203,7 +278,9 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             из {state_aggregation.aggregationCollection.size}
           </MyText>
         </ProgressBarSeccess>
-        <MyText style={{ color: clsMsg }}>{message}</MyText>
+        <MyText style={{ color: clsMsg }}>
+          {message.split('').join('\u200B')}
+        </MyText>
         <ListChecAgrDm height={state.hDisplay * 0.5} />
       </>
     );
@@ -292,7 +369,6 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   };
   const responsHandler = async dm_id => {
     scanSeccess(`КМ ${dm_id.dm} добавлен в агрегат`);
-    console.log('!dm_id', dm_id);
     state_aggregation.addDMGroup(
       {
         dm: dm_id.dm,
@@ -338,10 +414,10 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             новые отсканированные марки и автоматически изъять не
             отсканированные
           </MyText>
-          <MyText style={styles.infoText}>
+          {/* <MyText style={styles.infoText}>
             <Text style={{ color: tasksGreen }}>Изъять</Text> -
             неотсканированные марки будут изъяты из текущего агрегата
-          </MyText>
+          </MyText> */}
 
           <MyText style={styles.infoText}>
             <Text style={{ color: mastBlue }}>Продолжить</Text> - продолжить
@@ -353,19 +429,19 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             title="Пересобрать"
             color={tasksGreen}
             style={{ width: state.wDisplay * 0.4 }}
-            onPress={() => writeNameAction('complete')}
+            onPress={completeAggrigate}
           />
           <BtnStyle
             title="Продолжить"
             style={{ width: state.wDisplay * 0.4 }}
             onPress={continueAgregation}
           />
-          <BtnStyle
+          {/* <BtnStyle
             title="Изъять"
             color={tasksGreen}
             style={{ width: state.wDisplay * 0.4 }}
             onPress={() => writeNameAction('ungroup')}
-          />
+          /> */}
         </View>
       </View>
     );
@@ -417,7 +493,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
                 <BtnStyle
                   title="Изъять"
                   style={{ width: state.wDisplay * 0.4 }}
-                  onPress={ungroupDm}
+                  onPress={null}
                 />
 
                 <BtnStyle
@@ -445,6 +521,13 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
               color={tasksGreen}
               style={{ width: state.wDisplay * 0.4 }}
               onPress={finished}
+              disabled={
+                !async_state.mode_scan_unit
+                  ? state_aggregation.aggregation_counter === 0
+                  : state_aggregation.aggregationCollection.group.length -
+                      calcMinusUnit() ===
+                    0
+              }
             />
 
             <BtnStyle
@@ -460,8 +543,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             Агрегат {state_aggregation.aggregationCollection.aggr_gtin}
           </MyText>
           <MyText>
-            Задание
-            {state_aggregation.aggregationCollection.task}
+            Задание {state_aggregation.aggregationCollection.task}
           </MyText>
         </View>
         {async_state.scan_camera && !state_aggregation.modal_printer_flag ? (

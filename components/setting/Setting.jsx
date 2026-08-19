@@ -18,6 +18,7 @@ import { OldPrinter } from './OldPrinter';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
 import state from '../service/state/state';
+import state_template from '../service/state/state_template';
 import { MyText } from '../UI/MyText';
 import { observer } from 'mobx-react-lite';
 import state_funcional from '../service/state/state_funcional';
@@ -71,7 +72,6 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     const versionParts = state_version.version_app.split('.');
     const lastVersionNum = +versionParts[versionParts.length - 1] || 0;
     const pin = day + month + year + lastVersionNum;
-    console.log('!pin', pin);
     return pin;
   };
 
@@ -92,19 +92,28 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     setPinModalVisible(false);
     setPinInput('');
   };
-
   const checkConnection = async () => {
     const test = await apiRequest.testServer();
     if (test) {
-      state.visibleMessageServer(
-        false,
-        'Успешное подключение к серверу!',
-        'ok',
-      );
+      await async_state.loadServerDataAfterSettings();
+      const resLic = await apiRequest.checkLicensing();
+      if (resLic === 0) {
+        state.visibleMessageServer(
+          false,
+          'Успешное подключение к серверу! Лицензия отсутствует!',
+          'info',
+        );
+      } else {
+        state.visibleMessageServer(
+          false,
+          'Успешное подключение к серверу! Лицензия найдена!',
+          'ok',
+        );
+      }
     } else {
       state.visibleMessageServer(
         true,
-        'Ошибка! Подключение к серверу отсутвует!',
+        'Ошибка! Подключение к серверу отсутствует!',
         'error',
       );
     }
@@ -216,8 +225,18 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     } catch (e) {
       console.error(e);
     } finally {
+      async_state.updateValidServer();
       await async_state.setUrlServer();
+      await async_state.setUrlServerWithoutV2();
+      await async_state.setUrlAggregation();
+      await async_state.setUrlPrinter();
       await async_state.setUrl1C();
+      if (
+        async_state.valid_server &&
+        (name === 'server' || name === 'port' || name === 'port_print_station')
+      ) {
+        await state_template.getListTemplates();
+      }
     }
   };
   const changeOptions = async e => {
@@ -244,7 +263,6 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
       setConnectionParameters(connectionParameters);
     }
     const paramet1CrID = connection1C.find(p => p.nameStorage === idInpt);
-    console.log('!paramet1CrID', paramet1CrID);
     if (paramet1CrID) {
       paramet1CrID.body = bodyInpt;
       await storeData(paramet1CrID.nameStorage, paramet1CrID.body);
@@ -454,7 +472,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   </Pressable>
                 </Modal>
                 {/* <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" /> */}
-                {async_state._1с
+                {state.subscriptionType >= 1 && async_state._1с
                   ? connection1C.map(parameter => (
                       <OptionsComponent
                         parameter={parameter}
@@ -469,27 +487,32 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   name="Разрешить уходить в сон"
                 /> */}
                 <BroadCastInstruction />
-                <MyText
-                  style={styles.textSelectedTheme}
-                  onPress={() => setModalTheme(true)}
-                >
-                  Тема приложения
-                </MyText>
-                <SubMenuSetting body="Закрытые настройки" />
-                <SwiftSettingComponentState
-                  name="Закрытые настройки"
-                  onChange={handleToggleSettings}
-                  active={state.private_settings}
-                />
-                {state.private_settings && (
-                  <SwiftSettingComponentState
-                    name="Разрешить типографские вложения для наборов"
-                    onChange={() =>
-                      state.setTypographySets(!state.typography_sets)
-                    }
-                    active={state.typography_sets}
-                  />
-                )}
+
+                {state.subscriptionType >= 1 ? (
+                  <>
+                    <MyText
+                      style={styles.textSelectedTheme}
+                      onPress={() => setModalTheme(true)}
+                    >
+                      Тема приложения
+                    </MyText>
+                    <SubMenuSetting body="Закрытые настройки" />
+                    <SwiftSettingComponentState
+                      name="Закрытые настройки"
+                      onChange={handleToggleSettings}
+                      active={state.private_settings}
+                    />
+                    {state.private_settings && (
+                      <SwiftSettingComponentState
+                        name="Разрешить типографские вложения для наборов"
+                        onChange={() =>
+                          state.setTypographySets(!state.typography_sets)
+                        }
+                        active={state.typography_sets}
+                      />
+                    )}
+                  </>
+                ) : null}
               </View>
             ) : (
               <View style={styles.myModal}>

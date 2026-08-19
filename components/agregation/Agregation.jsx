@@ -319,7 +319,9 @@ export const Agregation = observer(({ setAgregationNew }) => {
           из {aggregateUnit / state_aggregation.aggregationCollection.size}
         </MyText>
 
-        <MyText style={{ color: clsMsg }}>{message}</MyText>
+        <MyText style={{ color: clsMsg }}>
+          {message.split('').join('\u200B')}
+        </MyText>
         <ListChecAgrDm height={state.hDisplay * 0.55} />
       </View>
     );
