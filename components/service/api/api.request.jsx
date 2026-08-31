@@ -1,25 +1,23 @@
 import axios from 'axios';
+import { createHash } from 'react-native-quick-crypto';
+import { error, tasksGreen } from '../../../style/var_style';
+import checkDm from '../../agregation/check.dm';
+import stateDebug from '../../test/state.debug';
+import async_state from '../state/async_state';
+import auto_test_settings from '../state/auto_test_settings';
 import state from '../state/state';
 import state_aggregation from '../state/state_aggregation';
+import state_debug from '../state/state_debug';
+import state_printing from '../state/state_printing';
+import state_scan_code from '../state/state_scan_code';
+import state_version from '../state/state_version';
+import state_write_off from '../state/state_write_off';
 import {
   req,
   reqAggr,
   reqPrinter,
-  reqUtrace,
-  reqWithoutV2,
+  reqWithoutV2
 } from './api.config';
-import async_state from '../state/async_state';
-import { error, tasksGreen } from '../../../style/var_style';
-import state_debug from '../state/state_debug';
-import checkDm from '../../agregation/check.dm';
-import { createHash } from 'react-native-quick-crypto';
-import state_scan_code from '../state/state_scan_code';
-import auto_test_settings from '../state/auto_test_settings';
-import auto_test_state from '../state/auto_test_state';
-import state_write_off from '../state/state_write_off';
-import state_version from '../state/state_version';
-import stateDebug from '../../test/state.debug';
-import state_printing from '../state/state_printing';
 
 const PRINTER_TIMEOUT_MSG =
   'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети';
@@ -383,7 +381,10 @@ class apiRequest {
 
   postDM = async obj => {
     try {
-      const res = await req.post('dm', obj);
+      const res = await req.post('dm', {
+        emission_date: (new Date()).toISOString().replace(/\.\d{3}Z$/, ''),
+        ...obj,
+      });
       if (res) {
         return res.data.data;
       }

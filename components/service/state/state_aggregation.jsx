@@ -1,16 +1,16 @@
 import { makeAutoObservable } from 'mobx';
-import apiRequest from '../api/api.request';
-import state from './state';
-import async_state from './async_state';
-import state_variable from './state_variable';
-import state_debug from './state_debug';
 import { error, tasksGreen } from '../../../style/var_style';
 import checkDm from '../../agregation/check.dm';
-import state_sets from './state_sets';
-import state_task from './state_task';
-import state_scan_code from './state_scan_code';
-import state_status from './state_status';
+import apiRequest from '../api/api.request';
+import async_state from './async_state';
+import state from './state';
+import state_debug from './state_debug';
 import state_printing from './state_printing';
+import state_scan_code from './state_scan_code';
+import state_sets from './state_sets';
+import state_status from './state_status';
+import state_task from './state_task';
+import state_variable from './state_variable';
 
 class stateAggregation {
   constructor() {
@@ -275,7 +275,12 @@ class stateAggregation {
   };
 
   addDMGroup = async (el, tail) => {
-    try {
+    const dm = this.aggregationCollection.group.find(dm => dm.dm === el.dm);
+    if (dm) {
+      console.log(`addDMGroup: ${el.dm} already exists`, el, tail);
+      return;
+    }
+    try {  
       this.aggregation_counter = this.aggregation_counter + 1;
       this.aggregationCollection.group = [
         ...this.aggregationCollection.group,
@@ -308,7 +313,15 @@ class stateAggregation {
   };
   addDMGroupParent = (dm, lvl, weight) => {
     if (lvl === 1 && async_state.control_print_aggregation) return;
+    
+    const el = this.aggregationCollection.groupParent.find(el => el.dm === dm.replace(state.reg_x_tail, ''));
+    if (el) {
+      console.log(`addDMGroupParent: ${dm} already exists`, dm, lvl);
+      return;
+    }
+
     try {
+      
       this.aggregation_counter_parent = this.aggregation_counter_parent + 1;
       this.aggregationCollection.groupParent = [
         ...this.aggregationCollection.groupParent,

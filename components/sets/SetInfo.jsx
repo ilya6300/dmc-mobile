@@ -1,14 +1,14 @@
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { observer } from 'mobx-react-lite';
 import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import PublicCss from '../../style/PublicCss';
 import { MyText } from '../UI/MyText';
 import { ProgressBarSeccess } from '../UI/ProgressBarSeccess';
-import state_sets from '../service/state/state_sets';
-import state_aggregation from '../service/state/state_aggregation';
 import { ItemCheckDm } from '../agregation/ItemCheckDm';
-import { observer } from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
-import PublicCss from '../../style/PublicCss';
 import state from '../service/state/state';
+import state_aggregation from '../service/state/state_aggregation';
+import state_sets from '../service/state/state_sets';
 
 export const SetsInfo = observer(({ message, clsMsg }) => {
   if (state_sets.setCollection.gtin !== null) {
@@ -18,6 +18,8 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
           <MyText>Набор будет собран автоматически, после полной сборки</MyText>
         ) : null}
         <MyText
+          numberOfLines={4}
+          ellipsizeMode='end'
           style={{
             fontSize: 19,
             textAlign: 'center',
@@ -72,7 +74,8 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
 const styles = StyleSheet.create({
   containerListAgregate: {
     // flex: 1,
-    width: state.wDisplay * 0.96,
+    paddingLeft: 16,
+    paddingRight: 16,
   },
   listCode: {
     height:

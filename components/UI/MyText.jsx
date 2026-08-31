@@ -1,7 +1,7 @@
-import { Text } from 'react-native';
 import React from 'react';
-import async_state from '../service/state/async_state';
+import { Text } from 'react-native';
 import { blackBack, whiteBack } from '../../style/var_style';
+import async_state from '../service/state/async_state';
 import state from '../service/state/state';
 
 export const MyText = props => {
@@ -20,6 +20,8 @@ export const MyText = props => {
         },
         props.style,
       ]}
+      numberOfLines={props.numberOfLines}
+      ellipsizeMode={props.ellipsizeMode}
       onPress={props.onPress}
       onPressIn={props.onPressIn}
       onPressOut={props.onPressOut}

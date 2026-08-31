@@ -1,37 +1,37 @@
-import { View, StyleSheet } from 'react-native';
 import React, { useLayoutEffect, useState } from 'react';
-import { ListChecAgrDm } from './ListChecAgrDm';
-import state from '../service/state/state';
-import QRScan from '../scanning/QRScan';
+import { StyleSheet, View } from 'react-native';
 import { error, my_lite_grey, tasksGreen } from '../../style/var_style';
+import QRScan from '../scanning/QRScan';
+import state from '../service/state/state';
 import { GrayInfo } from '../UI/GrayInfo';
+import { ListChecAgrDm } from './ListChecAgrDm';
 // import {
 //   hideNavigationBar,
 //   showNavigationBar,
 // } from 'react-native-navigation-bar-color';
+import { observer } from 'mobx-react-lite';
+import PublicCss from '../../style/PublicCss';
+import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
-import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import audio_state from '../service/state/audio_state';
-import { MyText } from '../UI/MyText';
-import { observer } from 'mobx-react-lite';
 import state_aggregation from '../service/state/state_aggregation';
-import { ProgressBarSeccess } from '../UI/ProgressBarSeccess';
-import { ModalPrinting } from './ModalPrinting';
+import state_scan_code from '../service/state/state_scan_code';
+import state_status from '../service/state/state_status';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
+import { BtnTimer } from '../UI/buttons/BtnTimer';
+import Modal6080on from '../UI/Modal6080on';
+import { MyText } from '../UI/MyText';
+import { ProgressBarSeccess } from '../UI/ProgressBarSeccess';
 import checkDm from './check.dm';
-import { ModeAggregatePrinter } from './ModeAggregatePrinter';
-import PublicCss from '../../style/PublicCss';
 import IgnoreTasks from './IgnoreTasks';
 import IgnorTasksModal from './IgnorTasksModal';
-import { NoCompectCheck } from './NoCompectCheck';
-import Modal6080on from '../UI/Modal6080on';
-import state_scan_code from '../service/state/state_scan_code';
-import { TipografiyaAggrInfo } from './TipografiyaAggrInfo';
 import { InputBruttoPackage } from './InputBruttoPackage';
-import { BtnTimer } from '../UI/buttons/BtnTimer';
-import { BtnStyle } from '../UI/buttons/BtnStyle';
-import state_status from '../service/state/state_status';
+import { ModalPrinting } from './ModalPrinting';
+import { ModeAggregatePrinter } from './ModeAggregatePrinter';
+import { NoCompectCheck } from './NoCompectCheck';
+import { TipografiyaAggrInfo } from './TipografiyaAggrInfo';
 
 export const Agregation = observer(({ setAgregationNew }) => {
   const [collectionIsFinished, setCollectionIsFinished] = useState(false);
