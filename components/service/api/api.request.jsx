@@ -18,6 +18,7 @@ import {
   reqPrinter,
   reqWithoutV2
 } from './api.config';
+import { buildDefectsVUpdate, createWithDefectCountLock } from './defectCountLock';
 
 const PRINTER_TIMEOUT_MSG =
   'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети';
@@ -34,6 +35,10 @@ const getPrinterServerErrorMessage = (responseData, defaultMsg) => {
 };
 
 class apiRequest {
+  defectCountQueues = new Map();
+
+  withDefectCountLock = createWithDefectCountLock(this.defectCountQueues);
+
   serverInfo = async () => {
     try {
       const res = await axios(
@@ -276,7 +281,7 @@ class apiRequest {
     }
   };
 
-  patchDM = async (_dm_id, obj, event, task) => {
+  patchDM = async (_dm_id, obj, event, task, cachedDmInfo = null) => {
     let dm_id = _dm_id;
     // if (
     //   (dm_id.length === 20 && obj.aggregate) ||
@@ -290,7 +295,7 @@ class apiRequest {
     //   }
     // }
     try {
-      const resDm = await this.dmInfo(dm_id);
+      const resDm = cachedDmInfo ?? (await this.dmInfo(dm_id));
       const res = await req.patch(
         `dm/dm?dm_id=${encodeURIComponent(dm_id)}`,
         obj,
@@ -305,21 +310,24 @@ class apiRequest {
         state.countIncrementVerification();
       }
       if (res.status === 200 && event === 'defects') {
-        const resCount = await this.checkCountDM(task);
-        if (resCount) {
-          await this.updateCountTask(task, {
-            defects: resCount.defects + 1,
-          });
-        }
+        await this.withDefectCountLock(task, async () => {
+          const resCount = await this.checkCountDM(task);
+          if (resCount) {
+            await this.updateCountTask(task, {
+              defects: resCount.defects + 1,
+            });
+          }
+        });
       }
       if (res.status === 200 && event === 'defects_v') {
         console.log(`Отбракован ${dm_id}. Задания ${task}`);
-        const resCount = await this.checkCountDM(task);
-        if (resCount) {
-          await this.updateCountTask(task, {
-            verified: resCount.verified - 1,
-            defects: resCount.defects + 1,
-          });
+        await this.withDefectCountLock(task, async () => {
+          const resCount = await this.checkCountDM(task);
+          if (resCount) {
+            await this.updateCountTask(task, buildDefectsVUpdate(resCount));
+          }
+        });
+        if (resDm?.aggregate) {
           await this.decrementWeigth(resDm);
         }
       }
@@ -649,6 +657,9 @@ class apiRequest {
     try {
       state_aggregation.aggregationCollection.task = resID.taskid;
       const resCount = await this.checkCountAggr(resID.taskid);
+      if (!resCount) {
+        return;
+      }
       // Если у агрегата есть родитель и нужно вычесть вес у родителя
       const parent_id = resID.parent_id ? resID.parent_id : resID.aggregate;
       if (parent_id !== null && parent_id !== '' && parent_id !== undefined) {
@@ -670,13 +681,11 @@ class apiRequest {
           resCount.verified_in_measure_units - resID.weight,
       });
 
-      if (resCount) {
-        await this.patchAggrCount({
-          verified_in_measure_units:
-            resCount.verified_in_measure_units - resID.weight,
-        });
-        return resCount;
-      }
+      await this.patchAggrCount({
+        verified_in_measure_units:
+          resCount.verified_in_measure_units - resID.weight,
+      });
+      return resCount;
     } catch (e) {
       console.error('decrementWeigth', e?.response?.data);
     }
@@ -1096,6 +1105,15 @@ class apiRequest {
 
   //новая не в ней
   postAggregation = async parent => {
+    if (async_state.aggr_tipografiya) {
+      const scanned = state_scan_code.scan_dm.replace(state.reg_x_tail, '');
+      if (!scanned) {
+        console.error('postAggregation: scan_dm пуст в типографском режиме');
+        return;
+      }
+      state_aggregation.aggregationCollection.aggr_dm = state_scan_code.scan_dm;
+    }
+
     const aggr = state_aggregation.aggregationCollection.aggr_dm.replace(
       state.reg_x_tail,
       '',
@@ -1141,8 +1159,10 @@ class apiRequest {
           ? `92${checkAggrIDinBD.dm_92}`
           : null;
       try {
-        state_aggregation.aggregationCollection.aggr_dm =
-          checkAggrIDinBD.unit_id;
+        if (!async_state.aggr_tipografiya) {
+          state_aggregation.aggregationCollection.aggr_dm =
+            checkAggrIDinBD.unit_id;
+        }
 
         const weight =
           parent === 1 && state_aggregation.type_aggretion === 'serialization'
@@ -1167,8 +1187,6 @@ class apiRequest {
         if (dm_91 != null) data.dm_91 = dm_91;
         if (dm_92 != null) data.dm_92 = dm_92;
         if (async_state.aggr_tipografiya) {
-          state_aggregation.aggregationCollection.aggr_dm =
-            state_scan_code.scan_dm;
           console.log(
             `Отсканирован типографский агрегат ${state_aggregation.aggregationCollection.aggr_dm}`,
           );

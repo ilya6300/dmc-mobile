@@ -1,11 +1,11 @@
 import { View, Text, StyleSheet, Button } from 'react-native';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import QRScan from '../scanning/QRScan';
 import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import async_state from '../service/state/async_state';
 import { GrayInfo } from '../UI/GrayInfo';
 import apiRequest from '../service/api/api.request';
-import { error, mastBlue, tasksGreen } from '../../style/var_style';
+import { error, mastBlue } from '../../style/var_style';
 import { MyText } from '../UI/MyText';
 import state_debug from '../service/state/state_debug';
 import state from '../service/state/state';
@@ -29,17 +29,38 @@ export const DefectComponent = observer(() => {
   const [query, setQuery] = useState(false);
   const [dmFull, setDmFull] = useState(null);
   const [typeTask, setTypeTask] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const operationInProgressRef = useRef(false);
-  operationInProgressRef.current = dmDefected || aggrDefected || query;
+  const processingRef = useRef(false);
+  const processedDmIdsRef = useRef(new Set());
+
+  const resetDefectSession = () => {
+    processingRef.current = false;
+    processedDmIdsRef.current.clear();
+  };
+
+  useEffect(() => {
+    return () => resetDefectSession();
+  }, []);
+
+  const cancelDefectFlow = () => {
+    setDmDefected(false);
+    setAggrDefected(false);
+    setQuery(false);
+    resetDefectSession();
+  };
 
   const defectedDM = async () => {
+    if (isSubmitting) {
+      return;
+    }
     if (dmValue.parent !== null && dmValue.parent !== '') {
       return state.visibleMessageServer(
         true,
         'Нельзя отбраковать код, который находится в агрегате! Сперва проведите изъятие через быстрое или обычное изменение агрегата',
       );
     }
+    setIsSubmitting(true);
     try {
       const res = await apiRequest.patchDM(
         dmValue.dm,
@@ -49,18 +70,26 @@ export const DefectComponent = observer(() => {
         },
         dmFull?.status >= 30 ? 'defects_v' : 'defects',
         dmFull?.taskid,
+        dmFull,
       );
       if (res) {
         await state_task.createStructureCounts(dmFull.taskid);
         setDmDefected(false);
+        resetDefectSession();
       }
     } catch (e) {
       state_debug.addRowDebugAction(`Ошибка отбраковки!`, `${e}`, error);
       console.error(e);
+      resetDefectSession();
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const defectedAggrNew = async discard_dm => {
+    if (isSubmitting) {
+      return;
+    }
     if (dmValue.parent !== null && dmValue.parent !== '') {
       return state.visibleMessageServer(
         true,
@@ -70,50 +99,65 @@ export const DefectComponent = observer(() => {
     if (/PREAGGR_/.test(dmValue.dm)) {
       return state.visibleMessageServer(true, 'Нельзя отбраковать преагрегат');
     }
-    const res = await apiRequest.deffectedAggregate(dmValue.dm, discard_dm);
-    if (res) {
-      if (discard_dm) {
-        const resCountDM = await apiRequest.checkCountDM(
-          state_aggregation.aggregationCollection.task,
-        );
-        if (resCountDM) {
-          console.log('resCountDM', resCountDM, res);
-          await apiRequest.updateCountTask(
+    setIsSubmitting(true);
+    try {
+      const res = await apiRequest.deffectedAggregate(dmValue.dm, discard_dm);
+      if (res) {
+        if (discard_dm) {
+          const resCountDM = await apiRequest.checkCountDM(
             state_aggregation.aggregationCollection.task,
-            {
-              defects: resCountDM.defects + res.updated_dm,
-              verified: resCountDM.verified - res.updated_dm,
-            },
           );
+          if (resCountDM) {
+            console.log('resCountDM', resCountDM, res);
+            await apiRequest.updateCountTask(
+              state_aggregation.aggregationCollection.task,
+              {
+                defects: resCountDM.defects + res.updated_dm,
+                verified: resCountDM.verified - res.updated_dm,
+              },
+            );
+          }
         }
-      }
-      for (const [level, count] of Object.entries(res.updated_aggregates)) {
-        const resCountAggr = await apiRequest.checkCountAggr(
-          state_aggregation.aggregationCollection.task,
-          level,
-        );
-        state_aggregation.updateItemAggregationCollection('level', level);
-        if (resCountAggr) {
-          await apiRequest.patchAggrCount(
-            {
-              verified: resCountAggr.verified - count,
-              defects: resCountAggr.defects + count,
-            },
+        for (const [level, count] of Object.entries(res.updated_aggregates)) {
+          const resCountAggr = await apiRequest.checkCountAggr(
+            state_aggregation.aggregationCollection.task,
             level,
           );
+          state_aggregation.updateItemAggregationCollection('level', level);
+          if (resCountAggr) {
+            await apiRequest.patchAggrCount(
+              {
+                verified: resCountAggr.verified - count,
+                defects: resCountAggr.defects + count,
+              },
+              level,
+            );
+          }
         }
+        await state_task.createStructureCounts(
+          state_aggregation.aggregationCollection.task,
+        );
+        setAggrDefected(false);
+        resetDefectSession();
+      } else {
+        state.visibleMessageServer(true, 'Ошибка отбраковки!');
+        resetDefectSession();
       }
-      await state_task.createStructureCounts(
-        state_aggregation.aggregationCollection.task,
-      );
-      setAggrDefected(false);
-    } else {
-      state.visibleMessageServer(true, 'Ошибка отбраковки!');
+    } catch (e) {
+      state_debug.addRowDebugAction(`Ошибка отбраковки!`, `${e}`, error);
+      console.error(e);
+      resetDefectSession();
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   // старая функция
   const defectedAggr = async () => {
+    if (isSubmitting) {
+      return;
+    }
+    setIsSubmitting(true);
     try {
       // проверяем сам код и отбраковываем его
       const thisAggr = await apiRequest.getAggregationID(dmValue.dm);
@@ -153,16 +197,21 @@ export const DefectComponent = observer(() => {
             state_aggregation.aggregationCollection.task,
           );
           setAggrDefected(false);
+          resetDefectSession();
         }
       } else {
         state.visibleMessageServer(
           true,
           'Ошибка отбраковки! Не удалось найти код',
         );
+        resetDefectSession();
       }
     } catch (e) {
       state.visibleMessageServer(true, 'Ошибка отбраковки!', e);
       console.log(e);
+      resetDefectSession();
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -176,17 +225,29 @@ export const DefectComponent = observer(() => {
   };
 
   const updateParentCode = async () => {
-    const res = await apiRequest.getAggregationID(dmValue.parent);
+    if (isSubmitting) {
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const res = await apiRequest.getAggregationID(dmValue.parent);
 
-    const taskRes = await apiRequest.getTask(res.taskid);
-    setTypeTask(taskRes.product.type);
+      const taskRes = await apiRequest.getTask(res.taskid);
+      setTypeTask(taskRes.product.type);
 
-    if (res) {
-      state_aggregation.updateItemAggregationCollection('level', res.level);
-      setAggregate(res);
-      setDmValue(prev => ({ ...prev, dm: res.unit_id, parent: res.parent_id }));
-      setAggrDefected(true);
-      setQuery(false);
+      if (res) {
+        state_aggregation.updateItemAggregationCollection('level', res.level);
+        setAggregate(res);
+        setDmValue(prev => ({
+          ...prev,
+          dm: res.unit_id,
+          parent: res.parent_id,
+        }));
+        setAggrDefected(true);
+        setQuery(false);
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -204,35 +265,43 @@ export const DefectComponent = observer(() => {
             title="Этот код"
             style={{ width: state.wDisplay * 0.4 }}
             onPress={updateThisCode}
-            disabled={dmFull?.status > 30}
+            disabled={isSubmitting || dmFull?.status > 30}
           />
           <BtnStyle
             title="Его агрегат"
             style={{ width: state.wDisplay * 0.4 }}
             onPress={updateParentCode}
+            disabled={isSubmitting}
           />
         </View>
         <BtnStyle
           title="Отмена"
           style={{ width: state.wDisplay * 0.97 }}
-          onPress={() => setQuery(false)}
+          onPress={cancelDefectFlow}
+          disabled={isSubmitting}
         />
       </View>
     );
   };
 
   const scanDefected = async dm_id => {
+    if (processingRef.current) {
+      return;
+    }
+    if (processedDmIdsRef.current.has(dm_id.dm)) {
+      return;
+    }
+
+    processingRef.current = true;
+    processedDmIdsRef.current.add(dm_id.dm);
+
+    let enteredDialog = false;
     try {
-      if (operationInProgressRef.current) {
-        return state.visibleMessageServer(
-          true,
-          'Сперва завершите или отмените операцию с текущем кодом',
-        );
-      }
       let res = await apiRequest.dmInfo(dm_id.dm);
       if (JSON.stringify(res) !== '{}' && res !== undefined) {
         if (res.status === 50) {
-          return state.visibleMessageServer(true, 'Уже отбракован');
+          state.visibleMessageServer(true, 'Уже отбракован');
+          return;
         }
 
         setDmFull(res);
@@ -248,11 +317,13 @@ export const DefectComponent = observer(() => {
         } else {
           setQuery(true);
         }
+        enteredDialog = true;
       } else {
-        resAggr = await apiRequest.getAggregationID(dm_id.dm);
+        const resAggr = await apiRequest.getAggregationID(dm_id.dm);
         if (resAggr) {
           if (resAggr.status === 50) {
-            return state.visibleMessageServer(true, 'Уже отбракован');
+            state.visibleMessageServer(true, 'Уже отбракован');
+            return;
           }
           const taskRes = await apiRequest.getTask(resAggr.taskid);
           setTypeTask(taskRes.product.type);
@@ -272,11 +343,16 @@ export const DefectComponent = observer(() => {
           } else {
             setQuery(true);
           }
+          enteredDialog = true;
         }
       }
     } catch (e) {
       state_debug.addRowDebugAction(`Ошибка отбраковки!`, `${e}`, error);
       console.error(e);
+    } finally {
+      if (!enteredDialog) {
+        resetDefectSession();
+      }
     }
   };
 
@@ -294,6 +370,7 @@ export const DefectComponent = observer(() => {
             <Button
               title="Отбр. только агрегат"
               color={error}
+              disabled={isSubmitting}
               onPress={() => defectedAggrNew(false)}
             />
             {typeTask !== 'BUNDLE' && (
@@ -302,6 +379,7 @@ export const DefectComponent = observer(() => {
                 <Button
                   title="Отбр. агрегат и вложения"
                   color={error}
+                  disabled={isSubmitting}
                   onPress={() => defectedAggrNew(true)}
                 />
               </>
@@ -315,6 +393,7 @@ export const DefectComponent = observer(() => {
             <Button
               title="Отбраковать агрегат"
               color={error}
+              disabled={isSubmitting}
               onPress={defectedAggr}
             />
             {
@@ -326,6 +405,7 @@ export const DefectComponent = observer(() => {
                 <Button
                   title="Отбр. агрегат и его вложения"
                   color={error}
+                  disabled={isSubmitting}
                   onPress={() => defectedAggrNew(false)}
                 />
               </>
@@ -338,6 +418,7 @@ export const DefectComponent = observer(() => {
                 <Button
                   title="Отбраковать всю цепочку"
                   color={error}
+                  disabled={isSubmitting}
                   onPress={() => defectedAggrNew(true)}
                 />
               </>
@@ -347,9 +428,8 @@ export const DefectComponent = observer(() => {
 
         <Button
           title="    Отмена    "
-          onPress={() => {
-            setAggrDefected(false);
-          }}
+          disabled={isSubmitting}
+          onPress={cancelDefectFlow}
         />
       </View>
     );
@@ -361,12 +441,16 @@ export const DefectComponent = observer(() => {
         <MyText>Пометить как брак?</MyText>
         <Text style={styles.textDMValue}>{dmValue.dm}</Text>
         <View style={styles.buttonContainerSerialization}>
-          <Button title="Отбраковать" color={error} onPress={defectedDM} />
+          <Button
+            title="Отбраковать"
+            color={error}
+            disabled={isSubmitting}
+            onPress={defectedDM}
+          />
           <Button
             title="    Отмена    "
-            onPress={() => {
-              setDmDefected(false);
-            }}
+            disabled={isSubmitting}
+            onPress={cancelDefectFlow}
           />
         </View>
       </View>

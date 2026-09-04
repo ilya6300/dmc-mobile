@@ -356,6 +356,7 @@ class stateScanCode {
           aggr_id.dm,
         );
       }
+      state_aggregation.aggregationCollection.aggr_dm = aggr_id.dm;
     } catch (e) {
       console.error('Не удалось обработать типографский код агрегата', e);
     }

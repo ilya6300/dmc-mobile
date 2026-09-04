@@ -2,10 +2,22 @@ import { useEffect, useRef } from 'react';
 // import {BroadcastReceiver} from 'react-native-broadcast-receiver';
 import { BroadcastReceiver } from '../modules/react-native-broadcast-receiver/src/index';
 
-import state from '../service/state/state';
 import state_broadcast from '../service/state/state_broadcast';
 import state_scan_code from '../service/state/state_scan_code';
 import { AutoScan } from '../test/componentsTest/AutoScan';
+import { createScanDeduper } from './scanDedup';
+
+export { DEDUPE_WINDOW_MS, createScanDeduper } from './scanDedup';
+
+const shouldIgnoreDuplicateScan = createScanDeduper();
+
+const deliverScan = (scanFuncRef, rawData) => {
+  const parsed = state_scan_code.scaningCode(rawData);
+  if (shouldIgnoreDuplicateScan(parsed)) {
+    return;
+  }
+  scanFuncRef.current(parsed);
+};
 
 export const BroadcastReceiverScaner = props => {
   BroadcastReceiver.setIntentActionConfig(state_broadcast.broadcast_data);
@@ -16,28 +28,23 @@ export const BroadcastReceiverScaner = props => {
   useEffect(() => {
     const sub = BroadcastReceiver.addEventListner(d => {
       try {
-        scanFuncRef.current(state_scan_code.scaningCode(d.data));
+        deliverScan(scanFuncRef, d.data);
       } catch (e) {
         console.error(e);
       }
     });
     return () => sub.remove();
   }, []);
-  //  Добавляет кнопку которая перехватывает сканирование и берёт коды из массива state.debug
+
   return (
     <AutoScan
-      onScan={value => scanFuncRef.current(state_scan_code.scaningCode(value))}
+      onScan={value => {
+        try {
+          deliverScan(scanFuncRef, value);
+        } catch (e) {
+          console.error(e);
+        }
+      }}
     />
   );
-  if (__DEV__) {
-    const { AutoScan } = require('../test/componentsTest/AutoScan');
-    return (
-      <AutoScan
-        onScan={value =>
-          scanFuncRef.current(state_scan_code.scaningCode(value))
-        }
-      />
-    );
-  }
-  return null;
 };
