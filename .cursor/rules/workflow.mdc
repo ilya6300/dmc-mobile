@@ -10,6 +10,7 @@ alwaysApply: true
 | Действие | Кто может |
 |---|---|
 | Писать production-код | React Native Developer, Android Developer |
+| UI/UX-спека, макеты, аудит стилей | **UI Designer** |
 | Писать автотесты | React Native Test Writer, Android Test Writer |
 | Code Review | React Native Reviewer, Android Reviewer |
 | Менять TASKS.md, SPEC.md, DONE.md и статусы | **только Orchestrator** |
@@ -32,8 +33,10 @@ alwaysApply: true
 ## Жизненный цикл задачи
 
 ```
-Пользователь (PLAN.md) → Planner → TASKS.md → Architect → SPEC.md → Developer → Test Writer → Reviewer → [документация] → DONE
+Пользователь (PLAN.md) → Planner → TASKS.md → Architect → SPEC.md → [UI Designer → UI-спека] → Developer → Test Writer → Reviewer → [документация] → DONE
 ```
+
+Этап **UI Designer** — после Architect (или параллельно), если задача затрагивает UI: новый компонент, изменение стилей, layout, длинный текст, адаптивность. Orchestrator добавляет раздел `## UI / Design` в `SPEC.md`.
 
 При замечаниях Reviewer цикл: Developer → Test Writer → Reviewer (макс. 5 раз).
 

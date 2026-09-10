@@ -82,7 +82,11 @@ export const ResultAggregate = observer(
           </MyText>
           <MyText style={styles.textMargin}>
             Продукция:{' '}
-            <Text style={styles.textResult}>
+            <Text
+              style={styles.textResult}
+              numberOfLines={2}
+              ellipsizeMode="tail"
+            >
               {state_aggregation.all_product.name}
             </Text>
           </MyText>
@@ -94,7 +98,11 @@ export const ResultAggregate = observer(
           </MyText>
           <MyText style={styles.textMargin}>
             Упаковка:{' '}
-            <Text style={styles.textResult}>
+            <Text
+              style={styles.textResult}
+              numberOfLines={2}
+              ellipsizeMode="tail"
+            >
               {state_aggregation.aggregationCollection.pack_name}
             </Text>
           </MyText>
@@ -106,7 +114,7 @@ export const ResultAggregate = observer(
               {result.status_dm}
             </Text>
           </MyText>
-          <LoaderBlueRow dm={result.code} />
+          <LoaderBlueRow crpt={state.structureDm.crpt} />
           <MyText style={styles.textMargin}>
             Номер задания:{' '}
             <Text style={styles.textResult}>

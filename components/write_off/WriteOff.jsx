@@ -86,7 +86,7 @@ export const WriteOff = observer(() => {
           <QRScan scanFunc={scanFunc}>
             <ComponentInfoWriteOff />
             {state_write_off.write_off.operationBody.products.length === 0 ? (
-              <GrayInfo text="Отсканируйте коды марикровки, для списания" />
+              <GrayInfo text="Отсканируйте коды маркировки, для списания" />
             ) : (
               <ListCode />
             )}
@@ -96,7 +96,7 @@ export const WriteOff = observer(() => {
             <ComponentInfoWriteOff />
             <BroadcastReceiverScaner scanFunc={scanFunc} />
             {state_write_off.write_off.operationBody.products.length === 0 ? (
-              <GrayInfo text="Отсканируйте коды марикровки, для списания" />
+              <GrayInfo text="Отсканируйте коды маркировки, для списания" />
             ) : (
               <ListCode />
             )}

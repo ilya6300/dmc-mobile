@@ -200,10 +200,9 @@ export const ConteinerApp = observer(props => {
           },
         ]}
       > */}
-      {/* проверка структуры кода */}
-      {/* {state.structureDm.flag && state.structureDm.dm !== null ? (
+      {state.structureDm.flag && state.structureDm.dm !== null ? (
         <CheckStructureDM />
-      ) : null} */}
+      ) : null}
       {/* Модалка статистики портов */}
       {modalStatistics ? (
         <ModalUI_v1 flag={modalStatistics} setFlag={setModalStatistics}>

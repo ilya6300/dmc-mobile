@@ -61,6 +61,13 @@ class State {
   structureDm = {
     dm: null,
     flag: false,
+    identifyResult: null,
+    crpt: {
+      eligible: false,
+      loading: false,
+      status: '',
+      error: null,
+    },
   };
 
   color_indicator = [
@@ -379,8 +386,41 @@ class State {
     this[`${parametr}`] = value;
   };
 
-  setParametersStructureDM = (dm, flag) => {
-    this.structureDm = { ...this.structureDm, dm: dm, flag: flag };
+  resetStructureDm = () => {
+    this.structureDm = {
+      dm: null,
+      flag: false,
+      identifyResult: null,
+      crpt: {
+        eligible: false,
+        loading: false,
+        status: '',
+        error: null,
+      },
+    };
+  };
+
+  setParametersStructureDM = (payloadOrDm, flag) => {
+    if (
+      payloadOrDm === null &&
+      (flag === false || flag === undefined)
+    ) {
+      this.resetStructureDm();
+      return;
+    }
+    if (
+      typeof payloadOrDm === 'object' &&
+      payloadOrDm !== null &&
+      !Array.isArray(payloadOrDm)
+    ) {
+      this.structureDm = { ...this.structureDm, ...payloadOrDm };
+      return;
+    }
+    this.structureDm = {
+      ...this.structureDm,
+      dm: payloadOrDm,
+      flag: flag,
+    };
   };
 
   setScanAllowed = boolean => {

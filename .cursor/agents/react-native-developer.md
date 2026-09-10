@@ -73,4 +73,5 @@
 - workflow.mdc
 - documentation-sources.mdc
 - react-native-development.mdc
+- ui-design.mdc — если в `SPEC.md` есть раздел `## UI / Design` (задача проходила UI Designer)
 - logging.mdc

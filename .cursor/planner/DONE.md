@@ -2,16 +2,58 @@
 
 > Архив задач со статусом `DONE`. Orchestrator переносит записи из `TASKS.md`.
 
-## Шаблон
-
-```markdown
-### TASK-XXX: [Название]
-
-- **Завершено:** YYYY-MM-DD
-- **Исполнитель:** ...
-- **Краткий итог:** ...
-```
-
 ## Задачи
 
-_(пусто)_
+### TASK-003: Централизованная классификация кодов и панель структуры
+
+- **Завершено:** 2026-09-10
+- **Исполнитель:** React Native Developer
+- **Краткий итог:** `identifyCode` / `isGs1Like` в `state_structure_dm.js`, расширенный `structureDm` с состоянием ЦРПТ, единый `finalizeStructureAndCrpt` в DMInfo, неблокирующая панель `CheckStructureDM` (4 строки), presentational `LoaderBlueRow`, `ModalUI_v1 blocking={false}`. Тесты: 15/15 pass. Review: APPROVED.
+
+#### Изменённые файлы
+
+- `components/service/state/state_structure_dm.js`
+- `components/service/state/state.jsx`
+- `components/scanning/DMInfo.jsx`
+- `components/UI/LoaderBlueRow.jsx`
+- `components/scanning/ResultComponent.jsx`
+- `components/scanning/ResultAggregate.jsx`
+- `components/scanning/CheckStructureDM.jsx`
+- `components/UI/modal/ModalUI_v1.jsx`
+- `components/ConteinerApp.jsx`
+- `App.jsx`
+- `components/service/state/state_structure_dm.identifyCode.test.js` (создан)
+- `components/scanning/DMInfo.finalizeStructureAndCrpt.test.js` (создан)
+
+#### Опциональные доработки (minor, не блокируют)
+
+- Пустой код в `identifyCode` возвращает `KITU` вместо «не определён»
+- Тест race condition при двух быстрых сканах
+- Тест `MARKING` с `confidence: 'likely'`
+
+### TASK-002: Сокращение длинных названий агрегатов/упаковок
+
+- **Завершено:** 2026-09-09
+- **Исполнитель:** React Native Developer
+- **Краткий итог:** Общая утилита `text.utils.jsx`, доработка `BtnStyle` (Pressable + 2 строки ellipsis), ScrollView на экранах выбора уровня, `numberOfLines`/`truncateText` на текстовых блоках. Покрыты все 5 сценариев PLAN.md. Тесты: 9/9 pass. Review: APPROVED.
+
+#### Изменённые файлы
+
+- `components/service/utils/text.utils.jsx` (создан)
+- `components/service/utils/text.utils.test.js` (создан)
+- `components/UI/buttons/BtnStyle.jsx`
+- `components/agregation/ListTaskAggregation.jsx`
+- `components/scanning/QueryTaskAgregation.jsx`
+- `components/printing/RePrinting.jsx`
+- `components/agregation/Agregation.jsx`
+- `components/agregation/CheckAttach.jsx`
+- `components/tasks/Serialization.jsx`
+- `components/scanning/ResultAggregate.jsx`
+- `components/tasks/ItemTasks.jsx`
+- `components/agregation/ItemTaskAggregation.jsx`
+- `jest.config.js` (поддержка .jsx в тестах)
+
+#### Опциональные доработки (minor, не блокируют)
+
+- `flex: 1` на ScrollView в `QueryTaskAgregation.jsx` и `RePrinting.jsx`
+- Подключить `getMaxCharsForWidth(state.wDisplay)` вместо фиксированного `TEXT_LIMIT.INLINE`

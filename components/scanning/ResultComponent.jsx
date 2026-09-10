@@ -67,7 +67,7 @@ export const ResultComponent = observer(
             </Text>
           </MyText>
 
-          <LoaderBlueRow dm={result.code} />
+          <LoaderBlueRow crpt={state.structureDm.crpt} />
           <MyText style={styles.textMargin}>
             Дата производства:{' '}
             <Text style={styles.textResult}>{result.dateProduction}</Text>

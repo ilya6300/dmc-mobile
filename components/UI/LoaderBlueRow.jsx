@@ -1,67 +1,77 @@
 import { View, StyleSheet, Text } from 'react-native';
-import React, { useEffect, useLayoutEffect, useState } from 'react';
-import { mastBlue } from '../../style/var_style';
+import React, { useEffect, useState } from 'react';
+import { error, mastBlue, my_lite_grey } from '../../style/var_style';
 import { MyText } from './MyText';
-import crptApi from '../service/api/crpt.api';
 
-export const LoaderBlueRow = ({ dm }) => {
-  let widthLine = 0;
+export const LoaderBlueRow = ({ crpt, showLabel = true }) => {
+  const [width, setWidth] = useState(0);
 
-  const getStatus = async () => {
-    await crptApi.getCrptStatus(dm);
-  };
   useEffect(() => {
-    crptApi.resetApi();
-    getStatus();
-  }, []);
-  useEffect(() => {
+    if (!crpt?.loading) {
+      setWidth(0);
+      return;
+    }
     const timerLoader = setInterval(() => {
-      if (crptApi.crpt_status !== '') {
-        clearInterval(timerLoader);
-      }
-      if (widthLine < 100) {
-        widthLine++;
-      } else {
-        widthLine = 0;
-      }
-      setWidth(widthLine);
+      setWidth(prev => (prev < 100 ? prev + 1 : 0));
     }, 10);
-    return () => timerLoader;
-  }, []);
-  const [width, setWidth] = useState(widthLine);
-  const styles = StyleSheet.create({
-    containerCRPT: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 10,
-    },
-    containerLine: {
-      height: 5,
-      width: '50%',
-      position: 'relative',
-    },
-    line: {
-      backgroundColor: mastBlue,
-      height: 5,
-      width: `${width}%`,
-    },
-    textResult: {
-      fontWeight: '700',
-    },
-  });
+    return () => clearInterval(timerLoader);
+  }, [crpt?.loading]);
+
+  if (!crpt?.eligible) {
+    return (
+      <MyText style={styles.notApplicable}>— не применяется</MyText>
+    );
+  }
+
+  if (crpt.loading) {
+    return (
+      <View style={styles.containerLine}>
+        <View style={[styles.line, { width: `${width}%` }]} />
+      </View>
+    );
+  }
+
+  if (crpt.error) {
+    return <Text style={styles.errorText}>{crpt.error}</Text>;
+  }
 
   return (
     <View style={styles.containerCRPT}>
-      {crptApi.crpt_status !== '' ? (
-        <MyText style={styles.textMargin}>
+      {showLabel ? (
+        <MyText>
           Статус ЦРПТ:{' '}
-          <Text style={styles.textResult}>{crptApi.crpt_status}</Text>
+          <Text style={styles.textResult}>{crpt.status}</Text>
         </MyText>
       ) : (
-        <View style={styles.containerLine}>
-          <View style={styles.line}></View>
-        </View>
+        <Text style={styles.textResult}>{crpt.status}</Text>
       )}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  containerCRPT: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  containerLine: {
+    height: 5,
+    width: '50%',
+    position: 'relative',
+  },
+  line: {
+    backgroundColor: mastBlue,
+    height: 5,
+  },
+  textResult: {
+    fontWeight: '700',
+  },
+  notApplicable: {
+    color: my_lite_grey,
+  },
+  errorText: {
+    color: error,
+    fontWeight: '500',
+  },
+});

@@ -26,6 +26,7 @@ import state_status from '../service/state/state_status';
 import checkDm from '../agregation/check.dm';
 import dataUtils from '../service/utils/data.utils';
 import taskUtils from '../service/utils/task.utils';
+import { truncateText, TEXT_LIMIT } from '../service/utils/text.utils';
 
 export const Serialization = observer(
   ({
@@ -576,7 +577,11 @@ export const Serialization = observer(
                 {state.scan_message}
               </Text>
             </View>
-            <MyText style={styles.containerSerializationName}>
+            <MyText
+              style={styles.containerSerializationName}
+              numberOfLines={2}
+              ellipsizeMode="tail"
+            >
               {task.product.name}
             </MyText>
             <View style={styles.containerSerializationVerificationAndDefects}>
@@ -598,14 +603,11 @@ export const Serialization = observer(
                     <View style={PublicCss.styles.w100}>
                       <View style={PublicCss.styles.w100}>
                         <MyText style={styles.taskSerializationText}>
-                          {state_aggregation.structure_list_aggregation[0]?.name
-                            ?.length > 15
-                            ? `${state_aggregation.structure_list_aggregation[0].name.slice(
-                                0,
-                                14,
-                              )}...`
-                            : state_aggregation.structure_list_aggregation[0]
-                                ?.name}
+                          {truncateText(
+                            state_aggregation.structure_list_aggregation[0]
+                              ?.name,
+                            TEXT_LIMIT.INLINE,
+                          )}
                         </MyText>
                       </View>
                       <View style={PublicCss.styles.w100}>
@@ -633,14 +635,11 @@ export const Serialization = observer(
                       <View>
                         <MyText style={styles.taskSerializationText}>
                           собрано{' '}
-                          {state_aggregation.structure_list_aggregation[0]?.name
-                            ?.length > 8
-                            ? `${state_aggregation.structure_list_aggregation[0].name.slice(
-                                0,
-                                8,
-                              )}...`
-                            : state_aggregation.structure_list_aggregation[0]
-                                ?.name}{' '}
+                          {truncateText(
+                            state_aggregation.structure_list_aggregation[0]
+                              ?.name,
+                            TEXT_LIMIT.INLINE,
+                          )}{' '}
                         </MyText>
                       </View>
                       <View style={styles.taskSerializationTextAmount}>
@@ -686,14 +685,11 @@ export const Serialization = observer(
                         />
                         <View>
                           <MyText style={styles.taskSerializationText}>
-                            {state_aggregation.structure_list_aggregation[1]
-                              ?.name?.length > 14
-                              ? `${state_aggregation.structure_list_aggregation[1].name.slice(
-                                  0,
-                                  14,
-                                )}...`
-                              : state_aggregation.structure_list_aggregation[1]
-                                  ?.name}
+                            {truncateText(
+                              state_aggregation.structure_list_aggregation[1]
+                                ?.name,
+                              TEXT_LIMIT.INLINE,
+                            )}
                           </MyText>
                         </View>
                         <View>

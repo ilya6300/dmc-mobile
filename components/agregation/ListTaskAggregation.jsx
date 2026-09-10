@@ -15,6 +15,7 @@ import state_aggregation from '../service/state/state_aggregation';
 import state from '../service/state/state';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import PublicCss from '../../style/PublicCss';
+import { truncateForButton } from '../service/utils/text.utils';
 
 export const ListTaskAggregation = ({
   setAgregationListOpen,
@@ -85,13 +86,20 @@ export const ListTaskAggregation = ({
     return (
       <View style={PublicCss.styles.containerAgregationTop}>
         <MyText>Выберите уровень агрегации для сборки:</MyText>
-        {listNameDemensions.map(item => (
-          <BtnStyle
-            title={item.name}
-            onPress={() => beginAgregation(item.level)}
-          />
-        ))}
-        <BtnStyle title="Закрыть" onPress={() => setListNameDemensions(null)} />
+        <ScrollView
+          contentContainerStyle={{ gap: 10 }}
+          keyboardShouldPersistTaps="handled"
+          style={{ flexGrow: 1 }}
+        >
+          {listNameDemensions.map(item => (
+            <BtnStyle
+              key={item.level}
+              title={truncateForButton(item.name, state.wDisplay)}
+              onPress={() => beginAgregation(item.level)}
+            />
+          ))}
+          <BtnStyle title="Закрыть" onPress={() => setListNameDemensions(null)} />
+        </ScrollView>
       </View>
     );
   };

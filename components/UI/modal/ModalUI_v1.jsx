@@ -10,7 +10,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import state from '../../service/state/state';
 import { observer } from 'mobx-react-lite';
 
-export const ModalUI_v1 = observer(({ children, flag, setFlag }) => {
+export const ModalUI_v1 = observer(
+  ({ children, flag, setFlag, blocking = true }) => {
   const swipeZoneHeight = 30;
   const slideAnim = useRef(new Animated.Value(state.hDisplay)).current;
 
@@ -59,12 +60,16 @@ export const ModalUI_v1 = observer(({ children, flag, setFlag }) => {
   ).current;
 
   return flag ? (
-    <View style={styles.rootOverlay}>
-      {/* Фон - клик закрывает */}
-      <Pressable
-        style={styles.overlayBackground}
-        onPress={() => setFlag(false)}
-      />
+    <View
+      style={styles.rootOverlay}
+      pointerEvents={blocking ? 'auto' : 'box-none'}
+    >
+      {blocking && (
+        <Pressable
+          style={styles.overlayBackground}
+          onPress={() => setFlag(false)}
+        />
+      )}
 
       {/* Модалка */}
       <Animated.View
@@ -94,7 +99,8 @@ export const ModalUI_v1 = observer(({ children, flag, setFlag }) => {
       </Animated.View>
     </View>
   ) : null;
-});
+  },
+);
 
 const styles = StyleSheet.create({
   rootOverlay: {

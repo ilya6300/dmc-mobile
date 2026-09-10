@@ -424,7 +424,7 @@ class stateStatus {
       },
       {
         status: 15,
-        message: 'В задание сериализовано нужное количество КМ',
+        message: 'В задании сериализовано нужное количество КМ',
         event: 'serialization',
       },
       { status: 16, message: 'Код уже отсканирован', event: 'all' },
@@ -446,7 +446,7 @@ class stateStatus {
       },
       {
         status: 20,
-        message: 'В состав запрещено добавлять преагрегаты',
+        message: 'Вы отсканировали преагрегат вместо агрегата',
         event: 'aggregate',
       },
       {

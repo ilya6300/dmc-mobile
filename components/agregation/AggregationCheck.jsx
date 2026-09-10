@@ -108,10 +108,7 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
         <MyText>
           Агрегат {state_aggregation.aggregationCollection.aggr_gtin}
         </MyText>
-        <MyText>
-          Задание
-          {state_aggregation.aggregationCollection.task}
-        </MyText>
+        <MyText>Задание {state_aggregation.aggregationCollection.task}</MyText>
       </View>
       {async_state.scan_camera ? (
         state.loadingPage ? (

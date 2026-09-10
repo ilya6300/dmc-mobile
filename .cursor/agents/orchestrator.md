@@ -83,6 +83,22 @@ Architect:
 
 ---
 
+### Этап 2.5. UI / Design → UI Designer (`ui-designer.md`)
+
+Подключай, если задача затрагивает UI (новый компонент, стили, layout, адаптивность, длинный текст).
+
+UI Designer:
+
+- читает `PLAN.md`, `TASKS.md`, `SPEC.md`, `style/var_style.js`, `PublicCss.jsx`, usages компонентов;
+- для **нового** компонента — проектирует адаптивный UI по стилю приложения;
+- для **изменения существующего** — анализирует стили и все usages; решает: сохранить или улучшить;
+- при необходимости запрашивает Design Mode / макет у пользователя;
+- готовит раздел **`## UI / Design`** для `SPEC.md` (layout, стили, truncate vs ellipsis, риски регрессии, чек-лист).
+
+Ты дополняешь `SPEC.md`. Чекпоинт: `[x] UI-спека готова` (или пропуск, если UI не затронут).
+
+---
+
 ### Этап 3. Выбор разработчика
 
 По умолчанию: **React Native Developer**.
@@ -186,6 +202,7 @@ Architect возвращает отчёт. Ты добавляешь его в �
 | Пользователь | Пишет `PLAN.md` | Код, статусы, TASKS.md |
 | Planner | Прорабатывает план, декомпозиция, поле Документация | Код, статусы, TASKS.md |
 | Architect | `SPEC.md`, анализ зацикливания | Код, статусы |
+| UI Designer | UI-спека, макеты, аудит стилей и usages | Код, статусы, SPEC.md |
 | RN / Android Developer | Production-код по `SPEC.md` | Тесты, Review, статусы |
 | RN / Android Test Writer | Автотесты | Production-код, Review, статусы |
 | RN / Android Reviewer | Code Review | Код, тесты, статусы |

@@ -1,0 +1,105 @@
+---
+description: Стандарты UI/UX дизайна, адаптивности и визуальной согласованности для проекта DMC Mobile. Применяются агентом UI Designer и при UI-задачах у разработчика.
+globs:
+- "components/UI/**"
+- "components/**/*.jsx"
+- "style/**"
+alwaysApply: false
+---
+
+# UI Design — DMC Mobile
+
+## Назначение
+
+Правила визуального дизайна для **ТСД и смартфонов**: адаптивность, читаемость, два режима сканирования, безопасные изменения общих компонентов.
+
+Агент: `.cursor/agents/ui-designer.md`
+
+---
+
+## Дизайн-система
+
+Цвета только из `style/var_style.js`: `mastBlue`, `tasksGreen`, `error`, `mastYellow`, `blackBack`, `whiteBack`.
+
+Типографика: `MyText` — `fontSize: state.wDisplay * 0.049` (или `big: 17` при `big_font_my_text`).
+
+Ширина контента: `state.wDisplay * 0.9` … `0.96`. Min ширина: **320px**. Отступы: `PublicCss.styles.*`.
+
+---
+
+## ТСД и смартфон
+
+Флаг `async_state.scan_camera`.
+
+**ТСД** (`scan_camera === false`):
+
+```jsx
+<View>
+  <BroadcastReceiverScaner scanFunc={scanFunc} />
+  {/* UI */}
+</View>
+```
+
+**Смартфон** (`scan_camera === true`):
+
+```jsx
+<QRScan scanFunc={scanFunc} color={color}>
+  {/* UI */}
+</QRScan>
+```
+
+- Один inner-компонент UI, две обёртки.
+- На камере текст с подложкой (`#00000030` при `scan_camera`).
+- Не перекрывать `ScanBtn`.
+- Эталон: `components/tasks/Serialization.jsx`.
+
+Вьюпорты: ТСД 320 / 360–480; смартфон 360–430 ширина, большая высота, камера + notch.
+
+---
+
+## Адаптивность
+
+1. `state.wDisplay` / `state.hDisplay`.
+2. Проверка: ТСД min + typical **и** смартфон с камерой.
+3. `FontScale` — критичный текст со `ScrollView`.
+4. Не ломать `PublicCss.flex1` / `flex1Cam` без аудита.
+
+---
+
+## Длинный текст
+
+| Контекст | Рекомендация |
+|----------|--------------|
+| `Text` / `MyText` | `numberOfLines` + `ellipsizeMode="tail"` |
+| `Button.title`, узкие метки | `truncateText()` |
+| Много строк | `ScrollView` |
+| Глобальный `Button` → `Pressable` | Только после аудита `BtnStyle` |
+
+Не раздувать padding всех кнопок ради одного экрана.
+
+---
+
+## Изменение существующих компонентов
+
+1. Прочитать компонент + `grep` usages (группы, если usages много).
+2. Сохранить стили **или** улучшить (проп / отдельный компонент).
+3. Таблица рисков: наложение, выход за экран, перекрытие камеры.
+4. «Не трогать позиционирование» — не менять flex.
+
+---
+
+## Design Mode
+
+Спросить Orchestrator/пользователя, если макет неочевиден. Для экранов скана — макет **обоих** режимов. Стиль = приложение. Макет не заменяет UI-спеку.
+
+---
+
+## Чек-лист
+
+- [ ] Нет наложений
+- [ ] Контент доступен (скролл или truncate)
+- [ ] ТСД 320 и typical
+- [ ] Смартфон: `QRScan` + children, `ScanBtn` не перекрыт
+- [ ] ТСД: `BroadcastReceiverScaner` sibling, UI на весь экран
+- [ ] Цвета из дизайн-системы
+- [ ] Соседние usages не сломаны

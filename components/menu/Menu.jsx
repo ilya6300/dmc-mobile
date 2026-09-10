@@ -9,6 +9,7 @@ import React from 'react';
 import { blackBack, my_lite_grey, whiteBack } from '../../style/var_style';
 import state from '../service/state/state';
 import async_state from '../service/state/async_state';
+import state_write_off from '../service/state/state_write_off';
 import { observer } from 'mobx-react-lite';
 import routing from '../service/routing/routing';
 
@@ -65,11 +66,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
           name: 'Диагностика сети',
           event: 'diag_net',
         },
-        // {
-        //   id: 10,
-        //   name: 'Списание',
-        //   event: 'write_off',
-        // },
+        {
+          id: 10,
+          name: 'Списание',
+          event: 'write_off',
+        },
         // {
         //   id: 19,
         //   name: '1С обмен',
@@ -124,11 +125,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
           name: 'Диагностика сети',
           event: 'diag_net',
         },
-        // {
-        //   id: 10,
-        //   name: 'Списание',
-        //   event: 'write_off',
-        // },
+        {
+          id: 10,
+          name: 'Списание',
+          event: 'write_off',
+        },
         // {
         //   id: 19,
         //   name: '1С обмен',
@@ -230,7 +231,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
               c =>
                 (async_state.debug_mode && c.event === 'debug') ||
                 (async_state._1с && c.event === '_1с') ||
-                (c.event !== 'debug' && c.event !== '_1с'),
+                (c.event === 'write_off' &&
+                  state_write_off.write_off_menu_visible) ||
+                (c.event !== 'debug' &&
+                  c.event !== '_1с' &&
+                  c.event !== 'write_off'),
             )
             .map(c =>
               routing.pages.find(

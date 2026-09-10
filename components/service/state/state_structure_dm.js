@@ -1,6 +1,7 @@
 import { makeAutoObservable } from 'mobx';
 import state_scan_code from './state_scan_code';
 import state from './state';
+import state_aggregation from './state_aggregation';
 
 // Символы-разделители
 const GS = '\x1D'; // Group Separator (ASCII 29)
@@ -852,6 +853,114 @@ class structureDM {
       },
     },
   ];
+
+  /**
+   * Код считается GS1-подобным, если есть физический разделитель GS, хвост GS1 или FNC1.
+   * Префикс 01+GTIN без GS (например, КИТУ с дефисом) — не маркировочный код.
+   */
+  isGs1Like = (rawCode, context = {}) => {
+    if (!rawCode) return false;
+    if (state.reg_x_tail.test(rawCode)) return true;
+    if (this.hasFNC1(rawCode) || context.fnc1 === true) return true;
+    return rawCode.includes(GS);
+  };
+
+  /**
+   * Централизованная классификация отсканированного кода
+   * @param {string} rawCode — полный код (all_dm)
+   * @param {object} [context={}] — dbKind, task, fnc1
+   */
+  identifyCode = (rawCode, context = {}) => {
+    if (!rawCode || rawCode.length === 0) {
+      return {
+        type: 'KITU',
+        typeLabel: 'КИТУ',
+        valid: null,
+        confidence: 'fallback',
+        structure: null,
+        parsed: null,
+        crptEligible: false,
+        error: 'Пустой код',
+      };
+    }
+
+    if (
+      state_aggregation.reg_x_sscc18.test(rawCode) ||
+      state_aggregation.reg_x_sscc20.test(rawCode)
+    ) {
+      return {
+        type: 'SSCC',
+        typeLabel: 'SSCC',
+        valid: null,
+        confidence: 'certain',
+        structure: null,
+        parsed: null,
+        crptEligible: false,
+        error: null,
+      };
+    }
+
+    if (!this.isGs1Like(rawCode, context)) {
+      return {
+        type: 'KITU',
+        typeLabel: 'КИТУ',
+        valid: null,
+        confidence: 'certain',
+        structure: null,
+        parsed: null,
+        crptEligible: false,
+        error: null,
+      };
+    }
+
+    const structure = this.validateDm(rawCode);
+    const parsed = structure.parsed;
+    const task = context.task;
+
+    if (task) {
+      const productGtin = task.product?.gtin;
+      const dim0Gtin = task.dimensions?.['0']?.gtin;
+      const isKiguTask = dim0Gtin && /^0\d{13}/.test(dim0Gtin);
+      const codeGtin = parsed?.gtin;
+
+      if (isKiguTask && codeGtin && codeGtin === dim0Gtin) {
+        return {
+          type: 'KIGU',
+          typeLabel: 'КИГУ',
+          valid: structure.valid,
+          confidence: 'certain',
+          structure,
+          parsed,
+          crptEligible: true,
+          error: structure.error,
+        };
+      }
+
+      if (codeGtin && productGtin && codeGtin === productGtin) {
+        return {
+          type: 'DM',
+          typeLabel: 'DataMatrix',
+          valid: structure.valid,
+          confidence: 'certain',
+          structure,
+          parsed,
+          crptEligible: true,
+          error: structure.error,
+        };
+      }
+    }
+
+    return {
+      type: 'MARKING',
+      typeLabel: 'DataMatrix / КИГУ',
+      valid: structure.valid,
+      confidence: task ? 'likely' : 'fallback',
+      structure,
+      parsed,
+      crptEligible: true,
+      error: structure.error,
+    };
+  };
 
   /**
    * Проверка наличия FNC1 в начале кода

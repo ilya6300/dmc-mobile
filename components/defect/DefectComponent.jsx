@@ -462,7 +462,7 @@ export const DefectComponent = observer(() => {
       return (
         <View style={styles.infoContainer}>
           <RenderCount />
-          <GrayInfo text="Отсканируйте код марикровки, для его отбраковки" />
+          <GrayInfo text="Отсканируйте код маркировки, для его отбраковки" />
           <GrayInfo text="Отсканируйте код агрегации, и вы сможете:" />
           {/* <GrayInfo text="- разагрегировать агрегат" /> */}
           <GrayInfo text="- отбраковать код агрегата и разагрегировать вложения" />

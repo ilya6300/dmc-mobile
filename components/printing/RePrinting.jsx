@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Button } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import state from '../service/state/state';
 import async_state from '../service/state/async_state';
@@ -16,6 +16,8 @@ import state_scan_code from '../service/state/state_scan_code';
 import PublicCss from '../../style/PublicCss';
 import { SwiftSettingComponent } from '../setting/SwiftSettingComponent';
 import { ListTemplatesFree } from '../agregation/ListTemplatesFree';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
+import { truncateForButton } from '../service/utils/text.utils';
 
 const RePrinting = observer(() => {
   const [defineVisible, setDefineVisible] = useState(false);
@@ -244,21 +246,25 @@ const RePrinting = observer(() => {
       ) : (
         <View style={styles.containerRe}>
           <GrayInfo text="Какой уровень агрегации вы хотите распечатать повторно?" />
-          <View style={styles.containerReList}>
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={styles.containerReList}
+            keyboardShouldPersistTaps="handled"
+          >
             {state_aggregation.structure_list_aggregation
               .filter(btn => btn.visible)
               .map(item => (
-                <Button
+                <BtnStyle
                   onPress={() => selectRePrinting(item)}
                   key={item.level}
-                  title={'    ' + item.name + '    '}
+                  title={truncateForButton(item.name, state.wDisplay)}
                 />
               ))}
-            <Button
+            <BtnStyle
               onPress={() => setDefineVisible(false)}
-              title={'   Закрыть    '}
+              title="Закрыть"
             />
-          </View>
+          </ScrollView>
         </View>
       )}
     </View>

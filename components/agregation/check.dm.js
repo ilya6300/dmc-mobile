@@ -197,6 +197,12 @@ class checkDM {
       if (this.checkPreaggr(code) && state_aggregation.agregationLoading) {
         return state_status.writeErrorCode(20, dm_id);
       }
+      if (
+        this.checkPreaggr(code) &&
+        state_aggregation.type_aggretion === 'new'
+      ) {
+        return state_status.writeErrorCode(20, dm_id);
+      }
       if (code.status < 30) {
         return state_status.writeErrorCode(3, code.status);
       }

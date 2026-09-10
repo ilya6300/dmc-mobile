@@ -8,12 +8,67 @@ import { GrayInfo } from '../UI/GrayInfo';
 import { BroadcastReceiverScaner } from './BroadcastReceiverScaner';
 import state_status from '../service/state/state_status';
 import state from '../service/state/state';
+import state_structure_dm from '../service/state/state_structure_dm';
 import { error, mastBlue, tasksGreen } from '../../style/var_style';
 import { ResultAggregate } from './ResultAggregate';
 import state_aggregation from '../service/state/state_aggregation';
 import auto_test_state from '../service/state/auto_test_state';
 import { observer } from 'mobx-react-lite';
 import PublicCss from '../../style/PublicCss';
+
+const finalizeStructureAndCrpt = async (dm_id, context) => {
+  if (!async_state.check_structure_dm || !dm_id?.all_dm) return;
+
+  const scanDm = dm_id.all_dm;
+  const identifyResult = state_structure_dm.identifyCode(scanDm, {
+    dbKind: context.dbKind,
+    task: context.task,
+    fnc1: dm_id.fnc1,
+  });
+
+  let crpt = {
+    eligible: identifyResult.crptEligible,
+    loading: identifyResult.crptEligible,
+    status: '',
+    error: null,
+  };
+
+  state.setParametersStructureDM({
+    dm: scanDm,
+    flag: true,
+    identifyResult,
+    crpt,
+  });
+
+  if (!identifyResult.crptEligible) return;
+
+  try {
+    const status = await apiRequest.crptStatus(dm_id.dm);
+    if (state.structureDm.dm !== scanDm) return;
+    crpt = {
+      eligible: true,
+      loading: false,
+      status: status || '',
+      error: null,
+    };
+  } catch (e) {
+    console.error(e);
+    if (state.structureDm.dm !== scanDm) return;
+    crpt = {
+      eligible: true,
+      loading: false,
+      status: '',
+      error: 'Не удалось получить статус из ЦРПТ',
+    };
+  }
+
+  state.setParametersStructureDM({
+    dm: scanDm,
+    flag: true,
+    identifyResult,
+    crpt,
+  });
+};
 
 const DMInfo = observer(() => {
   const [modalInfo, setModalInfo] = useState(false);
@@ -31,8 +86,11 @@ const DMInfo = observer(() => {
   }, []);
 
   const requestDm = async dm_id => {
+    const classifyContext = { dbKind: 'missing', task: null };
+
     try {
       setDMFlag(false);
+      setAggregateFlag(false);
       if (!state.scan_allowed) return;
       setMessgae(dm_id.dm);
       state.setParameters('scan_allowed', false);
@@ -62,6 +120,8 @@ const DMInfo = observer(() => {
 
       setModalInfo(false);
       if (JSON.stringify(dm) !== '{}' && dm !== undefined) {
+        classifyContext.dbKind = 'unit';
+        let taskObj = null;
         try {
           barcode.code = dm.dm;
           barcode.gtin = dm.gtin;
@@ -87,6 +147,7 @@ const DMInfo = observer(() => {
           if (dm.taskid !== null) {
             barcode.task = dm.taskid;
             const task = await apiRequest.getTask(dm.taskid);
+            taskObj = task;
             barcode.dateProduction =
               task.mandate !== '' && task.mandate !== null && task.mandate
                 ? new Date(task.mandate).toLocaleDateString()
@@ -119,6 +180,7 @@ const DMInfo = observer(() => {
           } else {
             barcode.aggregate = 'Не в агрегате';
           }
+          classifyContext.task = taskObj;
         } catch (e) {
           console.error(e);
         } finally {
@@ -126,6 +188,7 @@ const DMInfo = observer(() => {
           setResult(barcode);
           setModalInfo(true);
           state.setParameters('scan_allowed', true);
+          await finalizeStructureAndCrpt(dm_id, classifyContext);
         }
       } else {
         try {
@@ -145,6 +208,8 @@ const DMInfo = observer(() => {
             );
           }
           if (aggregate !== null && aggregate) {
+            classifyContext.dbKind = 'aggregate';
+            classifyContext.task = state_aggregation.tasks;
             barcode.code = aggregatInfo.unit_id;
             barcode.weight = aggregatInfo.weight;
             barcode.unit = state_aggregation.all_product.measure_unit;
@@ -167,21 +232,20 @@ const DMInfo = observer(() => {
             setResult(barcode);
             setAggregateFlag(true);
             state.setParameters('scan_allowed', true);
-            state.setParametersStructureDM(null, false);
-            return setModalInfo(true);
+            setModalInfo(true);
           } else {
             state.setParameters('scan_allowed', true);
           }
         } catch (e) {
           console.error(e);
+          state.setParameters('scan_allowed', true);
+        } finally {
+          await finalizeStructureAndCrpt(dm_id, classifyContext);
         }
-      }
-      // Инициализация валидации структуры ДО запроса к БД
-      if (async_state.check_structure_dm) {
-        state.setParametersStructureDM(dm_id.all_dm, true);
       }
     } catch (e) {
       console.log('Ошибка при поиске кода', e);
+      state.setParameters('scan_allowed', true);
     }
   };
   if (!modalInfo) {
@@ -258,4 +322,5 @@ const styles = StyleSheet.create({
   },
 });
 
+export { finalizeStructureAndCrpt };
 export default DMInfo;

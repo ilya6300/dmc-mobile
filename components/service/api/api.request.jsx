@@ -12,13 +12,11 @@ import state_printing from '../state/state_printing';
 import state_scan_code from '../state/state_scan_code';
 import state_version from '../state/state_version';
 import state_write_off from '../state/state_write_off';
+import { req, reqAggr, reqPrinter, reqWithoutV2 } from './api.config';
 import {
-  req,
-  reqAggr,
-  reqPrinter,
-  reqWithoutV2
-} from './api.config';
-import { buildDefectsVUpdate, createWithDefectCountLock } from './defectCountLock';
+  buildDefectsVUpdate,
+  createWithDefectCountLock,
+} from './defectCountLock';
 
 const PRINTER_TIMEOUT_MSG =
   'Ответ от принтера не получен. Возможные ошибки: 1. Принтер выключен. 2. На принтере отсутствует подключение к локальной сети';
@@ -45,9 +43,7 @@ class apiRequest {
         `http://${async_state.server}:${async_state.port}/info`,
       );
       if (res) {
-        const serverVersion = Number(
-          res.data.dmc_version.replace(/[^0-9]/g, ''),
-        );
+        const serverVersion = res.data.dmc_version.replace(/[^0-9]/g, '');
         state.setParameters('version_server', serverVersion);
         if (serverVersion < 10460058) {
           state.visibleMessageServer(
@@ -169,13 +165,18 @@ class apiRequest {
         lines += `lines=${line.lineid}&`;
       });
       let res = null;
+      console.log(
+        '!state.version_server',
+        state.version_server,
+        String(state.version_server).includes('1047'),
+      );
       if (!String(state.version_server).includes('1047')) {
         res = await req(
           `tasks/unified_query?size=${size}&number=${countPage}&${lines}${statuses}`,
         );
       } else {
         res = await req(
-          `tasks/list?${lines}${statuses}&size=${size}&view=${view}`,
+          `tasks/list?${lines}${statuses}&size=${size}&number=${countPage}&view=${view}`,
         );
       }
 
@@ -227,8 +228,6 @@ class apiRequest {
   getTask = async task => {
     try {
       const res = await req(`tasks/unified_query?tasks=${task}`);
-      if (res) {
-      }
       if (res.status === 200) {
         return res.data.data.response[0];
       } else {
@@ -390,7 +389,7 @@ class apiRequest {
   postDM = async obj => {
     try {
       const res = await req.post('dm', {
-        emission_date: (new Date()).toISOString().replace(/\.\d{3}Z$/, ''),
+        emission_date: new Date().toISOString().replace(/\.\d{3}Z$/, ''),
         ...obj,
       });
       if (res) {
@@ -1144,7 +1143,7 @@ class apiRequest {
         checkAggrIDinBD.dm_91 !== null
           ? checkAggrIDinBD.dm_91
           : checkAggrIDinBD.dm_91?.length !== 6 &&
-            checkAggrIDinBD.dm_91?.length !== '' &&
+            checkAggrIDinBD.dm_91 !== '' &&
             checkAggrIDinBD.dm_91 !== null
           ? `91${checkAggrIDinBD.dm_91}`
           : null;
@@ -1154,7 +1153,7 @@ class apiRequest {
         checkAggrIDinBD.dm_92 !== null
           ? checkAggrIDinBD.dm_92
           : checkAggrIDinBD.dm_92?.length !== 6 &&
-            checkAggrIDinBD.dm_92?.length !== '' &&
+            checkAggrIDinBD.dm_92 !== '' &&
             checkAggrIDinBD.dm_92 !== null
           ? `92${checkAggrIDinBD.dm_92}`
           : null;
@@ -1597,7 +1596,10 @@ class apiRequest {
       }
       if (res.data.data === 'Готов к работе') {
         if (no_message !== true) {
-          state.visibleMessageServer(true, `Ответ от принтера. ${res.data.data}`);
+          state.visibleMessageServer(
+            true,
+            `Ответ от принтера. ${res.data.data}`,
+          );
         }
       } else if (no_message !== true) {
         state.visibleMessageServer(true, `Ответ от принтера. ${res.data.data}`);
@@ -1751,6 +1753,23 @@ class apiRequest {
       }
     } catch (e) {
       console.error(e?.response?.data);
+    }
+  };
+
+  getMarkingOptionsIntegrations = async () => {
+    try {
+      const res = await req('marking_options/integrations');
+      if (res.data?.success && Array.isArray(res.data?.data)) {
+        state_write_off.setParameters(
+          'write_off_menu_visible',
+          res.data.data.includes('UT'),
+        );
+      } else {
+        state_write_off.setParameters('write_off_menu_visible', false);
+      }
+    } catch (e) {
+      console.error(e?.response?.data);
+      state_write_off.setParameters('write_off_menu_visible', false);
     }
   };
 

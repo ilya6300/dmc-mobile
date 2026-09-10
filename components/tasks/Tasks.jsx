@@ -35,6 +35,7 @@ const Tasks = () => {
       if (res.length === 0) {
         return;
       }
+      console.log('!oldTasks', oldTasks, res, countPage);
       setTasks(filter.sortBA(oldTasks.concat(res), 'taskid'));
       setCountPage(countPage + 1);
     } catch (e) {
@@ -84,7 +85,7 @@ const Tasks = () => {
     if (e.amount === e.count.verified && !e.use_printed_dm) {
       return state.visibleMessageServer(
         true,
-        `В задание сериализовано нужное количество КМ`,
+        `В задании сериализовано нужное количество КМ`,
       );
     }
     setTask(e);

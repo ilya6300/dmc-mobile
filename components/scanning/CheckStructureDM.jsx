@@ -1,114 +1,112 @@
 import { View, StyleSheet } from 'react-native';
-import React, { useEffect, useState, useCallback } from 'react';
-import state_structure_dm from '../service/state/state_structure_dm';
+import React from 'react';
 import state from '../service/state/state';
 import { observer } from 'mobx-react-lite';
 import { MyText } from '../UI/MyText';
-import { error, tasksGreen, whiteBack } from '../../style/var_style';
+import { error, my_lite_grey, tasksGreen, whiteBack } from '../../style/var_style';
 import { ModalUI_v1 } from '../UI/modal/ModalUI_v1';
+import { LoaderBlueRow } from '../UI/LoaderBlueRow';
+
+const MARKING_TYPES = ['DM', 'KIGU', 'MARKING'];
+const GS_CHAR = '\x1D';
+
+const formatCodeForDisplay = code =>
+  code ? code.replace(new RegExp(GS_CHAR, 'g'), '(GS)') : '';
 
 export const CheckStructureDM = observer(() => {
-  const [result, setResult] = useState(null);
+  const { dm, flag, identifyResult, crpt } = state.structureDm;
 
-  const validateCurrentDm = useCallback(() => {
-    if (!state.structureDm.dm) {
-      setResult(null);
-      return;
+  if (!flag || !identifyResult) return null;
+
+  const isMarkingType = MARKING_TYPES.includes(identifyResult.type);
+  const structure = identifyResult.structure;
+
+  const getValidDisplay = () => {
+    if (identifyResult.valid === null) {
+      return { text: '— не применяется', color: my_lite_grey };
     }
-
-    try {
-      const validationResult = state_structure_dm.validateDm(
-        state.structureDm.dm,
-      );
-      setResult(validationResult);
-    } catch (e) {
-      console.error('[CheckStructureDM] Validation error:', e);
-      setResult({
-        valid: false,
-        group_name: 'Ошибка валидации',
-        group_id: -1,
-        fnc1_present: false,
-        error: 'Не удалось проверить код',
-        parsed: null,
-      });
+    if (identifyResult.valid) {
+      return { text: 'Да', color: tasksGreen };
     }
-  }, [state.structureDm.dm]);
+    return { text: 'Нет', color: error };
+  };
 
-  useEffect(() => {
-    validateCurrentDm();
-  }, [validateCurrentDm]);
+  const validDisplay = getValidDisplay();
 
-  if (result === null) return null;
+  const closePanel = () => {
+    state.setParametersStructureDM({ flag: false });
+  };
 
   return (
-    <ModalUI_v1 flag={result !== null} setFlag={() => setResult(null)}>
+    <ModalUI_v1 blocking={false} flag={flag} setFlag={closePanel}>
       <View style={styles.container}>
-        {/* Статус валидации */}
-        <View style={styles.statusRow}>
-          <MyText
-            style={[
-              styles.statusText,
-              {
-                color: result.valid ? tasksGreen : error,
-              },
-            ]}
-          >
-            {result.valid ? '✓ Код проверен!' : '✗ Код невалиден'}
-          </MyText>
-        </View>
-
-        {/* Товарная группа */}
-        {/* <View style={styles.infoRow}>
-          <MyText style={[styles.label, { color: whiteBack }]}>
-            Товарная группа:
-          </MyText>
-          <MyText
-            style={[styles.value, { color: result.valid ? whiteBack : error }]}
-          >
-            {result.group_name}
-          </MyText>
-        </View> */}
-
-        {/* FNC1 статус */}
         <View style={styles.infoRow}>
-          <MyText style={[styles.label, { color: whiteBack }]}>FNC1:</MyText>
+          <MyText style={[styles.label, { color: whiteBack }]}>Код:</MyText>
           <MyText
-            style={[
-              styles.value,
-              { color: result.fnc1_present ? tasksGreen : error },
-            ]}
+            style={[styles.value, styles.codeValue, { color: whiteBack }]}
+            numberOfLines={3}
+            ellipsizeMode="tail"
           >
-            {result.fnc1_present ? 'Присутствует' : 'Отсутствует'}
+            {formatCodeForDisplay(dm)}
           </MyText>
         </View>
 
-        {/* GTIN */}
-        {result.parsed?.gtin && (
-          <View style={styles.infoRow}>
-            <MyText style={[styles.label, { color: whiteBack }]}>GTIN:</MyText>
-            <MyText style={[styles.value, { color: whiteBack }]}>
-              {result.parsed.gtin}
-            </MyText>
+        <View style={styles.infoRow}>
+          <MyText style={[styles.label, { color: whiteBack }]}>
+            Тип кода:
+          </MyText>
+          <MyText style={[styles.value, { color: whiteBack }]}>
+            {identifyResult.typeLabel}
+          </MyText>
+        </View>
+
+        <View style={styles.infoRow}>
+          <MyText style={[styles.label, { color: whiteBack }]}>Валиден:</MyText>
+          <MyText style={[styles.value, { color: validDisplay.color }]}>
+            {validDisplay.text}
+          </MyText>
+        </View>
+
+        <View style={styles.infoRow}>
+          <MyText style={[styles.label, { color: whiteBack }]}>
+            Статус в ЦРПТ:
+          </MyText>
+          <View style={styles.crptValue}>
+            <LoaderBlueRow crpt={crpt} showLabel={false} />
           </View>
+        </View>
+
+        {isMarkingType && structure && (
+          <>
+            <View style={styles.infoRow}>
+              <MyText style={[styles.label, { color: whiteBack }]}>FNC1:</MyText>
+              <MyText
+                style={[
+                  styles.value,
+                  { color: structure.fnc1_present ? tasksGreen : error },
+                ]}
+              >
+                {structure.fnc1_present ? 'Присутствует' : 'Отсутствует'}
+              </MyText>
+            </View>
+
+            {identifyResult.parsed?.gtin && (
+              <View style={styles.infoRow}>
+                <MyText style={[styles.label, { color: whiteBack }]}>
+                  GTIN:
+                </MyText>
+                <MyText style={[styles.value, { color: whiteBack }]}>
+                  {identifyResult.parsed.gtin}
+                </MyText>
+              </View>
+            )}
+          </>
         )}
 
-        {/* Серийный номер */}
-        {/* {result.parsed?.serial && (
-          <View style={styles.infoRow}>
-            <MyText style={[styles.label, { color: whiteBack }]}>
-              Серийный номер:
-            </MyText>
-            <MyText style={[styles.value, { color: whiteBack }]}>
-              {result.parsed.serial}
-            </MyText>
-          </View>
-        )} */}
-
-        {/* Ошибка */}
-        {result.error && !result.valid && (
+        {identifyResult.error && identifyResult.valid === false && (
           <View style={styles.errorRow}>
             <MyText style={[styles.errorText, { color: error }]}>
-              {result.error}
+              {identifyResult.error}
             </MyText>
           </View>
         )}
@@ -121,13 +119,6 @@ const styles = StyleSheet.create({
   container: {
     gap: 4,
   },
-  statusRow: {
-    marginBottom: 4,
-  },
-  statusText: {
-    fontSize: 18,
-    fontWeight: '600',
-  },
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -136,12 +127,21 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     opacity: 0.8,
+    flexShrink: 0,
+    marginRight: 8,
   },
   value: {
     fontSize: 14,
     fontWeight: '500',
     flexShrink: 1,
     textAlign: 'right',
+  },
+  codeValue: {
+    maxWidth: '65%',
+  },
+  crptValue: {
+    flexShrink: 1,
+    alignItems: 'flex-end',
   },
   errorRow: {
     marginTop: 4,

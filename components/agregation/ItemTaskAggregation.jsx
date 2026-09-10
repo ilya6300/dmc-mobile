@@ -135,7 +135,11 @@ export const ItemTaskAggregation = React.memo(({ task, goTask }) => {
                   color={currentStatus.color}
                 />
                 <View style={styles.levelInfo}>
-                  <Text style={styles.levelName} numberOfLines={1}>
+                  <Text
+                    style={styles.levelName}
+                    numberOfLines={2}
+                    ellipsizeMode="tail"
+                  >
                     {level.name}
                   </Text>
                   <Text style={styles.levelCount}>

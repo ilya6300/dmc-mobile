@@ -60,7 +60,13 @@ export const ItemTasks = React.memo(({ task, goTask }) => {
 
         {/* Название продукта (занимает всю ширину, без центрирования) */}
         <View style={styles.productBlock}>
-          <Text style={styles.productName}>{task.product.name}</Text>
+          <Text
+            style={styles.productName}
+            numberOfLines={2}
+            ellipsizeMode="tail"
+          >
+            {task.product.name}
+          </Text>
         </View>
 
         {/* Нижняя строчка со счетчиками количества */}

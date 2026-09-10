@@ -8,6 +8,7 @@ class stateWriteOff {
   list_action = null; // Все типы списания
   list_documents_all = null; // Все причины списания
   list_documents = null; // Список списаний у выбраного типа
+  write_off_menu_visible = false; // Видимость пункта «Списание» в меню (интеграция UT)
 
   write_off = {
     operationBody: {

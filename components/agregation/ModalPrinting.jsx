@@ -1,4 +1,4 @@
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import React, { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import async_state from '../service/state/async_state';
@@ -65,47 +65,41 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
 
   const CompleteInfo = observer(() => {
     return (
-      <View
-        style={
-          // !async_state.scan_camera
-          // ?
-          PublicCss.styles.flex1
-          // : PublicCss.styles.flex1Cam
-        }
-      >
-        <MyText style={styles.infoTextHeader}>
-          Контрольное окно печати агрегата
-        </MyText>
-        <MyText>
-          host принтера:
-          {state_aggregation.aggregationCollection.printing_date !== null
-            ? `${state_aggregation.aggregationCollection.printing_date.setting_printer.host} порт принтера ${async_state.port_print_station}`
-            : 'не удалось получить принтер'}
-        </MyText>
-        <MyText style={styles.infoText}>
-          Тип принтера:
-          {
-            state_aggregation.aggregationCollection.printing_date
-              ?.setting_printer.type_printer
-          }
-        </MyText>
-        <MyText style={styles.infoText}>
-          Шаблон печати: {sliceTemplateText()}
-        </MyText>
-
-        <MyText style={styles.infoText}>
-          Этикетка агрегата отправлена на печать. Проверьте, пожалуйста, принтер
-          и подтвердите, что этикетка успешно распечатана.
-        </MyText>
+      <View style={[PublicCss.styles.flex1, styles.modalPrintContent]}>
+        <ScrollView
+          style={styles.modalPrintScroll}
+          contentContainerStyle={styles.modalPrintScrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
+          <MyText style={styles.infoTextHeader}>
+            Контрольное окно печати агрегата
+          </MyText>
+          <MyText>
+            host принтера:
+            {state_aggregation.aggregationCollection.printing_date !== null
+              ? `${state_aggregation.aggregationCollection.printing_date.setting_printer.host} порт принтера ${async_state.port_print_station}`
+              : 'не удалось получить принтер'}
+          </MyText>
+          <MyText style={styles.infoText}>
+            Тип принтера:
+            {
+              state_aggregation.aggregationCollection.printing_date
+                ?.setting_printer.type_printer
+            }
+          </MyText>
+          <MyText style={styles.infoText}>
+            Шаблон печати: {sliceTemplateText()}
+          </MyText>
+          <MyText style={styles.infoText}>
+            Этикетка агрегата отправлена на печать. Проверьте, пожалуйста,
+            принтер и подтвердите, что этикетка успешно распечатана.
+          </MyText>
+        </ScrollView>
         <BtnStyle
           onPress={rePrinting}
           title="Распечатать"
-          style={{ width: state.wDisplay * 0.6 }}
+          style={{ width: state.wDisplay * 0.6, alignSelf: 'center' }}
         />
-        {/* <Button
-          onPress={() => state_aggregation.printCodeAggregation(lvl)}
-          title="Распечатать повторно"
-        /> */}
       </View>
     );
   });
@@ -235,6 +229,18 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
 });
 
 const styles = StyleSheet.create({
+  modalPrintContent: {
+    justifyContent: 'space-between',
+  },
+  modalPrintScroll: {
+    flex: 1,
+    flexShrink: 1,
+    width: '100%',
+  },
+  modalPrintScrollContent: {
+    gap: state.hDisplay * 0.008,
+    paddingBottom: 4,
+  },
   containerModalPrint: {
     width: '100%',
     justifyContent: 'center',

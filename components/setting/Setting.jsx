@@ -268,7 +268,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
       await storeData(paramet1CrID.nameStorage, paramet1CrID.body);
       setConnection1C(connection1C);
     }
-
+    await apiRequest.serverInfo();
     setModalInpt(false);
   };
 

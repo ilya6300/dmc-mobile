@@ -261,6 +261,7 @@ class asyncState {
     }
     try {
       await state_template.getListTemplates();
+      await apiRequest.getMarkingOptionsIntegrations();
       await apiRequest.getWriteOffEvent();
       state_diagostik.writePortList();
     } catch (e) {

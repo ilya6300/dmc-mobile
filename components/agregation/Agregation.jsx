@@ -92,7 +92,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
       await state_aggregation.nextAggregation(
         state_aggregation.aggregationCollection.level,
       );
-      await state_aggregation.resetCountAggr();
+      state_aggregation.resetCountAggr();
       setMessage('');
     } catch (e) {
       console.error(e);
@@ -216,20 +216,29 @@ export const Agregation = observer(({ setAgregationNew }) => {
   };
 
   const checkAggregateUnit = () => {
-    if (state_aggregation.aggregationCollection.level === 0) {
-      setAggregateUnit(state_aggregation.aggregationCollection.amount);
-    } else if (state_aggregation.aggregationCollection.level === 1) {
-      setAggregateUnit(
-        state_aggregation.aggregationCollection.amount /
-          state_aggregation.structure_list_aggregation[0].size,
-      );
-    } else if (state_aggregation.aggregationCollection.level === 2) {
-      setAggregateUnit(
-        state_aggregation.aggregationCollection.amount /
-          state_aggregation.structure_list_aggregation[0].size /
-          state_aggregation.structure_list_aggregation[1].size,
-      );
+    const amount = state_aggregation.aggregationCollection.amount;
+    const structure = state_aggregation.structure_list_aggregation;
+    const level = state_aggregation.aggregationCollection.level;
+  
+    if (!amount || !structure?.length) {
+      setAggregateUnit(0);
+      return;
     }
+  
+    let divisor = 1;
+    for (let i = 0; i <= level; i++) {
+      divisor *= structure[i]?.size || 1;
+    }
+  
+    const fromLeaf = divisor > 0 ? amount / divisor : amount;
+  
+    // amount уже задан в единицах текущего уровня (напр. 2 паллеты)
+    const total =
+      level > 0 && amount < divisor && Number.isInteger(amount)
+        ? amount
+        : Math.floor(fromLeaf);
+  
+    setAggregateUnit(total);
   };
 
   useLayoutEffect(() => {
@@ -309,14 +318,18 @@ export const Agregation = observer(({ setAgregationNew }) => {
           </MyText>
         </ProgressBarSeccess>
 
-        <MyText style={styles.agregationText}>
-          Собрано "{state_aggregation.aggregationCollection.pack_name}"{' '}
+        <MyText
+          style={styles.agregationText}
+          numberOfLines={2}
+          ellipsizeMode="tail"
+        >
+          Собрано "{state_aggregation.aggregationCollection.pack_name.slice(0, 16)}..."{' '}
           {
             state_aggregation.structure_list_aggregation[
               state_aggregation.aggregationCollection.level
             ].verified
           }{' '}
-          из {aggregateUnit / state_aggregation.aggregationCollection.size}
+          из {aggregateUnit }
         </MyText>
 
         <MyText style={{ color: clsMsg }}>

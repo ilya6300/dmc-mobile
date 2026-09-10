@@ -238,7 +238,7 @@ const App = observer(() => {
   // Новое переключение между страницами
   const selectMenu = e => {
     if (!e) return;
-    state.setParametersStructureDM(null, false);
+    state.resetStructureDm();
     state_aggregation.setTypeAggregation('');
     state_sets.setParameters('type_sets', '');
     if (e.event === 'agregation') {

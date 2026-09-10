@@ -1045,9 +1045,7 @@ class stateAggregation {
     try {
       if (!this.sscc_from_db) {
         await apiRequest.postAggregation(parent);
-      } else {
-      }
-
+      } 
       await apiRequest.buildAggregate(
         this.aggregationCollection.aggr_dm.replace(state.reg_x_tail, ''),
         parent,

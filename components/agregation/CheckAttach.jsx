@@ -1,4 +1,4 @@
-import { View, Text, Button } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import React, { use, useEffect, useLayoutEffect, useState } from 'react';
 import PublicCss from '../../style/PublicCss';
 import QRScan from '../scanning/QRScan';
@@ -277,26 +277,33 @@ export const CheckAttach = observer(() => {
     }
     if (!state_aggregation.aggr_check_attach_start && listRender !== null) {
       return (
-        <View style={PublicCss.styles.heightContainerSb}>
-          {listRender
-            .filter(lf => lf.visible)
-            .map(l => (
-              <View key={l.id}>
-                {l.name !== '' ? (
-                  <Text
-                    style={[
-                      PublicCss.styles.backgroundTextMin,
-                      {
-                        fontSize: l.data === '|' ? 40 : 16,
-                        lineHeight:
-                          l.data === '|'
-                            ? calculationHeigth(state.wDisplay * 0.12)
-                            : calculationHeigth(40),
-                      },
-                    ]}
-                  >
-                    {l.name}
-                  </Text>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ flexGrow: 1 }}
+        >
+          <View style={PublicCss.styles.heightContainerSb}>
+            {listRender
+              .filter(lf => lf.visible)
+              .map(l => (
+                <View key={l.id}>
+                  {l.name !== '' ? (
+                    <Text
+                      style={[
+                        PublicCss.styles.backgroundTextMin,
+                        {
+                          fontSize: l.data === '|' ? 40 : 16,
+                          flexShrink: 1,
+                          lineHeight:
+                            l.data === '|'
+                              ? calculationHeigth(state.wDisplay * 0.12)
+                              : calculationHeigth(40),
+                        },
+                      ]}
+                      numberOfLines={2}
+                      ellipsizeMode="tail"
+                    >
+                      {l.name}
+                    </Text>
                 ) : (
                   <></>
                 )}
@@ -391,7 +398,8 @@ export const CheckAttach = observer(() => {
           {/* <GrayInfo
             text={`Отсканируйте код штучной марки, чтобы проверить её наличие в палеет ${listRender[0].data}`}
           /> */}
-        </View>
+          </View>
+        </ScrollView>
       );
     }
   };
