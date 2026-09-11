@@ -144,3 +144,43 @@ WS   /ws/client/logs               — только critical events (опцио�
 **Наиболее эффективно:** локально писать в файл (`FileLogger`) + **пакетная отправка по REST** (gzip JSON + zip файлов по необходимости) с очередью и retry при восстановлении сети. **WebSocket** — только для немедленных critical/error событий, не для полного потока логов.
 
 Если на сервере DMC уже есть конкретные эндпоинты для логов — пришлите их (или документацию), и можно сузить схему до точного формата payload и частоты отправки. В Agent mode могу набросать `LogShipper` поверх вашего `api.config.jsx` и `DebugPage`.
+
+
+### Инструкции по настройке DMC mobile
+
+Если при проверки структуры кода отсутсвует fnc1
+
+Для того, чтобы DMC mobile мог корректно проверять структуру DataMatrix кода, необходимо чтобы ТСД считывала и передавало скрытый символ AIM, он же FNC1.
+Если с базовыми настройками DMC mobile при проверке кода выдаёт, что fnc1 отсутствует, значит необходимо включить идентификатор кода – AIM. Можно добавить префикс - ]d2. Но нужно понимать, это скрытый префикс. Он может передаваться строкой и в другие приложения помимо DMC mobile, если вы ещё где то работает со сканирующим модулем ТСд
+Настройки по моделям
+
+iData:
+iScanPlus - штрихкод
+- идентификатор штрихкода выбрать – AIM или FNC1 или GS1
+
+Urovo:
+Настройки сканера -> Basic data formatting
+- Code ID type – Code ID Type Aim
+
+### Камера смартфона (Vision Camera)
+
+react-native-vision-camera (ML Kit) не умеет отдавать AIM `]d2` и ведущий FNC1. Настройки «как на ТСД» нет. В `value` обычно приходит `01...`; `\x1D` перед 91/92 часто есть, флаг FNC1 — нет.
+
+Бесплатной камерной библиотеки с тумблером AIM, как у iData/Urovo, нет.
+
+### Коммерческие SDK с камеры (GS1 / FNC1)
+
+Если нужна проверка FNC1 с телефона, а не с ТСД — отдельный сканер-SDK (лицензия, новый npm — решение Architect).
+
+**Scandit** (React Native Data Capture SDK)
+- Документация: https://docs.scandit.com/data-capture-sdk/react-native/barcode-capture/api/barcode.html
+- Поле `isGS1DataCarrier` — код несёт GS1 (аналог AIM `]d2`, без префикса в строке).
+- `rawData` — сырые байты (Base64), если в payload есть непечатные символы / `\x1D`.
+- Есть парсер GS1 AI: https://docs.scandit.com/data-capture-sdk/react-native/parser/gs1ai.html
+- Для КМ Честного знака ближе всего: `isGS1DataCarrier === true` → FNC1/GS1 есть.
+
+**Scanbot** (react-native-scanbot-sdk)
+- Документация Gs1Handling: https://api-docs.scanbot.io/document-scanner-sdk/react-native/v7.0.0/types/index.Gs1Handling.html
+- `Gs1Handling`: FNC1 в машинном формате переводится в ASCII `\x1D`; можно PARSE / DECODE_STRUCTURE / VALIDATE_FULL.
+- `BarcodeItem.rawBytes` — сырые байты содержимого.
+- Для КМ: режим PARSE даёт machine-readable GS1 (FNC1 → `\x1D`), без AIM-префикса `]d2` в строке.

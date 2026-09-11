@@ -4,6 +4,22 @@
 
 ## Задачи
 
+### TASK-004: Проверка структуры КИГУ при агрегации
+
+- **Завершено:** 2026-09-11
+- **Исполнитель:** React Native Developer
+- **Краткий итог:** В `codegenAggrKigu` добавлена валидация полного GS1-кода через `identifyCode` до назначения `data_kigu`. Хелпер `buildFullKiguCode` собирает код из `dm_93` или `dm_91`+`dm_92`. Невалидный КИГУ отклоняется с уведомлением и повторным запросом; валидация не зависит от `check_structure_dm`. Тесты: 4/4 pass. Review: APPROVED.
+
+#### Изменённые файлы
+
+- `components/service/api/api.request.jsx`
+- `components/service/api/api.request.codegenAggrKigu.test.js` (создан)
+
+#### Опциональные доработки (minor, не блокируют)
+
+- Вынести нормализацию `dm_91`/`dm_92` в общий хелпер (дублирование с `postAggregation`)
+- Тест на `lifeCode === 'expired'` → `continue`
+
 ### TASK-003: Централизованная классификация кодов и панель структуры
 
 - **Завершено:** 2026-09-10

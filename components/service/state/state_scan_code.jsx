@@ -69,6 +69,12 @@ class stateScanCode {
 
       // Логика для ТСД
       if (state.device_tsd) {
+        // Натив уже вытащил ведущий FNC1 и срезал его из value
+        if (data?.fnc1 === true) {
+          this.fnc1 = true;
+          this.leader_remove = false;
+          return true;
+        }
         const fnc1 = String(data.value).match(/^./);
 
         let fnc1Value;

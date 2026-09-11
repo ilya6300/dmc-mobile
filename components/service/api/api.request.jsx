@@ -10,6 +10,7 @@ import state_aggregation from '../state/state_aggregation';
 import state_debug from '../state/state_debug';
 import state_printing from '../state/state_printing';
 import state_scan_code from '../state/state_scan_code';
+import state_structure_dm from '../state/state_structure_dm';
 import state_version from '../state/state_version';
 import state_write_off from '../state/state_write_off';
 import { req, reqAggr, reqPrinter, reqWithoutV2 } from './api.config';
@@ -30,6 +31,39 @@ const getPrinterServerErrorMessage = (responseData, defaultMsg) => {
     return String(raw);
   }
   return defaultMsg;
+};
+
+const buildFullKiguCode = (baseCode, aggrRecord) => {
+  if (!aggrRecord) {
+    return baseCode;
+  }
+  if (aggrRecord.dm_93 !== '' && aggrRecord.dm_93 !== null) {
+    return `${baseCode}\x1D${aggrRecord.dm_93}`;
+  }
+  const dm_91 =
+    aggrRecord.dm_91?.length === 6 &&
+    aggrRecord.dm_91?.length !== '' &&
+    aggrRecord.dm_91 !== null
+      ? aggrRecord.dm_91
+      : aggrRecord.dm_91?.length !== 6 &&
+        aggrRecord.dm_91 !== '' &&
+        aggrRecord.dm_91 !== null
+      ? `91${aggrRecord.dm_91}`
+      : null;
+  const dm_92 =
+    aggrRecord.dm_92?.length === 6 &&
+    aggrRecord.dm_92?.length !== '' &&
+    aggrRecord.dm_92 !== null
+      ? aggrRecord.dm_92
+      : aggrRecord.dm_92?.length !== 6 &&
+        aggrRecord.dm_92 !== '' &&
+        aggrRecord.dm_92 !== null
+      ? `92${aggrRecord.dm_92}`
+      : null;
+  if (dm_91 && dm_92) {
+    return `${baseCode}\x1D${dm_91}\x1D${dm_92}`;
+  }
+  return baseCode;
 };
 
 class apiRequest {
@@ -908,16 +942,28 @@ class apiRequest {
           `codegen/kigu?task_id=${state_aggregation.aggregationCollection.task}`,
         );
         if (!res) return null;
-        const lifeCode = await state_aggregation.checkLifeCodeKigu(
-          res.data.data.code,
-        );
+        const baseCode = res.data.data.code;
+        const lifeCode = await state_aggregation.checkLifeCodeKigu(baseCode);
         if (lifeCode === 'expired') {
           continue;
-          // return await getKigu(); // запросить следующий КИГУ
-        } else {
-          state.setParameters('server_msg_modal', false);
-          kiguIsLife = true;
         }
+
+        const aggrRecord = await this.getAggregationID(baseCode);
+        const fullCode = buildFullKiguCode(baseCode, aggrRecord);
+        const identifyResult = state_structure_dm.identifyCode(fullCode, {
+          dbKind: 'aggregate',
+          task: state_aggregation.tasks,
+        });
+        if (identifyResult.valid === false || identifyResult.error) {
+          state.visibleMessageServer(
+            true,
+            identifyResult.error || 'Невалидная структура КИГУ',
+          );
+          continue;
+        }
+
+        state.setParameters('server_msg_modal', false);
+        kiguIsLife = true;
       }
       if (res) {
         state_aggregation.setParameters('data_kigu', res.data.data.code);
