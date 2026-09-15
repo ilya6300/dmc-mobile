@@ -280,6 +280,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   const ModalCheck = () => {
     return (
       <View style={PublicCss.styles.modalContainerTop}>
+        <BackHandlerComponent />
         <MyText style={styles.infoText}>{messageModal}</MyText>
         <View style={PublicCss.styles.btnContainer}>
           <BtnStyle

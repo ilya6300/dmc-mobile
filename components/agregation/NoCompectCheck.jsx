@@ -4,9 +4,12 @@ import state_aggregation from '../service/state/state_aggregation';
 import { tasksGreen } from '../../style/var_style';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state from '../service/state/state';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
+
 export const NoCompectCheck = props => {
   return (
     <View style={styles.containerAgregationFinished}>
+      <BackHandlerComponent />
       <View style={styles.infoContainer}>
         {state_aggregation.aggregation_counter !==
         state_aggregation.aggregationCollection.size ? (

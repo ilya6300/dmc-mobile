@@ -347,7 +347,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     <SwiftSettingComponent
                       async_name="check_structure_dm"
                       name="Проверять структуру кода"
-                    /> 
+                    />
                     <SwiftSettingComponent
                       async_name="scan_camera"
                       name="Использовать камеру для сканирования"
@@ -416,12 +416,10 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                 )}
                 <SubMenuSetting body="Настройки наборов" />
                 {state.subscriptionType >= 1 ? (
-                  <>
-                    <SwiftSettingComponent
-                      async_name="control_print_sets"
-                      name="Контролировать печать наборов"
-                    />
-                  </>
+                  <SwiftSettingComponent
+                    async_name="control_print_sets"
+                    name="Контролировать печать наборов"
+                  />
                 ) : (
                   <NoSubscription />
                 )}

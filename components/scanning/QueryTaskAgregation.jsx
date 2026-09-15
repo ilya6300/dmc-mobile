@@ -15,8 +15,7 @@ import PublicCss from '../../style/PublicCss';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state from '../service/state/state';
 import { truncateForButton } from '../service/utils/text.utils';
-
-
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 
 export const QueryTaskAgregation = observer(
 
@@ -237,7 +236,7 @@ export const QueryTaskAgregation = observer(
       return (
 
         <View style={[PublicCss.styles.containerAgregation, styles.container]}>
-
+          <BackHandlerComponent />
           <View style={styles.textBlock}>
 
             <MyText>

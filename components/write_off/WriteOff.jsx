@@ -11,6 +11,7 @@ import state_status from '../service/state/state_status';
 import { observer } from 'mobx-react-lite';
 import { ComponentInfoWriteOff } from './ComponentInfoWriteOff';
 import state from '../service/state/state';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 
 export const WriteOff = observer(() => {
   useLayoutEffect(() => {
@@ -81,6 +82,7 @@ export const WriteOff = observer(() => {
 
   return (
     <View style={PublicCss.styles.containerScrollView}>
+      <BackHandlerComponent />
       <ScrollView>
         {async_state.scan_camera ? (
           <QRScan scanFunc={scanFunc}>

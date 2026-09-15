@@ -14,6 +14,7 @@ import { error, tasksGreen } from '../../style/var_style';
 import async_state from '../service/state/async_state';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state from '../service/state/state';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 
 export const CheckSet = observer(({ setCheckSet }) => {
   const [message, setMessage] = useState('');
@@ -54,6 +55,7 @@ export const CheckSet = observer(({ setCheckSet }) => {
   if (state_sets.setCollection.gtin !== null) {
     return (
       <View style={PublicCss.styles.containerAgregation}>
+        <BackHandlerComponent />
         <View style={PublicCss.styles.btnContainer_sb}>
           <MyText style={{ fontSize: 16 }}>
             Задание: {state_sets.setCollection.task}

@@ -181,4 +181,19 @@ describe('state_structure_dm.identifyCode', () => {
       expect(result.crptEligible).toBe(false);
     });
   });
+
+  describe('молоко с AI 3103', () => {
+    const MILK_WEIGHTED_DM = `01078086318577262152.NQR${GS}93dGVz${GS}3103000989`;
+
+    it('должен быть валидным: база 01+21+93 без учёта хвоста GS+3103', () => {
+      const result = state_structure_dm.identifyCode(MILK_WEIGHTED_DM, {
+        task: null,
+      });
+
+      expect(result.valid).toBe(true);
+      expect(result.parsed?.gtin).toBe('07808631857726');
+      expect(result.parsed?.serial).toBe('52.NQR');
+      expect(result.parsed?.weight).toBe('000989');
+    });
+  });
 });

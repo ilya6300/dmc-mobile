@@ -499,6 +499,7 @@ export const Serialization = observer(
     const ModalExitSerialization = () => {
       return (
         <View style={PublicCss.styles.containerAgregationTop}>
+          <BackHandlerComponent />
           <GrayInfo text="Вы уверены, что хотите прервать выполнение сериализации? Статус задания вернется на 'Готов к сериализации'" />
           <View style={PublicCss.styles.btnContainer_sb}>
             <BtnStyle
@@ -524,6 +525,7 @@ export const Serialization = observer(
     const ClosedModal = () => {
       return (
         <View style={PublicCss.styles.containerAgregationTop}>
+          <BackHandlerComponent />
           {task.amount === state.count_verification ? (
             <GrayInfo text="Задание полностью собрано, завершить?" />
           ) : (

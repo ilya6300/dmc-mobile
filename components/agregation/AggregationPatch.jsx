@@ -408,11 +408,13 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   if (discrepancyFinished && !confirm) {
     return (
       <View style={styles.containerAgregationFinished}>
+        <BackHandlerComponent />
         <View style={styles.infoContainer}>
           <MyText style={styles.infoText}>
-            <Text style={{ color: tasksGreen }}>Пересобрать</Text> - добавить
-            новые отсканированные марки и автоматически изъять не
-            отсканированные
+            <Text style={{ color: tasksGreen }}>Пересобрать</Text> -{' '}
+            {async_state.mode_scan_unit
+              ? 'добавить новые отсканированные коды и изъять отсканированные из первоначального списка'
+              : 'добавить отсканированные коды и автоматически изъять не отсканированные'}
           </MyText>
           {/* <MyText style={styles.infoText}>
             <Text style={{ color: tasksGreen }}>Изъять</Text> -
@@ -448,6 +450,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   } else if (discrepancyFinished && confirm) {
     return (
       <View style={styles.containerAgregationFinished}>
+        <BackHandlerComponent />
         {confirmName === 'complete' ? (
           <View style={PublicCss.styles.w100}>
             <View style={styles.infoContainer}>
@@ -456,7 +459,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
                 <Text style={{ color: tasksGreen }}> пересобрать</Text> агрегат?
                 {async_state.mode_scan_unit
                   ? ` Изъять отсканированные марки из текущего агрегата и добавить новые отсканированные`
-                  : ` Добавить новые отсканированные марки и автоматически изъять отсканированные`}
+                  : ` Добавить новые отсканированные марки и изъять отсканированные из первоначального списка`}
               </MyText>
             </View>
             <View style={PublicCss.styles.btnContainer_sb}>
@@ -566,12 +569,14 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
           transparent={true}
           animationType="slide"
           visible={modalSwiftFlag}
+          onRequestClose={() => {}}
         >
           <Pressable
             style={PublicCss.styles.modalThemeContainer}
             onPress={() => setModalSwiftFlag(false)}
           >
             <Pressable style={PublicCss.styles.modalVisibleThemeContainer}>
+              <BackHandlerComponent />
               <Text style={[PublicCss.styles.whiteText, { fontSize: 16 }]}>
                 Подтвердите действие!
               </Text>

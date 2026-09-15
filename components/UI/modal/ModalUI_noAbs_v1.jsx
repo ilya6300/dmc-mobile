@@ -11,6 +11,7 @@ import {
 } from '../../../style/var_style';
 import async_state from '../../service/state/async_state';
 import PublicCss from '../../../style/PublicCss';
+import { BackHandlerComponent } from '../BackHandlerComponent';
 
 const ModalUI_noAbs_v1 = props => {
   return (
@@ -20,6 +21,7 @@ const ModalUI_noAbs_v1 = props => {
         { backgroundColor: !async_state.black_theme ? whiteBack : blackBack },
       ]}
     >
+      <BackHandlerComponent />
       <GrayInfo text={props.text} />
       <View style={PublicCss.styles.btnContainer_sb}>
         <BtnStyle

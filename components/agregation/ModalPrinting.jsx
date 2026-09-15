@@ -11,6 +11,7 @@ import state_scan_code from '../service/state/state_scan_code';
 import PublicCss from '../../style/PublicCss';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state_printing from '../service/state/state_printing';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 
 export const ModalPrinting = observer(({ completePrinting, lvl }) => {
   const [queryTipografiya, setQueryTipografiya] = useState(false);
@@ -124,6 +125,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
   if (!async_state.aggr_tipografiya) {
     return (
       <View style={PublicCss.styles.flex1}>
+        <BackHandlerComponent />
         {async_state.scan_camera ? (
           <QRScan aggregat_check_print={true} scanFunc={completePrinting}>
             <CompleteInfo />
@@ -144,6 +146,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
   if (async_state.aggr_tipografiya && !queryTipografiya) {
     return (
       <View style={styles.containerModalPrint}>
+        <BackHandlerComponent />
         {async_state.scan_camera ? (
           <QRScan aggregat_check_print={true} scanFunc={scanFuncTipografiya}>
             <CompleteInfoTipografiya />
@@ -164,6 +167,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
   if (async_state.aggr_tipografiya && queryTipografiya) {
     return (
       <View style={styles.containerModalPrint}>
+        <BackHandlerComponent />
         {async_state.scan_camera ? (
           <QRScan aggregat_check_print={true} scanFunc={scanFuncTipografiya}>
             <MyText style={styles.infoTextHeader}>

@@ -7,6 +7,7 @@ import PublicCss from '../../style/PublicCss';
 import state from '../service/state/state';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import { SwitchBtn } from '../UI/buttons/SwitchBtn';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 
 const IgnorTasksModal = observer(({ setModalTadkCkeckFlag, funcOk }) => {
   const [saValue, setSaValue] = useState(false);
@@ -22,6 +23,7 @@ const IgnorTasksModal = observer(({ setModalTadkCkeckFlag, funcOk }) => {
   };
   return (
     <View style={PublicCss.styles.modalContainerTop}>
+      <BackHandlerComponent />
       <MyText>Подтвердите действие</MyText>
       <MyText>
         Вы собираетесь добавить в текущий агрегат код из другого задания. Вы

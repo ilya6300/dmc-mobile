@@ -5,10 +5,12 @@ import { error, tasksGreen } from '../../style/var_style';
 import state from '../service/state/state';
 import { BtnStyle } from './buttons/BtnStyle';
 import state_aggregation from '../service/state/state_aggregation';
+import { BackHandlerComponent } from './BackHandlerComponent';
 
 const Modal6080on = props => {
   return (
     <View style={styles.modalContainer}>
+      <BackHandlerComponent />
       {state_aggregation.type_aggretion === 'new' ? (
         <GrayInfo text="Вы пытаетесь добавить агрегат, который уже имеет статус нанесён или введён в оборот" />
       ) : (

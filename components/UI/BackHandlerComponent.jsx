@@ -1,9 +1,11 @@
 import {View, Text, BackHandler, StyleSheet} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 // import { hideNavigationBar } from 'react-native-navigation-bar-color';
 
 export const BackHandlerComponent = () => {
   const [visibleMessage, setVisibleMessage] = useState(false);
+  const hideMessageTimerRef = useRef(null);
+
   useEffect(() => {
     const backAction = () => {
       setVisibleMessage(true);
@@ -18,9 +20,18 @@ export const BackHandlerComponent = () => {
   }, []);
 
   useEffect(() => {
-    setTimeout(() => {
+    if (!visibleMessage) {
+      return undefined;
+    }
+    hideMessageTimerRef.current = setTimeout(() => {
       setVisibleMessage(false);
     }, 3000);
+    return () => {
+      if (hideMessageTimerRef.current) {
+        clearTimeout(hideMessageTimerRef.current);
+        hideMessageTimerRef.current = null;
+      }
+    };
   }, [visibleMessage]);
 
   if (visibleMessage) {

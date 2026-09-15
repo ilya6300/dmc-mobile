@@ -15,6 +15,7 @@ import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state_task from '../service/state/state_task';
 import { observer } from 'mobx-react-lite';
 import { RenderCount } from './RenderCount';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 
 export const DefectComponent = observer(() => {
   const [dmDefected, setDmDefected] = useState(false);
@@ -478,8 +479,11 @@ export const DefectComponent = observer(() => {
     }
   };
 
+  const defectFlowActive = dmDefected || aggrDefected || query;
+
   return (
     <View style={PublicCss.styles.containerAgregation}>
+      {defectFlowActive ? <BackHandlerComponent /> : null}
       {async_state.scan_camera ? (
         <QRScan scanFunc={scanDefected}>
           <InfoComponent />

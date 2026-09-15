@@ -89,10 +89,12 @@ class asyncState {
 
     await AsyncStorage.setItem(name, String(value));
     if (name === 'aggr_tipografiya' && value === true) {
+      runInAction(() => {
+        this.control_print_aggregation = true;
+        this.control_print_sets = true;
+      });
       await AsyncStorage.setItem('control_print_aggregation', 'true');
-      this.control_print_aggregation = true;
       await AsyncStorage.setItem('control_print_sets', 'true');
-      this.control_print_sets = true;
     }
     if (
       (name === 'control_print_aggregation' && value === false) ||

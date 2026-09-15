@@ -11,6 +11,7 @@ import { observer } from 'mobx-react-lite';
 import { error, tasksGreen } from '../../style/var_style';
 import state from '../service/state/state';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 
 export const CheckAttach = observer(() => {
   // let state_aggregation.parent_check_aggr_attach= '';
@@ -406,6 +407,7 @@ export const CheckAttach = observer(() => {
 
   return (
     <View style={PublicCss.styles.containerAgregation}>
+      <BackHandlerComponent />
       {/* <Button title="Сброс" onPress={resetComponent} /> */}
       <BtnStyle
         title="Сброс"

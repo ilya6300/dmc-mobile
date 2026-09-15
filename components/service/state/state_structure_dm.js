@@ -15,6 +15,16 @@ const removeGS = dm => {
   return dm.replace(/\x1D/g, '').replace(/\x0C/g, '').replace(/\xE8/g, '');
 };
 
+/** Хвост веса/объёма после второго GS: AI 3103 или 3353 + 6 цифр (без GS в clean-строке) */
+const WEIGHT_VOLUME_SUFFIX_RE = /(?:3103|3353)\d{6}$/;
+
+const stripWeightVolumeSuffix = cleanDm => {
+  if (!cleanDm || !WEIGHT_VOLUME_SUFFIX_RE.test(cleanDm)) {
+    return cleanDm;
+  }
+  return cleanDm.replace(WEIGHT_VOLUME_SUFFIX_RE, '');
+};
+
 const isEan13 = rawCode => /^\d{13}$/.test(rawCode);
 
 /** Контрольная цифра EAN-13 — тот же алгоритм, что в generatorEAN13 (state_variable.jsx) */
@@ -1219,20 +1229,41 @@ class structureDM {
    * @param {object} parsed - Распарсенная структура
    */
   validateAgainstRule = (rawDm, cleanDm, validator, parsed) => {
-    // Если указана явная длина — проверяем её
-    if (validator.len && cleanDm.length !== validator.len) {
-      return false;
+    const hasWeightVolumeInRule =
+      validator['3103'] ||
+      validator[3103] ||
+      validator['3353'] ||
+      validator[3353];
+
+    // Базовая структура (01, 21, 93…) — без хвоста GS+3103/3353 после криптохвоста
+    const cleanForLen = stripWeightVolumeSuffix(cleanDm);
+
+    // Длина: хвост GS+3103/3353 (второй GS) не входит в правила без веса/объёма
+    if (validator.len) {
+      if (hasWeightVolumeInRule) {
+        if (cleanDm.length !== validator.len) {
+          return false;
+        }
+      } else if (cleanForLen.length !== validator.len) {
+        return false;
+      }
     }
 
     // Если len не указан, проверяем только наличие обязательных полей (без проверки общей длины)
-    // Рассчитываем минимальную длину из обязательных полей
     let minLen = 0;
     for (const [key, value] of Object.entries(validator)) {
-      if (key === 'len') continue;
+      if (
+        key === 'len' ||
+        key === '3103' ||
+        key === 3103 ||
+        key === '3353' ||
+        key === 3353
+      ) {
+        continue;
+      }
       minLen += value + 2;
     }
-    // Код должен быть как минимум такой длины
-    if (!validator.len && cleanDm.length < minLen) {
+    if (!validator.len && cleanForLen.length < minLen) {
       return false;
     }
 

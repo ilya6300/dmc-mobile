@@ -178,6 +178,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const FinishedProcess = () => {
     return (
       <View style={styles.containerAgregationFinished}>
+        <BackHandlerComponent />
         <GrayInfo text="Вы уверены, что хотите завершить сборку агрегата текущего задания?" />
         <View style={styles.buttonContainerSerialization}>
           <BtnStyle
@@ -419,6 +420,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
   if (collectionIsFinished && !discrepancyFinished && !finishedProgreeFlag) {
     return (
       <View style={styles.containerAgregationFinished}>
+        <BackHandlerComponent />
         <GrayInfo text="Агрегирорание проверено. Завершить задание?" />
         <View style={styles.buttonContainerSerialization}>
           <BtnStyle

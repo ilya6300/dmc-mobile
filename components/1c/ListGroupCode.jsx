@@ -14,10 +14,12 @@ import PublicCss from '../../style/PublicCss';
 import { mastBlue, mastBlue65 } from '../../style/var_style';
 import state from '../service/state/state';
 import { MyText } from '../UI/MyText';
+import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 
 export const ListGroupCode = observer(() => {
   return (
     <View>
+      <BackHandlerComponent />
       <View style={[PublicCss.styles.btnContainer, PublicCss.styles.mb10]}>
         <Pressable
           style={styles.containerBtnBack}
