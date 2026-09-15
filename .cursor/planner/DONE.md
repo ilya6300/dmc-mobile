@@ -4,6 +4,28 @@
 
 ## Задачи
 
+### TASK-005: `getTask` — выбор endpoint по версии сервера
+
+- **Завершено:** 2026-09-14
+- **Исполнитель:** React Native Developer
+- **Краткий итог:** `getTask` использует ту же ветку, что `getAllTasks`: при `1047` в `version_server` — `tasks/list?tasks=&view=full`, иначе `tasks/unified_query?tasks=`. Тесты: 2/2 в `api.request.getTask.test.js`. Review: APPROVED.
+
+#### Изменённые файлы
+
+- `components/service/api/api.request.jsx`
+- `components/service/api/api.request.getTask.test.js` (создан)
+
+### TASK-006: Печать — пустой host принтера
+
+- **Завершено:** 2026-09-14
+- **Исполнитель:** React Native Developer
+- **Краткий итог:** В `tsdPrinting` перед POST проверяется `setting_printer.host`; при пустом значении показывается «Нет связи с принтером», запрос на станцию печати не отправляется. Тест: 1/1 в `api.request.tsdPrinting.test.js`. Review: APPROVED.
+
+#### Изменённые файлы
+
+- `components/service/api/api.request.jsx`
+- `components/service/api/api.request.tsdPrinting.test.js` (создан)
+
 ### TASK-004: Проверка структуры КИГУ при агрегации
 
 - **Завершено:** 2026-09-11

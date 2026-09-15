@@ -40,6 +40,9 @@ const SSCC_20 = '12345678901234567890';
 const KITU_CODE = 'INTERNAL-KITU-NOT-GS1';
 /** КИТУ 1 уровня: префикс 01+GTIN, но без символа GS (разделитель — дефис) */
 const KITU_LEVEL1_CODE = '0107665585002196-02100926LJBWCMKN';
+const VALID_EAN13 = '7665585002196';
+/** Те же 13 цифр, неверная контрольная цифра (валидный код заканчивается на 6) */
+const INVALID_EAN13_CHECKSUM = '7665585002190';
 
 describe('state_structure_dm.identifyCode', () => {
   describe('DataMatrix воды по product.gtin', () => {
@@ -73,6 +76,33 @@ describe('state_structure_dm.identifyCode', () => {
       expect(result.parsed?.gtin).toBe('07665585002295');
       expect(typeof result.valid).toBe('boolean');
       expect(result.structure).not.toBeNull();
+    });
+  });
+
+  describe('EAN13', () => {
+    it('должен классифицировать валидный EAN13 без ЦРПТ', () => {
+      const result = state_structure_dm.identifyCode(VALID_EAN13);
+
+      expect(result.type).toBe('EAN13');
+      expect(result.typeLabel).toBe('EAN13');
+      expect(result.valid).toBe(true);
+      expect(result.crptEligible).toBe(false);
+      expect(result.error).toBeNull();
+    });
+
+    it('должен возвращать valid: false и сообщение об ошибке при неверной контрольной цифре', () => {
+      const result = state_structure_dm.identifyCode(INVALID_EAN13_CHECKSUM);
+
+      expect(result.type).toBe('EAN13');
+      expect(result.valid).toBe(false);
+      expect(result.error).toBe('Неверная контрольная цифра EAN13');
+    });
+
+    it('регрессия: KITU_CODE по-прежнему классифицируется как KITU, не EAN13', () => {
+      const result = state_structure_dm.identifyCode(KITU_CODE);
+
+      expect(result.type).toBe('KITU');
+      expect(result.typeLabel).toBe('КИТУ');
     });
   });
 

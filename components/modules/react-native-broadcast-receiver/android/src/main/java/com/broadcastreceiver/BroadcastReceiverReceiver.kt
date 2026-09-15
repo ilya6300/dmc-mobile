@@ -81,16 +81,17 @@ class BroadcastReceiverReceiver : BroadcastReceiver() {
           leadingInBarcode -> String(payloadBytes, 1, payloadBytes.size - 1, Charsets.ISO_8859_1)
           else -> String(payloadBytes, Charsets.ISO_8859_1)
         }
-        val aimLen = gs1AimPrefixLength(barcodeData)
-        val leadingAim = aimLen > 0
-        val aimPrefixLog = if (leadingAim) barcodeData.substring(0, aimLen) else "none"
-        if (leadingAim) {
+        val aimLen = aimCodeIdPrefixLength(barcodeData)
+        val aimPrefix = if (aimLen == 3) barcodeData.substring(0, aimLen) else ""
+        val aimPrefixLog = if (aimLen > 0) aimPrefix else "none"
+        if (aimLen > 0) {
           barcodeData = barcodeData.substring(aimLen)
         }
-        val fnc1 = leadingInBarcode || leadingAim || fnc1FromOtherExtras
+        val leadingGs1DataMatrixAim = isGs1DataMatrixAimPrefix(aimPrefix)
+        val fnc1 = leadingInBarcode || leadingGs1DataMatrixAim || fnc1FromOtherExtras
         Log.d(
           TAG,
-          "$$$ leading FNC1 check firstByte=$firstByteLog leadingInBarcode=$leadingInBarcode aimPrefix=$aimPrefixLog otherExtrasSource=${fnc1OtherSource ?: "none"} fnc1=$fnc1"
+          "$$$ leading FNC1 check firstByte=$firstByteLog leadingInBarcode=$leadingInBarcode aimPrefix=$aimPrefixLog gs1DmAim=$leadingGs1DataMatrixAim otherExtrasSource=${fnc1OtherSource ?: "none"} fnc1=$fnc1"
         )
         valueData.putString("value", barcodeData)
         valueData.putBoolean("fnc1", fnc1)
@@ -123,39 +124,43 @@ class BroadcastReceiverReceiver : BroadcastReceiver() {
     return firstByte == 0x1D || firstByte == 0xE8 || firstByte == 0xF1
   }
 
-  /** GS1 AIM at the start of payload (e.g. ]d2). Not ]d1 (plain DataMatrix). */
-  private fun gs1AimPrefixLength(value: String): Int {
-    if (value.length < 3) {
+  /**
+   * AIM Code ID (ISO/IEC 15424): ] + 2 символа, например ]d2, ]e0, ]x0.
+   * Срезается для любой символогии; fnc1 выставляется только для ]d2.
+   */
+  private fun aimCodeIdPrefixLength(value: String): Int {
+    if (value.length < 3 || value[0] != ']') {
       return 0
     }
-    val prefix = value.substring(0, 3).lowercase()
-    return if (prefix == "]d2" || prefix == "]e0" || prefix == "]c1" || prefix == "]q3") 3 else 0
+    val c1 = value[1]
+    val c2 = value[2]
+    if (!c1.isLetterOrDigit() || !c2.isLetterOrDigit()) {
+      return 0
+    }
+    return 3
   }
 
+  private fun isGs1DataMatrixAimPrefix(prefix: String): Boolean {
+    return prefix.length == 3 && prefix.lowercase() == "]d2"
+  }
+
+  /** GS1 Data Matrix AIM в других extras (только ]d2 / d2). */
   private fun isAimIdentifier(value: String): Boolean {
     val trimmed = value.trim()
     if (trimmed.length > 40) {
       return false
     }
-    if (gs1AimPrefixLength(trimmed) == 3 && trimmed.length == 3) {
+    if (trimmed.length == 3 && isGs1DataMatrixAimPrefix(trimmed)) {
       return true
     }
-    val normalized = trimmed.lowercase()
     if (trimmed.length == 2) {
-      return normalized == "d2" || normalized == "e0" || normalized == "c1" || normalized == "q3"
+      return trimmed.lowercase() == "d2"
     }
     return false
   }
 
-  private fun isGs1Symbology(value: String): Boolean {
-    if (value.length > 40) {
-      return false
-    }
-    return value.contains("gs1", ignoreCase = true)
-  }
-
   private fun shortValueIndicatesLeadingFnc1(value: String): Boolean {
-    return isAimIdentifier(value) || isGs1Symbology(value)
+    return isAimIdentifier(value)
   }
 
   /** Returns extra key if leading FNC1 found outside dataKey; never scans barcode tail GS. */

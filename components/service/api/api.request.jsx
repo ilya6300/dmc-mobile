@@ -261,7 +261,12 @@ class apiRequest {
 
   getTask = async task => {
     try {
-      const res = await req(`tasks/unified_query?tasks=${task}`);
+      let res = null;
+      if (String(state.version_server).includes('1047')) {
+        res = await req(`tasks/list?tasks=${task}&view=full`);
+      } else {
+        res = await req(`tasks/unified_query?tasks=${task}`);
+      }
       if (res.status === 200) {
         return res.data.data.response[0];
       } else {
@@ -358,6 +363,22 @@ class apiRequest {
           const resCount = await this.checkCountDM(task);
           if (resCount) {
             await this.updateCountTask(task, buildDefectsVUpdate(resCount));
+            const hasAggregate =
+              resDm?.aggregate !== null &&
+              resDm?.aggregate !== '' &&
+              resDm?.aggregate !== undefined;
+            const weightNum = Number(resDm?.weight);
+            if (
+              !hasAggregate &&
+              resDm?.weight != null &&
+              resDm?.weight !== '' &&
+              !Number.isNaN(weightNum)
+            ) {
+              await this.updateCountTask(task, {
+                verified_in_measure_units:
+                  resCount.verified_in_measure_units - weightNum,
+              });
+            }
           }
         });
         if (resDm?.aggregate) {
@@ -1097,6 +1118,11 @@ class apiRequest {
         );
       }
       if (!state.printing_in_progress) {
+        return;
+      }
+      const host = print?.setting_printer?.host;
+      if (host == null || String(host).trim() === '') {
+        state.visibleMessageServer(false, 'Нет связи с принтером', 'error');
         return;
       }
       const res = await reqPrinter.post('printing', print);

@@ -16,6 +16,8 @@ class stateScanCode {
   this_lvl = false;
   fnc1 = false;
   leader_remove = false;
+  /** Сколько символов срезать с начала (1 — FNC1, 3 — AIM ]d2) */
+  leader_remove_len = 0;
   type_tipografiya = {};
 
   setParametrs = (name, value) => {
@@ -45,6 +47,25 @@ class stateScanCode {
     }
   };
 
+  hasGs1AimD2Prefix = value => {
+    const str = String(value ?? '');
+    return str.length >= 3 && str.substring(0, 3).toLowerCase() === ']d2';
+  };
+
+  /** AIM Code ID ] + 2 символа (]d2, ]e0, ]x0 …) — срезать всегда; fnc1 только для ]d2 */
+  aimCodeIdPrefixLength = value => {
+    const str = String(value ?? '');
+    if (str.length < 3 || str[0] !== ']') {
+      return 0;
+    }
+    const c1 = str[1];
+    const c2 = str[2];
+    if (!/[A-Za-z0-9]/.test(c1) || !/[A-Za-z0-9]/.test(c2)) {
+      return 0;
+    }
+    return 3;
+  };
+
   // Проверяем fnc1
   checkFNC1 = data => {
     try {
@@ -59,10 +80,12 @@ class stateScanCode {
           String(fnc1).charCodeAt(0) === 232
         ) {
           this.leader_remove = true;
+          this.leader_remove_len = 1;
           this.fnc1 = true;
           return true;
         } else {
           this.leader_remove = false;
+          this.leader_remove_len = 0;
           return false;
         }
       }
@@ -77,10 +100,10 @@ class stateScanCode {
         }
         const fnc1 = String(data.value).match(/^./);
 
-        let fnc1Value;
-        if (data?.data) {
-          fnc1Value = data?.data.toLowerCase().includes('gs1 ');
-        }
+        const aimD2InValue = this.hasGs1AimD2Prefix(data.value);
+        const aimD2InMeta =
+          typeof data?.data === 'string' &&
+          data.data.toLowerCase().includes(']d2');
         const leaderHidenSymbol = symbol => {
           if (
             /''/.test(symbol) ||
@@ -95,13 +118,17 @@ class stateScanCode {
           }
         };
 
-        if (leaderHidenSymbol(fnc1) || fnc1Value) {
+        if (leaderHidenSymbol(fnc1) || aimD2InValue || aimD2InMeta) {
           this.fnc1 = true;
-          // Проверка на то, нужно ли срезать лидирующий символ
-          if (leaderHidenSymbol(fnc1)) {
+          if (aimD2InValue) {
             this.leader_remove = true;
+            this.leader_remove_len = 3;
+          } else if (leaderHidenSymbol(fnc1)) {
+            this.leader_remove = true;
+            this.leader_remove_len = 1;
           } else {
             this.leader_remove = false;
+            this.leader_remove_len = 0;
           }
           return true;
         } else {
@@ -121,6 +148,7 @@ class stateScanCode {
     // Сбрасываем fnc1
     this.fnc1 = false;
     this.leader_remove = false;
+    this.leader_remove_len = 0;
     let value;
     // Логика для ТСД
     if (data?.value !== undefined) {
@@ -136,15 +164,30 @@ class stateScanCode {
     console.log(`Отсканирован код - ${value}`);
     let dm_id;
     let dm_id_fnc1;
-    const tail = String(value.replace(/^/g, '').match(state.reg_x_tail));
-    state.setParameters('dm', value);
+    let scanValue = String(value);
     this.checkFNC1(data);
+    const aimLenFallback = this.aimCodeIdPrefixLength(scanValue);
+    if (aimLenFallback === 3) {
+      const aimPrefix = scanValue.substring(0, 3);
+      scanValue = scanValue.substring(3);
+      if (aimPrefix.toLowerCase() === ']d2') {
+        this.fnc1 = true;
+      }
+      console.log('Срезан AIM-префикс', aimPrefix);
+    }
+    const tail = String(scanValue.replace(/^/g, '').match(state.reg_x_tail));
+    state.setParameters('dm', scanValue);
     // Если есть лидирующий скрытый символ, то мы его срезаем
-    if (this.leader_remove && String(value.match(/^./)) !== '0') {
-      console.log('Срезан лидирующий символ', String(value.match(/^./)));
-      dm_id_fnc1 = String(value).replace(/^./, '');
+    if (
+      this.leader_remove &&
+      this.leader_remove_len > 0 &&
+      String(scanValue.match(/^./)) !== '0'
+    ) {
+      const removed = String(scanValue).substring(0, this.leader_remove_len);
+      console.log('Срезан лидирующий префикс', removed);
+      dm_id_fnc1 = String(scanValue).substring(this.leader_remove_len);
     } else {
-      dm_id_fnc1 = String(value);
+      dm_id_fnc1 = String(scanValue);
     }
     dm_id = dm_id_fnc1.replace(state.reg_x_tail, '');
     this.setParametrs(
@@ -156,7 +199,7 @@ class stateScanCode {
     return {
       dm: this.checkSSCC(dm_id),
       tail: tail,
-      all_dm: value,
+      all_dm: scanValue,
       fnc1: this.fnc1,
     };
   };

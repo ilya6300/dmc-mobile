@@ -504,11 +504,11 @@ const styles = StyleSheet.create({
   },
   infoContainer: {
     color: 'white',
-    // width: '100%',
+    width: state.wDisplay * 0.9,
     // height: '94%',
     gap: 10,
     height: '98%',
-    // gap: 3,
+    // alignItems: 'space-between',
     justifyContent: 'center',
   },
   // infoText: {

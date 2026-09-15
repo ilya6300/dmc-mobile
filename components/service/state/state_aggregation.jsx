@@ -275,12 +275,13 @@ class stateAggregation {
   };
 
   addDMGroup = async (el, tail) => {
+    console.log('!addDMGroup 0', el, tail);
     const dm = this.aggregationCollection.group.find(dm => dm.dm === el.dm);
     if (dm) {
-      console.log(`addDMGroup: ${el.dm} already exists`, el, tail);
+      console.log(`!AddDMGroup: ${el.dm} already exists`, el, tail);
       return;
     }
-    try {  
+    try {
       this.aggregation_counter = this.aggregation_counter + 1;
       this.aggregationCollection.group = [
         ...this.aggregationCollection.group,
@@ -296,7 +297,7 @@ class stateAggregation {
         }
       }
     } catch (e) {
-      console.error('addDMGroup', e, el, tail);
+      console.error('!addDMGroup', e, el, tail);
     }
   };
 
@@ -313,15 +314,16 @@ class stateAggregation {
   };
   addDMGroupParent = (dm, lvl, weight) => {
     if (lvl === 1 && async_state.control_print_aggregation) return;
-    
-    const el = this.aggregationCollection.groupParent.find(el => el.dm === dm.replace(state.reg_x_tail, ''));
+
+    const el = this.aggregationCollection.groupParent.find(
+      el => el.dm === dm.replace(state.reg_x_tail, ''),
+    );
     if (el) {
-      console.log(`addDMGroupParent: ${dm} already exists`, dm, lvl);
+      console.log(`!addDMGroupParent: ${dm} already exists`, dm, lvl);
       return;
     }
 
     try {
-      
       this.aggregation_counter_parent = this.aggregation_counter_parent + 1;
       this.aggregationCollection.groupParent = [
         ...this.aggregationCollection.groupParent,
@@ -952,6 +954,7 @@ class stateAggregation {
         res?.config,
       );
       if (res) {
+        console.log('!printCodeAggregation 1');
         state.setParamrtersRetry('modal', false);
         state.setParamrtersRetry('function', null);
         if (
@@ -961,19 +964,23 @@ class stateAggregation {
             this.type_aggretion === 'new') ||
           (async_state.control_print_sets && state_sets.type_sets === 'new')
         ) {
+          console.log('!printCodeAggregation 2');
           this.setModalPrinterFlag(true);
         } else {
           if (
             (this.type_aggretion === 'serialization' && lvl !== 0) ||
             this.type_aggretion === 'new'
           ) {
+            console.log('!printCodeAggregation 3');
             this.nextAggregation(lvl);
           }
         }
+        console.log('!printCodeAggregation 4');
         state.setScanAllowed(true);
         return res;
       }
     } catch (e) {
+      console.log('!printCodeAggregation 5');
       state.setParamrtersRetry('messages', [
         'Печать не удалась, проверьте настройки подключения и доступность принтера',
         `host принтера: ${
@@ -996,6 +1003,7 @@ class stateAggregation {
             : 'не удалось получить шаблон'
         }`,
       ]);
+      console.log('!printCodeAggregation 6');
       state.setParamrtersRetry('modal', true);
       console.error('printCodeAggregation', e);
     }
@@ -1045,7 +1053,7 @@ class stateAggregation {
     try {
       if (!this.sscc_from_db) {
         await apiRequest.postAggregation(parent);
-      } 
+      }
       await apiRequest.buildAggregate(
         this.aggregationCollection.aggr_dm.replace(state.reg_x_tail, ''),
         parent,

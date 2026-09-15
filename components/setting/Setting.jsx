@@ -7,8 +7,10 @@ import {
   Modal,
   Text,
   Pressable,
+  Keyboard,
+  Platform,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import SubMenuSetting from './SubMenuSetting';
 import OptionsComponent from './OptionsComponent';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -39,6 +41,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
   const [isLoadin, setIsLoading] = useState(false);
   const [modalTheme, setModalTheme] = useState(false);
   const [listVivible, setListVisible] = useState(false);
+  const scrollRef = useRef(null);
 
   // PIN-код для закрытых настроек
   const [pinModalVisible, setPinModalVisible] = useState(false);
@@ -211,11 +214,26 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     }, 100);
   }, []);
 
+  useEffect(() => {
+    if (!modalInpt) {
+      return;
+    }
+    const event =
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const sub = Keyboard.addListener(event, () => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    });
+    return () => sub.remove();
+  }, [modalInpt]);
+
   const showInput = parameter => {
     setNameInpt(parameter.name);
     setBodyInpt(parameter.body);
     setIdInpt(parameter.nameStorage);
     setModalInpt(true);
+    requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({ x: 0, y: 0, animated: false });
+    });
   };
 
   const storeData = async (name, value) => {
@@ -285,7 +303,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
   if (!listVivible) {
     return (
       <View style={PublicCss.styles.containerAgregation}>
-        <ScrollView style={styles.ScrollView}>
+        <ScrollView ref={scrollRef} style={styles.ScrollView}>
           <View style={styles.btnConnect}>
             <Button onPress={checkConnection} title="Проверка связи" />
           </View>

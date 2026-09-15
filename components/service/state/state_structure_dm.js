@@ -15,6 +15,26 @@ const removeGS = dm => {
   return dm.replace(/\x1D/g, '').replace(/\x0C/g, '').replace(/\xE8/g, '');
 };
 
+const isEan13 = rawCode => /^\d{13}$/.test(rawCode);
+
+/** Контрольная цифра EAN-13 — тот же алгоритм, что в generatorEAN13 (state_variable.jsx) */
+const validateEan13Checksum = code13 => {
+  const ean12 = code13.slice(0, 12);
+  let oddSum = 0;
+  let evenSum = 0;
+  for (let i = 0; i < ean12.length; i++) {
+    const digit = Number(ean12[i]);
+    if (i % 2 === 0) {
+      oddSum += digit;
+    } else {
+      evenSum += digit;
+    }
+  }
+  const totalSum = oddSum + evenSum * 3;
+  const controlDigit = (10 - (totalSum % 10)) % 10;
+  return controlDigit === Number(code13[12]);
+};
+
 class structureDM {
   constructor() {
     makeAutoObservable(this);
@@ -897,6 +917,20 @@ class structureDM {
         parsed: null,
         crptEligible: false,
         error: null,
+      };
+    }
+
+    if (isEan13(rawCode)) {
+      const checksumValid = validateEan13Checksum(rawCode);
+      return {
+        type: 'EAN13',
+        typeLabel: 'EAN13',
+        valid: checksumValid,
+        confidence: 'certain',
+        structure: null,
+        parsed: null,
+        crptEligible: false,
+        error: checksumValid ? null : 'Неверная контрольная цифра EAN13',
       };
     }
 

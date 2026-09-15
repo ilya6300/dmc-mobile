@@ -173,7 +173,7 @@ class asyncState {
   allow_sleep = false; // Разрешить уходить приложению в сон
   big_font_my_text = false; // Увеличить шрифт компонента MyText
   // Логирование
-  debug_mode = false; // Режим логирвоания
+  debug_mode = __DEV__; // Режим отладки (в dev-сборке включён по умолчанию)
   check_structure_dm = true; // проверять структуру штучного кода
   old_printer = ''; // Язык принтера, если выбран тип олд принтер ezpl или tspl
   package_weight_controll = false; // Флаг включающий видимость package_weight

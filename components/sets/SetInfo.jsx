@@ -18,8 +18,8 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
           <MyText>Набор будет собран автоматически, после полной сборки</MyText>
         ) : null}
         <MyText
-          numberOfLines={4}
-          ellipsizeMode='end'
+          numberOfLines={2}
+          ellipsizeMode="tail"
           style={{
             fontSize: 19,
             textAlign: 'center',
@@ -31,9 +31,8 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
           {message.split('').join('\u200B')}
         </Text>
         <ScrollView style={styles.listProduct}>
-          {(state_sets.setCollection.counter !==
-            state_sets.setCollection.size &&
-            !async_state.aggr_tipografiya) ||
+          {state_sets.type_sets !== 'new' ||
+          state_sets.setCollection.counter !== state_sets.setCollection.size ||
           async_state.aggr_tipografiya
             ? state_sets.setCollection.set.map(s => (
                 <View key={s.gtin}>
@@ -74,8 +73,7 @@ export const SetsInfo = observer(({ message, clsMsg }) => {
 const styles = StyleSheet.create({
   containerListAgregate: {
     // flex: 1,
-    paddingLeft: 16,
-    paddingRight: 16,
+    width: state.wDisplay * 0.96,
   },
   listCode: {
     height:

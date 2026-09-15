@@ -2,53 +2,25 @@
 
 > **Только Orchestrator** изменяет этот файл и статусы задач.
 
-## Чекпоинты плана
+## Чекпоинты плана (PLAN.md — getTask / host принтера)
 
-- [x] План согласован (`validate-kigu-aggregation`)
+- [x] План согласован
 - [x] Задачи созданы
 - [x] Архитектура готова (`SPEC.md`)
 - [x] UI-спека готова (не требуется)
 - [x] Разработка завершена
 - [x] Тесты написаны
 - [x] Review пройден
-- [x] Документация обновлена (`PROJECT_DOCS.md` — не требуется)
+- [x] Документация обновлена (не требуется)
 - [x] Задачи перенесены в `DONE.md`
 
 ## Активные задачи
 
-### TASK-001: DiagnosticNet_v2 — последовательная сетевая диагностика
+### TASK-001: DiagnosticNet_v2 (предыдущий план)
 
 - **Статус:** DEVELOPMENT_COMPLETE
-- **Приоритет:** High
-- **Исполнитель:** React Native Developer
-- **Зависимости:** —
-
-#### Чекпоинты задачи
-
-- [x] PLANNED
-- [x] ARCHITECTURE
-- [x] IN_DEVELOPMENT
-- [x] DEVELOPMENT_COMPLETE
-- [ ] IN_TESTING
-- [ ] TESTING_COMPLETE
-- [ ] IN_REVIEW
-- [ ] REVIEW_APPROVED
-- [ ] IN_DOCUMENTATION
-- [ ] DONE
-
-#### Описание
-
-Создать `components/device/DiagnosticNet_v2.jsx` — новый экран диагностики сети с последовательным сценарием: HTTP-проверка портов → пауза 1 с → ICMP-пинг. Статусы ожидания, цветовая индикация, кнопка «Отчёт» с модальной сводкой. Существующие файлы не изменять; подключение в `App.jsx` выполняет пользователь.
-
-#### Документация
-
-- @docs `.cursor/planner/PLAN.md`
-- @docs `components/device/DiagnosticNet.jsx` — эталон UI v1
-
-#### Циклы Developer→Test→Review
-
-0
+- **Примечание:** ожидает тесты/review вне текущего PLAN.md
 
 ## Завершённые
 
-См. `DONE.md`
+См. `DONE.md` (включая TASK-005, TASK-006)

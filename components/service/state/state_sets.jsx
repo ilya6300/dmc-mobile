@@ -99,6 +99,7 @@ class stateSets {
         this.setCollection = { ...this.setCollection, set: updatedSet };
       });
       audio_state.soundSeccess();
+      console.log('!addCountSet', data._dm, updatedSet);
       state_aggregation.addDMGroup({ dm: data._dm, new: true, check: true });
       const checkCollected = this.checkSetCollected();
       if (checkCollected) {
@@ -113,9 +114,12 @@ class stateSets {
   };
 
   addCheakGroup = async dmID => {
+    console.log('!addCheakGroup 0');
     const updatedSet = this.setCollection.set.map(s => {
       const gtin = new RegExp(s.gtin);
+      console.log('!addCheakGroup 1', s, dmID);
       if (gtin.test(dmID.dm)) {
+        console.log('!addCheakGroup 2', dmID.dm, updatedSet);
         const gtinID = this.setCollection.set.find(obj => obj.gtin === s.gtin);
         if (gtinID) {
           return { ...s, data: [...s.data, { dm: dmID.dm }] };
