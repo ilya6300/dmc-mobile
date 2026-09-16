@@ -72,6 +72,7 @@ export const AgregationStart = observer(({ setLocation }) => {
   };
 
   const openAgregation = async dm_id => {
+    if (agregationListOpen) return;
     state_aggregation.setParameters('ignor_tasks', false);
     try {
       let _dm_id;

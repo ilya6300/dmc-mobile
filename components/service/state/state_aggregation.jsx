@@ -894,9 +894,9 @@ class stateAggregation {
           line,
         );
         apiRequest.updateCountAggrPrinting(lvl);
-      } else if (line === 3) {
+      } else if (line === 3 || line === 10) {
         this.aggregationCollection.aggr_dm =
-          await apiRequest.codegenAggrBelarus(lvl);
+          await apiRequest.codegenAggrBelarus(lvl, line === 10);
         apiRequest.updateCountAggrPrinting(lvl);
       } else if (line === 6) {
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKitu();
@@ -917,6 +917,12 @@ class stateAggregation {
         this.aggregationCollection.aggr_dm =
           await apiRequest.codegenAggrKituAlt3();
         apiRequest.updateCountAggrPrinting(lvl);
+      }
+      if (line === 4) {
+        return state.visibleMessageServer(
+          true,
+          'Приложение на данный момент не работает с кодами агрегата "7 утра"',
+        );
       }
       if (this.aggregationCollection.aggr_dm?.status === 404)
         return state.visibleMessageServer(

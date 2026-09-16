@@ -1077,12 +1077,12 @@ class apiRequest {
     }
   };
 
-  codegenAggrBelarus = async lvl => {
+  codegenAggrBelarus = async (lvl, nogs) => {
     const number = await this.getInitialCode();
     try {
       if (number) {
         const res = await reqAggr.post(
-          `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}&task_id=${state_aggregation.aggregationCollection.task}`,
+          `codegen/belarus?gtin=${state_aggregation.aggregationCollection.gtin}&mandate=${state_aggregation.aggregationCollection.mandate}&level=${lvl}&number=${number}&size=${state_aggregation.aggregationCollection.size}&shift_number=${state_aggregation.aggregationCollection.shift_number}&task_id=${state_aggregation.aggregationCollection.task}&nogs=${nogs}`,
         );
         if (res) {
           return res.data['data'].code;

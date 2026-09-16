@@ -214,6 +214,10 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     }, 100);
   }, []);
 
+  const scrollModalInputIntoView = () => {
+    scrollRef.current?.scrollToEnd({ animated: true });
+  };
+
   useEffect(() => {
     if (!modalInpt) {
       return;
@@ -221,7 +225,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     const event =
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const sub = Keyboard.addListener(event, () => {
-      scrollRef.current?.scrollToEnd({ animated: true });
+      scrollModalInputIntoView();
     });
     return () => sub.remove();
   }, [modalInpt]);
@@ -232,7 +236,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     setIdInpt(parameter.nameStorage);
     setModalInpt(true);
     requestAnimationFrame(() => {
-      scrollRef.current?.scrollTo({ x: 0, y: 0, animated: false });
+      scrollModalInputIntoView();
     });
   };
 
