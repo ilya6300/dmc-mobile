@@ -1,82 +1,141 @@
-# SPEC.md — getTask (версии сервера) и пустой host принтера
+# SPEC.md — списание кодов, отсутствующих в БД
 
-**План:** `PLAN.md` (пункты 1–2)  
-**Задачи:** TASK-005, TASK-006  
+**План:** `.cursor/planner/PLAN.md`  
+**Задача:** TASK-007  
 **Исполнитель:** React Native Developer  
-**Статус:** готово к разработке
+**Статус:** реализовано (TASK-007 → `DONE.md`)
 
 ---
 
-## TASK-005: Адаптация `getTask` под версию DMC Server
+## TASK-007: Списание — GTIN на сервере без записи КМ в БД
 
 ### Обзор
 
-`getAllTasks` уже выбирает endpoint по `state.version_server` (ветка `1047` → `tasks/list`, иначе `tasks/unified_query`). Метод `getTask` всегда вызывает только `tasks/unified_query?tasks=…`, из‑за чего на серверах с версией, содержащей `1047`, задание по id не загружается.
+Экран «Списание» (`WriteOff.jsx`) после неудачного `dmInfo` и `getAggregationID` не должен сразу вызывать `writeErrorCode(5)`. Нужна ветка: извлечь GTIN → `GET products/{gtin}` → добавить `_code.dm` в список или показать сообщение.
+
+**Ограничение (заказчик):** при успешном `getGtin` не проверять `check_structure_dm`.
 
 ### Файлы
 
 | Файл | Изменение |
 |---|---|
-| `components/service/api/api.request.jsx` | Метод `getTask` |
+| `components/write_off/writeOffResolveUnknownCode.js` | Новый: `extractWriteOffGtin`, `resolveUnknownWriteOffCode` |
+| `components/write_off/WriteOff.jsx` | Вызов resolver вместо ошибки 5 |
+| `components/write_off/writeOffResolveUnknownCode.test.js` | Jest |
 
-### Целевое поведение
+Без изменений: `state_write_off.jsx`, `api.request.jsx`.
 
-1. Повторить условие из `getAllTasks` (строки ~207–215):
+### Извлечение GTIN
 
-   - Если `String(state.version_server).includes('1047')` →  
-     `GET tasks/list?tasks=${task}&view=full`
-   - Иначе →  
-     `GET tasks/unified_query?tasks=${task}`
+1. `scanDm = _code.all_dm || _code.dm`
+2. `identifyCode(scanDm, { dbKind: 'missing', task: null, fnc1: _code.fnc1 }).parsed?.gtin`
+3. Fallback: `checkDmCode(_code).gtin`
 
-2. При `res.status === 200` возвращать `res.data.data.response[0]` (как сейчас).
+### `resolveUnknownWriteOffCode(_code, deps)`
 
-3. Обработка ошибок и `console.error` — без изменений по смыслу.
+`deps`: `{ getGtin, checkDmCode, identifyCode, visibleMessageServer }` — async, возвращает `string | null` (dm для списка или `null`).
+
+| Условие | Действие |
+|---|---|
+| GTIN не извлечён | `visibleMessageServer(false, MSG_ONLY_PIECE)` → `null` |
+| `await getGtin(gtin)` truthy | `return _code.dm` |
+| Продукции нет, `checkDmCode(_code).isDM === true` | `visibleMessageServer(false, MSG_NO_PRODUCT(gtin))` → `null` |
+| Иначе | `visibleMessageServer(false, MSG_ONLY_PIECE)` → `null` |
+
+### Тексты сообщений (`state.visibleMessageServer`, первый аргумент `false`)
+
+- **MSG_NO_PRODUCT:** `Продукция с GTIN {gtin} не найдена. Чтобы списать код, заведите продукцию на сервере`
+- **MSG_ONLY_PIECE:** `Для кодов, отсутствующих в базе данных, разрешено списывать только штучные коды маркировки`
+
+В MSG_NO_PRODUCT подставлять GTIN как в API (14 цифр из parsed/checkDmCode).
+
+### Регрессия
+
+Пути «код в БД» (штучный/агрегат), дубликат (18), отбраковка (50), UT через `getTask` — без изменений.
+
+### Тесты
+
+Моки deps; сценарии: getGtin ok; getGtin fail + isDM; getGtin fail + !isDM; нет GTIN.
+
+---
+
+## TASK-008: Списание — регистрация КМ через POST dm
+
+**План:** `.cursor/planner/PLAN.md` (п.3, раздел «Дополнение POST dm»)  
+**Статус:** реализовано (TASK-008 → `DONE.md`)  
+**Исполнитель:** React Native Developer
+
+### Обзор
+
+В `resolveUnknownWriteOffCode` при успешном `getGtin(gtin)` **нельзя** сразу возвращать `_code.dm`. Сначала `POST dm`, затем — добавление в список списания только при успешном ответе.
+
+### Файлы
+
+| Файл | Изменение |
+|---|---|
+| `components/write_off/writeOffResolveUnknownCode.js` | `buildWriteOffDmPostPayload`, `postDM` в deps, ветка после `getGtin` |
+| `components/write_off/WriteOff.jsx` | передать `postDM: apiRequest.postDM` в deps |
+| `components/write_off/writeOffResolveUnknownCode.test.js` | сценарии POST |
+
+### `buildWriteOffDmPostPayload(_code, gtin)`
+
+Повторить разбор хвоста из `SetNew.jsx` (строки ~134–167):
+
+- `numberTail91` / `numberTail92` / `numberTail93` из `_code.tail` (regex с GS `\x1d`)
+- Поля объекта для `postDM`:
+
+| Поле | Значение |
+|---|---|
+| `status` | `80` |
+| `gtin` | извлечённый GTIN |
+| `insert_by` | `'tsd'` |
+| `crpt_state` | `80` |
+| `dm_tail`, `dm_91`, `dm_92`, `dm_93` | как в SetNew |
+| `taskid` | `null` |
+| `verification_device` | `'T'` |
+| `volume`, `weight` | `0` |
+| `crpt_template_idx` | `0` |
+| `dm` | `_code.dm` |
+| `aggregate` | `null` |
+
+`emission_date` добавляет сам `apiRequest.postDM`.
+
+**Условие:** вызывать POST только если `checkDmCode(_code).isDM === true` (штучный DM). Если продукция найдена, но `!isDM` — не POST, сообщение `MSG_WRITE_OFF_ONLY_PIECE`.
+
+### `resolveUnknownWriteOffCode` — обновлённый поток после `getGtin`
+
+| Условие | Действие |
+|---|---|
+| `getGtin` truthy, `isDM` | `created = await postDM(payload)`; если `created` → `return _code.dm`; иначе `visibleMessageServer(false, MSG_POST_DM_FAILED)` → `null` |
+| `getGtin` truthy, `!isDM` | `MSG_WRITE_OFF_ONLY_PIECE` → `null` |
+| остальное | без изменений относительно TASK-007 |
+
+### Сообщение об ошибке POST
+
+- **MSG_POST_DM_FAILED:** `Не удалось добавить код маркировки в базу данных. Повторите сканирование или обратитесь к администратору`
+
+(Точный текст можно уточнить при review; не использовать `writeErrorCode(5)`.)
+
+### Зависимости resolver
+
+```js
+{
+  getGtin,
+  postDM,
+  checkDmCode,
+  identifyCode,
+  visibleMessageServer,
+}
+```
+
+### Тесты
+
+1. `getGtin` ok, `isDM` ok, `postDM` resolves data → возврат `_code.dm`, `postDM` вызван с ожидаемым `gtin`/`dm`.
+2. `getGtin` ok, `postDM` returns undefined → `null`, `visibleMessageServer` с MSG_POST_DM_FAILED.
+3. `getGtin` ok, `!isDM` → POST не вызывается.
+4. Обновить существующий тест «продукция на сервере» — мок `postDM`.
 
 ### Риски
 
-- Убедиться, что `tasks/list?tasks=&view=full` для одного id возвращает тот же shape элемента, что и `unified_query` (используется в `TaskStart`, `state_task`, `state_aggregation.getInfoThisAggregate`).
-
-### Тесты
-
-- Jest: мок `req`, два сценария (`version_server` с `1047` и без) — проверка URL запроса и возврата `response[0]`.
-
----
-
-## TASK-006: Пустой `host` принтера при печати
-
-### Обзор
-
-При `setting_printer.host === ""` станция печати отвечает 422 с WinError 10049. Пользователю нужно сообщение **«Нет связи с принтером»** до запроса или вместо сырого ответа сервера.
-
-### Файлы
-
-| Файл | Изменение |
-|---|---|
-| `components/service/api/api.request.jsx` | Метод `tsdPrinting` |
-
-### Целевое поведение
-
-1. Перед `reqPrinter.post('printing', print)` (после проверки шаблона и `printing_in_progress`):
-
-   - `const host = print?.setting_printer?.host`
-   - Если `host == null` или `String(host).trim() === ''`:
-     - `state.visibleMessageServer(false, 'Нет связи с принтером', 'error')`
-     - `return` (блок `finally` по-прежнему сбрасывает `printing_in_progress`).
-
-2. Не менять глобальный interceptor `api.config.jsx` для всех 422, если клиентская проверка покрывает кейс пустого host.
-
-3. Scope: только явная валидация host в `tsdPrinting`; не рефакторить остальную обработку 422.
-
-### UI / Design
-
-Не затрагивается (существующий toast/модал через `visibleMessageServer`).
-
-### Тесты
-
-- Jest: `tsdPrinting` с `setting_printer.host: ''` — `reqPrinter.post` не вызывается, показывается сообщение «Нет связи с принтером».
-
----
-
-## Документация
-
-- `PROJECT_DOCS.md` — не требуется (локальные исправления API-слоя).
+- Дублирование POST при повторном скане того же кода: после первого POST `dmInfo` может найти код — пойдёт основная ветка `WriteOff`; при гонке возможен 409 от API — обработать как ошибку POST.
+- Согласование `status`/`crpt_state` с UT withdrawal — при расхождении с бэкендом скорректировать только константы в `buildWriteOffDmPostPayload`.

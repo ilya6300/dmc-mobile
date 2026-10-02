@@ -12,7 +12,6 @@ class apiRequest1c {
         state_1c.dateStart,
       )}&doc_enddate=${state_1c.transformDate(state_1c.dateEnd)}`,
     );
-    console.log('!res', res);
     if (res) {
       state_1c.createStructureListDoc1C(res.data.docs);
     }
@@ -22,7 +21,6 @@ class apiRequest1c {
     try {
       state.setParameters('scan_message', '');
       const res = await req1C(`doc?doc_uid=${uuid}`);
-      console.log('!res', res);
       if (res.status === 200) {
         state_1c.setParameters('document_1c', res.data);
       }
@@ -218,7 +216,6 @@ class apiRequest1c {
         dm,
       )}`,
     );
-    console.log('!deleteDM1CID 1', res)
     if (res?.status === 200) {
       state_1c.updateCountDocument1C(res.data);
       const secuccesseGroup = state_1c.groupList1C.find(

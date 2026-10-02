@@ -4,6 +4,30 @@
 
 ## Задачи
 
+### TASK-008: Списание — POST dm при найденной продукции по GTIN
+
+- **Завершено:** 2026-10-02
+- **Исполнитель:** React Native Developer
+- **Краткий итог:** После `getGtin` для кода не из БД вызывается `postDM` (`buildWriteOffDmPostPayload` по образцу SetNew); в список списания код попадает только при успешном POST. Ошибка POST — `MSG_POST_DM_FAILED`. Тесты: 9/9 в `writeOffResolveUnknownCode.test.js`. Review: APPROVED.
+
+#### Изменённые файлы
+
+- `components/write_off/writeOffResolveUnknownCode.js`
+- `components/write_off/WriteOff.jsx`
+- `components/write_off/writeOffResolveUnknownCode.test.js`
+
+### TASK-007: Списание — коды маркировки, отсутствующие в БД
+
+- **Завершено:** 2026-10-01 (доработка POST dm — TASK-008)
+- **Исполнитель:** React Native Developer
+- **Краткий итог:** При отсутствии КМ и агрегата в БД извлекается GTIN (`identifyCode` + fallback `checkDmCode`), проверка `getGtin`; сообщения по типу DataMatrix. Регистрация КМ в БД — TASK-008.
+
+#### Изменённые файлы
+
+- `components/write_off/WriteOff.jsx`
+- `components/write_off/writeOffResolveUnknownCode.js` (создан)
+- `components/write_off/writeOffResolveUnknownCode.test.js` (создан)
+
 ### TASK-005: `getTask` — выбор endpoint по версии сервера
 
 - **Завершено:** 2026-09-14

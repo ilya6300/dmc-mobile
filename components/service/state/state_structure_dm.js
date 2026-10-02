@@ -925,7 +925,7 @@ class structureDM {
         confidence: 'certain',
         structure: null,
         parsed: null,
-        crptEligible: false,
+        crptEligible: true,
         error: null,
       };
     }
@@ -952,7 +952,7 @@ class structureDM {
         confidence: 'certain',
         structure: null,
         parsed: null,
-        crptEligible: false,
+        crptEligible: true,
         error: null,
       };
     }

@@ -39,6 +39,7 @@ export const ListPrinters = observer(props => {
     namePrinter: {
       fontSize: 16,
       color: mastBlue,
+      maxWidth: '80%',
     },
     namePrintingContainer: {
       flexDirection: 'row',
@@ -123,6 +124,8 @@ export const ListPrinters = observer(props => {
               //state_template.flag_visible_list_templates
               // onPress={() => props.setlistPrintersFlag(!props.listPrintersFlag)}
               onPress={changeVisibleList}
+              numberOfLines={4}
+              ellipsizeMode="tail"
             >
               Принтер: {JSON.parse(async_state.printer_reprinting).name}
             </MyText>

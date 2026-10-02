@@ -3,8 +3,9 @@ import { Text } from 'react-native';
 import { blackBack, whiteBack } from '../../style/var_style';
 import async_state from '../service/state/async_state';
 import state from '../service/state/state';
+import { observer } from 'mobx-react-lite';
 
-export const MyText = props => {
+export const MyText = observer(props => {
   const adaptiveText = {
     normal: state.wDisplay * 0.049,
     big: 17,
@@ -29,4 +30,4 @@ export const MyText = props => {
       {props.children}
     </Text>
   );
-};
+});

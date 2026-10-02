@@ -122,33 +122,37 @@ describe('DMInfo.finalizeStructureAndCrpt', () => {
     });
   });
 
-  it('не должен вызывать crptStatus для SSCC', async () => {
+  it('должен вызвать crptStatus для SSCC без задания и без записи в БД', async () => {
     const dm_id = { dm: SSCC_18, all_dm: SSCC_18, fnc1: false };
     const context = { dbKind: 'missing', task: null };
 
     await finalizeStructureAndCrpt(dm_id, context);
 
-    expect(apiRequest.crptStatus).not.toHaveBeenCalled();
+    expect(apiRequest.crptStatus).toHaveBeenCalledTimes(1);
+    expect(apiRequest.crptStatus).toHaveBeenCalledWith(SSCC_18);
     expect(state.structureDm.flag).toBe(true);
     expect(state.structureDm.identifyResult?.type).toBe('SSCC');
     expect(state.structureDm.crpt).toEqual({
-      eligible: false,
+      eligible: true,
       loading: false,
-      status: '',
+      status: 'INTRODUCED',
       error: null,
     });
   });
 
-  it('не должен вызывать crptStatus для КИТУ', async () => {
+  it('должен вызвать crptStatus для КИТУ без задания и без записи в БД', async () => {
     const dm_id = { dm: KITU_CODE, all_dm: KITU_CODE, fnc1: false };
     const context = { dbKind: 'missing', task: null };
 
     await finalizeStructureAndCrpt(dm_id, context);
 
-    expect(apiRequest.crptStatus).not.toHaveBeenCalled();
+    expect(apiRequest.crptStatus).toHaveBeenCalledTimes(1);
+    expect(apiRequest.crptStatus).toHaveBeenCalledWith(KITU_CODE);
     expect(state.structureDm.flag).toBe(true);
     expect(state.structureDm.identifyResult?.type).toBe('KITU');
-    expect(state.structureDm.crpt.eligible).toBe(false);
+    expect(state.structureDm.crpt.eligible).toBe(true);
+    expect(state.structureDm.crpt.loading).toBe(false);
+    expect(state.structureDm.crpt.status).toBe('INTRODUCED');
   });
 
   it('должен открыть панель (flag: true) для найденного КМ (unit)', async () => {

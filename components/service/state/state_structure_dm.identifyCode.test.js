@@ -107,13 +107,13 @@ describe('state_structure_dm.identifyCode', () => {
   });
 
   describe('SSCC', () => {
-    it('должен классифицировать 18-значный SSCC без ЦРПТ', () => {
+    it('должен классифицировать 18-значный SSCC с запросом ЦРПТ', () => {
       const result = state_structure_dm.identifyCode(SSCC_18);
 
       expect(result.type).toBe('SSCC');
       expect(result.typeLabel).toBe('SSCC');
       expect(result.valid).toBeNull();
-      expect(result.crptEligible).toBe(false);
+      expect(result.crptEligible).toBe(true);
       expect(result.confidence).toBe('certain');
       expect(result.structure).toBeNull();
       expect(result.error).toBeNull();
@@ -125,19 +125,19 @@ describe('state_structure_dm.identifyCode', () => {
       expect(result.type).toBe('SSCC');
       expect(result.typeLabel).toBe('SSCC');
       expect(result.valid).toBeNull();
-      expect(result.crptEligible).toBe(false);
+      expect(result.crptEligible).toBe(true);
       expect(result.confidence).toBe('certain');
     });
   });
 
   describe('произвольный КИТУ', () => {
-    it('должен классифицировать не-GS1 код как KITU без ЦРПТ', () => {
+    it('должен классифицировать не-GS1 код как KITU с запросом ЦРПТ', () => {
       const result = state_structure_dm.identifyCode(KITU_CODE);
 
       expect(result.type).toBe('KITU');
       expect(result.typeLabel).toBe('КИТУ');
       expect(result.valid).toBeNull();
-      expect(result.crptEligible).toBe(false);
+      expect(result.crptEligible).toBe(true);
       expect(result.confidence).toBe('certain');
       expect(result.structure).toBeNull();
       expect(result.parsed).toBeNull();
@@ -152,7 +152,7 @@ describe('state_structure_dm.identifyCode', () => {
       expect(result.type).toBe('KITU');
       expect(result.typeLabel).toBe('КИТУ');
       expect(result.type).not.toBe('DM');
-      expect(result.crptEligible).toBe(false);
+      expect(result.crptEligible).toBe(true);
       expect(result.structure).toBeNull();
     });
   });

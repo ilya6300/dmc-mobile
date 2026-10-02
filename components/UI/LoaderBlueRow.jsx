@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { error, mastBlue, my_lite_grey } from '../../style/var_style';
 import { MyText } from './MyText';
 
-export const LoaderBlueRow = ({ crpt, showLabel = true }) => {
+export const LoaderBlueRow = ({ crpt, showLabel = true, style }) => {
   const [width, setWidth] = useState(0);
 
   useEffect(() => {
@@ -18,9 +18,7 @@ export const LoaderBlueRow = ({ crpt, showLabel = true }) => {
   }, [crpt?.loading]);
 
   if (!crpt?.eligible) {
-    return (
-      <MyText style={styles.notApplicable}>— не применяется</MyText>
-    );
+    return <MyText style={styles.notApplicable}>— не применяется</MyText>;
   }
 
   if (crpt.loading) {
@@ -39,11 +37,10 @@ export const LoaderBlueRow = ({ crpt, showLabel = true }) => {
     <View style={styles.containerCRPT}>
       {showLabel ? (
         <MyText>
-          Статус ЦРПТ:{' '}
-          <Text style={styles.textResult}>{crpt.status}</Text>
+          Статус ЦРПТ: <Text style={styles.textResult}>{crpt.status}</Text>
         </MyText>
       ) : (
-        <Text style={styles.textResult}>{crpt.status}</Text>
+        <Text style={[styles.textResult, style]}>{crpt.status}</Text>
       )}
     </View>
   );

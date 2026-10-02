@@ -35,7 +35,6 @@ const Tasks = () => {
       if (res.length === 0) {
         return;
       }
-      console.log('!oldTasks', oldTasks, res, countPage);
       setTasks(filter.sortBA(oldTasks.concat(res), 'taskid'));
       setCountPage(countPage + 1);
     } catch (e) {

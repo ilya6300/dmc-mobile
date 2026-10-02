@@ -124,7 +124,6 @@ export const DefectComponent = observer(() => {
             state_aggregation.aggregationCollection.task,
             level,
           );
-          console.log('!defect', level, resCountAggr, res.updated_aggregates);
           state_aggregation.updateItemAggregationCollection('level', level);
           if (resCountAggr) {
             await apiRequest.patchAggrCount(

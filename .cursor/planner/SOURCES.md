@@ -9,6 +9,13 @@
 | Обзор проекта | `PROJECT_DOCS.md` | Только после завершения задачи (Technical Documentation Writer) |
 | Версии приложения | `components/service/state/state_version.jsx` | Задачи с версионированием |
 | API конфигурация | `components/service/api/api.config.jsx` | Задачи с HTTP/API |
+| Списание (UI) | `components/write_off/WriteOff.jsx` | TASK-007, сканирование для withdrawal |
+| Списание (resolver) | `components/write_off/writeOffResolveUnknownCode.js` | TASK-007, GTIN вне БД |
+| Классификация кода | `components/service/state/state_structure_dm.js` (`identifyCode`) | GTIN, тип DataMatrix |
+| Парсинг DM | `components/service/state/state_scan_code.jsx` (`checkDmCode`) | GTIN fallback, `isDM` |
+| Продукт по GTIN | `components/service/api/api.request.jsx` (`getGtin` → `products/{gtin}`) | TASK-007, TASK-008 |
+| Создание КМ в БД | `components/service/api/api.request.jsx` (`postDM` → `POST dm`) | TASK-008 |
+| Образец postDM (наборы) | `components/sets/SetNew.jsx` | TASK-008, payload хвостов |
 
 ## Внешняя документация (через @web)
 

@@ -275,10 +275,8 @@ class stateAggregation {
   };
 
   addDMGroup = async (el, tail) => {
-    console.log('!addDMGroup 0', el, tail);
     const dm = this.aggregationCollection.group.find(dm => dm.dm === el.dm);
     if (dm) {
-      console.log(`!AddDMGroup: ${el.dm} already exists`, el, tail);
       return;
     }
     try {
@@ -296,9 +294,7 @@ class stateAggregation {
           );
         }
       }
-    } catch (e) {
-      console.error('!addDMGroup', e, el, tail);
-    }
+    } catch (e) {}
   };
 
   saveCollectionGroup = group => {
@@ -667,8 +663,13 @@ class stateAggregation {
         }
         // Набор
         if (this.aggregationCollection.type_product === 'BUNDLE') {
-          const product_template = this.all_product.template.template;
-          if (product_template !== null && product_template !== '') {
+          console.log('!product_template', this.all_product);
+          const product_template = this.all_product?.template?.template;
+          if (
+            product_template !== null &&
+            product_template !== '' &&
+            product_template !== undefined
+          ) {
             resTemplate = product_template;
           } else {
             resTemplate = line.template.template;
@@ -960,7 +961,6 @@ class stateAggregation {
         res?.config,
       );
       if (res) {
-        console.log('!printCodeAggregation 1');
         state.setParamrtersRetry('modal', false);
         state.setParamrtersRetry('function', null);
         if (
@@ -970,23 +970,19 @@ class stateAggregation {
             this.type_aggretion === 'new') ||
           (async_state.control_print_sets && state_sets.type_sets === 'new')
         ) {
-          console.log('!printCodeAggregation 2');
           this.setModalPrinterFlag(true);
         } else {
           if (
             (this.type_aggretion === 'serialization' && lvl !== 0) ||
             this.type_aggretion === 'new'
           ) {
-            console.log('!printCodeAggregation 3');
             this.nextAggregation(lvl);
           }
         }
-        console.log('!printCodeAggregation 4');
         state.setScanAllowed(true);
         return res;
       }
     } catch (e) {
-      console.log('!printCodeAggregation 5');
       state.setParamrtersRetry('messages', [
         'Печать не удалась, проверьте настройки подключения и доступность принтера',
         `host принтера: ${
@@ -1009,7 +1005,6 @@ class stateAggregation {
             : 'не удалось получить шаблон'
         }`,
       ]);
-      console.log('!printCodeAggregation 6');
       state.setParamrtersRetry('modal', true);
       console.error('printCodeAggregation', e);
     }

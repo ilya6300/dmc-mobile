@@ -301,9 +301,12 @@ class apiRequest {
     try {
       const res = await req(`task_aggr_count_data/${task}`);
       if (res) {
-        return res.data.data.response[
-          lvl ? lvl : state_aggregation.aggregationCollection.level
-        ];
+        const requestedLevel =
+          lvl ?? state_aggregation.aggregationCollection.level;
+
+        return res.data.data.response.find(
+          item => Number(item.level) === Number(requestedLevel),
+        );
       }
     } catch (e) {
       console.error(e?.response?.data);
@@ -1210,7 +1213,7 @@ class apiRequest {
         : 'aggr';
     if (checkAggrIDinBD) {
       const dm_91 =
-        checkAggrIDinBD.dm_91?.length === 6 &&
+        checkAggrIDinBD.dm_91?.length === 8 &&
         checkAggrIDinBD.dm_91?.length !== '' &&
         checkAggrIDinBD.dm_91 !== null
           ? checkAggrIDinBD.dm_91
@@ -1220,11 +1223,11 @@ class apiRequest {
           ? `91${checkAggrIDinBD.dm_91}`
           : null;
       const dm_92 =
-        checkAggrIDinBD.dm_92?.length === 6 &&
+        checkAggrIDinBD.dm_92?.length === 46 &&
         checkAggrIDinBD.dm_92?.length !== '' &&
         checkAggrIDinBD.dm_92 !== null
           ? checkAggrIDinBD.dm_92
-          : checkAggrIDinBD.dm_92?.length !== 6 &&
+          : checkAggrIDinBD.dm_92?.length === 44 &&
             checkAggrIDinBD.dm_92 !== '' &&
             checkAggrIDinBD.dm_92 !== null
           ? `92${checkAggrIDinBD.dm_92}`

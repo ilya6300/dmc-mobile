@@ -3,7 +3,12 @@ import React from 'react';
 import state from '../service/state/state';
 import { observer } from 'mobx-react-lite';
 import { MyText } from '../UI/MyText';
-import { error, my_lite_grey, tasksGreen, whiteBack } from '../../style/var_style';
+import {
+  error,
+  my_lite_grey,
+  tasksGreen,
+  whiteBack,
+} from '../../style/var_style';
 import { ModalUI_v1 } from '../UI/modal/ModalUI_v1';
 import { LoaderBlueRow } from '../UI/LoaderBlueRow';
 
@@ -72,14 +77,20 @@ export const CheckStructureDM = observer(() => {
             Статус в ЦРПТ:
           </MyText>
           <View style={styles.crptValue}>
-            <LoaderBlueRow crpt={crpt} showLabel={false} />
+            <LoaderBlueRow
+              crpt={crpt}
+              showLabel={false}
+              style={{ color: 'white' }}
+            />
           </View>
         </View>
 
         {isMarkingType && structure && (
           <>
             <View style={styles.infoRow}>
-              <MyText style={[styles.label, { color: whiteBack }]}>FNC1:</MyText>
+              <MyText style={[styles.label, { color: whiteBack }]}>
+                FNC1:
+              </MyText>
               <MyText
                 style={[
                   styles.value,

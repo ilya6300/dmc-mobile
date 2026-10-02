@@ -12,6 +12,9 @@ import { observer } from 'mobx-react-lite';
 import { ComponentInfoWriteOff } from './ComponentInfoWriteOff';
 import state from '../service/state/state';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
+import state_scan_code from '../service/state/state_scan_code';
+import state_structure_dm from '../service/state/state_structure_dm';
+import { resolveUnknownWriteOffCode } from './writeOffResolveUnknownCode';
 
 export const WriteOff = observer(() => {
   useLayoutEffect(() => {
@@ -54,8 +57,15 @@ export const WriteOff = observer(() => {
         // Если в БД не найден код как штучный КМ
         code = await apiRequest.getAggregationID(_code.dm); // Ищем код агрегата
         if (!code || JSON.stringify(code) === '{}') {
-          // Если штучный код агрегета не найден
-          return state_status.writeErrorCode(5, _code.dm);
+          return resolveUnknownWriteOffCode(_code, {
+            getGtin: apiRequest.getGtin,
+            postDM: apiRequest.postDM,
+            checkDmCode: state_scan_code.checkDmCode.bind(state_scan_code),
+            identifyCode: state_structure_dm.identifyCode.bind(
+              state_structure_dm,
+            ),
+            visibleMessageServer: state.visibleMessageServer.bind(state),
+          });
         }
         type = 'a';
       } else {
