@@ -20,6 +20,8 @@ import ModalUI_noAbs_v1 from '../UI/modal/ModalUI_noAbs_v1';
 import PublicCss from '../../style/PublicCss';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import { ListTaskAggregation } from './ListTaskAggregation';
+import { QueryAggregationLevelChoice } from './QueryAggregationLevelChoice';
+import { hasNextAggregationLevel } from './aggregationBuild.utils';
 
 export const AgregationStart = observer(({ setLocation }) => {
   const [agregationNew, setAgregationNew] = useState(false);
@@ -31,10 +33,51 @@ export const AgregationStart = observer(({ setLocation }) => {
   const [agrCode, setAgrCode] = useState('');
   // Флаг открытия списка агрегаций
   const [agregationListOpen, setAgregationListOpen] = useState(false);
+  const [showLevelChoice, setShowLevelChoice] = useState(false);
 
   useEffect(() => {
     state_aggregation.setParameters('agregationLoading', false);
+    if (state_aggregation.type_aggretion === 'new') {
+      state_aggregation.resetAggregationBuildMode();
+    }
   }, []);
+
+  const applyBuildTargetLevel = targetLevel => {
+    const L = state_aggregation.aggregationCollection.level;
+    state_aggregation.setAggregationBuildTargetLevel(targetLevel);
+    state_aggregation.setAggregationBuildActiveLvl(L);
+    if (Number(targetLevel) === Number(L)) {
+      state_aggregation.clearGroupAggregationParent();
+    }
+  };
+
+  const openWorkAreaNew = () => {
+    setShowLevelChoice(false);
+    setAgregationNew(true);
+  };
+
+  const finalizeOpenNewAggregation = () => {
+    const L = state_aggregation.aggregationCollection.level;
+    const structure = state_aggregation.structure_list_aggregation;
+    if (hasNextAggregationLevel(structure, L)) {
+      setShowLevelChoice(true);
+      return;
+    }
+    applyBuildTargetLevel(L);
+    openWorkAreaNew();
+  };
+
+  const openNewModeAfterChecks = async code => {
+    await checkDm.checkResultCodeAggregate(code, false);
+    if (state_status.status_dm.error) {
+      return;
+    }
+    state_aggregation.setParameters('agregationLoading', true);
+    if (state.modal_60_80) {
+      return;
+    }
+    finalizeOpenNewAggregation();
+  };
 
   const funcOpenAggregate = async (type_aggretion, code, boolean, setFunc) => {
     if (state_status.status_dm.error) return;
@@ -148,7 +191,11 @@ export const AgregationStart = observer(({ setLocation }) => {
       if (state_aggregation.aggr_dm_status === false) {
         return state.setScanAllowed(false);
       } else {
-        funcOpenAggregate('new', dm_id.dm, false, setAgregationNew);
+        if (state_aggregation.type_aggretion === 'new') {
+          await openNewModeAfterChecks(dm_id.dm);
+        } else {
+          funcOpenAggregate('new', dm_id.dm, false, setAgregationNew);
+        }
         funcOpenAggregate('patch', dm_id.dm, true, setAgregationPatch);
         funcOpenAggregate('speed', dm_id.dm, false, setAgregationSpeed);
         funcOpenAggregate('check', dm_id.dm, false, setAgregationCheck);
@@ -161,7 +208,7 @@ export const AgregationStart = observer(({ setLocation }) => {
   const allow6080 = () => {
     if (state_aggregation.type_aggretion === 'new') {
       state.setParameters('modal_60_80', false);
-      setAgregationNew(true);
+      finalizeOpenNewAggregation();
     }
     if (state_aggregation.type_aggretion === 'patch') {
       state.setParameters('modal_60_80', false);
@@ -233,11 +280,28 @@ export const AgregationStart = observer(({ setLocation }) => {
       return (
         <ListTaskAggregation
           setAgregationListOpen={setAgregationListOpen}
-          setAgregationNew={setAgregationNew}
+          onReadyToOpenWorkArea={finalizeOpenNewAggregation}
         />
       );
     }
   };
+
+  if (showLevelChoice && state_aggregation.type_aggretion === 'new') {
+    return (
+      <View style={styles.containerAgregation}>
+        <QueryAggregationLevelChoice
+          onSelect={targetLevel => {
+            applyBuildTargetLevel(targetLevel);
+            openWorkAreaNew();
+          }}
+          onCancel={() => {
+            setShowLevelChoice(false);
+            state_aggregation.setParameters('agregationLoading', false);
+          }}
+        />
+      </View>
+    );
+  }
 
   if (allowedPatchClosedTaskFlag) {
     return (

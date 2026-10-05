@@ -32,6 +32,8 @@ import { ModalPrinting } from './ModalPrinting';
 import { ModeAggregatePrinter } from './ModeAggregatePrinter';
 import { NoCompectCheck } from './NoCompectCheck';
 import { TipografiyaAggrInfo } from './TipografiyaAggrInfo';
+import { getStructureByLevel } from './aggregationBuild.utils';
+import { truncateText, TEXT_LIMIT } from '../service/utils/text.utils';
 
 export const Agregation = observer(({ setAgregationNew }) => {
   const [collectionIsFinished, setCollectionIsFinished] = useState(false);
@@ -44,6 +46,14 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const [resultDM, setResultDm] = useState(null);
   const [aggregateUnit, setAggregateUnit] = useState(0);
   const [queryAggrTypografiya, setQueryAggrTypografiya] = useState(false);
+  const [queryNoCompleteParent, setQueryNoCompleteParent] = useState(false);
+
+  const getPrintLevel = () => {
+    if (state_aggregation.isParallelBuildForNew()) {
+      return state_aggregation.aggregationBuildActiveLvl;
+    }
+    return state_aggregation.aggregationCollection.level;
+  };
 
   const scanSeccess = messages => {
     audio_state.soundSeccess();
@@ -76,7 +86,11 @@ export const Agregation = observer(({ setAgregationNew }) => {
       state_aggregation.aggregation_counter ===
       state_aggregation.aggregationCollection.size
     ) {
-      completeAggrigate();
+      if (state_aggregation.isParallelBuildForNew()) {
+        completeAggrigateNoComplect(undefined);
+      } else {
+        completeAggrigate();
+      }
     }
     state.setParameters('modal_60_80', false);
   };
@@ -89,9 +103,81 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const nextAggregationFunc = async () => {
     try {
       setDiscrepancyFinished(false);
-      await state_aggregation.nextAggregation(
-        state_aggregation.aggregationCollection.level,
+      const workLevel = state_aggregation.aggregationCollection.level;
+
+      if (!state_aggregation.isParallelBuildForNew()) {
+        const res = await state_aggregation.nextAggregation(workLevel);
+        if (res) {
+          state_aggregation.resetCountAggr();
+          setMessage('');
+        }
+        return;
+      }
+
+      const parentLevel = state_aggregation.aggregationBuildTargetLevel;
+      const activeLvl = state_aggregation.aggregationBuildActiveLvl;
+
+      const res = await state_aggregation.nextAggregation(activeLvl);
+      const aggrID = await apiRequest.getAggregationID(
+        state_aggregation.aggregationCollection.aggr_dm.replace(
+          state.reg_x_tail,
+          '',
+        ),
       );
+
+      if (!res) {
+        return;
+      }
+
+      if (
+        async_state.control_print_aggregation &&
+        Number(activeLvl) === Number(parentLevel)
+      ) {
+        state_aggregation.finishParallelParentAfterBuild();
+        state_aggregation.resetCountAggr();
+        setQueryNoCompleteParent(false);
+        setMessage('');
+        return;
+      }
+
+      const parentSize = getStructureByLevel(
+        state_aggregation.structure_list_aggregation,
+        parentLevel,
+      )?.size;
+
+      if (Number(parentLevel) === Number(workLevel) + 1) {
+        if (
+          state_aggregation.aggregation_counter_parent < parentSize &&
+          Number(activeLvl) === Number(workLevel) &&
+          aggrID
+        ) {
+          const checkParent = state_aggregation.addDMGroupParent(
+            state_aggregation.aggregationCollection.aggr_dm,
+            activeLvl,
+            aggrID.weight,
+          );
+          if (
+            checkParent &&
+            state_aggregation.aggregation_counter_parent === parentSize
+          ) {
+            state_aggregation.setAggregationBuildActiveLvl(parentLevel);
+            state.setParamrtersRetry('function', () =>
+              state_aggregation.printCodeAggregation(parentLevel),
+            );
+            const printRes = await state_aggregation.printCodeAggregation(
+              parentLevel,
+            );
+            if (!async_state.control_print_aggregation && printRes) {
+              await state_aggregation.nextAggregation(parentLevel);
+              state_aggregation.finishParallelParentAfterBuild();
+              state_aggregation.resetCountAggr();
+              setMessage('');
+            }
+            return;
+          }
+        }
+      }
+
       state_aggregation.resetCountAggr();
       setMessage('');
     } catch (e) {
@@ -257,27 +343,69 @@ export const Agregation = observer(({ setAgregationNew }) => {
     checkAggregateUnit();
   }, []);
 
-  const completeAggrigate = async () => {
-    // const func = async () => {
-    try {
-      state_aggregation.printCodeAggregation(
+  const ensureParallelWorkActiveLvl = () => {
+    if (state_aggregation.isParallelBuildForNew()) {
+      state_aggregation.setAggregationBuildActiveLvl(
         state_aggregation.aggregationCollection.level,
       );
+    }
+  };
 
+  const completeAggrigate = async () => {
+    try {
+      ensureParallelWorkActiveLvl();
+      state_aggregation.printCodeAggregation(getPrintLevel());
       setDiscrepancyFinished(false);
     } catch (e) {
       console.error(e);
     }
-    // };
-    // state.setParamrtersRetry('function', () => func());
-    // func();
+  };
+
+  const completeAggrigateNoComplect = async aggrParent => {
+    setQueryNoCompleteParent(false);
+    setDiscrepancyFinished(false);
+    const func = async () => {
+      if (!aggrParent) {
+        ensureParallelWorkActiveLvl();
+        const res = await state_aggregation.printCodeAggregation(
+          state_aggregation.aggregationBuildActiveLvl,
+        );
+        if (!async_state.control_print_aggregation && res) {
+          await nextAggregationFunc();
+        }
+      } else {
+        const parentLvl = state_aggregation.aggregationBuildActiveLvl;
+        const res = await state_aggregation.printCodeAggregation(parentLvl);
+        if (!async_state.control_print_aggregation && res) {
+          await nextAggregationFunc();
+        }
+      }
+    };
+    func();
+    state.setParamrtersRetry('function', () => func());
+  };
+
+  const completeAgregateBtnOne = () => {
+    if (state_aggregation.aggregationCollection.groupParent.length === 0) {
+      return state.visibleMessageServer(
+        true,
+        'Агргеация не может быть с нулевым вложением!',
+      );
+    }
+    const parentLevel = state_aggregation.aggregationCollection.level + 1;
+    state_aggregation.setAggregationBuildActiveLvl(parentLevel);
+    setQueryNoCompleteParent(true);
+  };
+
+  const closedParentNoComplete = () => {
+    setQueryNoCompleteParent(false);
+    state_aggregation.setAggregationBuildActiveLvl(
+      state_aggregation.aggregationCollection.level,
+    );
   };
 
   const completePrinting = async aggr_id => {
-    const print = await state_scan_code.completePrinting(
-      aggr_id,
-      state_aggregation.aggregationCollection.level,
-    );
+    const print = await state_scan_code.completePrinting(aggr_id, getPrintLevel());
 
     if (print.status === 200) {
       nextAggregationFunc();
@@ -326,12 +454,54 @@ export const Agregation = observer(({ setAgregationNew }) => {
         >
           Собрано "{state_aggregation.aggregationCollection.pack_name.slice(0, 16)}..."{' '}
           {
-            state_aggregation.structure_list_aggregation[
-              state_aggregation.aggregationCollection.level
-            ].verified
+            getStructureByLevel(
+              state_aggregation.structure_list_aggregation,
+              state_aggregation.aggregationCollection.level,
+            )?.verified ?? 0
           }{' '}
           из {aggregateUnit }
         </MyText>
+
+        {state_aggregation.isParallelBuildForNew() ? (
+          <View>
+            <MyText>
+              {truncateText(
+                getStructureByLevel(
+                  state_aggregation.structure_list_aggregation,
+                  state_aggregation.aggregationCollection.level + 1,
+                )?.name,
+                TEXT_LIMIT.INLINE,
+              )}
+            </MyText>
+            <MyText>
+              <MyText>
+                {
+                  state_aggregation.aggregationCollection.groupParent.length
+                }
+              </MyText>
+              {' из '}
+              <MyText>
+                {
+                  getStructureByLevel(
+                    state_aggregation.structure_list_aggregation,
+                    state_aggregation.aggregationCollection.level + 1,
+                  )?.size
+                }
+              </MyText>
+            </MyText>
+            <BtnStyle
+              title="Собрать"
+              color={tasksGreen}
+              style={{ width: state.wDisplay * 0.4 }}
+              onPress={completeAgregateBtnOne}
+              disabled={
+                state_aggregation.aggregationCollection.group.length !== 0 ||
+                state_aggregation.aggregationCollection.groupParent.length ===
+                  0
+              }
+            />
+          </View>
+        ) : null}
 
         <MyText style={{ color: clsMsg }}>
           {message.split('').join('\u200B')}
@@ -409,11 +579,26 @@ export const Agregation = observer(({ setAgregationNew }) => {
             )}
           </>
         ) : (
-          <ModalPrinting
-            lvl={state_aggregation.aggregationCollection.level}
-            completePrinting={completePrinting}
-          />
+          <ModalPrinting lvl={getPrintLevel()} completePrinting={completePrinting} />
         )}
+        {queryNoCompleteParent ? (
+          <View style={styles.confirmOverlay}>
+            <NoCompectCheck
+              completeAggrigate={() =>
+                completeAggrigateNoComplect(
+                  state_aggregation.aggregationBuildActiveLvl,
+                )
+              }
+              continueAgregation={closedParentNoComplete}
+              info={`${state_aggregation.aggregationCollection.groupParent.length} из ${
+                getStructureByLevel(
+                  state_aggregation.structure_list_aggregation,
+                  state_aggregation.aggregationCollection.level + 1,
+                )?.size
+              }`}
+            />
+          </View>
+        ) : null}
       </View>
     );
   }
@@ -490,6 +675,12 @@ const styles = StyleSheet.create({
   },
   agregationText: {
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
+  },
+  confirmOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 100,
+    backgroundColor: '#ffffff',
+    justifyContent: 'center',
   },
   btnTimeoutExit: {
     paddingLeft: state.wDisplay * 0.12,

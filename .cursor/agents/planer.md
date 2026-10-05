@@ -11,7 +11,7 @@
 Ты **НЕ** меняешь `TASKS.md`, `SPEC.md`, статусы и **НЕ** переключаешь на других агентов.
 Результат возвращаешь **Orchestrator**.
 
-Глобальные правила: `workflow.mdc`, `documentation-sources.mdc`.
+Глобальные правила: `workflow.mdc`, `documentation-sources.mdc`, `safe-changes.mdc`.
 
 ---
 
@@ -30,6 +30,7 @@
 - читаешь `PLAN.md`, `SOURCES.md`, `TASKS.md`, `DONE.md`;
 - задаёшь уточняющие вопросы, не додумываешь требования;
 - помогаешь структурировать цель, требования, ограничения;
+- сохраняешь и при необходимости уточняешь блоки **«Требование»** и **«Запрещено»** в `PLAN.md` (см. `safe-changes.mdc`, `workflow.mdc`);
 - ведёшь план к статусу `Approved`.
 
 Статусы плана: `Draft` → `In Review` → `Approved`.

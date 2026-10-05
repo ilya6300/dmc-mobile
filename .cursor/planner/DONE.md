@@ -4,6 +4,22 @@
 
 ## Задачи
 
+### TASK-009: Параллельная сборка L / L+1 в «Сбор агрегата»
+
+- **Завершено:** 2026-10-02
+- **Исполнитель:** React Native Developer (конвейер Orchestrator)
+- **Краткий итог:** После gate-проверок при старте `new` показывается выбор целевого уровня (имена упаковок L / L+1). Состояние `aggregationBuildTargetLevel` / `aggregationBuildActiveLvl` (без `aggregationActive.yes`). Параллельная цепочка печати и `groupParent` в `Agregation.jsx`. Тесты: 3/3 `aggregationBuild.utils.test.js`. Review: APPROVED.
+
+#### Изменённые файлы
+
+- `components/agregation/QueryAggregationLevelChoice.jsx` (создан)
+- `components/agregation/aggregationBuild.utils.js` (создан)
+- `components/agregation/aggregationBuild.utils.test.js` (создан)
+- `components/agregation/AgregationStart.jsx`
+- `components/agregation/ListTaskAggregation.jsx`
+- `components/agregation/Agregation.jsx`
+- `components/service/state/state_aggregation.jsx`
+
 ### TASK-008: Списание — POST dm при найденной продукции по GTIN
 
 - **Завершено:** 2026-10-02

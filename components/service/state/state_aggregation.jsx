@@ -11,6 +11,7 @@ import state_sets from './state_sets';
 import state_status from './state_status';
 import state_task from './state_task';
 import state_variable from './state_variable';
+import { isParallelBuildForNew as isParallelBuildForNewUtil } from '../../agregation/aggregationBuild.utils';
 
 class stateAggregation {
   constructor() {
@@ -45,6 +46,10 @@ class stateAggregation {
     level: 0, // Всего уровней агрегации в сериализации
     activeLvl: 0, // Активный уровень агргеции. Необходимо чтобы понимать какой уровень отправлять на печать
   };
+  /** Целевой уровень сборки в режиме «Сбор агрегата» (new): L или L+1 */
+  aggregationBuildTargetLevel = null;
+  /** Активный уровень печати/next для режима new при параллельной сборке */
+  aggregationBuildActiveLvl = 0;
   reg_x_sscc18 = /^\d{18}$/;
   reg_x_sscc20 = /^\d{20}$/;
   all_product = null; // Весь объект продукции
@@ -53,6 +58,28 @@ class stateAggregation {
   updateActiveLvlAggrSer = (name, lvl) => {
     this.aggregationActive[name] = lvl;
   };
+
+  setAggregationBuildTargetLevel = level => {
+    this.aggregationBuildTargetLevel = level;
+    this.aggregationBuildActiveLvl = this.aggregationCollection.level;
+  };
+
+  setAggregationBuildActiveLvl = lvl => {
+    this.aggregationBuildActiveLvl = lvl;
+  };
+
+  resetAggregationBuildMode = () => {
+    this.aggregationBuildTargetLevel = null;
+    this.aggregationBuildActiveLvl = 0;
+    this.clearGroupAggregationParent();
+  };
+
+  isParallelBuildForNew = () =>
+    isParallelBuildForNewUtil({
+      typeAggretion: this.type_aggretion,
+      buildTargetLevel: this.aggregationBuildTargetLevel,
+      workLevel: this.aggregationCollection.level,
+    });
 
   aggr_status = ''; //запись статуса задания
   data_kigu = null; // Сохранённая кигушка
@@ -201,7 +228,7 @@ class stateAggregation {
   };
 
   setCompleteSizeAggregation = (level, verified) => {
-    this.structure_list_aggregation[level].verified = verified;
+    this.updateStructureItemAggr(Number(level), 'verified', verified);
   };
 
   setcompleteSizeAggregat = count => {
@@ -218,6 +245,15 @@ class stateAggregation {
   clearGroupAggregationParent = () => {
     this.aggregation_counter_parent = 0;
     this.aggregationCollection.groupParent = [];
+  };
+
+  finishParallelParentAfterBuild = () => {
+    if (!this.isParallelBuildForNew()) {
+      return;
+    }
+    this.clearGroupAggregationParent();
+    this.aggregationBuildActiveLvl = this.aggregationCollection.level;
+    this.weight_parent = 0;
   };
 
   filterActiveGroupAggregation = () => {
@@ -309,14 +345,31 @@ class stateAggregation {
     });
   };
   addDMGroupParent = (dm, lvl, weight) => {
-    if (lvl === 1 && async_state.control_print_aggregation) return;
-
+    if (
+      this.type_aggretion === 'serialization' &&
+      lvl === 1 &&
+      async_state.control_print_aggregation
+    ) {
+      return;
+    }
     const el = this.aggregationCollection.groupParent.find(
       el => el.dm === dm.replace(state.reg_x_tail, ''),
     );
     if (el) {
       console.log(`!addDMGroupParent: ${dm} already exists`, dm, lvl);
       return;
+    }
+
+    if (this.type_aggretion === 'new' && this.isParallelBuildForNew()) {
+      const parentItem = this.structure_list_aggregation.find(
+        item => Number(item.level) === Number(this.aggregationBuildTargetLevel),
+      );
+      if (
+        parentItem?.size &&
+        this.aggregation_counter_parent >= parentItem.size
+      ) {
+        return false;
+      }
     }
 
     try {
@@ -972,9 +1025,11 @@ class stateAggregation {
         ) {
           this.setModalPrinterFlag(true);
         } else {
+          const skipAutoNextParallel =
+            this.type_aggretion === 'new' && this.isParallelBuildForNew();
           if (
             (this.type_aggretion === 'serialization' && lvl !== 0) ||
-            this.type_aggretion === 'new'
+            (this.type_aggretion === 'new' && !skipAutoNextParallel)
           ) {
             this.nextAggregation(lvl);
           }
@@ -1101,6 +1156,14 @@ class stateAggregation {
             this.updateActiveLvlAggrSer('activeLvl', 0);
             this.weight_parent = 0;
           }, 20);
+        }
+        if (
+          this.type_aggretion === 'new' &&
+          this.isParallelBuildForNew() &&
+          Number(parent) === Number(this.aggregationBuildTargetLevel) &&
+          patchRes
+        ) {
+          this.finishParallelParentAfterBuild();
         }
         return true;
       } else {

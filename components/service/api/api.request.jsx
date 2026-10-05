@@ -2,6 +2,7 @@ import axios from 'axios';
 import { createHash } from 'react-native-quick-crypto';
 import { error, tasksGreen } from '../../../style/var_style';
 import checkDm from '../../agregation/check.dm';
+import { shouldUseGroupParentForBuild } from '../../agregation/aggregationBuild.utils';
 import stateDebug from '../../test/state.debug';
 import async_state from '../state/async_state';
 import auto_test_settings from '../state/auto_test_settings';
@@ -1515,10 +1516,14 @@ class apiRequest {
         if (res) {
           state_aggregation.setParameters('data_kigu', null);
           // await this.upDateAggregationID(aggregat, { status: 30 });
-          if (
-            parent === 1 &&
-            state_aggregation.type_aggretion === 'serialization'
-          ) {
+          const clearParentBuffer =
+            (parent === 1 &&
+              state_aggregation.type_aggretion === 'serialization') ||
+            (state_aggregation.type_aggretion === 'new' &&
+              state_aggregation.isParallelBuildForNew?.() &&
+              Number(parent) ===
+                Number(state_aggregation.aggregationBuildTargetLevel));
+          if (clearParentBuffer) {
             state_aggregation.clearGroupAggregationParent();
           } else {
             state_aggregation.clearGroupAggregation();
@@ -1548,11 +1553,20 @@ class apiRequest {
       }
     };
 
+    const resolveBuildGroup = () => {
+      const useGroupParent = shouldUseGroupParentForBuild({
+        typeAggretion: state_aggregation.type_aggretion,
+        parent,
+        buildTargetLevel: state_aggregation.aggregationBuildTargetLevel,
+        workLevel: state_aggregation.aggregationCollection.level,
+      });
+      return useGroupParent
+        ? state_aggregation.aggregationCollection.groupParent
+        : state_aggregation.aggregationCollection.group;
+    };
+
     try {
-      const group =
-        parent === 1 && state_aggregation.type_aggretion === 'serialization'
-          ? state_aggregation.aggregationCollection.groupParent
-          : state_aggregation.aggregationCollection.group;
+      const group = resolveBuildGroup();
       const content_dm = [];
       group.map(a => {
         content_dm.push(a.dm);
@@ -1561,10 +1575,7 @@ class apiRequest {
     } catch (e) {
       console.error('buildAggregate', e?.response?.data, e.status);
       if (e.status === 404) {
-        const group =
-          parent === 1 && state_aggregation.type_aggretion === 'serialization'
-            ? state_aggregation.aggregationCollection.groupParent
-            : state_aggregation.aggregationCollection.group;
+        const group = resolveBuildGroup();
         const content_dm = [];
         group.map(a => {
           content_dm.push(state_scan_code.checkSsccOr(a.dm));
