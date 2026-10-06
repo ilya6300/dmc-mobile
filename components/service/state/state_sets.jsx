@@ -7,6 +7,14 @@ import state from './state';
 import async_state from './async_state';
 import { error } from '../../../style/var_style';
 
+function moveGtinToFront(setArray, gtin) {
+  const matched = setArray.find(s => s.gtin === gtin);
+  if (!matched) {
+    return [...setArray];
+  }
+  return [matched, ...setArray.filter(s => s.gtin !== gtin)];
+}
+
 class stateSets {
   constructor() {
     makeAutoObservable(this);
@@ -95,8 +103,9 @@ class stateSets {
         }
         return s;
       });
+      const reorderedSet = moveGtinToFront(updatedSet, data.gtin);
       runInAction(() => {
-        this.setCollection = { ...this.setCollection, set: updatedSet };
+        this.setCollection = { ...this.setCollection, set: reorderedSet };
       });
       audio_state.soundSeccess();
       state_aggregation.addDMGroup({ dm: data._dm, new: true, check: true });
@@ -113,18 +122,23 @@ class stateSets {
   };
 
   addCheakGroup = async dmID => {
+    let matchedGtin = null;
     const updatedSet = this.setCollection.set.map(s => {
       const gtin = new RegExp(s.gtin);
       if (gtin.test(dmID.dm)) {
         const gtinID = this.setCollection.set.find(obj => obj.gtin === s.gtin);
         if (gtinID) {
+          matchedGtin = s.gtin;
           return { ...s, data: [...s.data, { dm: dmID.dm }] };
         }
       }
       return s;
     });
+    const reorderedSet = matchedGtin
+      ? moveGtinToFront(updatedSet, matchedGtin)
+      : updatedSet;
     runInAction(() => {
-      this.setCollection = { ...this.setCollection, set: updatedSet };
+      this.setCollection = { ...this.setCollection, set: reorderedSet };
     });
     await state_aggregation.editDMGroup(dmID);
   };

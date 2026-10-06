@@ -96,6 +96,18 @@ class PublicCss {
         alignItems: 'center',
         alignContent: 'center',
       },
+      containerSet: {
+        width: state.wDisplay,
+        paddingLeft: 10,
+        paddingRight: 10,
+        padding: 3,
+        paddingTop: 5,
+        height: '100%',
+        // gap: state.hDisplay * 0.003,
+        justifyContent: 'flex-start',
+        alignItems: 'center',
+        alignContent: 'center',
+      },
       containerScrollView: {
         height: 'auto',
         width: state.wDisplay,

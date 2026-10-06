@@ -280,7 +280,7 @@ const SetNew = observer(({ setNewSet }) => {
     );
   }
   return (
-    <View style={[PublicCss.styles.containerAgregation, {}]}>
+    <View style={[PublicCss.styles.containerSet, {}]}>
       <BackHandlerComponent />
 
       <View style={PublicCss.styles.btnContainer_sb}>
@@ -298,7 +298,7 @@ const SetNew = observer(({ setNewSet }) => {
         />
       </View>
       <ModeAggregatePrinter height={state.hDisplay * 0.41} />
-      <MyText style={{ fontSize: 16 }}>
+      <MyText style={{ fontSize: 13, textAlign: 'start', width: '100%' }}>
         Задание: {state_sets.setCollection.task}
       </MyText>
 

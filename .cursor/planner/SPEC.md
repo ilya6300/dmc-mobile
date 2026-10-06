@@ -1,78 +1,65 @@
-# SPEC.md — параллельная сборка в «Сбор агрегата» (TASK-009)
+# SPEC.md — сортировка GTIN при добавлении в набор (TASK-010)
 
 **План:** `.cursor/planner/PLAN.md`  
-**Задача:** TASK-009  
+**Задача:** TASK-010  
 **Статус:** IN_DEVELOPMENT
 
 ---
 
-## Обзор
+## Цель
 
-Режим `type_aggretion === 'new'`: после всех gate-проверок при старте показать выбор целевого уровня сборки (если есть L+1). При выборе L+1 — параллельная логика как в Serialization (group → print/next → groupParent → parent print).
-
-**Запрещено:** использовать `aggregationActive.yes` в логике/UI `new`.
+После успешного добавления DM в состав набора соответствующий элемент `setCollection.set` (по `gtin`) должен оказаться **первым** в массиве. Списки в `SetInfoListBlockV1.jsx` и `SetInfoListBlockV2.jsx` рендерят `state_sets.setCollection.set.map(...)` — порядок в сторе определяет порядок в UI.
 
 ---
 
-## Стор `state_aggregation.jsx`
+## Scope
 
-| Поле | Тип | Назначение |
-|------|-----|------------|
-| `aggregationBuildTargetLevel` | `number \| null` | Целевой уровень: `L` или `L+1` |
-| `aggregationBuildActiveLvl` | `number` | Активный уровень для печати/next (аналог `aggregationActive.activeLvl` только для `new`) |
-
-Методы:
-
-- `setAggregationBuildTargetLevel(level)` — action
-- `resetAggregationBuildMode()` — `aggregationBuildTargetLevel = null`, `aggregationBuildActiveLvl = 0`, `clearGroupAggregationParent()`
-- `isParallelBuildForNew()` — `type_aggretion === 'new' && aggregationBuildTargetLevel === aggregationCollection.level + 1`
-
-`addDMGroupParent`: для `new` + parallel — `control_print_aggregation` при `lvl === aggregationCollection.level + 1` (не только `lvl === 1`).
-
-`nextAggregation`: после parent на `new` + parallel — сброс `aggregationBuildActiveLvl` на `aggregationCollection.level` (аналог serialization 1094–1104).
+| Файл | Изменение |
+|------|-----------|
+| `components/service/state/state_sets.jsx` | После обновления `data` перемещать затронутый GTIN в индекс 0 |
+| `SetInfoListBlockV1.jsx`, `SetInfoListBlockV2.jsx` | **Без изменений**, если порядок задаётся стором |
 
 ---
 
-## `QueryAggregationLevelChoice.jsx` (новый)
+## Методы стора
 
-Пропсы: `currentLevel`, `onSelect(targetLevel)`, `onCancel` (опционально).
+### `addCountSet(data)`
 
-Две кнопки: `structure_list_aggregation[currentLevel].name`, `structure_list_aggregation[currentLevel+1].name`.
+- Уже обновляет `s.data` для `s.gtin === data.gtin`.
+- Перед `runInAction`: из `updatedSet` вынуть элемент с `gtin === data.gtin` и вставить в начало (остальные — в прежнем порядке).
 
-Текст: выбор упаковки / уровня для сборки.
+### `addCheakGroup(dmID)`
 
----
+- При успешном матче GTIN по `dmID.dm` — тот же порядок: затронутый GTIN в начало.
 
-## `AgregationStart.jsx`
+### Вспомогательная функция (в том же файле, не экспорт)
 
-1. После успешного `checkResultCodeAggregate` для `new` — не вызывать `setAgregationNew(true)` сразу.
-2. `finalizeOpenNewAggregation()`: если `hasNextLevel` → `setShowLevelChoice(true)`; иначе `applyBuildTargetLevel(L)` и открыть работу.
-3. `allow6080` для `new` → `finalizeOpenNewAggregation()` вместо `setAgregationNew(true)`.
-4. `applyBuildTargetLevel(target)`: `setAggregationBuildTargetLevel`, `aggregationBuildActiveLvl = L`, если `target === L` → `clearGroupAggregationParent()`.
-5. Рендер `QueryAggregationLevelChoice` поверх стартового экрана когда `showLevelChoice`.
+```text
+moveGtinToFront(setArray, gtin) → новый массив
+```
 
-`ListTaskAggregation`: вместо прямого `setAgregationNew(true)` — колбэк `onBeginAggregationReady` из родителя → тот же `finalizeOpenNewAggregation`.
-
----
-
-## `Agregation.jsx`
-
-При `isParallelBuildForNew()`:
-
-- UI: счётчик `groupParent` / size L+1, кнопка «Собрать» для parent (как Serialization).
-- При `aggregation_counter === size` (auto): `completeAggrigateParallel()` без NoCompectCheck.
-- Ручная «Собрать»: существующий NoCompectCheck → print chain.
-- `nextAggregationFunc` / `completePrinting` — использовать `aggregationBuildActiveLvl`.
+- Если `gtin` не найден — вернуть копию без изменения порядка.
+- Один проход: filter/find + concat, без мутации исходного массива.
 
 ---
 
-## Файлы
+## Не в scope
 
-| Файл | Действие |
-|------|----------|
-| `components/agregation/QueryAggregationLevelChoice.jsx` | создать |
-| `components/agregation/aggregationBuild.utils.js` | helper `hasNextAggregationLevel`, `isParallelBuildForNew` (тестируемый) |
-| `components/agregation/AgregationStart.jsx` | порядок модалей, level choice |
-| `components/agregation/ListTaskAggregation.jsx` | колбэк финализации |
-| `components/agregation/Agregation.jsx` | parallel UI + logic |
-| `components/service/state/state_aggregation.jsx` | поля, методы, ветки next/addDMGroupParent |
+- `assemblyStructure` (начальный порядок с API).
+- `removeDM`, `clearSet`.
+- Рефакторинг дублирования map в `SetInfoListBlockV1`.
+
+---
+
+## Риски регрессии
+
+- `checkSetCollected`, `PatchSet` / `SetNew` ищут GTIN через `.find` — порядок не влияет.
+- `printingSet` / счётчики — не зависят от порядка `set`.
+
+---
+
+## Проверка вручную
+
+1. Набор с ≥2 GTIN: отсканировать код второй позиции — она уходит наверх в V1 и V2.
+2. Повторное сканирование того же GTIN — позиция остаётся первой.
+3. Режимы `new` / `patch` / `check` — список продукции обновляется без ошибок.

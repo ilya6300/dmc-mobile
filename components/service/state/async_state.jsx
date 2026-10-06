@@ -6,7 +6,6 @@ import state_template from './state_template';
 import apiRequest from '../api/api.request';
 import state_diagostik from './state_diagostik';
 import routing from '../routing/routing';
-import { loggerInit } from '../../../App';
 import state from './state';
 import { req1C } from '../api/api.config1C';
 
@@ -61,22 +60,16 @@ class asyncState {
     };
     try {
       if (
-        (await AsyncStorage.getItem('mode_theme')) === null ||
+        (await AsyncStorage.getItem('black_theme')) === null ||
         theme === 'system'
       ) {
-        await AsyncStorage.setItem('mode_theme', 'system');
         await getthemeDevice();
-        this.mode_theme = 'system';
       }
       if (theme === 'light') {
-        await AsyncStorage.setItem('mode_theme', 'light');
         this.getStoreData('black_theme', false);
-        this.mode_theme = 'system';
       }
       if (theme === 'dark') {
-        await AsyncStorage.setItem('mode_theme', 'dark');
         this.getStoreData('black_theme', true);
-        this.mode_theme = 'system';
       }
     } catch (e) {
       console.error(e);
@@ -164,7 +157,6 @@ class asyncState {
   control_print_aggregation = true; // Контролировать печать агрегатов
   control_print_sets = true; // Контролировать печать наборов
   black_theme = null; // Тёмная тема
-  mode_theme = null;
   mode_scan_unit = true; // Изменение агрегата. true - отсканировать
   // один код, чтобы её изъять. false - отсканировать список код и изъять остальные
   mode_scan_to_print_status = false; // Разрешает или запрещает верифицировать задание, если статус задания готов к печати, идёт печать
@@ -182,6 +174,7 @@ class asyncState {
   package_weight = 0; // Переменная для переменных печати brutto_weight_g и brutto_weight_kg.
   log_ID = 0; // добавляется к имени созданию логов
   visible_count_view = false; // Показывать компонент счётчиков задания
+  new_ui_set_info = true; // Включен новый UI информации по набору
 
   _1с = false; // Работа с 1С
   _1с_login = '';
@@ -206,7 +199,6 @@ class asyncState {
         JSON.stringify({ name: null }),
       );
 
-      await this.getStoreDataStart('tsd', 'Имя ТСД');
       await this.getStoreDataStart('scan_camera', false);
       await this.getStoreDataStart('auto_camera', false);
       await this.getStoreDataStart('auto_task_complite', false);
@@ -234,7 +226,7 @@ class asyncState {
       await this.getStoreDataStart('_1с_url', '');
       await this.getStoreDataStart('_1с_port', '80');
       await this.getStoreDataStart('_1с_name_bd', 'ut11_mobile');
-      // await this.getStoreDataStart('log_ID', 0);
+      await this.getStoreDataStart('new_ui_set_info', true);
       this.updateValidServer();
       if (!this.valid_server) {
         state_template.setParameters('list_templates', []);

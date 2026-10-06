@@ -222,10 +222,6 @@ const App = observer(() => {
     init();
   }, []);
 
-  // const getDevice = async deviceInfo => {
-
-  // };
-
   useEffect(() => {
     if (async_state._loaded === true) {
       console.log('Настройки подключения:');
@@ -396,6 +392,5 @@ const styles = StyleSheet.create({
   loadContainer: {
     flex: 1,
     alignItems: 'center',
-    // justifyContent: 'center',
   },
 });

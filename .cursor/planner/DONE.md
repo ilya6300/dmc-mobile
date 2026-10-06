@@ -4,6 +4,17 @@
 
 ## Задачи
 
+### TASK-010: GTIN в начало списка при добавлении кода в набор
+
+- **Завершено:** 2026-10-06
+- **Исполнитель:** React Native Developer (конвейер Orchestrator)
+- **Краткий итог:** После `addCountSet` / `addCheakGroup` затронутый GTIN перемещается в начало `setCollection.set` через `moveGtinToFront`. UI `SetInfoListBlockV1/V2` без изменений. Тесты: 4/4 `state_sets.moveGtinToFront.test.js`. Review: APPROVED.
+
+#### Изменённые файлы
+
+- `components/service/state/state_sets.jsx`
+- `components/service/state/state_sets.moveGtinToFront.test.js` (создан)
+
 ### TASK-009: Параллельная сборка L / L+1 в «Сбор агрегата»
 
 - **Завершено:** 2026-10-02

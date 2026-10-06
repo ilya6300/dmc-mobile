@@ -173,7 +173,7 @@ const PatchSet = observer(({ setPatchSet }) => {
   }
 
   return (
-    <View style={[PublicCss.styles.containerAgregation]}>
+    <View style={[PublicCss.styles.containerSet]}>
       <BackHandlerComponent />
       <View style={PublicCss.styles.btnContainer_sb}>
         <BtnStyle

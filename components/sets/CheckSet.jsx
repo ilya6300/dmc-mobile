@@ -1,5 +1,5 @@
 import { View, Button } from 'react-native';
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { SetsInfo } from './SetInfo';
 import { ModalPrinting } from '../agregation/ModalPrinting';
 import { MyText } from '../UI/MyText';
@@ -17,6 +17,10 @@ import state from '../service/state/state';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 
 export const CheckSet = observer(({ setCheckSet }) => {
+  useLayoutEffect(() => {
+    state.setStatusBar(false);
+  }, []);
+
   const [message, setMessage] = useState('');
   const [clsMsg, setClsMsg] = useState('');
 
@@ -30,6 +34,11 @@ export const CheckSet = observer(({ setCheckSet }) => {
     audio_state.soundSeccess();
     setClsMsg(tasksGreen);
     setMessage(messages);
+  };
+
+  const exitSet = () => {
+    state.setStatusBar(true);
+    setCheckSet(false);
   };
 
   const scanFunc = async dm_id => {
@@ -54,7 +63,7 @@ export const CheckSet = observer(({ setCheckSet }) => {
 
   if (state_sets.setCollection.gtin !== null) {
     return (
-      <View style={PublicCss.styles.containerAgregation}>
+      <View style={PublicCss.styles.containerSet}>
         <BackHandlerComponent />
         <View style={PublicCss.styles.btnContainer_sb}>
           <MyText style={{ fontSize: 16 }}>
@@ -63,9 +72,8 @@ export const CheckSet = observer(({ setCheckSet }) => {
           <BtnStyle
             title="Выход"
             style={{ width: state.wDisplay * 0.4 }}
-            onPress={() => setCheckSet(false)}
+            onPress={exitSet}
           />
-          {/* <Button title="Выход" onPress={() => setCheckSet(false)} /> */}
         </View>
 
         {!state_aggregation.modal_printer_flag ? (

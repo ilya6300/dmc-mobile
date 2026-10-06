@@ -152,13 +152,6 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
       nameStorage: 'port_print_station',
       placeholder: 'Введите порт сервиса печати',
     },
-    // {
-    //   id: 4,
-    //   name: 'Имя ТСД',
-    //   body: 'Имя ТСД',
-    //   nameStorage: 'tsd',
-    //   placeholder: 'Введите имя ТСД',
-    // },
   ]);
 
   const [connection1C, setConnection1C] = useState([
@@ -311,8 +304,6 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
           <View style={styles.btnConnect}>
             <Button onPress={checkConnection} title="Проверка связи" />
           </View>
-          {/* <Pressable onPress={() => setListVisible(!listVivible)}> */}
-
           <View style={styles.btnConnect}>
             <Button
               onPress={() => setListVisible(!listVivible)}
@@ -327,8 +318,6 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
               disabled={state.subscriptionType < 1}
             />
           </View>
-          {/* <Text style={styles.subMenu}>О версиях</Text> */}
-          {/* </Pressable> */}
           <MyText style={styles.mb}>ID устройства - {state.device_id}</MyText>
           <Pressable style={[PublicCss.styles.btnContainer_sb, styles.mb]}>
             <MyText>Версия приложения:</MyText>
@@ -448,9 +437,13 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                       async_name="debug_mode"
                       name="Режим отладки"
                     />
-                    <SwiftSettingComponent
+                    {/* <SwiftSettingComponent
                       async_name="big_font_my_text"
                       name="Увеличить шрифт"
+                    /> */}
+                    <SwiftSettingComponent
+                      async_name="new_ui_set_info"
+                      name="Новый интерфейс в наборах"
                     />
                   </>
                 ) : null}
@@ -542,11 +535,9 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     style={styles.inpCls}
                     placeholder=""
                     onChangeText={changeOptions}
-                    // value={bodyInpt}
                     value={bodyInpt}
                   />
                   <View style={styles.btnContainer}>
-                    {/* <Button title="Отменить" onPress={closedResetModal} /> */}
                     <BtnStyle
                       title="Отменить"
                       style={{ width: state.wDisplay * 0.35 }}
@@ -557,7 +548,6 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                       style={{ width: state.wDisplay * 0.35 }}
                       onPress={closedSaveModal}
                     />
-                    {/* <Button title="Сохранить" onPress={closedSaveModal} /> */}
                   </View>
                 </View>
               </View>
@@ -639,7 +629,6 @@ const styles = StyleSheet.create({
     color: mastBlue,
   },
   inptContainer: {
-    // width: state.wDisplay - 60,
     paddingBottom: state.hDisplay * 0.4,
     paddingTop: 35,
     paddingLeft: 15,

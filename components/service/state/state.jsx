@@ -331,6 +331,21 @@ class State {
       description:
         'Если файл с логами не создался, то идентификатор увеличивается на один и пытается создать новый файл',
     },
+    {
+      name: 'visible_count_view',
+      nameRu: 'Счётчики задания в отбраковке',
+      description: 'Отображает счётчики задания в отбраковке',
+    },
+    {
+      name: 'new_ui_set_info',
+      nameRu: 'Новый интерфейс в наборах',
+      description: 'Отображает новый интерфейс в наборах',
+    },
+    {
+      name: 'black_theme',
+      nameRu: 'Тёмная тема',
+      description: 'Тёмная тема приложения',
+    },
   ];
 
   initAsyncSetting = async name => {
@@ -401,10 +416,7 @@ class State {
   };
 
   setParametersStructureDM = (payloadOrDm, flag) => {
-    if (
-      payloadOrDm === null &&
-      (flag === false || flag === undefined)
-    ) {
+    if (payloadOrDm === null && (flag === false || flag === undefined)) {
       this.resetStructureDm();
       return;
     }

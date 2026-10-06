@@ -27,16 +27,12 @@ import { PortStatisticsItem } from './device/PortStatisticsItem';
 export const ConteinerApp = observer(props => {
   const [modalStatistics, setModalStatistics] = useState(false);
   const [message, setMessage] = useState('');
-  // const baseColor = !async_state.black_theme ? '255, 255, 255' : '0, 0, 0';
   const styles = StyleSheet.create({
     containerApp: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'space-between',
-      // paddingLeft: 10,
-      // paddingRight: 10,
       position: 'relative',
-      // width: state.wDisplay,
     },
     menuElContainer: {
       width: 30,
@@ -97,8 +93,6 @@ export const ConteinerApp = observer(props => {
       width: '100%',
       flexDirection: 'row',
       justifyContent: 'flex-end',
-      // paddingRight: 3,
-      // zIndex: 11,
       alignItems: 'center',
       position: 'relative',
       zIndex: 9999,
@@ -132,7 +126,7 @@ export const ConteinerApp = observer(props => {
   return (
     <View
       style={[
-        { backgroundColor: !async_state.black_theme ? whiteBack : blackBack },
+        { backgroundColor: !async_state.black_theme ? whiteBack : blackBack, marginTop: state.status_bar.visible ? 0 : -25 },
         styles.containerApp,
       ]}
     >
