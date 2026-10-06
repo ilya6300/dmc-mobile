@@ -8,6 +8,7 @@ import async_state from '../state/async_state';
 import auto_test_settings from '../state/auto_test_settings';
 import state from '../state/state';
 import state_aggregation from '../state/state_aggregation';
+import state_sets from '../state/state_sets';
 import state_debug from '../state/state_debug';
 import state_printing from '../state/state_printing';
 import state_scan_code from '../state/state_scan_code';
@@ -1519,8 +1520,7 @@ class apiRequest {
           const clearParentBuffer =
             (parent === 1 &&
               state_aggregation.type_aggretion === 'serialization') ||
-            (state_aggregation.type_aggretion === 'new' &&
-              state_aggregation.isParallelBuildForNew?.() &&
+            (state_aggregation.isParallelBuildActive?.() &&
               Number(parent) ===
                 Number(state_aggregation.aggregationBuildTargetLevel));
           if (clearParentBuffer) {
@@ -1556,6 +1556,7 @@ class apiRequest {
     const resolveBuildGroup = () => {
       const useGroupParent = shouldUseGroupParentForBuild({
         typeAggretion: state_aggregation.type_aggretion,
+        typeSets: state_sets.type_sets,
         parent,
         buildTargetLevel: state_aggregation.aggregationBuildTargetLevel,
         workLevel: state_aggregation.aggregationCollection.level,

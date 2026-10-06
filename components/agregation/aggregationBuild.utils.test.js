@@ -1,7 +1,9 @@
 import {
   getStructureByLevel,
   hasNextAggregationLevel,
+  isParallelBuildActive,
   isParallelBuildForNew,
+  isParallelBuildForSets,
   shouldUseGroupParentForBuild,
 } from './aggregationBuild.utils';
 
@@ -54,6 +56,49 @@ describe('aggregationBuild.utils', () => {
     ).toBe(false);
   });
 
+  it('isParallelBuildForSets only for sets new L0 target L1', () => {
+    expect(
+      isParallelBuildForSets({
+        typeSets: 'new',
+        buildTargetLevel: 1,
+        workLevel: 0,
+      }),
+    ).toBe(true);
+    expect(
+      isParallelBuildForSets({
+        typeSets: 'check',
+        buildTargetLevel: 1,
+        workLevel: 0,
+      }),
+    ).toBe(false);
+    expect(
+      isParallelBuildForSets({
+        typeSets: 'new',
+        buildTargetLevel: 0,
+        workLevel: 0,
+      }),
+    ).toBe(false);
+  });
+
+  it('isParallelBuildActive merges new and sets', () => {
+    expect(
+      isParallelBuildActive({
+        typeAggretion: 'new',
+        typeSets: '',
+        buildTargetLevel: 1,
+        workLevel: 0,
+      }),
+    ).toBe(true);
+    expect(
+      isParallelBuildActive({
+        typeAggretion: '',
+        typeSets: 'new',
+        buildTargetLevel: 1,
+        workLevel: 0,
+      }),
+    ).toBe(true);
+  });
+
   it('shouldUseGroupParentForBuild for serialization L+1 and parallel new', () => {
     expect(
       shouldUseGroupParentForBuild({
@@ -87,5 +132,14 @@ describe('aggregationBuild.utils', () => {
         workLevel: 0,
       }),
     ).toBe(false);
+    expect(
+      shouldUseGroupParentForBuild({
+        typeAggretion: '',
+        typeSets: 'new',
+        parent: 1,
+        buildTargetLevel: 1,
+        workLevel: 0,
+      }),
+    ).toBe(true);
   });
 });

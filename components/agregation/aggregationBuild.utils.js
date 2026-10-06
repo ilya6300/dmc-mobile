@@ -1,5 +1,5 @@
 /**
- * Утилиты выбора целевого уровня сборки агрегата (режим new).
+ * Утилиты выбора целевого уровня сборки агрегата (режим new) и наборов (L0+L1).
  */
 
 export const getStructureByLevel = (structureList, level) =>
@@ -18,9 +18,30 @@ export const isParallelBuildForNew = ({
   buildTargetLevel !== undefined &&
   Number(buildTargetLevel) === Number(workLevel) + 1;
 
+export const isParallelBuildForSets = ({
+  typeSets,
+  buildTargetLevel,
+  workLevel,
+}) =>
+  typeSets === 'new' &&
+  buildTargetLevel !== null &&
+  buildTargetLevel !== undefined &&
+  Number(workLevel) === 0 &&
+  Number(buildTargetLevel) === 1;
+
+export const isParallelBuildActive = ({
+  typeAggretion,
+  typeSets,
+  buildTargetLevel,
+  workLevel,
+}) =>
+  isParallelBuildForNew({ typeAggretion, buildTargetLevel, workLevel }) ||
+  isParallelBuildForSets({ typeSets, buildTargetLevel, workLevel });
+
 /** Источник вложенных кодов для build_aggregate (groupParent vs group). */
 export const shouldUseGroupParentForBuild = ({
   typeAggretion,
+  typeSets,
   parent,
   buildTargetLevel,
   workLevel,
@@ -29,8 +50,9 @@ export const shouldUseGroupParentForBuild = ({
     return true;
   }
   return (
-    isParallelBuildForNew({
+    isParallelBuildActive({
       typeAggretion,
+      typeSets,
       buildTargetLevel,
       workLevel,
     }) && Number(parent) === Number(buildTargetLevel)

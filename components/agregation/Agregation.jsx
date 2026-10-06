@@ -33,7 +33,8 @@ import { ModeAggregatePrinter } from './ModeAggregatePrinter';
 import { NoCompectCheck } from './NoCompectCheck';
 import { TipografiyaAggrInfo } from './TipografiyaAggrInfo';
 import { getStructureByLevel } from './aggregationBuild.utils';
-import { truncateText, TEXT_LIMIT } from '../service/utils/text.utils';
+import { runParallelBuildAfterUnit } from './parallelBuildAfterUnit';
+import { ParallelBuildParentPanel } from './ParallelBuildParentPanel';
 
 export const Agregation = observer(({ setAgregationNew }) => {
   const [collectionIsFinished, setCollectionIsFinished] = useState(false);
@@ -49,7 +50,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const [queryNoCompleteParent, setQueryNoCompleteParent] = useState(false);
 
   const getPrintLevel = () => {
-    if (state_aggregation.isParallelBuildForNew()) {
+    if (state_aggregation.isParallelBuildActive()) {
       return state_aggregation.aggregationBuildActiveLvl;
     }
     return state_aggregation.aggregationCollection.level;
@@ -86,7 +87,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
       state_aggregation.aggregation_counter ===
       state_aggregation.aggregationCollection.size
     ) {
-      if (state_aggregation.isParallelBuildForNew()) {
+      if (state_aggregation.isParallelBuildActive()) {
         completeAggrigateNoComplect(undefined);
       } else {
         completeAggrigate();
@@ -103,83 +104,10 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const nextAggregationFunc = async () => {
     try {
       setDiscrepancyFinished(false);
-      const workLevel = state_aggregation.aggregationCollection.level;
-
-      if (!state_aggregation.isParallelBuildForNew()) {
-        const res = await state_aggregation.nextAggregation(workLevel);
-        if (res) {
-          state_aggregation.resetCountAggr();
-          setMessage('');
-        }
-        return;
-      }
-
-      const parentLevel = state_aggregation.aggregationBuildTargetLevel;
-      const activeLvl = state_aggregation.aggregationBuildActiveLvl;
-
-      const res = await state_aggregation.nextAggregation(activeLvl);
-      const aggrID = await apiRequest.getAggregationID(
-        state_aggregation.aggregationCollection.aggr_dm.replace(
-          state.reg_x_tail,
-          '',
-        ),
-      );
-
-      if (!res) {
-        return;
-      }
-
-      if (
-        async_state.control_print_aggregation &&
-        Number(activeLvl) === Number(parentLevel)
-      ) {
-        state_aggregation.finishParallelParentAfterBuild();
-        state_aggregation.resetCountAggr();
-        setQueryNoCompleteParent(false);
-        setMessage('');
-        return;
-      }
-
-      const parentSize = getStructureByLevel(
-        state_aggregation.structure_list_aggregation,
-        parentLevel,
-      )?.size;
-
-      if (Number(parentLevel) === Number(workLevel) + 1) {
-        if (
-          state_aggregation.aggregation_counter_parent < parentSize &&
-          Number(activeLvl) === Number(workLevel) &&
-          aggrID
-        ) {
-          const checkParent = state_aggregation.addDMGroupParent(
-            state_aggregation.aggregationCollection.aggr_dm,
-            activeLvl,
-            aggrID.weight,
-          );
-          if (
-            checkParent &&
-            state_aggregation.aggregation_counter_parent === parentSize
-          ) {
-            state_aggregation.setAggregationBuildActiveLvl(parentLevel);
-            state.setParamrtersRetry('function', () =>
-              state_aggregation.printCodeAggregation(parentLevel),
-            );
-            const printRes = await state_aggregation.printCodeAggregation(
-              parentLevel,
-            );
-            if (!async_state.control_print_aggregation && printRes) {
-              await state_aggregation.nextAggregation(parentLevel);
-              state_aggregation.finishParallelParentAfterBuild();
-              state_aggregation.resetCountAggr();
-              setMessage('');
-            }
-            return;
-          }
-        }
-      }
-
-      state_aggregation.resetCountAggr();
-      setMessage('');
+      await runParallelBuildAfterUnit({
+        onResetMessage: () => setMessage(''),
+        onResetQueryNoCompleteParent: () => setQueryNoCompleteParent(false),
+      });
     } catch (e) {
       console.error(e);
     }
@@ -344,7 +272,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
   }, []);
 
   const ensureParallelWorkActiveLvl = () => {
-    if (state_aggregation.isParallelBuildForNew()) {
+    if (state_aggregation.isParallelBuildActive()) {
       state_aggregation.setAggregationBuildActiveLvl(
         state_aggregation.aggregationCollection.level,
       );
@@ -462,46 +390,13 @@ export const Agregation = observer(({ setAgregationNew }) => {
           из {aggregateUnit }
         </MyText>
 
-        {state_aggregation.isParallelBuildForNew() ? (
-          <View>
-            <MyText>
-              {truncateText(
-                getStructureByLevel(
-                  state_aggregation.structure_list_aggregation,
-                  state_aggregation.aggregationCollection.level + 1,
-                )?.name,
-                TEXT_LIMIT.INLINE,
-              )}
-            </MyText>
-            <MyText>
-              <MyText>
-                {
-                  state_aggregation.aggregationCollection.groupParent.length
-                }
-              </MyText>
-              {' из '}
-              <MyText>
-                {
-                  getStructureByLevel(
-                    state_aggregation.structure_list_aggregation,
-                    state_aggregation.aggregationCollection.level + 1,
-                  )?.size
-                }
-              </MyText>
-            </MyText>
-            <BtnStyle
-              title="Собрать"
-              color={tasksGreen}
-              style={{ width: state.wDisplay * 0.4 }}
-              onPress={completeAgregateBtnOne}
-              disabled={
-                state_aggregation.aggregationCollection.group.length !== 0 ||
-                state_aggregation.aggregationCollection.groupParent.length ===
-                  0
-              }
-            />
-          </View>
-        ) : null}
+        <ParallelBuildParentPanel
+          onPressAssemble={completeAgregateBtnOne}
+          disableAssemble={
+            state_aggregation.aggregationCollection.group.length !== 0 ||
+            state_aggregation.aggregationCollection.groupParent.length === 0
+          }
+        />
 
         <MyText style={{ color: clsMsg }}>
           {message.split('').join('\u200B')}

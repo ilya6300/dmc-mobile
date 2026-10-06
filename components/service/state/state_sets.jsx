@@ -3,6 +3,7 @@ import state_debug from './state_debug';
 import apiRequest from '../api/api.request';
 import audio_state from './audio_state';
 import state_aggregation from './state_aggregation';
+import { runParallelBuildAfterUnit } from '../../agregation/parallelBuildAfterUnit';
 import state from './state';
 import async_state from './async_state';
 import { error } from '../../../style/var_style';
@@ -188,12 +189,16 @@ class stateSets {
         state_aggregation.aggregationCollection.level,
       );
       if (!async_state.control_print_sets && this.type_sets === 'new') {
-        const res = await state_aggregation.nextAggregation(
-          state_aggregation.aggregationCollection.level,
-          { type: 'sets' },
-        );
-        if (res) {
-          this.clearSet();
+        if (state_aggregation.isParallelBuildActive()) {
+          await runParallelBuildAfterUnit({ setsPayload: { type: 'sets' } });
+        } else {
+          const res = await state_aggregation.nextAggregation(
+            state_aggregation.aggregationCollection.level,
+            { type: 'sets' },
+          );
+          if (res) {
+            this.clearSet();
+          }
         }
       }
       return true;

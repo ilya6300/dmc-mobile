@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import async_state from '../service/state/async_state';
 import state_sets from '../service/state/state_sets';
 import { observer } from 'mobx-react-lite';
@@ -14,24 +14,56 @@ import state_aggregation from '../service/state/state_aggregation';
 import { CheckSet } from './CheckSet';
 import PublicCss from '../../style/PublicCss';
 import PatchSet from './PatchSet';
+import { QueryAggregationLevelChoice } from '../agregation/QueryAggregationLevelChoice';
+import { hasNextAggregationLevel } from '../agregation/aggregationBuild.utils';
 
 export const SetsStart = observer(() => {
   const [newSet, setNewSet] = useState(false);
   const [checkSet, setCheckSet] = useState(false);
   const [patchSet, setPatchSet] = useState(false);
+  const [showLevelChoice, setShowLevelChoice] = useState(false);
 
   useEffect(() => {
     setNewSet(false);
     setCheckSet(false);
     setPatchSet(false);
+    setShowLevelChoice(false);
     state_sets.resetCollection();
+    state_aggregation.resetAggregationBuildMode();
     state_aggregation.setParameters('modal_printer_flag', false);
   }, [state_sets.type_sets]);
 
-  const assemblySet = async e => {
-    await state_sets.assemblyStructure(e);
+  const applyBuildTargetLevel = targetLevel => {
+    const L = state_aggregation.aggregationCollection.level;
+    state_aggregation.setAggregationBuildTargetLevel(targetLevel);
+    state_aggregation.setAggregationBuildActiveLvl(L);
+    if (Number(targetLevel) === Number(L)) {
+      state_aggregation.clearGroupAggregationParent();
+    }
+  };
+
+  const openSetWork = () => {
+    setShowLevelChoice(false);
     setNewSet(true);
   };
+
+  const assemblySet = async e => {
+    await state_sets.assemblyStructure(e);
+    if (state_sets.type_sets !== 'new') {
+      setNewSet(true);
+      return;
+    }
+    await state_aggregation.getDimensions(e);
+    const structure = state_aggregation.structure_list_aggregation;
+    const L = state_aggregation.aggregationCollection.level;
+    if (hasNextAggregationLevel(structure, L)) {
+      setShowLevelChoice(true);
+      return;
+    }
+    applyBuildTargetLevel(L);
+    openSetWork();
+  };
+
   const scanFunc = async dm_id => {
     try {
       const res = await apiRequest.getAggregationID(dm_id.dm);
@@ -69,6 +101,25 @@ export const SetsStart = observer(() => {
       console.error(e);
     }
   };
+
+  if (showLevelChoice && state_sets.type_sets === 'new') {
+    return (
+      <View style={PublicCss.styles.containerAgregation}>
+        <QueryAggregationLevelChoice
+          wording="sets"
+          onSelect={target => {
+            applyBuildTargetLevel(target);
+            openSetWork();
+          }}
+          onCancel={() => {
+            setShowLevelChoice(false);
+            state_aggregation.resetAggregationBuildMode();
+            state_sets.resetCollection();
+          }}
+        />
+      </View>
+    );
+  }
 
   if (!newSet && !checkSet && !patchSet) {
     return (

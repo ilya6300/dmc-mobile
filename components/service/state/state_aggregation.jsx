@@ -11,7 +11,10 @@ import state_sets from './state_sets';
 import state_status from './state_status';
 import state_task from './state_task';
 import state_variable from './state_variable';
-import { isParallelBuildForNew as isParallelBuildForNewUtil } from '../../agregation/aggregationBuild.utils';
+import {
+  isParallelBuildForNew as isParallelBuildForNewUtil,
+  isParallelBuildActive as isParallelBuildActiveUtil,
+} from '../../agregation/aggregationBuild.utils';
 
 class stateAggregation {
   constructor() {
@@ -77,6 +80,14 @@ class stateAggregation {
   isParallelBuildForNew = () =>
     isParallelBuildForNewUtil({
       typeAggretion: this.type_aggretion,
+      buildTargetLevel: this.aggregationBuildTargetLevel,
+      workLevel: this.aggregationCollection.level,
+    });
+
+  isParallelBuildActive = () =>
+    isParallelBuildActiveUtil({
+      typeAggretion: this.type_aggretion,
+      typeSets: state_sets.type_sets,
       buildTargetLevel: this.aggregationBuildTargetLevel,
       workLevel: this.aggregationCollection.level,
     });
@@ -248,7 +259,7 @@ class stateAggregation {
   };
 
   finishParallelParentAfterBuild = () => {
-    if (!this.isParallelBuildForNew()) {
+    if (!this.isParallelBuildActive()) {
       return;
     }
     this.clearGroupAggregationParent();
@@ -360,7 +371,10 @@ class stateAggregation {
       return;
     }
 
-    if (this.type_aggretion === 'new' && this.isParallelBuildForNew()) {
+    if (
+      (this.type_aggretion === 'new' || state_sets.type_sets === 'new') &&
+      this.isParallelBuildActive()
+    ) {
       const parentItem = this.structure_list_aggregation.find(
         item => Number(item.level) === Number(this.aggregationBuildTargetLevel),
       );
@@ -714,18 +728,37 @@ class stateAggregation {
             resTemplate = line.template.template;
           }
         }
-        // Набор
+        // Набор (L0) или агрегат L1+ при parallel BUNDLE
         if (this.aggregationCollection.type_product === 'BUNDLE') {
-          console.log('!product_template', this.all_product);
-          const product_template = this.all_product?.template?.template;
-          if (
-            product_template !== null &&
-            product_template !== '' &&
-            product_template !== undefined
-          ) {
-            resTemplate = product_template;
+          if (Number(lvl) === 0) {
+            console.log('!product_template', this.all_product);
+            const product_template = this.all_product?.template?.template;
+            if (
+              product_template !== null &&
+              product_template !== '' &&
+              product_template !== undefined
+            ) {
+              resTemplate = product_template;
+            } else {
+              resTemplate = line.template.template;
+            }
           } else {
-            resTemplate = line.template.template;
+            const templateDimensionsID = this.structure_list_aggregation.find(
+              d => Number(d.level) === Number(lvl),
+            );
+            if (
+              templateDimensionsID?.template?.template ||
+              templateDimensionsID?.template?.template !== ''
+            ) {
+              resTemplate = templateDimensionsID.template.template;
+              state_debug.addRowDebugAction(
+                `Получен шаблон из уровня агрегации продукции (BUNDLE L${lvl})`,
+                `${resTemplate}`,
+                tasksGreen,
+              );
+            } else {
+              resTemplate = line.template.template;
+            }
           }
         }
       } else {
@@ -766,22 +799,24 @@ class stateAggregation {
     const gtin0Line = this.tasks.dimensions['0'].gtin;
     const regGtin = /^0\d{13}/;
     const kigu = regGtin.test(gtin0Line);
+    const printLevel = Number(lvl);
     if (
-      (kigu && lvl === 0) ||
-      (this.aggregationCollection.type_product === 'BUNDLE' &&
-        this.aggregationCollection.level === 0)
+      (kigu && printLevel === 0) ||
+      (this.aggregationCollection.type_product === 'BUNDLE' && printLevel === 0)
     ) {
       this.kigu = true;
       console.log(
         'Генератор кода агрегата выбран КИГУ',
         `GTIN: ${gtin0Line}`,
         `Тип продукции: ${this.aggregationCollection.type_product}`,
+        `Уровень печати: ${printLevel}`,
       );
       return 99;
     } else {
       console.log(
         `Генератор кода агрегата выбран ${lineID.generator_type}`,
         `Тип продукции: ${this.aggregationCollection.type_product}`,
+        `Уровень печати: ${printLevel}`,
       );
       this.kigu = false;
       return lineID.generator_type;
@@ -1021,12 +1056,15 @@ class stateAggregation {
             this.type_aggretion === 'serialization') ||
           (async_state.control_print_aggregation &&
             this.type_aggretion === 'new') ||
+          (async_state.control_print_aggregation &&
+            state_sets.type_sets === 'new' &&
+            this.isParallelBuildActive() &&
+            Number(lvl) === Number(this.aggregationBuildTargetLevel)) ||
           (async_state.control_print_sets && state_sets.type_sets === 'new')
         ) {
           this.setModalPrinterFlag(true);
         } else {
-          const skipAutoNextParallel =
-            this.type_aggretion === 'new' && this.isParallelBuildForNew();
+          const skipAutoNextParallel = this.isParallelBuildActive();
           if (
             (this.type_aggretion === 'serialization' && lvl !== 0) ||
             (this.type_aggretion === 'new' && !skipAutoNextParallel)
@@ -1107,6 +1145,26 @@ class stateAggregation {
 
   nextAggregation = async (parent, propsObj) => {
     try {
+      if (
+        state_sets.type_sets === 'new' &&
+        this.isParallelBuildActive() &&
+        Number(parent) === Number(this.aggregationBuildTargetLevel)
+      ) {
+        const parentCode = this.aggregationCollection.aggr_dm?.replace(
+          state.reg_x_tail,
+          '',
+        );
+        if (
+          parentCode &&
+          this.aggregationCollection.groupParent.some(g => g.dm === parentCode)
+        ) {
+          state.visibleMessageServer(
+            false,
+            'Для сборки агрегата 1 уровня нужен код с печати этого уровня. Повторите печать.',
+          );
+          return false;
+        }
+      }
       if (!this.sscc_from_db) {
         await apiRequest.postAggregation(parent);
       }
@@ -1158,8 +1216,7 @@ class stateAggregation {
           }, 20);
         }
         if (
-          this.type_aggretion === 'new' &&
-          this.isParallelBuildForNew() &&
+          this.isParallelBuildActive() &&
           Number(parent) === Number(this.aggregationBuildTargetLevel) &&
           patchRes
         ) {

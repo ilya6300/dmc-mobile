@@ -1,4 +1,4 @@
-import { View, Button } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import React, { useLayoutEffect, useState } from 'react';
 import { MyText } from '../UI/MyText';
 import PublicCss from '../../style/PublicCss';
@@ -22,12 +22,24 @@ import { BtnStyle } from '../UI/buttons/BtnStyle';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 import { TipografiyaAggrInfo } from '../agregation/TipografiyaAggrInfo';
 import ModalUI_noAbs_v1 from '../UI/modal/ModalUI_noAbs_v1';
+import { runParallelBuildAfterUnit } from '../agregation/parallelBuildAfterUnit';
+import { ParallelBuildParentPanel } from '../agregation/ParallelBuildParentPanel';
+import { NoCompectCheck } from '../agregation/NoCompectCheck';
+import { getStructureByLevel } from '../agregation/aggregationBuild.utils';
 
 const SetNew = observer(({ setNewSet }) => {
   const [message, setMessage] = useState('');
   const [clsMsg, setClsMsg] = useState('');
   const [queryAggrTypografiya, setQueryAggrTypografiya] = useState(false);
   const [queryAggrTypografiyaDM, setQueryAggrTypografiyaDM] = useState(false);
+  const [queryNoCompleteParent, setQueryNoCompleteParent] = useState(false);
+
+  const getPrintLevel = () => {
+    if (state_aggregation.isParallelBuildActive()) {
+      return state_aggregation.aggregationBuildActiveLvl;
+    }
+    return state_aggregation.aggregationCollection.level;
+  };
 
   useLayoutEffect(() => {
     if (state.typography_sets) {
@@ -183,6 +195,7 @@ const SetNew = observer(({ setNewSet }) => {
       status: 60,
     });
     state_aggregation.setParameters('modal_printer_flag', false);
+    state_aggregation.resetAggregationBuildMode();
     state.setStatusBar(true);
     setNewSet(false);
   };
@@ -217,13 +230,57 @@ const SetNew = observer(({ setNewSet }) => {
     state_aggregation.setCompleteSizeAggregation(
       state_aggregation.aggregationCollection.level,
     );
-    const res = await state_aggregation.nextAggregation(
-      state_aggregation.aggregationCollection.level,
-      { type: 'sets' },
-    );
-    if (res) {
-      state_sets.clearSet();
+    await runParallelBuildAfterUnit({
+      setsPayload: { type: 'sets' },
+      onResetMessage: () => setMessage(''),
+      onResetQueryNoCompleteParent: () => setQueryNoCompleteParent(false),
+    });
+  };
+
+  const completeAggrigateNoComplect = async aggrParent => {
+    setQueryNoCompleteParent(false);
+    const func = async () => {
+      if (!aggrParent) {
+        if (state_aggregation.isParallelBuildActive()) {
+          state_aggregation.setAggregationBuildActiveLvl(
+            state_aggregation.aggregationCollection.level,
+          );
+        }
+        const res = await state_aggregation.printCodeAggregation(
+          state_aggregation.aggregationBuildActiveLvl,
+        );
+        if (!async_state.control_print_aggregation && res) {
+          await nextAggregationFunc();
+        }
+      } else {
+        const parentLvl = state_aggregation.aggregationBuildActiveLvl;
+        const res = await state_aggregation.printCodeAggregation(parentLvl);
+        if (!async_state.control_print_aggregation && res) {
+          await nextAggregationFunc();
+        }
+      }
+    };
+    func();
+    state.setParamrtersRetry('function', () => func());
+  };
+
+  const completeAgregateBtnOne = () => {
+    if (state_aggregation.aggregationCollection.groupParent.length === 0) {
+      return state.visibleMessageServer(
+        true,
+        'Агргеация не может быть с нулевым вложением!',
+      );
     }
+    const parentLevel = state_aggregation.aggregationCollection.level + 1;
+    state_aggregation.setAggregationBuildActiveLvl(parentLevel);
+    setQueryNoCompleteParent(true);
+  };
+
+  const closedParentNoComplete = () => {
+    setQueryNoCompleteParent(false);
+    state_aggregation.setAggregationBuildActiveLvl(
+      state_aggregation.aggregationCollection.level,
+    );
   };
 
   const completeSet = async () => {
@@ -231,6 +288,7 @@ const SetNew = observer(({ setNewSet }) => {
       status: 62,
     });
     state_aggregation.setParameters('modal_printer_flag', false);
+    state_aggregation.resetAggregationBuildMode();
     state.setStatusBar(true);
     setNewSet(false);
   };
@@ -238,7 +296,7 @@ const SetNew = observer(({ setNewSet }) => {
   const completePrinting = async aggr_id => {
     const print = await state_scan_code.completePrinting(
       aggr_id,
-      state_aggregation.aggregationCollection.level,
+      getPrintLevel(),
     );
     if (print.status === 200) {
       nextAggregationFunc();
@@ -307,6 +365,14 @@ const SetNew = observer(({ setNewSet }) => {
           <View style={PublicCss.styles.listContainer}>
             <QRScan scanFunc={checkDM}>
               <SetsInfo message={message} clsMsg={clsMsg} />
+              <ParallelBuildParentPanel
+                onPressAssemble={completeAgregateBtnOne}
+                disableAssemble={
+                  state_aggregation.aggregationCollection.group.length !== 0 ||
+                  state_aggregation.aggregationCollection.groupParent.length ===
+                    0
+                }
+              />
             </QRScan>
           </View>
         ) : (
@@ -314,17 +380,56 @@ const SetNew = observer(({ setNewSet }) => {
             <BroadcastReceiverScaner scanFunc={checkDM} />
 
             <SetsInfo message={message} clsMsg={clsMsg} />
+            <ParallelBuildParentPanel
+              onPressAssemble={completeAgregateBtnOne}
+              disableAssemble={
+                state_aggregation.aggregationCollection.group.length !== 0 ||
+                state_aggregation.aggregationCollection.groupParent.length === 0
+              }
+            />
           </View>
         )
       ) : (
         <ModalPrinting
-          lvl={state_aggregation.aggregationCollection.level}
+          lvl={getPrintLevel()}
           completePrinting={completePrinting}
           nextAggregationFunc={nextAggregationFunc}
         />
       )}
+      {queryNoCompleteParent ? (
+        <View style={styles.confirmOverlay}>
+          <NoCompectCheck
+            completeAggrigate={() =>
+              completeAggrigateNoComplect(
+                state_aggregation.aggregationBuildActiveLvl,
+              )
+            }
+            continueAgregation={closedParentNoComplete}
+            info={`${state_aggregation.aggregationCollection.groupParent.length} из ${
+              getStructureByLevel(
+                state_aggregation.structure_list_aggregation,
+                state_aggregation.aggregationCollection.level + 1,
+              )?.size
+            }`}
+          />
+        </View>
+      ) : null}
     </View>
   );
+});
+
+const styles = StyleSheet.create({
+  confirmOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 10,
+    backgroundColor: 'rgba(0,0,0,0.85)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });
 
 export default SetNew;

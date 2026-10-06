@@ -10,7 +10,8 @@ import { truncateForButton } from '../service/utils/text.utils';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 import { getStructureByLevel } from './aggregationBuild.utils';
 
-export const QueryAggregationLevelChoice = observer(({ onSelect, onCancel }) => {
+export const QueryAggregationLevelChoice = observer(
+  ({ onSelect, onCancel, wording }) => {
   const currentLevel = state_aggregation.aggregationCollection.level;
   const currentPack = getStructureByLevel(
     state_aggregation.structure_list_aggregation,
@@ -25,15 +26,18 @@ export const QueryAggregationLevelChoice = observer(({ onSelect, onCancel }) => 
     return null;
   }
 
+  const levelLabel =
+    wording === 'sets' ? 'сбор набора' : 'сбор агрегата';
+
   return (
     <View style={[PublicCss.styles.containerAgregation, styles.container]}>
       <BackHandlerComponent />
       <View style={styles.textBlock}>
         <MyText>
-          Выберите упаковку — до какого уровня будет происходить сбор агрегата
+          Выберите упаковку — до какого уровня будет происходить {levelLabel}
         </MyText>
         <MyText>
-          «{currentPack.name}» — сбор только текущего уровня. «{nextPack.name}»
+          «{currentPack.name}» — только текущий уровень. «{nextPack.name}»
           — параллельная сборка текущего уровня и следующего.
         </MyText>
       </View>
@@ -56,7 +60,8 @@ export const QueryAggregationLevelChoice = observer(({ onSelect, onCancel }) => 
       </ScrollView>
     </View>
   );
-});
+},
+);
 
 const styles = StyleSheet.create({
   container: {

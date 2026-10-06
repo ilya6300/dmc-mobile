@@ -4,6 +4,26 @@
 
 ## Задачи
 
+### TASK-011: Параллельная сборка набор L0 + агрегат L1
+
+- **Завершено:** 2026-10-06
+- **Исполнитель:** React Native Developer (конвейер Orchestrator)
+- **Краткий итог:** В «Сбор набора» (`type_sets === 'new'`) после выбора задания — выбор L0 / L0+L1; цепочка `groupParent` и печати L1 через `runParallelBuildAfterUnit`, `isParallelBuildActive`. L0 без изменений (`addCountSet`, `printingSet`). Тесты: 8/8 `aggregationBuild.utils.test.js`.
+
+#### Изменённые файлы
+
+- `components/agregation/aggregationBuild.utils.js`
+- `components/agregation/aggregationBuild.utils.test.js`
+- `components/agregation/parallelBuildAfterUnit.js` (создан)
+- `components/agregation/ParallelBuildParentPanel.jsx` (создан)
+- `components/agregation/Agregation.jsx`
+- `components/agregation/QueryAggregationLevelChoice.jsx`
+- `components/service/state/state_aggregation.jsx`
+- `components/service/state/state_sets.jsx`
+- `components/service/api/api.request.jsx`
+- `components/sets/SetsStart.jsx`
+- `components/sets/SetNew.jsx`
+
 ### TASK-010: GTIN в начало списка при добавлении кода в набор
 
 - **Завершено:** 2026-10-06
