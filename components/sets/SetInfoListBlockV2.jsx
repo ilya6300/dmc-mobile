@@ -36,7 +36,8 @@ export const SetInfoListBlockV2 = observer(() => {
     listCode: {
       height:
         state_sets.type_sets !== 'check'
-          ? state.hDisplay * 0.5
+          ? state.hDisplay *
+            (state_aggregation.isParallelBuildActive() ? 0.4 : 0.5)
           : state.hDisplay * 0.64,
     },
   });
@@ -67,7 +68,7 @@ export const SetInfoListBlockV2 = observer(() => {
             key={item.name}
             onPress={() => setTabProductions(item.name === 'prod')}
           >
-            <Text
+            <MyText
               style={
                 (item.name === 'prod') === tabProductions
                   ? styles.tabActive
@@ -75,7 +76,7 @@ export const SetInfoListBlockV2 = observer(() => {
               }
             >
               {item.nameRu}
-            </Text>
+            </MyText>
           </TouchableOpacity>
         ))}
       </View>
@@ -94,17 +95,17 @@ export const SetInfoListBlockV2 = observer(() => {
           {showProductProgress
             ? state_sets.setCollection.set.map(s => (
                 <View key={s.gtin}>
-                  <Text>{s.name}</Text>
+                  <MyText>{s.name}</MyText>
 
                   <ProgressBarSeccess size={s.amount} counter={s.data.length}>
-                    <Text>
+                    <MyText>
                       {state_sets.type_sets === 'new'
                         ? 'собрано'
                         : state_sets.type_sets === 'patch'
                         ? 'в наборе'
                         : 'проверено'}{' '}
                       {s.data.length} из {s.amount}
-                    </Text>
+                    </MyText>
                   </ProgressBarSeccess>
                 </View>
               ))

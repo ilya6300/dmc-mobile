@@ -17,7 +17,11 @@ import PublicCss from '../../style/PublicCss';
 import { GrayInfo } from '../UI/GrayInfo';
 import { ModeAggregatePrinter } from '../agregation/ModeAggregatePrinter';
 import state_debug from '../service/state/state_debug';
-import { NoCompectCheck } from '../agregation/NoCompectCheck';
+import ModalUI_noAbs_v1 from '../UI/modal/ModalUI_noAbs_v1';
+import {
+  formatIncompleteParentAggregateModalText,
+  getStructureByLevel,
+} from '../agregation/aggregationBuild.utils';
 import state_scan_code from '../service/state/state_scan_code';
 import { TipografiyaAggrInfo } from '../agregation/TipografiyaAggrInfo';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
@@ -755,24 +759,37 @@ export const Serialization = observer(
       );
     }
     if (queryNoComplete) {
+      const levelIncompleteInfo = `${state_aggregation.aggregation_counter} из ${state_aggregation.aggregationCollection?.size}`;
       return (
-        <NoCompectCheck
-          completeAggrigate={() => completeAggrigateNoComplect(undefined)}
-          continueAgregation={() => setQueryNoComplete(false)}
-          info={`${state_aggregation.aggregation_counter} из ${state_aggregation.aggregationCollection?.size}`}
+        <ModalUI_noAbs_v1
+          text={formatIncompleteParentAggregateModalText(levelIncompleteInfo)}
+          ok={() => completeAggrigateNoComplect(undefined)}
+          cancel={() => setQueryNoComplete(false)}
+          textOk="Собрать"
+          textCancel="Вернуться"
         />
       );
     }
     if (queryNoCompleteParent) {
+      const parentIncompleteInfo = `${
+        state_aggregation.aggregationCollection?.groupParent.length
+      } из ${
+        getStructureByLevel(
+          state_aggregation.structure_list_aggregation,
+          state_aggregation.aggregationCollection.level + 1,
+        )?.size
+      }`;
       return (
-        <NoCompectCheck
-          completeAggrigate={() =>
+        <ModalUI_noAbs_v1
+          text={formatIncompleteParentAggregateModalText(parentIncompleteInfo)}
+          ok={() =>
             completeAggrigateNoComplect(
               state_aggregation.aggregationActive.activeLvl,
             )
           }
-          continueAgregation={closedParentNoComplete}
-          info={`${state_aggregation.aggregationCollection?.groupParent.length} из ${state_aggregation.structure_list_aggregation[1]?.size}`}
+          cancel={closedParentNoComplete}
+          textOk="Собрать"
+          textCancel="Вернуться"
         />
       );
     }

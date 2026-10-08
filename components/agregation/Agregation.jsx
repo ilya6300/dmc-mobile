@@ -30,9 +30,13 @@ import IgnorTasksModal from './IgnorTasksModal';
 import { InputBruttoPackage } from './InputBruttoPackage';
 import { ModalPrinting } from './ModalPrinting';
 import { ModeAggregatePrinter } from './ModeAggregatePrinter';
-import { NoCompectCheck } from './NoCompectCheck';
 import { TipografiyaAggrInfo } from './TipografiyaAggrInfo';
-import { getStructureByLevel } from './aggregationBuild.utils';
+import ModalUI_noAbs_v1 from '../UI/modal/ModalUI_noAbs_v1';
+import {
+  formatDiscrepancyFinishModalText,
+  formatIncompleteParentAggregateModalText,
+  getStructureByLevel,
+} from './aggregationBuild.utils';
 import { runParallelBuildAfterUnit } from './parallelBuildAfterUnit';
 import { ParallelBuildParentPanel } from './ParallelBuildParentPanel';
 
@@ -412,6 +416,30 @@ export const Agregation = observer(({ setAgregationNew }) => {
     );
   }
 
+  if (queryNoCompleteParent) {
+    const parentIncompleteInfo = `${
+      state_aggregation.aggregationCollection.groupParent.length
+    } из ${
+      getStructureByLevel(
+        state_aggregation.structure_list_aggregation,
+        state_aggregation.aggregationCollection.level + 1,
+      )?.size
+    }`;
+    return (
+      <ModalUI_noAbs_v1
+        text={formatIncompleteParentAggregateModalText(parentIncompleteInfo)}
+        ok={() =>
+          completeAggrigateNoComplect(
+            state_aggregation.aggregationBuildActiveLvl,
+          )
+        }
+        cancel={closedParentNoComplete}
+        textOk="Собрать"
+        textCancel="Вернуться"
+      />
+    );
+  }
+
   if (!collectionIsFinished && !discrepancyFinished && !finishedProgreeFlag) {
     return (
       <View style={PublicCss.styles.containerAgregation}>
@@ -476,24 +504,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
         ) : (
           <ModalPrinting lvl={getPrintLevel()} completePrinting={completePrinting} />
         )}
-        {queryNoCompleteParent ? (
-          <View style={styles.confirmOverlay}>
-            <NoCompectCheck
-              completeAggrigate={() =>
-                completeAggrigateNoComplect(
-                  state_aggregation.aggregationBuildActiveLvl,
-                )
-              }
-              continueAgregation={closedParentNoComplete}
-              info={`${state_aggregation.aggregationCollection.groupParent.length} из ${
-                getStructureByLevel(
-                  state_aggregation.structure_list_aggregation,
-                  state_aggregation.aggregationCollection.level + 1,
-                )?.size
-              }`}
-            />
-          </View>
-        ) : null}
       </View>
     );
   }
@@ -520,9 +530,15 @@ export const Agregation = observer(({ setAgregationNew }) => {
   }
   if (discrepancyFinished && !finishedProgreeFlag) {
     return (
-      <NoCompectCheck
-        completeAggrigate={completeAggrigate}
-        continueAgregation={continueAgregation}
+      <ModalUI_noAbs_v1
+        text={formatDiscrepancyFinishModalText(
+          state_aggregation.aggregation_counter,
+          state_aggregation.aggregationCollection.size,
+        )}
+        ok={completeAggrigate}
+        cancel={continueAgregation}
+        textOk="Собрать"
+        textCancel="Вернуться"
       />
     );
   }
@@ -570,12 +586,6 @@ const styles = StyleSheet.create({
   },
   agregationText: {
     backgroundColor: async_state.scan_camera ? '#00000030' : 'none',
-  },
-  confirmOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 100,
-    backgroundColor: '#ffffff',
-    justifyContent: 'center',
   },
   btnTimeoutExit: {
     paddingLeft: state.wDisplay * 0.12,

@@ -6,13 +6,19 @@ import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state from '../service/state/state';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 
-export const NoCompectCheck = props => {
+export const NoCompectCheck = (props) => {
   return (
     <View style={styles.containerAgregationFinished}>
       <BackHandlerComponent />
       <View style={styles.infoContainer}>
-        {state_aggregation.aggregation_counter !==
-        state_aggregation.aggregationCollection.size ? (
+        {props.info ? (
+          <MyText style={styles.infoText}>
+            <Text style={{ color: tasksGreen }}>Собрать</Text> — агрегат собран
+            не полностью ({props.info}). Если вы уверены, что хотите закрыть
+            неполный агрегат, нажмите «Собрать».
+          </MyText>
+        ) : state_aggregation.aggregation_counter !==
+          state_aggregation.aggregationCollection.size ? (
           <MyText style={styles.infoText}>
             <Text style={{ color: tasksGreen }}>Собрать</Text> - агрегат собран
             не полностью {props.info}. Если вы уверены, что хотите закрыть

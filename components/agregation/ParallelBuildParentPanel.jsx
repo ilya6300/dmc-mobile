@@ -8,9 +8,11 @@ import { BtnStyle } from '../UI/buttons/BtnStyle';
 import { MyText } from '../UI/MyText';
 import { getStructureByLevel } from './aggregationBuild.utils';
 import { truncateText, TEXT_LIMIT } from '../service/utils/text.utils';
+import PublicCss from '../../style/PublicCss';
 
+/** Блок parallel L+1: счётчик groupParent и кнопка неполной сборки parent. */
 export const ParallelBuildParentPanel = observer(
-  ({ onPressAssemble, disableAssemble }) => {
+  ({ onPressAssemble, disableAssemble, variant = 'aggregate' }) => {
     const workLevel = state_aggregation.aggregationCollection.level;
     const parentLevel = workLevel + 1;
     const parentPack = getStructureByLevel(
@@ -22,22 +24,27 @@ export const ParallelBuildParentPanel = observer(
       return null;
     }
 
+    const filled = state_aggregation.aggregationCollection.groupParent.length;
+
     return (
-      <View>
-        <MyText>
-          {truncateText(parentPack.name, TEXT_LIMIT.INLINE)}
-        </MyText>
-        <MyText>
+      <View
+        style={[
+          { width: '100%', marginTop: variant === 'sets' ? 8 : 0 },
+          PublicCss.styles.btnContainer_sb,
+        ]}
+      >
+        <View>
+          <MyText>{truncateText(parentPack.name, TEXT_LIMIT.INLINE)}</MyText>
           <MyText>
-            {state_aggregation.aggregationCollection.groupParent.length}
+            <MyText>{filled}</MyText>
+            {' из '}
+            <MyText>{parentPack.size}</MyText>
           </MyText>
-          {' из '}
-          <MyText>{parentPack.size}</MyText>
-        </MyText>
+        </View>
         <BtnStyle
           title="Собрать"
           color={tasksGreen}
-          style={{ width: state.wDisplay * 0.4 }}
+          style={{ width: state.wDisplay * 0.4, marginTop: 6 }}
           onPress={onPressAssemble}
           disabled={disableAssemble}
         />

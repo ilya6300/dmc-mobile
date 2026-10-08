@@ -58,3 +58,15 @@ export const shouldUseGroupParentForBuild = ({
     }) && Number(parent) === Number(buildTargetLevel)
   );
 };
+
+/** Текст подтверждения неполного агрегата (ModalUI_noAbs_v1). */
+export const formatIncompleteParentAggregateModalText = countInfo =>
+  `«Собрать» — агрегат собран не полностью (${countInfo}). Если вы уверены, что хотите закрыть неполный агрегат, нажмите «Собрать».`;
+
+/** Подтверждение «Собрать» на экране агрегации (полный / неполный текущий уровень). */
+export const formatDiscrepancyFinishModalText = (counter, size) => {
+  if (counter !== size) {
+    return formatIncompleteParentAggregateModalText(`${counter} из ${size}`);
+  }
+  return '«Собрать» — собрать агрегат';
+};

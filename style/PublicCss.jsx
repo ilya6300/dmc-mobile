@@ -90,9 +90,7 @@ class PublicCss {
         padding: 3,
         paddingTop: 5,
         height: '100%',
-        // gap: state.hDisplay * 0.003,
         justifyContent: 'space-between',
-        // height: this.getHeightChildren() - 40,
         alignItems: 'center',
         alignContent: 'center',
       },
@@ -103,7 +101,6 @@ class PublicCss {
         padding: 3,
         paddingTop: 5,
         height: '100%',
-        // gap: state.hDisplay * 0.003,
         justifyContent: 'flex-start',
         alignItems: 'center',
         alignContent: 'center',
@@ -145,8 +142,6 @@ class PublicCss {
         height: state.hDisplay,
       },
       listContainer: {
-        // flex: 1,
-        // width: state.wDisplay,
         gap: 5,
       },
       hd7: {

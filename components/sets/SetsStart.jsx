@@ -53,7 +53,14 @@ export const SetsStart = observer(() => {
       setNewSet(true);
       return;
     }
-    await state_aggregation.getDimensions(e);
+    let taskForDimensions = e;
+    if (!e?.dimensions || !e.dimensions['1']) {
+      const full = await apiRequest.getTask(e.taskid);
+      if (full) {
+        taskForDimensions = full;
+      }
+    }
+    await state_aggregation.getDimensions(taskForDimensions);
     const structure = state_aggregation.structure_list_aggregation;
     const L = state_aggregation.aggregationCollection.level;
     if (hasNextAggregationLevel(structure, L)) {

@@ -15,11 +15,14 @@ export const SetInfoListBlockV1 = observer(() => {
     listCode: {
       height:
         state_sets.type_sets === 'new'
-          ? state.hDisplay * 0.32
+          ? state.hDisplay *
+            (state_aggregation.isParallelBuildActive() ? 0.26 : 0.32)
           : state.hDisplay * 0.45,
     },
     listProduct: {
-      height: state.hDisplay * 0.23,
+      height:
+        state.hDisplay *
+        (state_aggregation.isParallelBuildActive() ? 0.18 : 0.23),
     },
   });
 
