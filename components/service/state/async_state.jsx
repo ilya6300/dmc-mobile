@@ -8,6 +8,7 @@ import state_diagostik from './state_diagostik';
 import routing from '../routing/routing';
 import state from './state';
 import { req1C } from '../api/api.config1C';
+import { applyElementColors } from '../../../style/var_style';
 
 class asyncState {
   constructor() {
@@ -38,6 +39,9 @@ class asyncState {
         runInAction(() => {
           this[`${name}`] = stored;
         });
+      }
+      if (name === 'element_color') {
+        applyElementColors(this.element_color);
       }
       await state.initAsyncSetting(name);
     } catch (e) {
@@ -79,6 +83,10 @@ class asyncState {
   getStoreData = async (name, value) => {
     this[`${name}`] = value;
     console.log(`Изменение настроек ${name} на ${value}`);
+
+    if (name === 'element_color') {
+      applyElementColors(value);
+    }
 
     await AsyncStorage.setItem(name, String(value));
     if (name === 'aggr_tipografiya' && value === true) {
@@ -157,6 +165,7 @@ class asyncState {
   control_print_aggregation = true; // Контролировать печать агрегатов
   control_print_sets = true; // Контролировать печать наборов
   black_theme = null; // Тёмная тема
+  element_color = '#2196f3'; // Акцентный цвет элементов UI
   mode_scan_unit = true; // Изменение агрегата. true - отсканировать
   // один код, чтобы её изъять. false - отсканировать список код и изъять остальные
   mode_scan_to_print_status = false; // Разрешает или запрещает верифицировать задание, если статус задания готов к печати, идёт печать
@@ -207,6 +216,7 @@ class asyncState {
       await this.getStoreDataStart('mode_scan_unit', true);
       await this.getStoreDataStart('mode_scan_to_print_status', false);
       await this.getStoreDataStart('black_theme', false);
+      await this.getStoreDataStart('element_color', '#2196f3');
       await this.getStoreDataStart('printer_free', false);
       await this.getStoreDataStart('old_printer', 'ezpl');
       await this.getStoreDataStart('template_free', false);

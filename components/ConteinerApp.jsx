@@ -27,6 +27,7 @@ import { PortStatisticsItem } from './device/PortStatisticsItem';
 export const ConteinerApp = observer(props => {
   const [modalStatistics, setModalStatistics] = useState(false);
   const [message, setMessage] = useState('');
+  void async_state.element_color;
   const styles = StyleSheet.create({
     containerApp: {
       flex: 1,
@@ -46,7 +47,7 @@ export const ConteinerApp = observer(props => {
     menuElementActive: {
       width: 8,
       height: 8,
-      backgroundColor: '#2196f3',
+      backgroundColor: mastBlue,
     },
     menuElement: {
       width: 8,
@@ -55,8 +56,6 @@ export const ConteinerApp = observer(props => {
     headerContainer: {
       width: '100%',
       top: 1,
-      // opacity: 0.5,
-      // elevation: 8,
       position: 'absolute',
       zIndex: 999,
     },
@@ -126,11 +125,13 @@ export const ConteinerApp = observer(props => {
   return (
     <View
       style={[
-        { backgroundColor: !async_state.black_theme ? whiteBack : blackBack, marginTop: state.status_bar.visible ? 0 : -25 },
+        {
+          backgroundColor: !async_state.black_theme ? whiteBack : blackBack,
+          marginTop: state.status_bar.visible ? 0 : -25,
+        },
         styles.containerApp,
       ]}
     >
-      {!props.active ? <HeaderInfoBar /> : null}
       {/* Изменяет полоску бар вверху андроида */}
       <StatusBar hidden={!state.status_bar.visible} />
       {state.status_bar.visible ? (
@@ -214,7 +215,10 @@ export const ConteinerApp = observer(props => {
         </ModalUI_v1>
       ) : null}
       {async_state.valid_server ? (
-        <DeviceInfoComponent setModalStatistics={setModalStatistics} />
+        <DeviceInfoComponent
+          setModalStatistics={setModalStatistics}
+          active={props.active}
+        />
       ) : null}
     </View>
   );

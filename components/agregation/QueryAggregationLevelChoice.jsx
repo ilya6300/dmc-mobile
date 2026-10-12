@@ -34,7 +34,7 @@ export const QueryAggregationLevelChoice = observer(
       <BackHandlerComponent />
       <View style={styles.textBlock}>
         <MyText>
-          Выберите упаковку — до какого уровня будет происходить {levelLabel}
+          До какого уровня будем собирать? ({levelLabel})
         </MyText>
         <MyText>
           «{currentPack.name}» — только текущий уровень. «{nextPack.name}»

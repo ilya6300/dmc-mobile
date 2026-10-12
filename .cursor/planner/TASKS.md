@@ -15,6 +15,18 @@
 
 ## Активные задачи
 
+### TASK-013: HeaderInfoBar — свайп вверх, модалка со всеми описаниями
+
+- **Статус:** REVIEW_APPROVED
+- **Документация:** @docs `.cursor/planner/SPEC.md`, @docs `components/UI/HeaderInfoBar.jsx`, @docs `components/UI/modal/ModalUI_v1.jsx`
+- **Чекпоинты:** [x] План | [x] Архитектура | [x] Разработка | [x] Тесты (нет автотестов UI; ручная проверка) | [x] Review (self)
+
+### TASK-012: Двухшаговый выбор уровня при выборе задания в сборе агрегата
+
+- **Статус:** IN_DEVELOPMENT
+- **Документация:** @docs `components/agregation/AgregationStart.jsx`, @docs `components/agregation/QueryAggregationLevelChoice.jsx`, @docs `components/agregation/ListTaskAggregation.jsx`
+- **Чекпоинты:** [x] Архитектура (устно) | [ ] Разработка | [ ] Тесты | [ ] Review
+
 ### TASK-011: Параллельная сборка набор L0 + агрегат L1
 
 - **Статус:** DONE

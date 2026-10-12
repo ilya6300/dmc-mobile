@@ -21,7 +21,11 @@ import PublicCss from '../../style/PublicCss';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import { ListTaskAggregation } from './ListTaskAggregation';
 import { QueryAggregationLevelChoice } from './QueryAggregationLevelChoice';
-import { hasNextAggregationLevel } from './aggregationBuild.utils';
+import { QueryAggregationWorkLevelChoice } from './QueryAggregationWorkLevelChoice';
+import {
+  hasNextAggregationLevel,
+  shouldPromptAggregationWorkLevelChoice,
+} from './aggregationBuild.utils';
 
 export const AgregationStart = observer(({ setLocation }) => {
   const [agregationNew, setAgregationNew] = useState(false);
@@ -33,6 +37,7 @@ export const AgregationStart = observer(({ setLocation }) => {
   const [agrCode, setAgrCode] = useState('');
   // Флаг открытия списка агрегаций
   const [agregationListOpen, setAgregationListOpen] = useState(false);
+  const [showWorkLevelChoice, setShowWorkLevelChoice] = useState(false);
   const [showLevelChoice, setShowLevelChoice] = useState(false);
 
   useEffect(() => {
@@ -56,7 +61,7 @@ export const AgregationStart = observer(({ setLocation }) => {
     setAgregationNew(true);
   };
 
-  const finalizeOpenNewAggregation = () => {
+  const openTargetLevelChoiceOrWorkArea = () => {
     const L = state_aggregation.aggregationCollection.level;
     const structure = state_aggregation.structure_list_aggregation;
     if (hasNextAggregationLevel(structure, L)) {
@@ -65,6 +70,36 @@ export const AgregationStart = observer(({ setLocation }) => {
     }
     applyBuildTargetLevel(L);
     openWorkAreaNew();
+  };
+
+  const finalizeOpenNewAggregation = () => {
+    openTargetLevelChoiceOrWorkArea();
+  };
+
+  const handleReadyToOpenWorkAreaFromTaskList = () => {
+    const structure = state_aggregation.structure_list_aggregation;
+    if (shouldPromptAggregationWorkLevelChoice(structure)) {
+      setShowWorkLevelChoice(true);
+      return;
+    }
+    openTargetLevelChoiceOrWorkArea();
+  };
+
+  const applyWorkLevelFromTaskList = async workLevel => {
+    const taskId = state_aggregation.aggregationCollection.task;
+    state_aggregation.aggregationCollection.level = workLevel;
+    const group = await state_aggregation.getInfoThisAggregate(taskId);
+    if (!group) {
+      state.visibleMessageServer(
+        false,
+        'Не удалось применить уровень сборки. Попробуйте ещё раз.',
+      );
+      setShowWorkLevelChoice(false);
+      state_aggregation.setParameters('agregationLoading', false);
+      return;
+    }
+    setShowWorkLevelChoice(false);
+    openTargetLevelChoiceOrWorkArea();
   };
 
   const openNewModeAfterChecks = async code => {
@@ -280,11 +315,26 @@ export const AgregationStart = observer(({ setLocation }) => {
       return (
         <ListTaskAggregation
           setAgregationListOpen={setAgregationListOpen}
-          onReadyToOpenWorkArea={finalizeOpenNewAggregation}
+          onReadyToOpenWorkArea={handleReadyToOpenWorkAreaFromTaskList}
         />
       );
     }
   };
+
+  if (showWorkLevelChoice && state_aggregation.type_aggretion === 'new') {
+    return (
+      <View style={styles.containerAgregation}>
+        <QueryAggregationWorkLevelChoice
+          onSelect={applyWorkLevelFromTaskList}
+          onCancel={() => {
+            setShowWorkLevelChoice(false);
+            state_aggregation.setParameters('agregationLoading', false);
+            state_aggregation.resetAggregationBuildMode();
+          }}
+        />
+      </View>
+    );
+  }
 
   if (showLevelChoice && state_aggregation.type_aggretion === 'new') {
     return (
@@ -297,6 +347,7 @@ export const AgregationStart = observer(({ setLocation }) => {
           onCancel={() => {
             setShowLevelChoice(false);
             state_aggregation.setParameters('agregationLoading', false);
+            state_aggregation.resetAggregationBuildMode();
           }}
         />
       </View>

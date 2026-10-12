@@ -64,7 +64,7 @@ export const BroadCastInstruction = () => {
 };
 const styles = StyleSheet.create({
   instructionContainer: {
-    marginBottom: 25,
+    marginBottom: 10,
   },
   titleTextCls: {
     height: 25,

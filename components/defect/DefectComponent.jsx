@@ -58,7 +58,7 @@ export const DefectComponent = observer(() => {
     if (dmValue.parent !== null && dmValue.parent !== '') {
       return state.visibleMessageServer(
         true,
-        'Нельзя отбраковать код, который находится в агрегате! Сперва проведите изъятие через быстрое или обычное изменение агрегата',
+        'Нельзя отбраковать код, который находится в агрегате! Предварительно  проведите изъятие через быстрое или обычное изменение агрегата',
       );
     }
     setIsSubmitting(true);
@@ -94,7 +94,7 @@ export const DefectComponent = observer(() => {
     if (dmValue.parent !== null && dmValue.parent !== '') {
       return state.visibleMessageServer(
         true,
-        'Нельзя отбраковать код, который находится в агрегате! Сперва проведите изъятие через быстрое или обычное изменение агрегата',
+        'Нельзя отбраковать код, который находится в агрегате! Предварительно проведите изъятие через быстрое или обычное изменение агрегата',
       );
     }
     if (/PREAGGR_/.test(dmValue.dm)) {
@@ -368,7 +368,7 @@ export const DefectComponent = observer(() => {
             <MyText>
               Отбракововать этот код агрегата, но не отбраковывать вложения
             </MyText>
-            <Button
+            <BtnStyle
               title="Отбр. только агрегат"
               color={error}
               disabled={isSubmitting}
@@ -377,7 +377,7 @@ export const DefectComponent = observer(() => {
             {typeTask !== 'BUNDLE' && (
               <>
                 <MyText>Отбракововать этот код агрегата и его вложения</MyText>
-                <Button
+                <BtnStyle
                   title="Отбр. агрегат и вложения"
                   color={error}
                   disabled={isSubmitting}
@@ -391,7 +391,7 @@ export const DefectComponent = observer(() => {
             <MyText>
               Отбракововать этот код агрегата, но не отбраковывать вложения
             </MyText>
-            <Button
+            <BtnStyle
               title="Отбраковать агрегат"
               color={error}
               disabled={isSubmitting}
@@ -403,7 +403,7 @@ export const DefectComponent = observer(() => {
                   Отбракововать этот код и всю цепочку агрегатов, но не
                   отбраковывать штучные коды
                 </MyText>
-                <Button
+                <BtnStyle
                   title="Отбр. агрегат и его вложения"
                   color={error}
                   disabled={isSubmitting}
@@ -416,7 +416,7 @@ export const DefectComponent = observer(() => {
                 <MyText>
                   Отбракововать этот код и всю цепочку, включая штучные коды
                 </MyText>
-                <Button
+                <BtnStyle
                   title="Отбраковать всю цепочку"
                   color={error}
                   disabled={isSubmitting}
@@ -427,7 +427,7 @@ export const DefectComponent = observer(() => {
           </>
         )}
 
-        <Button
+        <BtnStyle
           title="    Отмена    "
           disabled={isSubmitting}
           onPress={cancelDefectFlow}
@@ -442,13 +442,13 @@ export const DefectComponent = observer(() => {
         <MyText>Пометить как брак?</MyText>
         <Text style={styles.textDMValue}>{dmValue.dm}</Text>
         <View style={styles.buttonContainerSerialization}>
-          <Button
+          <BtnStyle
             title="Отбраковать"
             color={error}
             disabled={isSubmitting}
             onPress={defectedDM}
           />
-          <Button
+          <BtnStyle
             title="    Отмена    "
             disabled={isSubmitting}
             onPress={cancelDefectFlow}

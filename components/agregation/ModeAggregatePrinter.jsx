@@ -5,13 +5,10 @@ import { ListTemplatesFree } from './ListTemplatesFree';
 import { ListPrinters } from './ListPrinters';
 import { SwiftSettingComponent } from '../setting/SwiftSettingComponent';
 import { observer } from 'mobx-react-lite';
-import { MyText } from '../UI/MyText';
 import state from '../service/state/state';
-import PublicCss from '../../style/PublicCss';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 
 export const ModeAggregatePrinter = observer(props => {
-  // const [visibleSetting, setVisibleSetting] = useState(false);
   const [nameBtnVisibleSetting, setNameBtnVisibleSetting] = useState(
     'Показать настройки печати',
   );
@@ -62,7 +59,7 @@ export const ModeAggregatePrinter = observer(props => {
             async_name="template_free"
           />
           {async_state.template_free   ? (
-            <ListTemplatesFree height={props.height} />
+            <ListTemplatesFree height={props.height + state.hDisplay * 0.08} />
           ) : null}
           <SwiftSettingComponent
             style={styles.freePrinterContainer}

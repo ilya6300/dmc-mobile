@@ -290,17 +290,13 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
 const styles = StyleSheet.create({
   containerMenu: {
     zIndex: 99,
-    // paddingLeft: 15,
     paddingTop: 10,
-    // marginTop: -20,
-    // paddingRight: 20,
     paddingLeft: 10,
     paddingRight: 10,
     width: state.wDisplay,
     height: state.hDisplay * 0.9,
   },
   itemMenu: {
-    // marginBottom: 12,
     height: 40,
     fontSize: 24,
   },
@@ -311,7 +307,4 @@ const styles = StyleSheet.create({
     color: my_lite_grey,
     paddingLeft: 2,
   },
-  // aggr_container: {
-  //   gap: 18,
-  // },
 });

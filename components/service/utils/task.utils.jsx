@@ -1,6 +1,11 @@
 import state from '../state/state';
 class taskUtils {
   productsFromTheTask = product => {
+    console.log(
+      '!productsFromTheTask',
+      product,
+      state.supported_product_groups,
+    );
     if (!product || !Array.isArray(state.supported_product_groups)) {
       console.warn(
         'productsFromTheTask: supported_product_groups не загружен или не указан продукт',

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { mastBlue } from '../../../style/var_style';
+import { mastBlue, tasksGreen } from '../../../style/var_style';
 import state_version from '../../service/state/state_version';
 
 export const LiveClock = () => {
@@ -37,6 +37,6 @@ export const LiveClock = () => {
 
 const styles = StyleSheet.create({
   liveTime: {
-    color: mastBlue,
+    color: tasksGreen,
   },
 });

@@ -26,8 +26,8 @@ import { observer } from 'mobx-react-lite';
 import state_funcional from '../service/state/state_funcional';
 import {
   blackBack,
-  mastBlue,
   my_lite_grey,
+  normalizeElementColor,
   whiteBack,
 } from '../../style/var_style';
 import Version from '../version/Version';
@@ -35,8 +35,10 @@ import PublicCss from '../../style/PublicCss';
 import state_version from '../service/state/state_version';
 import { BroadCastInstruction } from './BroadCastInstruction';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
+import { ColorSelected } from './ColorSelected';
 
 export const Setting = observer(({ setAutoOpenSettings }) => {
+  const accentColor = normalizeElementColor(async_state.element_color);
   const [modalInpt, setModalInpt] = useState(false);
   const [isLoadin, setIsLoading] = useState(false);
   const [modalTheme, setModalTheme] = useState(false);
@@ -302,17 +304,17 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
       <View style={PublicCss.styles.containerAgregation}>
         <ScrollView ref={scrollRef} style={styles.ScrollView}>
           <View style={styles.btnConnect}>
-            <Button onPress={checkConnection} title="Проверка связи" />
+            <BtnStyle onPress={checkConnection} title="Проверка связи" />
           </View>
           <View style={styles.btnConnect}>
-            <Button
+            <BtnStyle
               onPress={() => setListVisible(!listVivible)}
               title="Список исправлений по версиям"
               disabled={state.subscriptionType < 1}
             />
           </View>
           <View style={styles.btnConnect}>
-            <Button
+            <BtnStyle
               title="Изменить стартовую страницу"
               onPress={() => state_funcional.setVisibleSelectFlag(true)}
               disabled={state.subscriptionType < 1}
@@ -503,8 +505,12 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
 
                 {state.subscriptionType >= 1 ? (
                   <>
+                    <ColorSelected />
                     <MyText
-                      style={styles.textSelectedTheme}
+                      style={[
+                        styles.textSelectedTheme,
+                        { color: accentColor },
+                      ]}
                       onPress={() => setModalTheme(true)}
                     >
                       Тема приложения
@@ -530,9 +536,11 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
             ) : (
               <View style={styles.myModal}>
                 <MyText>{nameInpt}</MyText>
-                <View style={styles.inptContainer}>
+                <View
+                  style={[styles.inptContainer, { borderColor: accentColor }]}
+                >
                   <TextInput
-                    style={styles.inpCls}
+                    style={[styles.inpCls, { color: accentColor }]}
                     placeholder=""
                     onChangeText={changeOptions}
                     value={bodyInpt}
@@ -562,12 +570,14 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
               { backgroundColor: modalTheme ? blackBack : whiteBack },
             ]}
           >
-            <View style={styles.inptContainer}>
+            <View
+              style={[styles.inptContainer, { borderColor: accentColor }]}
+            >
               <MyText style={{ marginBottom: 15, textAlign: 'center' }}>
                 Введите PIN-код
               </MyText>
               <TextInput
-                style={styles.inpCls}
+                style={[styles.inpCls, { color: accentColor }]}
                 placeholder="Введите PIN"
                 keyboardType="number-pad"
                 maxLength={4}
@@ -626,7 +636,6 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
     fontSize: 20,
     fontWeight: '600',
-    color: mastBlue,
   },
   inptContainer: {
     paddingBottom: state.hDisplay * 0.4,
@@ -637,7 +646,6 @@ const styles = StyleSheet.create({
     marginTop: '15%',
     borderStyle: 'solid',
     borderWidth: 1,
-    borderColor: '#2196f3',
   },
   btnContainer: {
     marginTop: 15,
@@ -667,7 +675,7 @@ const styles = StyleSheet.create({
   },
   textSelectedTheme: {
     fontSize: 18,
-    marginBottom: 25,
+    marginBottom: 15,
   },
   textSwift: {
     fontSize: 17,

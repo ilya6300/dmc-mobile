@@ -8,6 +8,10 @@ export const getStructureByLevel = (structureList, level) =>
 export const hasNextAggregationLevel = (structureList, currentLevel) =>
   Boolean(getStructureByLevel(structureList, Number(currentLevel) + 1));
 
+/** Несколько уровней в структуре задания — нужен экран «Какой уровень будем собирать?». */
+export const shouldPromptAggregationWorkLevelChoice = structureList =>
+  (structureList?.length ?? 0) > 1;
+
 export const isParallelBuildForNew = ({
   typeAggretion,
   buildTargetLevel,

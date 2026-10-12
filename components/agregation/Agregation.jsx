@@ -238,25 +238,28 @@ export const Agregation = observer(({ setAgregationNew }) => {
     const amount = state_aggregation.aggregationCollection.amount;
     const structure = state_aggregation.structure_list_aggregation;
     const level = state_aggregation.aggregationCollection.level;
-  
+
     if (!amount || !structure?.length) {
       setAggregateUnit(0);
       return;
     }
-  
     let divisor = 1;
     for (let i = 0; i <= level; i++) {
+      if (
+        state_aggregation.aggregationCollection.type_product === 'BUNDLE' &&
+        i === 0
+      )
+        continue;
       divisor *= structure[i]?.size || 1;
     }
-  
     const fromLeaf = divisor > 0 ? amount / divisor : amount;
-  
+
     // amount уже задан в единицах текущего уровня (напр. 2 паллеты)
     const total =
       level > 0 && amount < divisor && Number.isInteger(amount)
         ? amount
         : Math.floor(fromLeaf);
-  
+
     setAggregateUnit(total);
   };
 
@@ -286,7 +289,14 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const completeAggrigate = async () => {
     try {
       ensureParallelWorkActiveLvl();
-      state_aggregation.printCodeAggregation(getPrintLevel());
+      const res = await state_aggregation.printCodeAggregation(getPrintLevel());
+      if (
+        !async_state.control_print_aggregation &&
+        res &&
+        state_aggregation.isParallelBuildActive()
+      ) {
+        await nextAggregationFunc();
+      }
       setDiscrepancyFinished(false);
     } catch (e) {
       console.error(e);
@@ -337,7 +347,10 @@ export const Agregation = observer(({ setAgregationNew }) => {
   };
 
   const completePrinting = async aggr_id => {
-    const print = await state_scan_code.completePrinting(aggr_id, getPrintLevel());
+    const print = await state_scan_code.completePrinting(
+      aggr_id,
+      getPrintLevel(),
+    );
 
     if (print.status === 200) {
       nextAggregationFunc();
@@ -384,14 +397,13 @@ export const Agregation = observer(({ setAgregationNew }) => {
           numberOfLines={2}
           ellipsizeMode="tail"
         >
-          Собрано "{state_aggregation.aggregationCollection.pack_name.slice(0, 16)}..."{' '}
-          {
-            getStructureByLevel(
-              state_aggregation.structure_list_aggregation,
-              state_aggregation.aggregationCollection.level,
-            )?.verified ?? 0
-          }{' '}
-          из {aggregateUnit }
+          Собрано "
+          {state_aggregation.aggregationCollection.pack_name.slice(0, 16)}..."{' '}
+          {getStructureByLevel(
+            state_aggregation.structure_list_aggregation,
+            state_aggregation.aggregationCollection.level,
+          )?.verified ?? 0}{' '}
+          из {aggregateUnit}
         </MyText>
 
         <ParallelBuildParentPanel
@@ -502,7 +514,10 @@ export const Agregation = observer(({ setAgregationNew }) => {
             )}
           </>
         ) : (
-          <ModalPrinting lvl={getPrintLevel()} completePrinting={completePrinting} />
+          <ModalPrinting
+            lvl={getPrintLevel()}
+            completePrinting={completePrinting}
+          />
         )}
       </View>
     );

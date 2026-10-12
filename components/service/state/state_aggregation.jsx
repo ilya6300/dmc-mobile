@@ -542,7 +542,11 @@ class stateAggregation {
           );
           return null;
         }
-
+        console.log(
+          '!currentDimension',
+          currentDimension,
+          resSize[0].dimensions,
+        );
         // Обновляем pack_name и size
         this.aggregationCollection.pack_name = currentDimension.name;
         this.aggregationCollection.size = currentDimension.size;
@@ -731,7 +735,6 @@ class stateAggregation {
         // Набор (L0) или агрегат L1+ при parallel BUNDLE
         if (this.aggregationCollection.type_product === 'BUNDLE') {
           if (Number(lvl) === 0) {
-            console.log('!product_template', this.all_product);
             const product_template = this.all_product?.template?.template;
             if (
               product_template !== null &&
@@ -1060,7 +1063,9 @@ class stateAggregation {
             state_sets.type_sets === 'new' &&
             this.isParallelBuildActive() &&
             Number(lvl) === Number(this.aggregationBuildTargetLevel)) ||
-          (async_state.control_print_sets && state_sets.type_sets === 'new')
+          (async_state.control_print_sets &&
+            state_sets.type_sets === 'new' &&
+            Number(lvl) === Number(this.aggregationCollection.level))
         ) {
           this.setModalPrinterFlag(true);
         } else {

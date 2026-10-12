@@ -1,33 +1,40 @@
-# SPEC.md — параллельная сборка набор L0 + агрегат L1 (TASK-011)
+# SPEC.md — HeaderInfoBar: свайп вверх → ModalUI_v1 (TASK-013)
 
-**План:** parallel_sets L0+L1  
-**Статус:** DONE
+**Статус:** ARCHITECTURE
 
 ## Scope
 
-- `type_sets === 'new'`, work level 0, parallel target level 1 only.
-- L0: `state_sets` flow unchanged.
-- L1: reuse `aggregationBuildTargetLevel`, `groupParent`, `printCodeAggregation(1)`, `finishParallelParentAfterBuild`.
-- Start: `SetsStart` — `getDimensions` + `QueryAggregationLevelChoice` (minimal gates).
-- Do not set `type_aggretion = 'new'` for bundles.
+Файл: `components/UI/HeaderInfoBar.jsx` только.
 
-## Utils
+## Текущее поведение
 
-- `isParallelBuildForSets`, `isParallelBuildActive`, extended `shouldUseGroupParentForBuild` with `typeSets`.
+- Активные индикаторы (`active === true`) ренерятся как `Pressable` + `Text`.
+- `onPressIn` / `onPressOut` переключают `activeInfo` у элемента; абсолютный `MyText` показывает одно описание.
 
-## Store
+## Целевое поведение
 
-- `isParallelBuildActive()` — new + sets.
-- `addDMGroupParent`, `finishParallelParentAfterBuild`, `printCodeAggregation` (skipAutoNext), `nextAggregation` (finish parallel for sets).
+1. Убрать `Pressable` и переключение `activeInfo`; убрать всплывающий `barTextInfo`.
+2. Область бара (контейнер с индикаторами) — жест **свайп вверх** (`PanResponder`, порог ~25–30 px, вертикаль преобладает над горизонталью).
+3. При успешном свайпе — `ModalUI_v1` с `flag` / `setFlag` локального state.
+4. Контент модалки: для каждого элемента `listBar` с `active === true` — краткий заголовок (`nameBar`) и текст `info` (стиль согласован с другими модалками: `MyText` / `Text`, цвет темы через `async_state.black_theme` при необходимости).
+5. Свайп открытия только если есть хотя бы один активный индикатор (пустая модалка не нужна).
 
-## `parallelBuildAfterUnit.js`
+## Данные
 
-Shared post-unit chain; `setsPayload: { type: 'sets' }` for L0.
+Структура элементов `listBar` без поля `activeInfo` (удалить из state).
 
-## UI
+## UI / Design
 
-- `SetsStart`, `SetNew`, `ParallelBuildParentPanel`, optional `wording="sets"` on level choice.
+- Индикаторы визуально как сейчас (`barText`, `tasksGreen`).
+- Модалка — нижний sheet как в `DiagnosticNet_v2` / статистика портов в `ConteinerApp`.
+- Список в модалке с отступами между пунктами.
 
-## API
+## Риски
 
-- `build_aggregate`: `shouldUseGroupParentForBuild` + clearParentBuffer for sets parallel.
+- Конфликт жестов с родительским скроллом — маловероятно (бар в футере `DeviceInfo`); при необходимости `onStartShouldSetPanResponderCapture` не использовать без нужды.
+
+## Документация
+
+- @docs `components/UI/HeaderInfoBar.jsx`
+- @docs `components/UI/modal/ModalUI_v1.jsx`
+- @docs `components/device/DiagnosticNet_v2.jsx` (пример контента модалки)

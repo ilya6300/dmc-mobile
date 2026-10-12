@@ -8,6 +8,7 @@ import state from '../service/state/state';
 import filter from '../service/utils/filter';
 import { useNavigation } from '@react-navigation/native';
 import PublicCss from '../../style/PublicCss';
+import { BtnStyle } from '../UI/buttons/BtnStyle';
 // import {showNavigationBar} from 'react-native-navigation-bar-color';
 
 const Tasks = () => {
@@ -110,7 +111,7 @@ const Tasks = () => {
   if (!serialization && !autoOpenTask) {
     return (
       <View style={PublicCss.styles.containerTasksList}>
-        <Button onPress={openTaskStart} title="Отсканировать марку" />
+        <BtnStyle onPress={openTaskStart} title="Отсканировать код" />
         <ListTasks
           tasks={tasks}
           loadingTasks={loadingTasks}

@@ -179,20 +179,6 @@ export const Serialization = observer(
         let dmScan = await apiRequest.dmInfo(dm_id.dm);
         // Сценарий с типографскими КМ
 
-        // Проверка на срок жизни
-        if (JSON.stringify(dmScan) !== '{}') {
-          const lifeCode = await state.checkLifeCode(
-            task.product.pg_name,
-            dmScan.emission_date,
-          );
-          if (lifeCode === 'expired') {
-            audio_state.soundError();
-            setClsBarcodeColor(error);
-            state.setScanAllowed(true);
-            return state.writeScanMessage(`Срок жизни кода истёк!`);
-          }
-        }
-
         if (
           task.use_printed_dm &&
           task.use_printed_dm !== null &&
@@ -267,6 +253,25 @@ export const Serialization = observer(
         if (dmScan === null) {
           dmScan = await apiRequest.dmInfo(dm_id.dm);
         }
+        console.log(
+          '!lifeCode 1',
+          lifeCode,
+          dmScan,
+          dmScan.emission_date,
+          task.product,
+          task,
+        );
+        // Проверка на срок жизни
+        const lifeCode = await state.checkLifeCode(
+          task.product.pg_name,
+          dmScan.emission_date,
+        );
+        if (lifeCode === 'expired') {
+          audio_state.soundError();
+          setClsBarcodeColor(error);
+          state.setScanAllowed(true);
+          return state.writeScanMessage(`Срок жизни кода истёк!`);
+        }
         if (JSON.stringify(dmScan) !== '{}') {
           useDM = [...useDM, dm_id.dm];
         }
@@ -275,7 +280,6 @@ export const Serialization = observer(
 
         if (state_status.status_dm.error) {
           return scanError();
-          return state_status.showMessageStatusCode();
         }
         const dateZ = new Date();
         const dateString = JSON.stringify(dateZ);

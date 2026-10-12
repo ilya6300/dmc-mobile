@@ -1,6 +1,7 @@
 import {
   getStructureByLevel,
   hasNextAggregationLevel,
+  shouldPromptAggregationWorkLevelChoice,
   isParallelBuildActive,
   isParallelBuildForNew,
   isParallelBuildForSets,
@@ -21,6 +22,14 @@ describe('aggregationBuild.utils', () => {
   it('hasNextAggregationLevel when L+1 exists', () => {
     expect(hasNextAggregationLevel(structure, 0)).toBe(true);
     expect(hasNextAggregationLevel(structure, 1)).toBe(false);
+  });
+
+  it('shouldPromptAggregationWorkLevelChoice when more than one level', () => {
+    expect(
+      shouldPromptAggregationWorkLevelChoice([{ level: 0, name: 'Короб' }]),
+    ).toBe(false);
+    expect(shouldPromptAggregationWorkLevelChoice(structure)).toBe(true);
+    expect(shouldPromptAggregationWorkLevelChoice([])).toBe(false);
   });
 
   it('structure levels are not assumed to match array indices', () => {

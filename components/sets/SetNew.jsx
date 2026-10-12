@@ -399,13 +399,7 @@ const SetNew = observer(({ setNewSet }) => {
           disabled={state.visibleSetting}
         />
       </View>
-      <ModeAggregatePrinter
-        height={
-          state_aggregation.isParallelBuildActive()
-            ? state.hDisplay * 0.28
-            : state.hDisplay * 0.41
-        }
-      />
+      <ModeAggregatePrinter height={state.hDisplay * 0.5} />
       <MyText style={{ fontSize: 13, textAlign: 'start', width: '100%' }}>
         Задание: {state_sets.setCollection.task}
       </MyText>
@@ -443,6 +437,5 @@ const SetNew = observer(({ setNewSet }) => {
     </View>
   );
 });
-
 
 export default SetNew;

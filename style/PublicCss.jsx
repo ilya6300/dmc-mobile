@@ -37,6 +37,7 @@ class PublicCss {
   };
 
   get styles() {
+    void async_state.element_color;
     return StyleSheet.create({
       modalContainer: {
         flex: 1,

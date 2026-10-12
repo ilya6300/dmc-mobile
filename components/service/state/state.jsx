@@ -123,6 +123,7 @@ class State {
     if (this.supported_product_groups === null) {
       await apiRequest.listCrptProductions();
     }
+
     const burnoutDays = taskUtils.productsFromTheTask(pg_name);
     if (
       burnoutDays != null &&

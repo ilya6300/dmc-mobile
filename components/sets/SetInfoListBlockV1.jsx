@@ -48,25 +48,6 @@ export const SetInfoListBlockV1 = observer(() => {
               </View>
             ))
           : null}
-        {state_sets.type_sets !== 'new' ||
-        state_sets.setCollection.counter !== state_sets.setCollection.size ||
-        async_state.aggr_tipografiya
-          ? state_sets.setCollection.set.map(s => (
-              <View key={s.gtin}>
-                <Text>{s.name}</Text>
-                <ProgressBarSeccess size={s.amount} counter={s.data.length}>
-                  <Text>
-                    {state_sets.type_sets === 'new'
-                      ? 'собрано'
-                      : state_sets.type_sets === 'patch'
-                      ? 'в наборе'
-                      : 'проверено'}{' '}
-                    {s.data.length} из {s.amount}
-                  </Text>
-                </ProgressBarSeccess>
-              </View>
-            ))
-          : null}
       </ScrollView>
       {state_sets.type_sets === 'new' ? (
         <MyText style={{ textAlign: 'center' }}>
@@ -78,12 +59,6 @@ export const SetInfoListBlockV1 = observer(() => {
       )}
 
       <ScrollView style={styles.listCode}>
-        {state_aggregation.aggregationCollection.group.map(agrdm => (
-          <ItemCheckDm key={agrdm.dm} agrdm={agrdm} />
-        ))}
-        {state_aggregation.aggregationCollection.group.map(agrdm => (
-          <ItemCheckDm key={agrdm.dm} agrdm={agrdm} />
-        ))}
         {state_aggregation.aggregationCollection.group.map(agrdm => (
           <ItemCheckDm key={agrdm.dm} agrdm={agrdm} />
         ))}
