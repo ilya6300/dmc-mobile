@@ -16,6 +16,8 @@
 | Продукт по GTIN | `components/service/api/api.request.jsx` (`getGtin` → `products/{gtin}`) | TASK-007, TASK-008 |
 | Создание КМ в БД | `components/service/api/api.request.jsx` (`postDM` → `POST dm`) | TASK-008 |
 | Образец postDM (наборы) | `components/sets/SetNew.jsx` | TASK-008, payload хвостов |
+| Цепочка предков (utils) | `components/scanning/parentChainUtils.js` | TASK-015 |
+| Таблица предков | `components/scanning/ParentAggregateChainTable.jsx` | TASK-015 |
 
 ## Внешняя документация (через @web)
 

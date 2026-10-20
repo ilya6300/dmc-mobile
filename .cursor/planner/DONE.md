@@ -4,6 +4,24 @@
 
 ## Задачи
 
+### TASK-016: Доработка таблицы цепочки (уровень 0, вес, nbr_in_tsk)
+
+- **Завершено:** 2026-10-20
+- **Краткий итог:** В цепочку добавлен стартовый узел (ур. 0); колонка «Вес» только при `result.unit !== 'U'`; заголовок `nbr_in_tsk`.
+
+### TASK-015: Рекурсивная цепочка родителей в AggrResultStructura и таблица
+
+- **Завершено:** 2026-10-20
+- **Исполнитель:** React Native Developer (конвейер Orchestrator)
+- **Краткий итог:** Заменён двухуровневый `checkParent` на `fetchParentChain` с обходом `parent_id` и защитой от циклов; таблица родителей (уровень, код, №, вес, статус) в `ParentAggregateChainTable`. Тесты: 13/13 `parentChainUtils.test.js`.
+
+#### Изменённые файлы
+
+- `components/scanning/parentChainUtils.js` (создан)
+- `components/scanning/parentChainUtils.test.js` (создан)
+- `components/scanning/ParentAggregateChainTable.jsx` (создан)
+- `components/scanning/AggrResultStructura.jsx`
+
 ### TASK-011: Параллельная сборка набор L0 + агрегат L1
 
 - **Завершено:** 2026-10-06

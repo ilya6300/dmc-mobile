@@ -8,31 +8,57 @@ import imageLineStructure from '../images/line_structure_v1.png';
 import imageLineStructureWhite from '../images/line_structure_v1_white.png';
 import { mastBlue } from '../../style/var_style';
 import async_state from '../service/state/async_state';
+import state_status from '../service/state/state_status';
+import { fetchParentChain } from './parentChainUtils';
+import {
+  ParentAggregateChainTable,
+  isWeightMeasureUnit,
+} from './ParentAggregateChainTable';
 
 export const AggrResultStructura = observer(({ result }) => {
-  const [parentAggregate, setParentAggregate] = useState('');
-  const [parentAggregateTwo, setParentAggregateTwo] = useState('');
-
-  const checkParent = async () => {
-    const res = await apiRequest.getAggregationID(result.aggregate);
-    if (res) {
-      if (res.parent_id !== null) {
-        setParentAggregate(res.parent_id);
-        const resTwo = await apiRequest.getAggregationID(res.parent_id);
-
-        if (resTwo) {
-          if (resTwo.parent_id !== null) {
-            setParentAggregateTwo(resTwo.parent_id);
-          }
-        }
-      }
-    }
-  };
+  const [parentChain, setParentChain] = useState([]);
 
   useEffect(() => {
-    checkParent();
-  }, []);
-  // const aggregatInfo = await apiRequest.getAggregationID(dm_id.dm);
+    let cancelled = false;
+
+    const loadParentChain = async () => {
+      const aggregate = result?.aggregate;
+      if (!aggregate || aggregate === '' || aggregate === 'Не в агрегате') {
+        if (!cancelled) {
+          setParentChain([]);
+        }
+        return;
+      }
+
+      try {
+        if (!cancelled) {
+          setParentChain([]);
+        }
+        const visited = new Set();
+        const chain = await fetchParentChain(
+          aggregate,
+          apiRequest.getAggregationID,
+          visited,
+          state_status.status_dm_info,
+        );
+        if (!cancelled) {
+          setParentChain(chain);
+        }
+      } catch (e) {
+        console.error(e);
+        if (!cancelled) {
+          setParentChain([]);
+        }
+      }
+    };
+
+    loadParentChain();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [result?.aggregate]);
+
   return (
     <View style={styles.borderContainer}>
       <MyText>
@@ -41,60 +67,29 @@ export const AggrResultStructura = observer(({ result }) => {
           {result.code}
         </Text>
       </MyText>
-      <MyText>
-        <View style={styles.structureZero}>
-          <Image
-            style={styles.imagestructure}
-            source={
-              !async_state.black_theme
-                ? imageLineStructure
-                : imageLineStructureWhite
-            }
-          />
-          <MyText>
-            {' '}
-            <MyText style={styles.textResult}>
-              {result.aggregate !== null && result.aggregate !== ''
-                ? result.aggregate
-                : 'Не в агрегате'}
+      {result.aggregate !== null && result.aggregate !== '' && (
+        <MyText>
+          <View style={styles.structureZero}>
+            <Image
+              style={styles.imagestructure}
+              source={
+                !async_state.black_theme
+                  ? imageLineStructure
+                  : imageLineStructureWhite
+              }
+            />
+            <MyText>
+              {' '}
+              <MyText style={styles.textResult}>Не в агрегате</MyText>
             </MyText>
-          </MyText>
-        </View>
-      </MyText>
-      {parentAggregate !== '' ? (
-        <>
-          <View style={styles.structureTwo}>
-            <Image
-              style={styles.imagestructure}
-              source={
-                !async_state.black_theme
-                  ? imageLineStructure
-                  : imageLineStructureWhite
-              }
-            />
-            <MyText style={styles.textResult}>{parentAggregate}</MyText>
           </View>
-        </>
-      ) : (
-        <></>
+        </MyText>
       )}
-      {parentAggregateTwo !== '' ? (
-        <>
-          <View style={styles.structureThree}>
-            <Image
-              style={styles.imagestructure}
-              source={
-                !async_state.black_theme
-                  ? imageLineStructure
-                  : imageLineStructureWhite
-              }
-            />
-            <MyText style={styles.textResult}>{parentAggregateTwo}</MyText>
-          </View>
-        </>
-      ) : (
-        <></>
-      )}
+
+      <ParentAggregateChainTable
+        rows={parentChain}
+        showWeight={isWeightMeasureUnit(result?.unit)}
+      />
     </View>
   );
 });
@@ -127,19 +122,9 @@ const styles = StyleSheet.create({
     // paddingRight: 15,
     paddingTop: 5,
   },
-  structureTwo: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    paddingLeft: 20,
-    // paddingRight: 15,
-    paddingTop: 5,
-  },
-  structureThree: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    paddingLeft: 40,
-    // paddingRight: 15,
-    paddingTop: 5,
+  imagestructure: {
+    height: 20,
+    resizeMode: 'contain',
   },
   textScanColor: {
     color: mastBlue,

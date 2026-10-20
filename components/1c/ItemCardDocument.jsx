@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   ItemInfo: {
     width: '100%',
     flexDirection: 'row',
-    gap: 15,
+    gap: '10%',
     alignItems: 'center',
   },
 });

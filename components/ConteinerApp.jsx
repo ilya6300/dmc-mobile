@@ -63,8 +63,6 @@ export const ConteinerApp = observer(props => {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      // height: 50,
-      // marginTop: 10,
       marginTop: 5,
       paddingLeft: 10,
       paddingRight: 10,

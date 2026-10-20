@@ -73,10 +73,11 @@ describe('state_scan_code: весовой GS1 tail', () => {
     });
   });
 
-  it('отделяет dm по первому физическому GS перед 17 и сохраняет последующий вес', () => {
+  it('оставляет GS17 в dm и отделяет только криптохвост reg_x_tail (3103)', () => {
     const base = '010123456789012321SERIAL';
-    const tail = `${GS}17271231${GS}3103000800`;
-    const fullCode = `${base}${tail}`;
+    const expiry = `${GS}17271231`;
+    const cryptoTail = `${GS}3103000800`;
+    const fullCode = `${base}${expiry}${cryptoTail}`;
 
     const result = stateScanCode.scaningCode({
       value: fullCode,
@@ -84,8 +85,8 @@ describe('state_scan_code: весовой GS1 tail', () => {
     });
 
     expect(result).toEqual({
-      dm: base,
-      tail,
+      dm: `${base}${expiry}`,
+      tail: cryptoTail,
       all_dm: fullCode,
       fnc1: true,
     });
@@ -111,18 +112,37 @@ describe('state_scan_code: весовой GS1 tail', () => {
 
   it('сохраняет FNC1 и удаляет только AIM-префикс ]d2', () => {
     const base = '010123456789012321SERIAL';
-    const tail = `${GS}17271231${GS}3103000800`;
+    const expiry = `${GS}17271231`;
+    const cryptoTail = `${GS}3103000800`;
+    const fullCode = `${base}${expiry}${cryptoTail}`;
 
     const result = stateScanCode.scaningCode({
-      value: `]d2${base}${tail}`,
+      value: `]d2${fullCode}`,
     });
 
     expect(result).toEqual({
-      dm: base,
-      tail,
-      all_dm: `${base}${tail}`,
+      dm: `${base}${expiry}`,
+      tail: cryptoTail,
+      all_dm: fullCode,
       fnc1: true,
     });
+  });
+
+  it('не отделяет tail без криптохвоста (11/24 остаются в dm)', () => {
+    const fullCode = `01246006995024981000293${GS}112610122100205${GS}24011244`;
+
+    const result = stateScanCode.scaningCode({
+      value: fullCode,
+      fnc1: true,
+    });
+
+    expect(result).toEqual({
+      dm: fullCode,
+      tail: 'null',
+      all_dm: fullCode,
+      fnc1: true,
+    });
+    expect(stateScanCode.scan_dm).toBe(fullCode);
   });
 
   it('выделяет tail, начинающийся с любого поддерживаемого AI 3100–3105', () => {

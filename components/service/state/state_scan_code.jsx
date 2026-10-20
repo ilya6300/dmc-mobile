@@ -191,7 +191,9 @@ class stateScanCode {
       dm_id_fnc1 = String(scanValue);
     }
     const codeWithoutLeadingGs = dm_id_fnc1.replace(/^/, '');
-    const tailStart = codeWithoutLeadingGs.indexOf('');
+    const tailMatch = codeWithoutLeadingGs.match(state.reg_x_tail);
+    const tailStart =
+      tailMatch && tailMatch.index !== undefined ? tailMatch.index : -1;
     const tail =
       tailStart === -1 ? 'null' : codeWithoutLeadingGs.slice(tailStart);
     dm_id =
@@ -284,7 +286,7 @@ class stateScanCode {
       /^\d\d/,
       '',
     );
-    const validateTail = String(code.tail.match(/.*/));
+    const validateTail = String(code.tail.match(state.reg_x_tail));
     const isDM =
       validateDM !== null &&
       validateDM !== 'null' &&
