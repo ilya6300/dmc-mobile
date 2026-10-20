@@ -9,6 +9,38 @@ import state from '../service/state/state';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 
 export const ModeAggregatePrinter = observer(props => {
+  const styles = StyleSheet.create({
+    freePrinterInfoContainer: {
+      width: '100%',
+      justifyContent: 'space-between',
+      // position: 'absolute',
+      // bottom: 0,
+      // left: 0,
+      // right: 0,
+      // height: state.hDisplay * 0.85,
+    },
+    freePrinterContainer: {
+      height: 'fit-content',
+      justifyContent: 'flex-start',
+      alignItems: 'flex-end',
+      marginTop: 3,
+      marginBottom: 3,
+    },
+    freePrinterText: {
+      fontSize: 14,
+    },
+    w100: {
+      // width: state.wDisplay * 0.96,
+      marginTop: 3,
+    },
+    positionAbs: {
+      zIndex: 99,
+      backgroundColor: async_state.black_theme ? 'black' : 'white',
+      width: state.wDisplay * 0.96,
+      height: state.hDisplay * 0.78,
+    },
+  });
+
   const [nameBtnVisibleSetting, setNameBtnVisibleSetting] = useState(
     'Показать настройки печати',
   );
@@ -48,7 +80,10 @@ export const ModeAggregatePrinter = observer(props => {
   return (
     <View style={styles.freePrinterInfoContainer}>
       <View style={styles.w100}>
-        <BtnStyle title={nameBtnVisibleSetting} onPress={changeVisibleSetting} />
+        <BtnStyle
+          title={nameBtnVisibleSetting}
+          onPress={changeVisibleSetting}
+        />
       </View>
       {!state.visibleSetting ? null : (
         <View style={styles.positionAbs}>
@@ -58,7 +93,7 @@ export const ModeAggregatePrinter = observer(props => {
             name="Свободный шаблон"
             async_name="template_free"
           />
-          {async_state.template_free   ? (
+          {async_state.template_free ? (
             <ListTemplatesFree height={props.height + state.hDisplay * 0.08} />
           ) : null}
           <SwiftSettingComponent
@@ -67,43 +102,11 @@ export const ModeAggregatePrinter = observer(props => {
             name="Свободный принтер"
             async_name="printer_free"
           />
-          {async_state.printer_free   ? (
+          {async_state.printer_free ? (
             <ListPrinters height={props.height} />
           ) : null}
         </View>
       )}
     </View>
   );
-});
-
-const styles = StyleSheet.create({
-  freePrinterInfoContainer: {
-    width: '100%',
-    justifyContent: 'space-between',
-    // position: 'absolute',
-    // bottom: 0,
-    // left: 0,
-    // right: 0,
-    // height: state.hDisplay * 0.85,
-  },
-  freePrinterContainer: {
-    height: 'fit-content',
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
-    marginTop: 3,
-    marginBottom: 3,
-  },
-  freePrinterText: {
-    fontSize: 14,
-  },
-  w100: {
-    // width: state.wDisplay * 0.96,
-    marginTop: 3,
-  },
-  positionAbs: {
-    zIndex: 99,
-    backgroundColor: async_state.black_theme ? 'black' : 'white',
-    width: state.wDisplay * 0.96,
-    height: state.hDisplay * 0.78,
-  },
 });

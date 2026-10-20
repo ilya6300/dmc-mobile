@@ -2,8 +2,8 @@
 import stateVariable from './state_variable';
 import state_aggregation from './state_aggregation';
 import apiRequest from '../api/api.request';
-import state_debug from './state_debug';
 import routing from '../routing/routing';
+import state from './state';
 
 const templateTest = `CLS
 DIRECTION 1,0
@@ -181,12 +181,45 @@ jest.mock('./state_aggregation', () => ({
   },
   type_aggretion: 'new',
   weight: 800,
+  all_product: {
+    assortment_number: '987654321',
+  },
+  reg_x_sscc18: /^\d{18}$/,
+  reg_x_sscc20: /^\d{20}$/,
   structure_list_aggregation: [{ size: 12, verified: 1 }],
   // ... остальные поля
 }));
 
 jest.mock('./state_debug', () => ({
   addRowDebugAction: jest.fn(),
+}));
+
+jest.mock('./state_sets', () => ({
+  type_sets: '',
+}));
+
+jest.mock('./state_scan_code', () => ({
+  this_lvl: false,
+  scan_dm: '',
+}));
+
+jest.mock('./state', () => ({
+  version_server: 10470000,
+  list_months: [
+    'январь',
+    'февраль',
+    'март',
+    'апрель',
+    'май',
+    'июнь',
+    'июль',
+    'август',
+    'сентябрь',
+    'октябрь',
+    'ноябрь',
+    'декабрь',
+  ],
+  visibleMessageServer: jest.fn(),
 }));
 
 jest.mock('../routing/routing', () => ({
@@ -206,8 +239,107 @@ describe('stateVariable', () => {
       {};
     // Сбрасываем флаг репринта
     state_aggregation.reprint = false;
+    state_aggregation.type_aggretion = 'new';
+    state_aggregation.weight = 800;
+    state_aggregation.aggregationCollection.level = 0;
+    state_aggregation.aggregationCollection.group = [];
+    state_aggregation.aggregationCollection.groupParent = [];
+    state_aggregation.aggregationCollection.dimensions[0].package_weight = 200;
+    state.version_server = 10470000;
+    routing.pages = [{ path: 'attachments', active: false }];
     // checkLifeVariable
 
+  });
+
+  describe('весовые переменные печати', () => {
+    it('сохраняет контракты weight, weight_g и weight_3103 для 800 граммов', async () => {
+      await expect(stateVariable.getWeight(0, 'AGGR')).resolves.toBe(0.8);
+      await expect(stateVariable.getWeightGramm(0, 'AGGR')).resolves.toBe(800);
+      await expect(
+        stateVariable.getWeightLiderZero(6, 0, 'AGGR'),
+      ).resolves.toBe('000800');
+    });
+
+    it('сохраняет форматы weight_04 и weight_05', async () => {
+      await expect(
+        stateVariable.getWeightLiderZero(4, 0, 'AGGR'),
+      ).resolves.toBe('0800');
+      await expect(
+        stateVariable.getWeightLiderZero(5, 0, 'AGGR'),
+      ).resolves.toBe('00800');
+    });
+
+    it.each([-1, 1.5, 'bad'])(
+      'writeVariable возвращает false и не печатает 000000 для invalid weight %s',
+      async invalidWeight => {
+        state_aggregation.weight = invalidWeight;
+        state_aggregation.aggregationCollection.printing_date.template_str.template =
+          '{weight_3103}';
+
+        const result = await stateVariable.writeVariable(0, 'AGGR');
+
+        expect(result).toBe(false);
+        expect(
+          state_aggregation.aggregationCollection.printing_date.template_str
+            .variable.weight_3103,
+        ).not.toBe('000000');
+      },
+    );
+
+    it('writeVariable сохраняет 000000 для валидного нулевого веса', async () => {
+      state_aggregation.weight = 0;
+      state_aggregation.aggregationCollection.printing_date.template_str.template =
+        '{weight_3103}';
+
+      const result = await stateVariable.writeVariable(0, 'AGGR');
+
+      expect(result).toBe(true);
+      expect(
+        state_aggregation.aggregationCollection.printing_date.template_str
+          .variable.weight_3103,
+      ).toBe('000000');
+    });
+
+    it('отклоняет weight_3103 свыше N6 без усечения', async () => {
+      state_aggregation.weight = 1000000;
+
+      await expect(
+        stateVariable.getWeightLiderZero(6, 0, 'AGGR'),
+      ).rejects.toThrow('превышает 999999');
+    });
+
+    it('сохраняет расчёт brutto в граммах', async () => {
+      await expect(stateVariable.getBruttoWeightGramm('AGGR')).resolves.toBe(
+        1000,
+      );
+    });
+
+    it('сохраняет генерацию EAN с весом в граммах', async () => {
+      await expect(
+        stateVariable.generatorEAN13('22', 5, 5, 0, 'AGGR'),
+      ).resolves.toBe('2254321008001');
+    });
+
+    it('при reprint получает вес агрегата из API', async () => {
+      state_aggregation.reprint = true;
+      state_aggregation.type_aggretion = 'patch';
+      state_aggregation.weight = 0;
+      routing.pages = [{ path: 'aggregation', active: true }];
+      apiRequest.getAggregationID.mockResolvedValue({ weight: 1500 });
+
+      await expect(stateVariable.getWeight(0, 'AGGR')).resolves.toBe(1.5);
+      expect(apiRequest.getAggregationID).toHaveBeenCalledWith('AGGR');
+    });
+
+    it('в attachments получает вес DM из API', async () => {
+      routing.pages = [{ path: 'attachments', active: true }];
+      apiRequest.dmInfo.mockResolvedValue({ weight: 1200 });
+
+      await expect(
+        stateVariable.getWeight(0, `DM\x1D93ABCD`),
+      ).resolves.toBe(1.2);
+      expect(apiRequest.dmInfo).toHaveBeenCalledWith('DM');
+    });
   });
 
   //   describe('checkLifeVariable', () => {

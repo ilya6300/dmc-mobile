@@ -207,8 +207,7 @@ const App = observer(() => {
       await getStartPage();
 
       const skipInitAfterRouting = routing.pages.some(
-        p =>
-          (p.path === 'diag_net' || p.path === 'setting') && p.active,
+        p => (p.path === 'diag_net' || p.path === 'setting') && p.active,
       );
       if (skipInitAfterRouting) {
         return;
@@ -216,6 +215,7 @@ const App = observer(() => {
 
       await async_state.loadServerDataAfterSettings();
       await apiRequest.getHandOverClientID();
+      await apiRequest.getMarkingOptionsSubInfo();
       await state_printing.getListPrinter();
       await apiRequest.listCrptProductions();
     };
@@ -274,6 +274,7 @@ const App = observer(() => {
     }
     // Сбрасываем счётчики для отбраковки
     state_task.setParameters('counts_task', null);
+    state_task.setParameters('counts_task_id', null);
     routing.navigate(e.event);
     setSetsMenu(false);
     setAggregateMenu(false);

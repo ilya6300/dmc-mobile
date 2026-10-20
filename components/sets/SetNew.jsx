@@ -27,6 +27,7 @@ import {
   formatIncompleteParentAggregateModalText,
   getStructureByLevel,
 } from '../agregation/aggregationBuild.utils';
+import { parseGs1Weight } from '../service/utils/gs1Weight';
 
 const SetNew = observer(({ setNewSet }) => {
   const [message, setMessage] = useState('');
@@ -107,6 +108,16 @@ const SetNew = observer(({ setNewSet }) => {
         }
       };
 
+      const parsedWeight = parseGs1Weight(
+        dm_id.all_dm ?? `${dm_id.dm}${dm_id.tail ?? ''}`,
+      );
+      if (parsedWeight.found && !parsedWeight.valid) {
+        await resultError(
+          'Код не найден в базе данных или отсканирован не штучный код маркировки',
+        );
+        return result;
+      }
+
       let resDM = await apiRequest.dmInfo(dm_id.dm);
       const checkResDM = async () => {
         const checkGTIN = state_sets.setCollection.set.find(
@@ -142,6 +153,21 @@ const SetNew = observer(({ setNewSet }) => {
           }
           result._dm = dm_id.dm;
           result.gtin = resDM.gtin;
+          if (dm_id.tail && dm_id.tail !== 'null') {
+            result.tail = dm_id.tail;
+          }
+          const backendWeight = Number(resDM.weight);
+          if (parsedWeight.found) {
+            result.weight = parsedWeight.grams;
+          } else if (
+            resDM.weight !== undefined &&
+            resDM.weight !== null &&
+            resDM.weight !== '' &&
+            Number.isInteger(backendWeight) &&
+            backendWeight >= 0
+          ) {
+            result.weight = backendWeight;
+          }
           return result;
         }
       };
@@ -174,11 +200,12 @@ const SetNew = observer(({ setNewSet }) => {
             insert_by: 'tsd',
             crpt_state: 80,
             dm_tail:
-              numberTail93 !== 'null' ? numberTail93.replace(/^/, '') : '',
+              dm_id.tail && dm_id.tail !== 'null'
+                ? dm_id.tail.replace(/^/, '')
+                : '',
             taskid: state_aggregation.aggregationCollection?.task,
             verification_device: 'T',
             volume: 0,
-            weight: 0, // 3103 далее 6 знаков
             dm_91:
               numberTail91 && numberTail91 !== 'null'
                 ? `${numberTail91.replace(/^/, '').replace(/92.*/, '')}`
@@ -196,6 +223,9 @@ const SetNew = observer(({ setNewSet }) => {
             dm: dm_id.dm, // убрать хвост
             aggregate: null,
           };
+          if (parsedWeight.found) {
+            postObj.weight = parsedWeight.grams;
+          }
           resDM = await apiRequest.postDM(postObj);
           if (resDM) return await checkResDM();
         }

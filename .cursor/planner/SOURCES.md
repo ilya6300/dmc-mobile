@@ -26,6 +26,7 @@
 | mobx-react-lite | https://github.com/mobxjs/mobx-react-lite | observer, hooks |
 | Jest | https://jestjs.io/docs/getting-started | Автотесты RN |
 | React Native Testing Library | https://callstack.github.io/react-native-testing-library/ | Тесты компонентов |
+| GS1 AI 3100–3105 | https://ref.gs1.org/ai/3100, https://ref.gs1.org/ai/3101, https://ref.gs1.org/ai/3102, https://ref.gs1.org/ai/3103, https://ref.gs1.org/ai/3104, https://ref.gs1.org/ai/3105 | TASK-014: формат N6 и десятичная позиция весовых AI |
 | Kotlin | https://kotlinlang.org/docs/home.html | Нативный Android |
 | Android Developers | https://developer.android.com/docs | SDK, lifecycle, permissions |
 | JUnit 5 | https://junit.org/junit5/docs/current/user-guide/ | Android unit-тесты |

@@ -2,6 +2,7 @@ import { makeAutoObservable } from 'mobx';
 import state_scan_code from './state_scan_code';
 import state from './state';
 import state_aggregation from './state_aggregation';
+import { parseGs1Weight } from '../utils/gs1Weight';
 
 // Символы-разделители
 const GS = '\x1D'; // Group Separator (ASCII 29)
@@ -15,14 +16,14 @@ const removeGS = dm => {
   return dm.replace(/\x1D/g, '').replace(/\x0C/g, '').replace(/\xE8/g, '');
 };
 
-/** Хвост веса/объёма после второго GS: AI 3103 или 3353 + 6 цифр (без GS в clean-строке) */
-const WEIGHT_VOLUME_SUFFIX_RE = /(?:3103|3353)\d{6}$/;
+/** Конечный GS-сегмент веса/объёма: AI 3100–3105 или 3353 + N6 */
+const WEIGHT_VOLUME_SUFFIX_RE = /\x1D(?:310[0-5]|3353)\d{6}$/;
 
-const stripWeightVolumeSuffix = cleanDm => {
-  if (!cleanDm || !WEIGHT_VOLUME_SUFFIX_RE.test(cleanDm)) {
+const stripWeightVolumeSuffix = (rawDm, cleanDm) => {
+  if (!rawDm || !cleanDm || !WEIGHT_VOLUME_SUFFIX_RE.test(rawDm)) {
     return cleanDm;
   }
-  return cleanDm.replace(WEIGHT_VOLUME_SUFFIX_RE, '');
+  return cleanDm.slice(0, -10);
 };
 
 const isEan13 = rawCode => /^\d{13}$/.test(rawCode);
@@ -100,7 +101,10 @@ class structureDM {
         volume_required: false,
         weight_required: false,
         group_templates: [3],
-        validators: [{ gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 37 }],
+        validators: [
+          { '01': 14, 21: 7, 93: 4, len: 31 },
+          { '01': 14, 21: 7, 8005: 6, 93: 4, len: 41 },
+        ],
       },
     },
     {
@@ -222,7 +226,10 @@ class structureDM {
         volume_required: false,
         weight_required: false,
         group_templates: [14],
-        validators: [{ gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 37 }],
+        validators: [
+          { '01': 14, 21: 7, 93: 4, len: 31 },
+          { '01': 14, 21: 7, 8005: 6, 93: 4, len: 41 },
+        ],
       },
     },
     {
@@ -276,7 +283,10 @@ class structureDM {
         volume_required: false,
         weight_required: false,
         group_templates: [21],
-        validators: [{ gtin: 14, ser_nr: 7, mrp: 4, val_code: 4, len: 37 }],
+        validators: [
+          { '01': 14, 21: 7, 93: 4, len: 31 },
+          { '01': 14, 21: 7, 8005: 6, 93: 4, len: 41 },
+        ],
       },
     },
     {
@@ -1033,6 +1043,8 @@ class structureDM {
       exp_date: '',
       man_date: '',
       weight: '',
+      weightGrams: null,
+      volume: '',
       raw: dm,
       ai_map: {},
     };
@@ -1047,14 +1059,26 @@ class structureDM {
     // Сохраняем исходную строку
     result.raw = dm;
 
+    const parsedWeight = parseGs1Weight(dm);
+    const dmWithoutWeight =
+      parsedWeight.found && parsedWeight.valid
+        ? String(dm)
+            .split(GS)
+            .filter(
+              segment => segment !== `${parsedWeight.ai}${parsedWeight.rawN6}`,
+            )
+            .join(GS)
+        : dm;
+
     // Удаляем все GS и FNC1 символы для парсинга
-    const cleanDm = removeGS(dm);
+    const cleanDm = removeGS(dmWithoutWeight);
 
     // AI с фиксированной длиной (строковый ключ)
     const aiFixed = {
       '01': 14,
       11: 6,
       17: 6,
+      8005: 6,
       91: 4,
       92: 44,
       93: 4,
@@ -1063,7 +1087,6 @@ class structureDM {
     // AI с переменной длиной (максимальная)
     const aiMaxLen = {
       21: 30,
-      3103: 6,
       3353: 6,
       37: 4,
       414: 13,
@@ -1150,7 +1173,17 @@ class structureDM {
       if (ai === '21') result.serial = value;
       if (ai === '93' || ai === '17') result.exp_date = value;
       if (ai === '11') result.man_date = value;
-      if (ai === '3103' || ai === '3353') result.weight = value;
+      if (ai === '3353') result.volume = value;
+    }
+
+    if (parsedWeight.found && parsedWeight.valid) {
+      result.ai_map[parsedWeight.ai] = parsedWeight.rawN6;
+      result.weight = parsedWeight.rawN6;
+      result.weightGrams = parsedWeight.grams;
+    } else {
+      for (let decimalPlaces = 0; decimalPlaces <= 5; decimalPlaces++) {
+        delete result.ai_map[`310${decimalPlaces}`];
+      }
     }
 
     return result;
@@ -1180,35 +1213,52 @@ class structureDM {
     const parsed = this.parseDmStructure(dm);
     defaultResult.parsed = parsed;
     defaultResult.fnc1_present = fnc1Present;
+    const parsedWeight = parseGs1Weight(dm);
+
+    if (parsedWeight.found && !parsedWeight.valid) {
+      return {
+        ...defaultResult,
+        error: `Некорректный вес GS1: ${parsedWeight.error}`,
+      };
+    }
 
     console.log('[DM DEBUG] raw:', dm, 'clean:', cleanDm, 'parsed:', parsed);
 
-    for (const groupObj of this.dm_group) {
-      const groupKey = Object.keys(groupObj)[0];
-      const group = groupObj[groupKey];
+    const validationPasses =
+      parsedWeight.found && parsedWeight.valid ? [true, false] : [false];
 
-      if (!group.validators || group.validators.length === 0) {
-        continue;
-      }
+    for (const weightRulesOnly of validationPasses) {
+      for (const groupObj of this.dm_group) {
+        const groupKey = Object.keys(groupObj)[0];
+        const group = groupObj[groupKey];
 
-      for (const validator of group.validators) {
-        // Передаём ИСХОДНУЮ строку (с GS) для проверки длины
-        const isValid = this.validateAgainstRule(
-          dm,
-          cleanDm,
-          validator,
-          parsed,
-        );
-        if (isValid) {
-          console.log('[DM DEBUG] MATCH:', group.short_name);
-          return {
-            valid: true,
-            group_name: group.short_name,
-            group_id: group.id,
-            fnc1_present: fnc1Present,
-            error: null,
-            parsed: parsed,
-          };
+        if (!group.validators || group.validators.length === 0) {
+          continue;
+        }
+
+        for (const validator of group.validators) {
+          const hasWeightRule = Boolean(validator['3103'] || validator[3103]);
+          if (hasWeightRule !== weightRulesOnly) {
+            continue;
+          }
+          // Передаём ИСХОДНУЮ строку (с GS) для проверки длины
+          const isValid = this.validateAgainstRule(
+            dm,
+            cleanDm,
+            validator,
+            parsed,
+          );
+          if (isValid) {
+            console.log('[DM DEBUG] MATCH:', group.short_name);
+            return {
+              valid: true,
+              group_name: group.short_name,
+              group_id: group.id,
+              fnc1_present: fnc1Present,
+              error: null,
+              parsed: parsed,
+            };
+          }
         }
       }
     }
@@ -1236,12 +1286,13 @@ class structureDM {
       validator[3353];
 
     // Базовая структура (01, 21, 93…) — без хвоста GS+3103/3353 после криптохвоста
-    const cleanForLen = stripWeightVolumeSuffix(cleanDm);
+    const cleanForLen = stripWeightVolumeSuffix(rawDm, cleanDm);
 
     // Длина: хвост GS+3103/3353 (второй GS) не входит в правила без веса/объёма
     if (validator.len) {
       if (hasWeightVolumeInRule) {
-        if (cleanDm.length !== validator.len) {
+        // В legacy len каждый AI считается двухзначным; 310n/3353 длиннее на 2 символа.
+        if (cleanDm.length !== validator.len + 2) {
           return false;
         }
       } else if (cleanForLen.length !== validator.len) {
@@ -1257,7 +1308,9 @@ class structureDM {
         key === '3103' ||
         key === 3103 ||
         key === '3353' ||
-        key === 3353
+        key === 3353 ||
+        key === '8005' ||
+        key === 8005
       ) {
         continue;
       }
@@ -1307,13 +1360,20 @@ class structureDM {
     }
 
     // Проверяем вес/объём (AI 3103, 3353) - поддержка строкового и числового ключа
-    const weightLen =
-      validator['3103'] ||
-      validator[3103] ||
-      validator['3353'] ||
-      validator[3353];
-    if (weightLen) {
-      if (!parsed.weight || parsed.weight.length !== weightLen) {
+    const weightLen = validator['3103'] || validator[3103];
+    if (weightLen && (!parsed.weight || parsed.weight.length !== weightLen)) {
+      return false;
+    }
+    const volumeLen = validator['3353'] || validator[3353];
+    if (volumeLen) {
+      if (!parsed.volume || parsed.volume.length !== volumeLen) {
+        return false;
+      }
+    }
+
+    const mrpLen = validator['8005'] || validator[8005];
+    if (mrpLen) {
+      if (!parsed.ai_map['8005'] || parsed.ai_map['8005'].length !== mrpLen) {
         return false;
       }
     }

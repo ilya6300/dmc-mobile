@@ -10,6 +10,28 @@ class stateDiagnostik {
 
   port_list = null;
 
+  updatePortList = parameter => {
+    const portNum = Number(parameter.body);
+    if (Number.isNaN(portNum)) {
+      return;
+    }
+    if (!this.port_list?.length) {
+      this.writePortList();
+    }
+    if (parameter.nameStorage === 'port') {
+      
+      this.port_list[0].port = portNum;
+      if (this.port_list[1]) {
+        this.port_list[1].port = portNum + 1;
+      }
+    } else if (
+      parameter.nameStorage === 'port_print_station' &&
+      this.port_list[2]
+    ) {
+      this.port_list[2].port = portNum;
+    }
+  };
+
   writePortList = () => {
     this.port_list = [
       {

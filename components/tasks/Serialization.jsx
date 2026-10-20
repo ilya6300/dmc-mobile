@@ -31,6 +31,7 @@ import checkDm from '../agregation/check.dm';
 import dataUtils from '../service/utils/data.utils';
 import taskUtils from '../service/utils/task.utils';
 import { truncateText, TEXT_LIMIT } from '../service/utils/text.utils';
+import { parseGs1Weight } from '../service/utils/gs1Weight';
 
 export const Serialization = observer(
   ({
@@ -158,6 +159,13 @@ export const Serialization = observer(
           state_status.writeErrorCode(16, dm_id.dm);
           return scanError();
         }
+        const parsedWeight = parseGs1Weight(
+          dm_id.all_dm ?? `${dm_id.dm}${dm_id.tail ?? ''}`,
+        );
+        if (parsedWeight.found && !parsedWeight.valid) {
+          state_status.writeErrorCode(12, dm_id.dm);
+          return scanError();
+        }
 
         if (state_aggregation.aggregationActive?.yes) {
           if (
@@ -222,11 +230,13 @@ export const Serialization = observer(
               insert_by: 'tsd',
               crpt_state: 10,
               dm_tail:
-                numberTail93 !== 'null' ? numberTail93.replace(/^/, '') : '',
+                dm_id.tail && dm_id.tail !== 'null'
+                  ? dm_id.tail.replace(/^/, '')
+                  : '',
               task: task?.taskid,
               verification_device: 'T',
               volume: 0,
-              weight: 0, // 3103 далее 6 знаков
+              weight: parsedWeight.found ? parsedWeight.grams : 0,
               dm_91:
                 numberTail91 && numberTail91 !== 'null'
                   ? `${numberTail91.replace(/^/, '').replace(/92.*/, '')}`
@@ -284,18 +294,17 @@ export const Serialization = observer(
         const dateZ = new Date();
         const dateString = JSON.stringify(dateZ);
         const date = dateString.replace(/Z/g, '');
-        // Проверка веса
-
-        let _checkWeight = dm_id.tail.match(/3103\d{6}/);
-        if (_checkWeight !== null) {
-          _checkWeight = String(_checkWeight).replace(/3103/, '');
-        }
         const updateDM = {
           scandate: JSON.parse(date),
           taskid: task.taskid,
           status: 30,
-          weight: _checkWeight !== null ? Number(_checkWeight) : 0,
         };
+        if (dm_id.tail && dm_id.tail !== 'null') {
+          updateDM.dm_tail = dm_id.tail.replace(/^/, '');
+        }
+        if (parsedWeight.found) {
+          updateDM.weight = parsedWeight.grams;
+        }
         //Сохраняем функцию на случай отвала интернета
         async_state.url = `http://${async_state.server}:${async_state.port}/api/`;
         const func = async () => {
@@ -337,10 +346,24 @@ export const Serialization = observer(
                   state_status.writeErrorCode(2, dm_id.dm);
                   return scanError();
                 } else {
-                  state_aggregation.addDMGroup(
-                    { dm: dm_id.dm, check: true },
+                  const aggregationItem = { dm: dm_id.dm, check: true };
+                  const backendWeight = Number(dmScan.weight);
+                  if (
+                    dmScan.weight !== undefined &&
+                    dmScan.weight !== null &&
+                    dmScan.weight !== '' &&
+                    Number.isInteger(backendWeight) &&
+                    backendWeight >= 0
+                  ) {
+                    aggregationItem.weight = backendWeight;
+                  }
+                  const added = await state_aggregation.addDMGroup(
+                    aggregationItem,
                     dm_id.tail,
                   );
+                  if (added === false) {
+                    return scanError();
+                  }
                   if (
                     state_aggregation.aggregationCollection.group.length ===
                     state_aggregation.structure_list_aggregation[0]?.size

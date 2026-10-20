@@ -170,12 +170,13 @@ class stateScanCode {
     if (aimLenFallback === 3) {
       const aimPrefix = scanValue.substring(0, 3);
       scanValue = scanValue.substring(3);
+      this.leader_remove = false;
+      this.leader_remove_len = 0;
       if (aimPrefix.toLowerCase() === ']d2') {
         this.fnc1 = true;
       }
       console.log('Срезан AIM-префикс', aimPrefix);
     }
-    const tail = String(scanValue.replace(/^/g, '').match(state.reg_x_tail));
     state.setParameters('dm', scanValue);
     // Если есть лидирующий скрытый символ, то мы его срезаем
     if (
@@ -189,7 +190,14 @@ class stateScanCode {
     } else {
       dm_id_fnc1 = String(scanValue);
     }
-    dm_id = dm_id_fnc1.replace(state.reg_x_tail, '');
+    const codeWithoutLeadingGs = dm_id_fnc1.replace(/^/, '');
+    const tailStart = codeWithoutLeadingGs.indexOf('');
+    const tail =
+      tailStart === -1 ? 'null' : codeWithoutLeadingGs.slice(tailStart);
+    dm_id =
+      tailStart === -1
+        ? codeWithoutLeadingGs
+        : codeWithoutLeadingGs.slice(0, tailStart);
     this.setParametrs(
       'scan_dm',
       `${dm_id}${
@@ -220,11 +228,8 @@ class stateScanCode {
 
   controlScreenAggregate = async aggr_id => {
 
-    // const checkGS =
-    //   state_aggregation.aggregationCollection.aggr_dm.includes(``);
-    const checkGS = state.reg_x_tail.test(
-      state_aggregation.aggregationCollection.aggr_dm,
-    );
+    const checkGS =
+      state_aggregation.aggregationCollection.aggr_dm.includes('');
     if (
       aggr_id.dm !== state_aggregation.aggregationCollection.aggr_dm &&
       `00${aggr_id.dm}` !== state_aggregation.aggregationCollection.aggr_dm &&

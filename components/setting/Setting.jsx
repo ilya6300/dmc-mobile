@@ -26,6 +26,7 @@ import { observer } from 'mobx-react-lite';
 import state_funcional from '../service/state/state_funcional';
 import {
   blackBack,
+  error,
   my_lite_grey,
   normalizeElementColor,
   whiteBack,
@@ -36,6 +37,7 @@ import state_version from '../service/state/state_version';
 import { BroadCastInstruction } from './BroadCastInstruction';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import { ColorSelected } from './ColorSelected';
+import state_diagostik from '../service/state/state_diagostik';
 
 export const Setting = observer(({ setAutoOpenSettings }) => {
   const accentColor = normalizeElementColor(async_state.element_color);
@@ -146,6 +148,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
       body: '8025',
       nameStorage: 'port',
       placeholder: 'Введите порт подключения',
+      type: 'port_api',
     },
     {
       id: 3,
@@ -153,6 +156,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
       body: '8033',
       nameStorage: 'port_print_station',
       placeholder: 'Введите порт сервиса печати',
+      type: 'port_api',
     },
   ]);
 
@@ -225,10 +229,20 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     return () => sub.remove();
   }, [modalInpt]);
 
+  const updatePortDevice = parameter => {
+    if (
+      parameter.nameStorage === 'port' ||
+      parameter.nameStorage === 'port_print_station'
+    ) {
+      state_diagostik.updatePortList(parameter);
+    }
+  };
+
   const showInput = parameter => {
     setNameInpt(parameter.name);
     setBodyInpt(parameter.body);
     setIdInpt(parameter.nameStorage);
+    updatePortDevice(parameter);
     setModalInpt(true);
     requestAnimationFrame(() => {
       scrollModalInputIntoView();
@@ -320,11 +334,32 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
               disabled={state.subscriptionType < 1}
             />
           </View>
+
           <MyText style={styles.mb}>ID устройства - {state.device_id}</MyText>
           <Pressable style={[PublicCss.styles.btnContainer_sb, styles.mb]}>
             <MyText>Версия приложения:</MyText>
             <MyText>{state_version.version_app}</MyText>
           </Pressable>
+          {state.subscriptionCompany != null && (
+            <Pressable style={[PublicCss.styles.btnContainer_sb, styles.mb]}>
+              <MyText>Подписка:</MyText>
+              {state.subscriptionCompany?.is_valid ? (
+                <MyText>
+                  активна до{' '}
+                  {(() => {
+                    const validTo = state.subscriptionCompany?.valid_to;
+                    if (!validTo) {
+                      return '—';
+                    }
+                    const [year, month, day] = validTo.split('-');
+                    return `${day}.${month}.${year?.slice(-2) ?? ''}`;
+                  })()}
+                </MyText>
+              ) : (
+                <MyText style={{ color: error }}>неактивка</MyText>
+              )}
+            </Pressable>
+          )}
           <SubMenuSetting body="Настройки подключения" />
           {isLoadin ? (
             !modalInpt ? (
@@ -486,7 +521,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     </Pressable>
                   </Pressable>
                 </Modal>
-                {/* <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" /> */}
+                <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" />
                 {state.subscriptionType >= 1 && async_state._1с
                   ? connection1C.map(parameter => (
                       <OptionsComponent
@@ -507,10 +542,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                   <>
                     <ColorSelected />
                     <MyText
-                      style={[
-                        styles.textSelectedTheme,
-                        { color: accentColor },
-                      ]}
+                      style={[styles.textSelectedTheme, { color: accentColor }]}
                       onPress={() => setModalTheme(true)}
                     >
                       Тема приложения
@@ -570,9 +602,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
               { backgroundColor: modalTheme ? blackBack : whiteBack },
             ]}
           >
-            <View
-              style={[styles.inptContainer, { borderColor: accentColor }]}
-            >
+            <View style={[styles.inptContainer, { borderColor: accentColor }]}>
               <MyText style={{ marginBottom: 15, textAlign: 'center' }}>
                 Введите PIN-код
               </MyText>

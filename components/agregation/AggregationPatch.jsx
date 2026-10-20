@@ -368,16 +368,31 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
     }
   };
   const responsHandler = async dm_id => {
-    scanSeccess(`КМ ${dm_id.dm} добавлен в агрегат`);
-    state_aggregation.addDMGroup(
-      {
-        dm: dm_id.dm,
-        check: !async_state.mode_scan_unit ? true : false,
-        new: true,
-        status: dm_id.status,
-      },
+    const aggregationItem = {
+      dm: dm_id.dm,
+      check: !async_state.mode_scan_unit ? true : false,
+      new: true,
+      status: dm_id.status,
+    };
+    const backendWeight = Number(dm_id.weight);
+    if (
+      dm_id.weight !== undefined &&
+      dm_id.weight !== null &&
+      dm_id.weight !== '' &&
+      Number.isInteger(backendWeight) &&
+      backendWeight >= 0
+    ) {
+      aggregationItem.weight = backendWeight;
+    }
+    const added = await state_aggregation.addDMGroup(
+      aggregationItem,
       dm_id.tail,
     );
+    if (added === false) {
+      state.setScanAllowed(true);
+      return scanError();
+    }
+    scanSeccess(`КМ ${dm_id.dm} добавлен в агрегат`);
     state.setScanAllowed(true);
     // state.setParameters('modal_60_80', false);
   };
@@ -385,7 +400,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   const checkNewDM = async dm_id => {
     const res = await checkDm.checkResultCodeAggregate(dm_id.dm, true);
     if (!state_status.status_dm.error) {
-      responsHandler(res._dm);
+      await responsHandler({ ...res._dm, tail: dm_id.tail });
     } else {
       scanError(`${res.error}`);
     }

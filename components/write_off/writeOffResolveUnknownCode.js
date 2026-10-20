@@ -1,3 +1,5 @@
+import { parseGs1Weight } from '../service/utils/gs1Weight';
+
 export const MSG_WRITE_OFF_NO_PRODUCT = gtin =>
   `Продукция с GTIN ${gtin} не найдена. Чтобы списать код, заведите продукцию на сервере`;
 
@@ -24,6 +26,12 @@ export const extractWriteOffGtin = (_code, { identifyCode, checkDmCode }) => {
 /** @see SetNew.jsx — типографский postDM */
 export const buildWriteOffDmPostPayload = (_code, gtin) => {
   const tail = _code.tail ?? '';
+  const parsedWeight = parseGs1Weight(
+    _code.all_dm ?? `${_code.dm}${tail}`,
+  );
+  if (parsedWeight.found && !parsedWeight.valid) {
+    return null;
+  }
   const numberTail91 = String(tail.match(/\x1d91.*/));
   const numberTail92 = String(tail.match(/\x1d92.*/));
   const numberTail93 = String(tail.match(/\x1d93.*/)).replace(/\x1d310.*/, '');
@@ -33,11 +41,11 @@ export const buildWriteOffDmPostPayload = (_code, gtin) => {
     gtin,
     insert_by: 'tsd',
     crpt_state: 80,
-    dm_tail: numberTail93 !== 'null' ? numberTail93.replace(/^\x1d/, '') : '',
+    dm_tail: tail && tail !== 'null' ? tail.replace(/^\x1d/, '') : '',
     taskid: null,
     verification_device: 'T',
     volume: 0,
-    weight: 0,
+    weight: parsedWeight.found ? parsedWeight.grams : 0,
     dm_91:
       numberTail91 && numberTail91 !== 'null'
         ? `${numberTail91.replace(/^\x1d/, '').replace(/\x1d92.*/, '')}`
@@ -64,6 +72,14 @@ export const resolveUnknownWriteOffCode = async (
   _code,
   { getGtin, postDM, checkDmCode, identifyCode, visibleMessageServer },
 ) => {
+  const parsedWeight = parseGs1Weight(
+    _code.all_dm ?? `${_code.dm}${_code.tail ?? ''}`,
+  );
+  if (parsedWeight.found && !parsedWeight.valid) {
+    visibleMessageServer(false, MSG_WRITE_OFF_ONLY_PIECE);
+    return null;
+  }
+
   const gtin = extractWriteOffGtin(_code, { identifyCode, checkDmCode });
   const isDM = checkDmCode(_code)?.isDM === true;
 

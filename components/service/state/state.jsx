@@ -29,6 +29,7 @@ class State {
   pingBorder = '#6c6c6ce6';
   dm = '';
   subscriptionType = 0; // 0 - нет лицензии, 1- есть (стандарт)
+  subscriptionCompany = null; // есть ли подписка у компании
   isLoggerReady = false; // проверка на загружен ли модуль логирования
   visibleSetting = false; // показывать настройки печати
 
@@ -111,7 +112,7 @@ class State {
     visible: true,
     backgroundColor: '#61dafb',
   };
-  reg_x_tail = /(93.*)|(91.*)|(92.*)|(3103.*)|(8005.*)/g; // глобальная переменная поиска хвоста
+  reg_x_tail = /(93.*)|(91.*)|(92.*)|(310[0-5].*)|(8005.*)/; // глобальная переменная поиска хвоста
 
   retry = {
     function: null,

@@ -41,15 +41,39 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     state.setStatusBar(false);
   }, []);
 
-  const addOk = dm => {
+  const buildAggregationItem = dm => {
+    const item = {
+      dm: dm.dm_id ? dm.dm_id : dm.dm,
+      check: true,
+      new: true,
+      status: dm.status,
+    };
+    const backendWeight = Number(dm.weight);
+    if (
+      dm.weight !== undefined &&
+      dm.weight !== null &&
+      dm.weight !== '' &&
+      Number.isInteger(backendWeight) &&
+      backendWeight >= 0
+    ) {
+      item.weight = backendWeight;
+    }
+    return item;
+  };
+
+  const addOk = async dm => {
     try {
-      scanSeccess(`КМ ${dm.dm} добавлен в агрегат`);
-      state_aggregation.addDMGroup(
-        { dm: dm.dm_id ? dm.dm_id : dm.dm, check: true, new: true },
+      const added = await state_aggregation.addDMGroup(
+        buildAggregationItem(dm),
         dm.tail,
       );
+      if (added === false) {
+        return scanError(state_status.status_dm.message);
+      }
+      scanSeccess(`КМ ${dm.dm} добавлен в агрегат`);
       state.setScanAllowed(true);
-      updateParent(dm.dm_id ? dm.dm_id : dm.dm, agrCode);
+      await updateParent(dm.dm_id ? dm.dm_id : dm.dm, agrCode);
+      return true;
     } catch (e) {
       console.error('addOk', e);
     }
@@ -132,7 +156,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     state.setScanAllowed(true);
   };
   const checkNewDM = async dm_id => {
-    const res = await checkDm.checkResultCodeAggregate(dm_id, true);
+    const res = await checkDm.checkResultCodeAggregate(dm_id.dm, true);
     if (!state_status.status_dm.error) {
       responsHandler();
     } else {
@@ -185,17 +209,18 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
         return scanError('Текущий агрегат полон, добавить невозможно');
       }
 
-      const res = await checkNewDM(dm_id.dm);
-      dm_id.dm = res._dm.dm;
-      setValueDM(res._dm);
+      const res = await checkNewDM(dm_id);
       if (state_status.status_dm.error) return state.setScanAllowed(true);
+      const resolvedDm = { ...res._dm, tail: dm_id.tail };
+      dm_id = resolvedDm;
+      setValueDM(resolvedDm);
       if (async_state.check_modal_speed_aggr) {
         setMessageModal(
           `Вы уверены, что хотите добавить код ${dm_id.dm} в текущий агрегата`,
         );
         setFlagMessageModal(true);
       } else {
-        addOk(dm_id);
+        await addOk(dm_id);
       }
     }
   };
@@ -219,11 +244,14 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   };
 
   const addParentControl = async () => {
-    scanSeccess(`Код ${valueDM.dm} добавлен в агрегат`);
-    state_aggregation.addDMGroup(
-      { dm: valueDM.dm, check: true, new: true, status: valueDM.status },
+    const added = await state_aggregation.addDMGroup(
+      buildAggregationItem(valueDM),
       valueDM.tail,
     );
+    if (added === false) {
+      return scanError(state_status.status_dm.message);
+    }
+    scanSeccess(`Код ${valueDM.dm} добавлен в агрегат`);
     await updateParent(valueDM.dm, agrCode);
     state.setScanAllowed(true);
     setFlagMessageModal(false);
@@ -253,15 +281,16 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   const checkDMnextAdd = async dm_id => {
     const res = await checkDm.checkResultCodeAggregate(dm_id.dm);
     if (!state_status.status_dm.error) {
+      const resolvedDm = { ...res._dm, tail: dm_id.tail };
       if (state_aggregation.ignor_tasks && state_aggregation.save_ignor_tasks) {
-        addOk(dm_id.dm, dm_id.tail, res);
+        await addOk(resolvedDm);
       } else if (
         state_aggregation.ignor_tasks &&
         !state_aggregation.save_ignor_tasks
       ) {
         setModalTadkCkeckFlag(true);
       } else {
-        addOk(dm_id.dm, dm_id.tail, res);
+        await addOk(resolvedDm);
       }
     } else {
       scanError();
@@ -270,7 +299,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
 
   const moda6080Ok = async () => {
     try {
-      checkDMnextAdd(valueDM);
+      await checkDMnextAdd(valueDM);
       state.setParameters('modal_60_80', false);
     } catch (e) {
       console.error('moda6080Ok');

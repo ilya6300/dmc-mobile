@@ -15,6 +15,22 @@
 
 ## Активные задачи
 
+### TASK-014: Поддержка весовых GS1 AI 3100–3105
+
+- **Статус:** REVIEW_APPROVED
+- **Приоритет:** High
+- **План:** пользователь явно разрешил считать требования и решения из диалога утверждённым планом TASK-014 без изменения текущего `PLAN.md`
+- **Scope:** строгий разбор AI `3100`–`3105` с `N6`, точное преобразование в integer grams, сохранение полного `dm_tail`, корректный dedupe по полному коду, агрегация и обратная совместимость печати. Без UI, новых API endpoints/DTO и новой поддержки `335n`.
+- **Документация:** @docs `.cursor/planner/PLAN.md`, @docs `.cursor/planner/SPEC.md`, @docs `.cursor/planner/SOURCES.md`, @docs `components/service/state/state.jsx`, @docs `components/service/state/state_scan_code.jsx`, @docs `components/service/state/state_structure_dm.js`, @docs `components/tasks/Serialization.jsx`, @docs `components/service/state/state_aggregation.jsx`, @docs `components/scanning/scanDedup.js`, @docs `components/service/state/state_variable.jsx`, @docs `components/sets/SetNew.jsx`, @docs `components/write_off/writeOffResolveUnknownCode.js`, @docs `components/service/api/api.request.jsx`, @web `https://ref.gs1.org/ai/3100`, @web `https://ref.gs1.org/ai/3101`, @web `https://ref.gs1.org/ai/3102`, @web `https://ref.gs1.org/ai/3103`, @web `https://ref.gs1.org/ai/3104`, @web `https://ref.gs1.org/ai/3105`
+- **Чекпоинты:** [x] План (утверждён в диалоге) | [x] Архитектура (`SPEC.md`) | [x] UI-спека (не требуется) | [x] Разработка | [x] Тесты (12 suites, 118 tests) | [x] Review (cycle 5 APPROVED) | [ ] Документация
+- **Циклы Developer → Test Writer → Reviewer:** 5/5
+- **История:** Test Writer выявил production-дефект weighted milk; Developer исправил legacy `len`. Review cycle 1: исправлены полный tail и передача веса SetNew/AggregationPatch. Review cycle 2: исправлены zero fallback, invalid success и контроль печати, тесты 94/94. Review cycle 3: обнаружены потеря GS-границы в `stripWeightVolumeSuffix`, потеря `a.weight` при восстановлении level-0 и преобразование ошибки печати в ноль. Запрошен обязательный анализ Architect.
+- **Анализ цикла 3:** требования однозначны; причина — неполная реализация инвариантов и отсутствие негативных integration-тестов. Все три finding подтверждены. Уточнение пользователя/Planner не требуется; разрешён минимальный возврат Developer.
+- **Review cycle 4:** backend fallback weight теряется в Serialization/Agregation/AgregationSpeed; AgregationSpeed и Agregation продолжают success/API flow после `addDMGroup === false`.
+- **Cycle 5 Developer:** закрыт remaining finding в `Serialization.jsx` — при `addDMGroup === false` вызывается существующий `scanError`, `completeAggrigate*` не идёт, PATCH DM не откатывается. Agregation/AgregationSpeed уже имели tail+backend weight и await/false на всех путях.
+- **Cycle 5 Test Writer:** расширен `Serialization.weight.test.js`; созданы `Agregation.weight.test.js` и `AgregationSpeed.weight.test.js`. 12 suites / 118 tests.
+- **Review cycle 5:** `[APPROVED]`. Findings 1 и 2 закрыты на всех путях Serialization / Agregation / AgregationSpeed. Контракт 3100–3105 сохранён. PROJECT_DOCS не обновлялся в этом цикле.
+
 ### TASK-013: HeaderInfoBar — свайп вверх, модалка со всеми описаниями
 
 - **Статус:** REVIEW_APPROVED

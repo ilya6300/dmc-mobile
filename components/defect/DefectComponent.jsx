@@ -277,7 +277,7 @@ export const DefectComponent = observer(() => {
         </View>
         <BtnStyle
           title="Отмена"
-          style={{ width: state.wDisplay * 0.97 }}
+          style={{ width: '100%' }}
           onPress={cancelDefectFlow}
           disabled={isSubmitting}
         />

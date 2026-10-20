@@ -71,11 +71,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
           name: 'Списание',
           event: 'write_off',
         },
-        // {
-        //   id: 19,
-        //   name: '1С обмен',
-        //   event: '_1с',
-        // },
+        {
+          id: 19,
+          name: '1С обмен',
+          event: '_1с',
+        },
       ]
     : [
         {
@@ -130,11 +130,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
           name: 'Списание',
           event: 'write_off',
         },
-        // {
-        //   id: 19,
-        //   name: '1С обмен',
-        //   event: '_1с',
-        // },
+        {
+          id: 19,
+          name: '1С обмен',
+          event: '_1с',
+        },
       ];
 
   const collectionMenuAggregation = [
@@ -169,6 +169,23 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
       event: 'agregationExit',
     },
   ];
+
+  const menuHasDeviceLicense = c =>
+    routing.pages.find(
+      page =>
+        (page.path === c.event &&
+          state.subscriptionType >= page.subscription) ||
+        ('agregation' === c.event && state.subscriptionType >= 1) ||
+        ('sets' === c.event && state.subscriptionType >= 1),
+    );
+
+  const menuHasCompanySubscription = c => {
+    const page = routing.pages.find(p => p.path === c.event);
+    if (!page?.subscriptionCompany) {
+      return true;
+    }
+    return state.subscriptionCompany?.is_valid === true;
+  };
 
   const collectionMenuSets = [
     {
@@ -237,15 +254,17 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
                   c.event !== '_1с' &&
                   c.event !== 'write_off'),
             )
-            .map(c =>
-              routing.pages.find(
-                page =>
-                  (page.path === c.event &&
-                    state.subscriptionType >= page.subscription) ||
-                  // state.subscriptionType >= 0)
-                  ('agregation' === c.event && state.subscriptionType >= 1) ||
-                  ('sets' === c.event && state.subscriptionType >= 1),
-              ) ? (
+            .map(c => {
+              const hasLicense = menuHasDeviceLicense(c);
+              const hasCompanySub = menuHasCompanySubscription(c);
+              const menuEnabled = hasLicense && hasCompanySub;
+              const noAccessMessage = !hasLicense
+                ? 'Нет лицензии'
+                : !hasCompanySub
+                ? 'Нет подписки'
+                : '';
+
+              return menuEnabled ? (
                 <TouchableOpacity key={c.id} onPress={() => selectMenu(c)}>
                   <Text
                     style={[
@@ -278,11 +297,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
                       styles.itemMenuNoSubscriptionInfo,
                     ]}
                   >
-                    Нет лицензии
+                    {noAccessMessage}
                   </Text>
                 </View>
-              ),
-            )}
+              );
+            })}
     </ScrollView>
   );
 });
@@ -290,9 +309,10 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
 const styles = StyleSheet.create({
   containerMenu: {
     zIndex: 99,
-    paddingTop: 10,
-    paddingLeft: 10,
-    paddingRight: 10,
+    padding: 10,
+    // paddingTop: 10,
+    // paddingLeft: 10,
+    // paddingRight: 10,
     width: state.wDisplay,
     height: state.hDisplay * 0.9,
   },
@@ -302,8 +322,8 @@ const styles = StyleSheet.create({
   },
   itemMenuNoSubscription: { height: 30, fontSize: 24, color: my_lite_grey },
   itemMenuNoSubscriptionInfo: {
-    height: 15,
-    fontSize: 10,
+    height: 28,
+    fontSize: 15,
     color: my_lite_grey,
     paddingLeft: 2,
   },

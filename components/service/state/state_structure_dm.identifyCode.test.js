@@ -13,8 +13,7 @@ jest.mock('./state', () => ({
   __esModule: true,
   default: {
     reg_x_tail: new RegExp(
-      `(${GS}93.*)|(${GS}91.*)|(${GS}92.*)|(${GS}3103.*)|(${GS}8005.*)`,
-      'g',
+      `(${GS}93.*)|(${GS}91.*)|(${GS}92.*)|(${GS}310[0-5].*)|(${GS}8005.*)`,
     ),
   },
 }));
@@ -185,15 +184,120 @@ describe('state_structure_dm.identifyCode', () => {
   describe('молоко с AI 3103', () => {
     const MILK_WEIGHTED_DM = `01078086318577262152.NQR${GS}93dGVz${GS}3103000989`;
 
-    it('должен быть валидным: база 01+21+93 без учёта хвоста GS+3103', () => {
+    it('должен выбрать группу и весовой валидатор молока', () => {
       const result = state_structure_dm.identifyCode(MILK_WEIGHTED_DM, {
         task: null,
       });
 
       expect(result.valid).toBe(true);
+      expect(result.structure?.group_name).toBe('Молоко');
+      expect(result.structure?.group_id).toBe(8);
       expect(result.parsed?.gtin).toBe('07808631857726');
       expect(result.parsed?.serial).toBe('52.NQR');
       expect(result.parsed?.weight).toBe('000989');
+      expect(result.parsed?.weightGrams).toBe(989);
+      expect(result.parsed?.ai_map['3103']).toBe('000989');
+    });
+
+    it('не удаляет AI-like suffix без физического GS и не делает код валидным', () => {
+      const aiLikeWithoutGs =
+        `01078086318577262152.NQR${GS}93dGVz3103000989`;
+
+      const result = state_structure_dm.identifyCode(aiLikeWithoutGs, {
+        task: null,
+      });
+
+      expect(result.valid).toBe(false);
+      expect(result.structure?.group_name).toBe(
+        'Неизвестная товарная группа',
+      );
+      expect(result.parsed?.weight).toBe('');
+      expect(result.parsed?.weightGrams).toBeNull();
+      expect(result.parsed?.ai_map['3103']).toBeUndefined();
+    });
+  });
+
+  describe('фармацевтика без веса', () => {
+    const PHARMA_DM = `01078086318577262152.NQR${GS}93dGVz`;
+
+    it('сохраняет отдельную классификацию без весового валидатора', () => {
+      const result = state_structure_dm.identifyCode(PHARMA_DM, {
+        task: null,
+      });
+
+      expect(result.valid).toBe(true);
+      expect(result.structure?.group_name).toBe('Фармацевтика');
+      expect(result.structure?.group_id).toBe(7);
+      expect(result.parsed?.weight).toBe('');
+      expect(result.parsed?.weightGrams).toBeNull();
+    });
+  });
+
+  describe('табак AI 8005 (МРЦ)', () => {
+    const TOBACCO_KIGU_MRP = `010896137521274521M86KtRA${GS}8005170000${GS}93dGVz`;
+    const TOBACCO_NO_MRP = `010896137521274521ABCDEFG${GS}93dGVz`;
+
+    const TASK_TOBACCO_KIGU = {
+      id: 1,
+      product: { gtin: '08961375212740' },
+      dimensions: {
+        '0': { gtin: '08961375212745', name: 'Блок', size: 10 },
+      },
+    };
+
+    it('разбирает КИГУ с МРЦ: серийник 7, 8005, 93 без ложного AI 17', () => {
+      const parsed = state_structure_dm.parseDmStructure(TOBACCO_KIGU_MRP);
+
+      expect(parsed.serial).toBe('M86KtRA');
+      expect(parsed.ai_map['8005']).toBe('170000');
+      expect(parsed.ai_map['93']).toBe('dGVz');
+      expect(parsed.ai_map['17']).toBeUndefined();
+      expect(parsed.exp_date).toBe('dGVz');
+    });
+
+    it('валидирует КИГУ с МРЦ как группу «Табак»', () => {
+      const result = state_structure_dm.identifyCode(TOBACCO_KIGU_MRP, {
+        dbKind: 'aggregate',
+        task: TASK_TOBACCO_KIGU,
+      });
+
+      expect(result.type).toBe('KIGU');
+      expect(result.valid).toBe(true);
+      expect(result.structure?.group_name).toBe('Табак');
+      expect(result.structure?.group_id).toBe(3);
+    });
+
+    it('валидирует табак без МРЦ (длина 31)', () => {
+      const result = state_structure_dm.identifyCode(TOBACCO_NO_MRP, {
+        task: null,
+      });
+
+      expect(result.valid).toBe(true);
+      expect(result.structure?.group_name).toBe('Табак');
+      expect(result.parsed?.ai_map['8005']).toBeUndefined();
+    });
+
+    it('регрессия: вода len 37 остаётся группой «Вода», не табак', () => {
+      const result = state_structure_dm.identifyCode(WATER_DM_CODE, {
+        dbKind: 'unit',
+        task: TASK_1358767,
+      });
+
+      expect(result.structure?.group_name).toBe('Вода');
+      expect(result.structure?.group_id).toBe(13);
+    });
+  });
+
+  describe('регрессия AI 3353', () => {
+    const BEER_VOLUME_DM = `0101234567890123211234567${GS}93ABCD${GS}3353000750`;
+
+    it('сохраняет объём отдельно и не записывает его в weight', () => {
+      const parsed = state_structure_dm.parseDmStructure(BEER_VOLUME_DM);
+
+      expect(parsed.volume).toBe('000750');
+      expect(parsed.ai_map['3353']).toBe('000750');
+      expect(parsed.weight).toBe('');
+      expect(parsed.weightGrams).toBeNull();
     });
   });
 });

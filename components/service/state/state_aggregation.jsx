@@ -15,6 +15,28 @@ import {
   isParallelBuildForNew as isParallelBuildForNewUtil,
   isParallelBuildActive as isParallelBuildActiveUtil,
 } from '../../agregation/aggregationBuild.utils';
+import { parseGs1Weight } from '../utils/gs1Weight';
+
+const toNonNegativeInteger = value => {
+  if (value === undefined || value === null || value === '') {
+    return null;
+  }
+  const number = Number(value);
+  return Number.isInteger(number) && number >= 0 ? number : null;
+};
+
+const parseFirstAvailableWeight = sources => {
+  for (const source of sources) {
+    if (source === undefined || source === null || source === '') {
+      continue;
+    }
+    const parsed = parseGs1Weight(source);
+    if (parsed.found) {
+      return parsed;
+    }
+  }
+  return parseGs1Weight('');
+};
 
 class stateAggregation {
   constructor() {
@@ -299,26 +321,11 @@ class stateAggregation {
     }
   };
 
-  // было
-  // checkWeight = async tail => {
-  //   const checkTail = String(tail.match(/3103\d{6}/));
-  //   if (checkTail !== 'null') {
-  //     const weight_tail = String(checkTail.match(/\d{6}$/));
-  //     const _weight = Number(weight_tail);
-  //     this.setParameters('weight', Number(this.weight) + Number(_weight));
-  //   }
-  // };
-  // стало
   checkWeight = async tail => {
-    const match = tail.match(/3103(\d{6})/);
-
-    // Если совпадение найдено (match не равен null)
-    if (match) {
-      const _weight = Number(match[1]);
-
-      // Прибавляем вес к текущему значению
-      this.setParameters('weight', Number(this.weight) + _weight);
-    }
+    const parsedWeight = parseGs1Weight(tail);
+    return parsedWeight.found && parsedWeight.valid
+      ? parsedWeight.grams
+      : null;
   };
 
   addDMGroup = async (el, tail) => {
@@ -327,21 +334,27 @@ class stateAggregation {
       return;
     }
     try {
+      const parsedWeight = parseFirstAvailableWeight([tail, el.dm]);
+      if (parsedWeight.found && !parsedWeight.valid) {
+        return false;
+      }
+      const tailWeight = await this.checkWeight(tail);
+      const backendWeight = toNonNegativeInteger(el.weight);
+      const itemWeight = tailWeight !== null ? tailWeight : backendWeight;
       this.aggregation_counter = this.aggregation_counter + 1;
       this.aggregationCollection.group = [
         ...this.aggregationCollection.group,
-        el,
+        itemWeight !== null ? { ...el, weight: itemWeight } : el,
       ];
-      if (tail) {
-        await this.checkWeight(tail);
-        if (this.type_aggretion !== 'serialization') {
-          this.weight = this.aggregationCollection.group.reduce(
-            (sum, item) => sum + item.weight,
-            0,
-          );
-        }
-      }
-    } catch (e) {}
+      this.weight = this.aggregationCollection.group.reduce((sum, item) => {
+        const weight = toNonNegativeInteger(item.weight);
+        return weight === null ? sum : sum + weight;
+      }, 0);
+      return true;
+    } catch (e) {
+      console.error('addDMGroup', e);
+      return false;
+    }
   };
 
   saveCollectionGroup = group => {
@@ -390,11 +403,17 @@ class stateAggregation {
       this.aggregation_counter_parent = this.aggregation_counter_parent + 1;
       this.aggregationCollection.groupParent = [
         ...this.aggregationCollection.groupParent,
-        { dm: dm.replace(state.reg_x_tail, ''), weight: weight },
+        {
+          dm: dm.replace(state.reg_x_tail, ''),
+          weight: toNonNegativeInteger(weight),
+        },
       ];
 
       this.weight_parent = this.aggregationCollection.groupParent.reduce(
-        (sum, item) => sum + item.weight,
+        (sum, item) => {
+          const itemWeight = toNonNegativeInteger(item.weight);
+          return itemWeight === null ? sum : sum + itemWeight;
+        },
         0,
       );
       return true;
@@ -426,6 +445,10 @@ class stateAggregation {
           this.aggregationCollection.group.filter(
             dm => dm.dm !== el && dm.dm !== state_scan_code.checkSsccOr(el),
           );
+        this.weight = this.aggregationCollection.group.reduce((sum, item) => {
+          const weight = toNonNegativeInteger(item.weight);
+          return weight === null ? sum : sum + weight;
+        }, 0);
         return this.aggregationCollection.group;
       }
     } catch (e) {
@@ -647,12 +670,19 @@ class stateAggregation {
         this.type_aggretion !== 'serialization'
       ) {
         if (resAggregateList && resAggregateList?.length !== 0) {
-          this.aggregationCollection.group = resAggregateList.map(a => ({
-            dm: a.dm,
-            check: false,
-            new: false,
-            status: a.status,
-          }));
+          this.aggregationCollection.group = resAggregateList.map(a => {
+            const item = {
+              dm: a.dm,
+              check: false,
+              new: false,
+              status: a.status,
+            };
+            const backendWeight = toNonNegativeInteger(a.weight);
+            if (backendWeight !== null) {
+              item.weight = backendWeight;
+            }
+            return item;
+          });
           this.aggregationCollection.gtin = resAggregateList[0].gtin;
         } else {
           const aggr_res = await apiRequest.getAllAggregates(agrid);
@@ -666,17 +696,25 @@ class stateAggregation {
             }));
           }
         }
+        this.weight = this.aggregationCollection.group.reduce((sum, item) => {
+          const itemWeight = toNonNegativeInteger(item.weight);
+          return itemWeight === null ? sum : sum + itemWeight;
+        }, 0);
         this.auto_flag_aggregation = false;
       } else {
         if (this.type_aggretion !== 'serialization') {
           const dm = resLevel.dm !== undefined ? resLevel.dm : resLevel.unit_id;
+          const item = {
+            dm,
+            check: true,
+            status: resLevel.status,
+          };
+          const backendWeight = toNonNegativeInteger(resLevel.weight);
+          if (backendWeight !== null) {
+            item.weight = backendWeight;
+          }
           this.addDMGroup(
-            {
-              dm,
-              check: true,
-              weight: resLevel.weight || 0,
-              status: resLevel.status,
-            },
+            item,
             info,
           );
           this.auto_flag_aggregation = true;
@@ -1244,22 +1282,22 @@ class stateAggregation {
 
   updateWeightAggr = async (dm_id, parent_id, increment) => {
     const resolveDeltaWeight = (code, id) => {
-      if (
-        code?.weight !== undefined &&
-        code?.weight !== null &&
-        code?.weight !== ''
-      ) {
-        const weight = Number(code.weight);
-        if (!Number.isNaN(weight)) {
-          return weight;
-        }
+      const backendWeight = toNonNegativeInteger(code?.weight);
+      if (backendWeight !== null) {
+        return backendWeight;
       }
-      const ids = [id, code?.dm, code?.unit_id].filter(Boolean);
-      for (const candidate of ids) {
-        const match = String(candidate).match(/3103(\d{6})/);
-        if (match) {
-          return Number(match[1]);
-        }
+      const fullCode =
+        code?.dm_tail && (code?.dm || id)
+          ? `${code?.dm || id}\x1D${String(code.dm_tail).replace(/^\x1D/, '')}`
+          : null;
+      const parsedWeight = parseFirstAvailableWeight([
+        fullCode,
+        id,
+        code?.dm,
+        code?.unit_id,
+      ]);
+      if (parsedWeight.found && parsedWeight.valid) {
+        return parsedWeight.grams;
       }
       return null;
     };
@@ -1298,11 +1336,16 @@ class stateAggregation {
       }
       visited.add(parent.unit_id);
 
-      const parentWeight = Number(parent.weight);
-      const baseWeight = Number.isNaN(parentWeight) ? 0 : parentWeight;
+      const baseWeight = toNonNegativeInteger(parent.weight);
+      if (baseWeight === null) {
+        return;
+      }
       const newWeight = increment
         ? baseWeight + deltaWeight
         : baseWeight - deltaWeight;
+      if (!Number.isInteger(newWeight) || newWeight < 0) {
+        return;
+      }
       const res = await apiRequest.upDateAggregationID(parent.unit_id, {
         weight: newWeight,
       });

@@ -73,19 +73,28 @@ export const Agregation = observer(({ setAgregationNew }) => {
     setMessage(state_status.status_dm.message);
     state.setScanAllowed(true);
   };
-  const addOk = (dm_id, tail, res) => {
+  const addOk = async (dm_id, tail, res) => {
+    const aggregationItem = {
+      dm: dm_id,
+      check: true,
+      new: true,
+      status: res?._dm?.status,
+    };
+    const backendWeight = Number(res?._dm?.weight);
+    if (
+      res?._dm?.weight !== undefined &&
+      res?._dm?.weight !== null &&
+      res?._dm?.weight !== '' &&
+      Number.isInteger(backendWeight) &&
+      backendWeight >= 0
+    ) {
+      aggregationItem.weight = backendWeight;
+    }
+    const added = await state_aggregation.addDMGroup(aggregationItem, tail);
+    if (added === false) {
+      return scanError();
+    }
     scanSeccess(`КМ ${dm_id} добавлен в агрегат`);
-    state.setParameters('scan_allowed', true);
-    state_aggregation.addDMGroup(
-      {
-        dm: dm_id,
-        check: true,
-        new: true,
-        weight: res?._dm?.weight,
-        status: res?._dm?.status,
-      },
-      tail,
-    );
     state.setScanAllowed(true);
     if (
       state_aggregation.aggregation_counter ===
@@ -117,9 +126,9 @@ export const Agregation = observer(({ setAgregationNew }) => {
     }
   };
 
-  const addDmAlienTask = dm_id => {
+  const addDmAlienTask = async dm_id => {
     setModalTadkCkeckFlag(true);
-    addOk(dm_id.dm, dm_id.tail, resultDM);
+    await addOk(dm_id.dm, dm_id.tail, resultDM);
   };
 
   const checkDMnextAdd = async dm_id => {
@@ -127,7 +136,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
     setResultDm(res);
     if (!state_status.status_dm.error) {
       if (state_aggregation.ignor_tasks && state_aggregation.save_ignor_tasks) {
-        addOk(dm_id.dm, dm_id.tail, res);
+        await addOk(dm_id.dm, dm_id.tail, res);
       } else if (
         state_aggregation.ignor_tasks &&
         !state_aggregation.save_ignor_tasks &&
@@ -135,7 +144,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
       ) {
         setModalTadkCkeckFlag(true);
       } else {
-        addOk(res._dm.dm, dm_id.tail, res);
+        await addOk(res._dm.dm, dm_id.tail, res);
       }
     } else {
       scanError();
@@ -398,7 +407,11 @@ export const Agregation = observer(({ setAgregationNew }) => {
           ellipsizeMode="tail"
         >
           Собрано "
-          {state_aggregation.aggregationCollection.pack_name.slice(0, 16)}..."{' '}
+          {state_aggregation.aggregationCollection.pack_name.length > 16
+            ? state_aggregation.aggregationCollection.pack_name.slice(0, 16) +
+              '...'
+            : state_aggregation.aggregationCollection.pack_name}
+          "{' '}
           {getStructureByLevel(
             state_aggregation.structure_list_aggregation,
             state_aggregation.aggregationCollection.level,
@@ -457,7 +470,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
       <View style={PublicCss.styles.containerAgregation}>
         {state.modal_60_80 ? (
           <Modal6080on
-            ok={() => addOk(valueDm.dm, undefined, resultDM?.weight)}
+            ok={() => addOk(valueDm.dm, valueDm.tail, resultDM)}
             cancel={cancel6080}
           />
         ) : null}

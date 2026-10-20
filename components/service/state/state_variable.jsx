@@ -258,8 +258,8 @@ class stateVariable {
 
   // Вес
   getWeight = async (lvl, code) => {
+    let weight = 0;
     try {
-      let weight = 0;
       // для повтора печати
       if (
         state_aggregation.type_aggretion !== 'serialization' &&
@@ -280,7 +280,10 @@ class stateVariable {
         } else {
           const result = state_aggregation.aggregationCollection.groupParent
             .map(w => {
-              return w?.weight;
+              const itemWeight = Number(w?.weight);
+              return Number.isInteger(itemWeight) && itemWeight >= 0
+                ? itemWeight
+                : 0;
             })
             .reduce((acc, value) => acc + value, 0);
           weight = result;
@@ -297,27 +300,35 @@ class stateVariable {
         const _code = await apiRequest.dmInfo(code.replace(/.*/, ''));
         weight = _code.weight;
       }
-      return weight / 1000;
     } catch (e) {
       console.error('getWeight', e);
-      return 0;
+      weight = 0;
     }
+    const weightGrams = Number(weight);
+    if (!Number.isInteger(weightGrams) || weightGrams < 0) {
+      throw new Error('Вес должен быть целым неотрицательным числом граммов');
+    }
+    return weightGrams / 1000;
   };
   // Вес 3103
   getWeightLiderZero = async (len, lvl, code) => {
-    const weight = String((await this.getWeight(lvl, code)) * 1000);
+    const weight = await this.getWeightGramm(lvl, code);
     if (weight === 0) {
-      return 0;
+      return len === 6 ? '000000' : 0;
     }
-    // lengthWeight = Math.round(weight).padStart(len, '0');
-    lengthWeight = weight.padStart(len, '0');
-    return lengthWeight;
+    if (len === 6 && weight > 999999) {
+      throw new Error('Вес для {weight_3103} превышает 999999 граммов');
+    }
+    return String(weight).padStart(len, '0');
   };
   // Вес в граммах
   getWeightGramm = async (lvl, code) => {
     const weight = await this.getWeight(lvl, code);
     if (weight !== 0 && weight) {
       const gramm = Number(weight) * 1000;
+      if (!Number.isInteger(gramm) || gramm < 0) {
+        throw new Error('Вес должен быть целым неотрицательным числом граммов');
+      }
       return gramm;
     } else {
       return 0;
@@ -386,7 +397,12 @@ class stateVariable {
     // Если не повтор печати
     if (state_aggregation.aggregationCollection.level !== 0) {
       const weight_count = state_aggregation.aggregationCollection.group.reduce(
-        (acc, item) => acc + item.weight,
+        (acc, item) => {
+          const itemWeight = Number(item.weight);
+          return Number.isInteger(itemWeight) && itemWeight >= 0
+            ? acc + itemWeight
+            : acc;
+        },
         0,
       );
       const childrenLevel = state_aggregation.aggregationCollection.level - 1;

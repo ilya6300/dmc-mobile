@@ -261,6 +261,17 @@ class apiRequest {
     }
   };
 
+  getTaskID = async task => {
+    try {
+      const res = await req(`tasks/${task}`);
+      if (res) {
+        return res.data.data;
+      }
+    } catch (e) {
+      console.error('getTaskID', e?.response?.data);
+    }
+  };
+
   getTask = async task => {
     try {
       let res = null;
@@ -299,14 +310,25 @@ class apiRequest {
     }
   };
 
-  checkCountAggr = async (task, lvl) => {
+  getTaskAggrCountDataList = async task => {
     try {
       const res = await req(`task_aggr_count_data/${task}`);
       if (res) {
+        return res.data.data;
+      }
+    } catch (e) {
+      console.error(e?.response?.data);
+    }
+  };
+
+  checkCountAggr = async (task, lvl) => {
+    try {
+      const data = await this.getTaskAggrCountDataList(task);
+      if (data?.response) {
         const requestedLevel =
           lvl ?? state_aggregation.aggregationCollection.level;
 
-        return res.data.data.response.find(
+        return data.response.find(
           item => Number(item.level) === Number(requestedLevel),
         );
       }
@@ -980,6 +1002,14 @@ class apiRequest {
           dbKind: 'aggregate',
           task: state_aggregation.tasks,
         });
+        if (identifyResult?.type !== 'KIGU') {
+          return {
+            ok: false,
+            message:
+              identifyResult?.error ||
+              'Структура кода не соответствует КИГУ выбранной продукции',
+          };
+        }
         if (identifyResult.valid === false || identifyResult.error) {
           state.visibleMessageServer(
             true,
@@ -1181,6 +1211,7 @@ class apiRequest {
 
   //новая не в ней
   postAggregation = async parent => {
+    const aggregateLevel = Number(parent);
     if (async_state.aggr_tipografiya) {
       const scanned = state_scan_code.scan_dm.replace(state.reg_x_tail, '');
       if (!scanned) {
@@ -1252,9 +1283,8 @@ class apiRequest {
               ? state_aggregation.structure_list_aggregation[1].verified + 1
               : typeAggregate === 'ser0'
               ? state_aggregation.structure_list_aggregation[0].verified + 1
-              : state_aggregation.structure_list_aggregation[
-                  state_aggregation.aggregationCollection.level
-                ].verified + 1,
+              : state_aggregation.structure_list_aggregation[aggregateLevel]
+                  .verified + 1,
         };
 
         if (weight !== 0) {
@@ -1286,8 +1316,7 @@ class apiRequest {
           `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
           {
             unit_id: aggr,
-            level:
-              parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
+            level: aggregateLevel,
             taskid: state_aggregation.aggregationCollection.task,
             emission_date: JSON.parse(date),
             status: 30,
@@ -1302,9 +1331,8 @@ class apiRequest {
                 ? state_aggregation.structure_list_aggregation[1].verified + 1
                 : typeAggregate === 'ser0'
                 ? state_aggregation.structure_list_aggregation[0].verified + 1
-                : state_aggregation.structure_list_aggregation[
-                    state_aggregation.aggregationCollection.level
-                  ].verified + 1,
+                : state_aggregation.structure_list_aggregation[aggregateLevel]
+                    .verified + 1,
             serial:
               numberTail93 !== 'null' ? numberTail93.replace(/^93/, '') : '',
             dm_91:
@@ -1339,156 +1367,8 @@ class apiRequest {
     }
   };
 
-  // patchAggregation = async parent => {
-  //   if (async_state.aggr_tipografiya) {
-  //     state_aggregation.aggregationCollection.aggr_dm = state_scan_code.scan_dm;
-  //     console.log(
-  //       `Отсканирован типографский агрегат ${state_aggregation.aggregationCollection.aggr_dm}`,
-  //     );
-  //   } else {
-  //     console.log(
-  //       `Получен агрегат из БД ${state_aggregation.aggregationCollection.aggr_dm}`,
-  //     );
-  //   }
-  //   const aggr = state_aggregation.aggregationCollection.aggr_dm.replace(
-  //     state.reg_x_tail,
-  //     '',
-  //   );
-  //   const numberTail91 = String(
-  //     state_aggregation.aggregationCollection.aggr_dm.match(/91.*/),
-  //   );
-  //   const numberTail92 = String(
-  //     state_aggregation.aggregationCollection.aggr_dm.match(/92.*/),
-  //   );
-  //   const numberTail93 = String(
-  //     state_aggregation.aggregationCollection.aggr_dm.match(/93.*/),
-  //   );
-  //   const numberTail3103 = String(
-  //     state_aggregation.aggregationCollection.aggr_dm.match(/3103.*/),
-  //   );
-  //   const checkAggrIDinBD = await this.getAggregationID(aggr);
-  //   const typeAggregate =
-  //     parent === 1 && state_aggregation.type_aggretion === 'serialization'
-  //       ? 'ser1'
-  //       : parent !== 1 && state_aggregation.type_aggretion === 'serialization'
-  //       ? 'ser0'
-  //       : 'aggr';
-  //   if (checkAggrIDinBD) {
-  //     const dm_91 =
-  //       checkAggrIDinBD.dm_91?.length === 6 &&
-  //       checkAggrIDinBD.dm_91?.length !== '' &&
-  //       checkAggrIDinBD.dm_91 !== null
-  //         ? checkAggrIDinBD.dm_91
-  //         : checkAggrIDinBD.dm_91?.length !== 6 &&
-  //           checkAggrIDinBD.dm_91?.length !== '' &&
-  //           checkAggrIDinBD.dm_91 !== null
-  //         ? `91${checkAggrIDinBD.dm_91}`
-  //         : null;
-  //     const dm_92 =
-  //       checkAggrIDinBD.dm_92?.length === 6 &&
-  //       checkAggrIDinBD.dm_92?.length !== '' &&
-  //       checkAggrIDinBD.dm_92 !== null
-  //         ? checkAggrIDinBD.dm_92
-  //         : checkAggrIDinBD.dm_91?.length !== 6 &&
-  //           checkAggrIDinBD.dm_92?.length !== '' &&
-  //           checkAggrIDinBD.dm_92 !== null
-  //         ? `92${checkAggrIDinBD.dm_92}`
-  //         : null;
-  //     try {
-  //       state_aggregation.aggregationCollection.aggr_dm =
-  //         checkAggrIDinBD.unit_id;
-
-  //       const typeAggregate =
-  //         parent === 1 && state_aggregation.type_aggretion === 'serialization'
-  //           ? 'ser1'
-  //           : parent !== 1 &&
-  //             state_aggregation.type_aggretion === 'serialization'
-  //           ? 'ser0'
-  //           : 'aggr';
-
-  //       await this.upDateAggregationID(checkAggrIDinBD.unit_id, {
-  //         status: 30,
-  //         weight:
-  //           parent === 1 && state_aggregation.type_aggretion === 'serialization'
-  //             ? state_aggregation.weight_parent
-  //             : state_aggregation.weight,
-  //         number_in_task:
-  //           typeAggregate === 'ser1'
-  //             ? state_aggregation.structure_list_aggregation[1].verified + 1
-  //             : typeAggregate === 'ser0'
-  //             ? state_aggregation.structure_list_aggregation[0].verified + 1
-  //             : state_aggregation.structure_list_aggregation[
-  //                 state_aggregation.aggregationCollection.level
-  //               ].verified + 1,
-  //         dm_91: dm_91,
-  //         dm_92: dm_92,
-  //       });
-  //     } catch (e) {
-  //       console.error('Ошибка patch/изменение агрегата', e, e?.response?.data);
-  //     }
-  //   } else {
-  //     try {
-  //       const dateZ = new Date();
-  //       const dateString = JSON.stringify(dateZ);
-  //       const date = dateString.replace(/.d*Z/g, '');
-  //       const res = await axios.post(
-  //         `http://${async_state.server}:${async_state.port}/api/v2/aggregate`,
-  //         {
-  //           unit_id: aggr,
-  //           level:
-  //             parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
-  //           taskid: state_aggregation.aggregationCollection.task,
-  //           emission_date: JSON.parse(date),
-  //           status: 30,
-  //           datetime: JSON.parse(date),
-  //           weight:
-  //             parent === 1 &&
-  //             state_aggregation.type_aggretion === 'serialization'
-  //               ? state_aggregation.weight_parent
-  //               : state_aggregation.weight,
-  //           number_in_task:
-  //             typeAggregate === 'ser1'
-  //               ? state_aggregation.structure_list_aggregation[1].verified + 1
-  //               : typeAggregate === 'ser0'
-  //               ? state_aggregation.structure_list_aggregation[0].verified + 1
-  //               : state_aggregation.structure_list_aggregation[
-  //                   state_aggregation.aggregationCollection.level
-  //                 ].verified + 1,
-  //           serial:
-  //             numberTail93 !== 'null' ? numberTail93.replace(/^93/, '') : '',
-  //           dm_91:
-  //             numberTail91 && numberTail91 !== 'null'
-  //               ? `${numberTail91.replace(/^/, '').replace(/92.*/, '')}`
-  //               : null,
-  //           dm_92:
-  //             numberTail92 && numberTail92 !== 'null'
-  //               ? `${numberTail92.replace(/^/, '').replace(/93.*/, '')}`
-  //               : null,
-  //           dm_93:
-  //             numberTail93 && numberTail93 !== 'null'
-  //               ? `${numberTail93.replace(/^/, '').replace(/$/gm, '')}`
-  //               : null,
-  //         },
-  //       );
-  //       if (res) {
-  //         console.log(
-  //           'Запись агрегата в БД. api/v2/aggregate метод POST',
-  //           res.config,
-  //         );
-  //       }
-  //     } catch (e) {
-  //       if (e.response) {
-  //         console.error('Response data:', e?.response?.data);
-  //         console.error('Response status:', e.response.status);
-  //         console.error('Response headers:', e.response.headers);
-  //       }
-  //     } finally {
-  //       return true;
-  //     }
-  //   }
-  // };
-
   buildAggregate = async (aggregat, parent) => {
+    const buildLevel = Number(parent);
     const reqFunc = async content_dm => {
       if (state_aggregation.data_kigu !== null) {
         console.log(
@@ -1501,12 +1381,10 @@ class apiRequest {
         console.log('Использован только что сгенерированный агрегат');
       }
       console.log(
-        `Отправлен запрос на сборку агрегата по api build_aggregate с данными: уровень агргета - ${
-          parent !== 1 ? state_aggregation.aggregationCollection.level : 1
-        }, код агрегата - ${aggregat}, список вложенных кодов - ${content_dm}`,
+        `Отправлен запрос на сборку агрегата по api build_aggregate с данными: уровень агргета - ${buildLevel}, код агрегата - ${aggregat}, список вложенных кодов - ${content_dm}`,
       );
       const res = await req.post('build_aggregate/', {
-        level: parent !== 1 ? state_aggregation.aggregationCollection.level : 1,
+        level: buildLevel,
         parent:
           state_aggregation.data_kigu !== null
             ? state_aggregation.data_kigu.replace(state.reg_x_tail, '')
@@ -1530,9 +1408,7 @@ class apiRequest {
           }
 
           state_debug.addRowDebugAction(
-            `Агрегация ${aggregat}, уровень агрегата - ${
-              !parent ? state_aggregation.aggregationCollection.level : 1
-            }`,
+            `Агрегация ${aggregat}, уровень агрегата - ${buildLevel}`,
             `Список - ${content_dm}`,
             tasksGreen,
           );
@@ -1638,7 +1514,6 @@ class apiRequest {
         return res.data.data[`${id}`][0];
       }
     } catch (e) {
-      // state.visibleMessageServer(false, 'Не удалось получить статус из ЦРПТ');
       return 'Не удалось получить статус из ЦРПТ';
     }
   };
@@ -1857,6 +1732,24 @@ class apiRequest {
     } catch (e) {
       console.error(e?.response?.data);
       state_write_off.setParameters('write_off_menu_visible', false);
+    }
+  };
+
+  getMarkingOptionsSubInfo = async () => {
+    try {
+      const res = await req('marking_options/subscription_info');
+
+      if (res.data?.success) {
+        console.log(
+          '!getMarkingOptionsSubInfo',
+          res,
+          res.data.data.options_value,
+        );
+        const options_value = JSON.parse(res.data.data.options_value);
+        state.setParameters('subscriptionCompany', options_value);
+      }
+    } catch (e) {
+      console.error(e?.response?.data);
     }
   };
 

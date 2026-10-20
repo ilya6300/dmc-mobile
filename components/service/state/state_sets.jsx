@@ -92,9 +92,24 @@ class stateSets {
 
   addCountSet = data => {
     try {
+      const backendWeight = Number(data.weight);
+      const hasBackendWeight =
+        data.weight !== undefined &&
+        data.weight !== null &&
+        data.weight !== '' &&
+        Number.isInteger(backendWeight) &&
+        backendWeight >= 0;
+      const hasTail = data.tail && data.tail !== 'null';
+      const setData = { dm: data._dm };
+      if (hasTail) {
+        setData.tail = data.tail;
+      }
+      if (hasBackendWeight) {
+        setData.weight = backendWeight;
+      }
       const updatedSet = this.setCollection.set.map(s => {
         if (s.gtin === data.gtin) {
-          const updatedData = [...s.data, { dm: data._dm }];
+          const updatedData = [...s.data, setData];
           const newCollected = updatedData.length === s.amount;
           return {
             ...s,
@@ -109,7 +124,15 @@ class stateSets {
         this.setCollection = { ...this.setCollection, set: reorderedSet };
       });
       audio_state.soundSeccess();
-      state_aggregation.addDMGroup({ dm: data._dm, new: true, check: true });
+      const aggregationItem = { dm: data._dm, new: true, check: true };
+      if (hasBackendWeight) {
+        aggregationItem.weight = backendWeight;
+      }
+      if (hasTail) {
+        state_aggregation.addDMGroup(aggregationItem, data.tail);
+      } else {
+        state_aggregation.addDMGroup(aggregationItem);
+      }
       const checkCollected = this.checkSetCollected();
       if (checkCollected) {
         this.printingSet();
@@ -227,7 +250,18 @@ class stateSets {
     const res = await apiRequest.getAggregateList(dm_id);
     if (res) {
       res.map(_dm => {
-        state_aggregation.addDMGroup({ dm: _dm.dm, check: false, new: false });
+        const item = { dm: _dm.dm, check: false, new: false };
+        const backendWeight = Number(_dm.weight);
+        if (
+          _dm.weight !== undefined &&
+          _dm.weight !== null &&
+          _dm.weight !== '' &&
+          Number.isInteger(backendWeight) &&
+          backendWeight >= 0
+        ) {
+          item.weight = backendWeight;
+        }
+        state_aggregation.addDMGroup(item);
       });
     }
   };
