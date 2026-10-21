@@ -141,7 +141,7 @@ export const ItemSet = observer(props => {
   }, []);
 
   // Если тип продукта не BUNDLE, ничего не рендерим
-  if (props.t.product.type !== 'BUNDLE') return null;
+  if (props.t.product.type !== 'BUNDLE' || !props.t.use_printed_dm) return null;
 
   const currentStatus = STATUS_CONFIG[props.t.status] || STATUS_CONFIG.default;
 

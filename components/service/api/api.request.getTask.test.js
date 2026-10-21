@@ -107,7 +107,9 @@ describe('apiRequest.getTask', () => {
     const result = await apiRequest.getTask(42);
 
     expect(mockReq).toHaveBeenCalledTimes(1);
-    expect(mockReq).toHaveBeenCalledWith('tasks/list?tasks=42&view=full');
+    expect(mockReq).toHaveBeenCalledWith(
+      'tasks/list?tasks=42&size=100&number=0&view=card',
+    );
     expect(result).toEqual(taskItem);
   });
 

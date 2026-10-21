@@ -276,7 +276,9 @@ class apiRequest {
     try {
       let res = null;
       if (String(state.version_server).includes('1047')) {
-        res = await req(`tasks/list?tasks=${task}&view=card`);
+        res = await req(
+          `tasks/list?tasks=${task}&size=100&number=0&view=card`,
+        );
       } else {
         res = await req(`tasks/unified_query?tasks=${task}`);
       }

@@ -17,7 +17,6 @@ import { observer } from 'mobx-react-lite';
 import iconRefresh from '../images/refresh.png';
 import PublicCss from '../../style/PublicCss';
 import state_printing from '../service/state/state_printing';
-import state from '../service/state/state';
 
 export const ListTemplatesFree = observer(props => {
   const styles = StyleSheet.create({
@@ -30,13 +29,10 @@ export const ListTemplatesFree = observer(props => {
       height: props.height,
     },
     listPrinters: {
-      // position: 'absolute',
       width: '100%',
-      // height: state.hDisplay * 0.5,
     },
     searchName: {
       width: '100%',
-      // height: '10%',
     },
     listPrinterComponent: {
       backgroundColor: mastBlue,
@@ -70,6 +66,7 @@ export const ListTemplatesFree = observer(props => {
       borderBottomWidth: 1,
       borderStyle: 'solid',
       width: '70%',
+      color: mastBlue,
     },
     btnRefresh: {
       width: 25,
@@ -134,6 +131,7 @@ export const ListTemplatesFree = observer(props => {
           <View style={PublicCss.styles.btnContainer_sb}>
             <TextInput
               placeholder="Поиск по имени"
+              placeholderTextColor="#888888"
               style={styles.input}
               value={state_template.search_name}
               onChangeText={searchFilter}
