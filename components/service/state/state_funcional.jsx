@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { makeAutoObservable } from 'mobx';
 import async_state from './async_state';
+import apiRequest from '../api/api.request';
+import state from './state';
 
 class stateFuncional {
   constructor() {
@@ -109,6 +111,39 @@ class stateFuncional {
     });
     this.setVisibleSelectFlag(false);
     await AsyncStorage.setItem('start_page', e.event);
+  };
+
+  getAttachments = async (lvl, code) => {
+    // Версия сервера 1047 и выше
+    if (String(state.version_server).includes('1047')) {
+      const attachments = await apiRequest.getAggregationID(code);
+      if (attachments) {
+        return attachments.content_count;
+      } else {
+        console.error('Не удалось получить количество вложения агрегата');
+      }
+    } else {
+      // Версия сервера 1046 и ниже
+      if (lvl === 0) {
+        const attachments = await apiRequest.allDMin(
+          `?size=${500}&aggregate=${code}`,
+        );
+        if (typeof attachments.total_records === 'number') {
+          return attachments.total_records;
+        } else {
+          console.error('Не удалось получить количество вложения агрегата');
+        }
+      } else {
+        const attachments = await apiRequest.getAllAggregatesV2(
+          `?size=500&number=0&parent_id=${code}&by_unit_id=ASC`,
+        );
+        if (typeof attachments.total_records === 'number') {
+          return attachments.total_records;
+        } else {
+          console.error('Не удалось получить количество вложения агрегата');
+        }
+      }
+    }
   };
 }
 

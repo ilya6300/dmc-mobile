@@ -17,6 +17,7 @@ export const mapAggregationStatus = (statusCode, statusDmInfo) => {
 export const mapNodeToRow = (node, statusDmInfo) => ({
   level: node.level,
   code: node.unit_id,
+  taskid: node.taskid,
   number_in_task: node.number_in_task,
   weight: node.weight,
   status: mapAggregationStatus(node.status, statusDmInfo),

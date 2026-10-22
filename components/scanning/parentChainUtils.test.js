@@ -14,10 +14,24 @@ describe('parentChainUtils', () => {
     unit_id,
     parent_id,
     level: 1,
+    taskid: 1362159,
     number_in_task: 2,
     weight: 1500,
     status: 30,
     ...overrides,
+  });
+
+  it('mapNodeToRow включает taskid', async () => {
+    const getAggregationById = jest.fn(async id =>
+      id === 'START' ? makeNode('START', null, { level: 0 }) : null,
+    );
+    const chain = await fetchParentChain(
+      'START',
+      getAggregationById,
+      new Set(),
+      statusDmInfo,
+    );
+    expect(chain[0].taskid).toBe(1362159);
   });
 
   describe('getNextParentId', () => {
@@ -109,6 +123,7 @@ describe('parentChainUtils', () => {
       expect(chain[1]).toEqual({
         level: 2,
         code: 'P1',
+        taskid: 1362159,
         number_in_task: 2,
         weight: 1500,
         status: 'Выбыл',

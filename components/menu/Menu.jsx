@@ -164,6 +164,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
       event: 'agregationAttach',
     },
     {
+      id: 7,
+      name: 'Поиск агрегата',
+      event: 'agregationSearch',
+    },
+    {
       id: 5,
       name: 'Выйти из агрегации',
       event: 'agregationExit',

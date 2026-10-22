@@ -7,6 +7,7 @@ import Tasks from './components/tasks/Tasks';
 import async_state from './components/service/state/async_state';
 import { AgregationStart } from './components/agregation/AgregationStart';
 import { CheckAttach } from './components/agregation/CheckAttach';
+import { AggregationSearch } from './components/agregation/AggregationSearch';
 import state from './components/service/state/state';
 import { AppState, StyleSheet, View } from 'react-native';
 import RNFS from 'react-native-fs';
@@ -235,6 +236,7 @@ const App = observer(() => {
   const selectMenu = e => {
     if (!e) return;
     state.resetStructureDm();
+    state_aggregation.clearPendingSearchOpenCode();
     state_aggregation.setTypeAggregation('');
     state_sets.setParameters('type_sets', '');
     if (e.event === 'agregation') {
@@ -342,6 +344,10 @@ const App = observer(() => {
           {routing.pages.find(p => p.path === 'agregationAttach' && p.active) &&
           !menu ? (
             <CheckAttach />
+          ) : null}
+          {routing.pages.find(p => p.path === 'agregationSearch' && p.active) &&
+          !menu ? (
+            <AggregationSearch />
           ) : null}
           {routing.pages.find(
             p =>

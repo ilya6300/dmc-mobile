@@ -18,6 +18,8 @@ export const error = '#df2727';
 
 export const my_lite_grey = '#676666';
 
+export const greenSelect = '#28ad0d';
+
 /** Нормализует hex (#RRGGBB). */
 
 export function normalizeElementColor(hex) {

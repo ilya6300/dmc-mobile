@@ -105,13 +105,13 @@ class apiRequest {
     }
   };
 
-  allDMinTask = async () => {
+  allDMin = async (url) => {
     try {
       const res = await req(
-        `dm/?size=${6000}&number=0&taskid=${stateDebug.test_taskid}`,
+        `dm/${url}`,
       );
       if (res.status === 200) {
-        return res.data.data.response;
+        return res.data.data;
       }
     } catch (e) {
       console.error(e?.response?.data);
@@ -201,11 +201,6 @@ class apiRequest {
         lines += `lines=${line.lineid}&`;
       });
       let res = null;
-      console.log(
-        '!state.version_server',
-        state.version_server,
-        String(state.version_server).includes('1047'),
-      );
       if (!String(state.version_server).includes('1047')) {
         res = await req(
           `tasks/unified_query?size=${size}&number=${countPage}&${lines}${statuses}`,
@@ -597,6 +592,17 @@ class apiRequest {
     }
   };
 
+  getAllAggregatesV2 = async url => {
+    try {
+      const res = await req(`aggregate/${url}`);
+      if (res.status === 200) {
+        return res.data.data;
+      }
+    } catch (e) {
+      console.error('getAllAggregatesV2', e?.response?.data);
+    }
+  };
+
   getAllAggregates = async agrid => {
     try {
       let number = 0;
@@ -714,11 +720,6 @@ class apiRequest {
         return undefined;
       }
     } catch (e) {
-      // if (
-      //   state_aggregation.type_aggretion !== 'new' &&
-      //   state_aggregation.type_aggretion !== 'serialization' &&
-      //   state_aggregation.type_aggretion !== 'dm_info'
-      // ) {
       if (e?.status === 404) {
         const result = await this.mutationSSCCCode(
           id,

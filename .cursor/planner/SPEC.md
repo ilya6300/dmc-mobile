@@ -1,104 +1,64 @@
-# SPEC.md — цепочка родительских агрегатов в AggrResultStructura (TASK-015)
+# SPEC.md — Поиск агрегата (TASK-017)
 
-**Статус:** DONE (TASK-015)
+**Статус:** DONE (TASK-017)
 
 **План:** `.cursor/planner/PLAN.md` (Approved)
 
-**Исполнитель:** React Native Developer  
-**Тесты:** React Native Test Writer  
-**UI Designer:** готово (раздел ниже)
-
 ## Цель
 
-В блоке результата сканирования (`ResultComponent` / `ResultAggregate` → `AggrResultStructura`) показывать **полную цепочку предков** (не ограничиваясь двумя уровнями), с данными `GET aggregate/unit_id` (`apiRequest.getAggregationID`), и выводить предков **таблицей** по UI-спеке.
+Новый маршрут `agregationSearch`: скан DM/агрегата → цепочка `parent_id` → список с подтверждением → переход в `agregationCheckSpeed` с кодом.
 
-Заменить костыль `checkParent` (`parentAggregate` / `parentAggregateTwo`) на **итеративный обход** `parent_id` с защитой от циклов.
+## Маршрутизация
 
-## Scope
+| path | Компонент |
+|------|-----------|
+| `agregationSearch` | `AggregationSearch` |
 
-### In scope
+Меню: `collectionMenuAggregation`, `event: 'agregationSearch'`. `selectMenu` не задаёт `type_aggretion` для поиска.
 
-- Старт с `result.aggregate` (непустая строка, не «Не в агрегате»); обход по `parent_id` до `null`.
-- Массив строк `{ level, code, number_in_task, weight, status }` (`code` = `unit_id`; `status` — текст из `status_dm_info` + fallback).
-- Таблица: **только предки**, порядок **ближайший → корень**.
-- Сохранить блок «Код», `structureZero` + линия, `result.aggregate` / «Не в агрегате».
-- `fetchParentChain` + `visited: Set` (как `updateWeightAggr`).
-- `useEffect` с cleanup и зависимостью `[result?.aggregate]`.
-- Unit-тесты utils.
+## Логика скана
 
-### Out of scope
+1. `dmInfo(dm)` → unit: `resolveChainStartIdFromUnit` (`aggregate` пуст → «Код не в агрегате»).
+2. Иначе `getAggregationID(dm)` → `resolveChainStartIdFromAggregate` (`unit_id` → старт цепочки).
+3. `fetchParentChain(startId, getAggregationID, visited, status_dm_info)`.
 
-- API/DTO/backend; рефакторинг `DMInfo`, сборки, печати, `updateWeightAggr`.
-- TASK-012 / TASK-013 / TASK-014.
-- Изменения `ResultComponent` / `ResultAggregate` (кроме косвенного роста высоты блока).
+Локально хранить: `taskid`, `code` (скан), `aggregate` / `parent_id` с первого ответа.
 
-## Алгоритм
+## Подтверждение и переход
 
-1. Пустой aggregate / «Не в агрегате» → `parentChain = []`, без запросов.
-2. `startNode = await getAggregationID(result.aggregate)`; при отсутствии — пустая цепочка.
-3. `currentId = getNextParentId(startNode)`; цикл:
-   - `visited.has(currentId)` → break;
-   - `node = await getAggregationID(currentId)`; нет `node?.unit_id` → break;
-   - push `mapNodeToRow(node)`;
-   - `currentId = getNextParentId(node)`.
+- Повторный скан: `codeMatchesRow(scanned, row.code)`; нет в списке → «Отсканирован не верный код».
+- Клик: не подтверждён → «Сперва отсканируйте код для подтверждения».
+- Подтверждён: `setPendingSearchOpenCode(unit_id)`, `setTypeAggregation('speed')`, `routing.navigate('agregationCheckSpeed')`.
 
-`getNextParentId`: `parent_id` не `null`, `''`, `undefined`.
+## pendingSearchOpenCode
 
-`mapAggregationStatus`: `status_dm_info.find(s => s.status === statusCode)`; fallback `Статус ${statusCode}`.
+- `state_aggregation.pendingSearchOpenCode` (string).
+- `setPendingSearchOpenCode(code)`, `consumePendingSearchOpenCode()` (read + clear), `clearPendingSearchOpenCode()`.
+- `App.selectMenu`: в начале `clearPendingSearchOpenCode()`.
+- `AgregationStart` `useEffect` on mount: consume → `openAgregation({ dm: code, tail: true })`.
 
 ## Файлы
 
 | Файл | Действие |
 |------|----------|
-| `components/scanning/parentChainUtils.js` | Создать |
-| `components/scanning/parentChainUtils.test.js` | Создать |
-| `components/scanning/ParentAggregateChainTable.jsx` | Создать |
-| `components/scanning/AggrResultStructura.jsx` | Изменить |
-
-**Не менять:** `api.request.jsx`, `DMInfo.jsx`, `state_aggregation.jsx` (по умолчанию).
+| `components/agregation/AggregationSearch.jsx` | Создать |
+| `components/agregation/aggregationSearch.utils.js` | Создать |
+| `components/menu/Menu.jsx` | Пункт меню |
+| `components/service/routing/routing.jsx` | Страница |
+| `App.jsx` | Рендер, clear pending |
+| `components/service/state/state_aggregation.jsx` | pending |
+| `components/agregation/AgregationStart.jsx` | consume pending |
+| `components/scanning/parentChainUtils.js` | `taskid` в row |
 
 ## UI / Design
 
-### Решение
+- Пустое состояние: `GrayInfo` «Для поиска агрегата отсканируйте код вложения»; сканер как `CheckAttach`.
+- Список: `ScrollView`, строки `TouchableOpacity` + `MyText`; колонки Задание, № агрегата, Код, Статус.
+- Подтверждённая строка: цвет `tasksGreen`.
+- «Очистить»: `BtnStyle`, `width: state.wDisplay * 0.8`.
+- Тёмная тема: `async_state.black_theme`, `PublicCss`.
 
-- Сохранить `borderContainer`, «Код», `structureZero` + `line_structure` (тема).
-- Убрать `structureTwo` / `structureThree`; таблица **ниже** `structureZero` (`marginTop` ~8–10).
-- Подпись «Родительские агрегаты:» — опционально.
+## Тесты
 
-### Видимость
-
-- Таблица только при `parentChain.length > 0`.
-- До загрузки — без пустой таблицы; ошибки — таблица скрыта, верхний блок без деградации.
-- Не дублировать `result.aggregate` в таблице.
-
-### Таблица
-
-Колонки: **Ур.** | **Код** | **№** | **Вес** | **Статус**
-
-- Горизонтальный `ScrollView` при узком экране (`minWidth` ~520 или `wDisplay < 380`).
-- Код: `numberOfLines={1}`, `ellipsizeMode="tail"`.
-- Статус: до 2 строк; цвета как `DMInfo` (≥30 и ≠50 → `tasksGreen`; 50, 70, 75 → `error`).
-- Вес: `weight/1000` с 3 знаками, `ru-RU`, точка; `0` → `0,000`; нет данных → `—`.
-- №: `—` если `null`.
-
-Flex (без H-scroll): Ур. 0.7 | Код 2.2 | № 0.8 | Вес 1 | Статус 1.5.
-
-`imagestructure`: высота ~18–22, `resizeMode: 'contain'`.
-
-### Риски
-
-- `ResultComponent` оборачивает `AggrResultStructura` в `MyText` — не менять в этой задаче.
-- Без вложенного вертикального `ScrollView` внутри таблицы.
-
-## Критерии приёмки
-
-- [ ] Глубина цепочки не ограничена двумя уровнями.
-- [ ] Порядок ближайший предок → корень; только предки в таблице.
-- [ ] Нет `checkParent` / `parentAggregate` / `parentAggregateTwo`.
-- [ ] `useEffect` + cleanup; зависимость от `result.aggregate`.
-- [ ] Unit-тесты `fetchParentChain` (цикл visited, обрыв API).
-- [ ] UI по разделу выше; тёмная тема.
-
-## Документация
-
-- @docs `.cursor/planner/PLAN.md`, `AggrResultStructura.jsx`, `DMInfo.jsx`, `state_status.jsx`, `api.request.jsx`, `RenderMeasureUnit.jsx`
+- `aggregationSearch.utils.test.js`
+- `parentChainUtils.test.js` — ожидание `taskid` в row

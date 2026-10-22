@@ -206,6 +206,22 @@ class stateAggregation {
     marking_system: '',
   };
 
+  pendingSearchOpenCode = '';
+
+  setPendingSearchOpenCode = code => {
+    this.pendingSearchOpenCode = code ? String(code) : '';
+  };
+
+  consumePendingSearchOpenCode = () => {
+    const code = this.pendingSearchOpenCode;
+    this.pendingSearchOpenCode = '';
+    return code || '';
+  };
+
+  clearPendingSearchOpenCode = () => {
+    this.pendingSearchOpenCode = '';
+  };
+
   setTypeAggregation = type => {
     this.type_aggretion = type;
   };

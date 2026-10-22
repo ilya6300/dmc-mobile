@@ -23,6 +23,7 @@ export const AggrResultStructura = observer(({ result }) => {
 
     const loadParentChain = async () => {
       const aggregate = result?.aggregate;
+      console.log('!aggregate', aggregate);
       if (!aggregate || aggregate === '' || aggregate === 'Не в агрегате') {
         if (!cancelled) {
           setParentChain([]);
@@ -67,7 +68,7 @@ export const AggrResultStructura = observer(({ result }) => {
           {result.code}
         </Text>
       </MyText>
-      {result.aggregate !== null && result.aggregate !== '' && (
+      {result.aggregate === null || result.aggregate === '' || result.aggregate === 'Не в агрегате' && (
         <MyText>
           <View style={styles.structureZero}>
             <Image

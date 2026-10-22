@@ -18,6 +18,8 @@
 | Образец postDM (наборы) | `components/sets/SetNew.jsx` | TASK-008, payload хвостов |
 | Цепочка предков (utils) | `components/scanning/parentChainUtils.js` | TASK-015 |
 | Таблица предков | `components/scanning/ParentAggregateChainTable.jsx` | TASK-015 |
+| Поиск агрегата (utils) | `components/agregation/aggregationSearch.utils.js` | TASK-017 |
+| Поиск агрегата (экран) | `components/agregation/AggregationSearch.jsx` | TASK-017 |
 
 ## Внешняя документация (через @web)
 

@@ -240,6 +240,14 @@ export const AgregationStart = observer(({ setLocation }) => {
     }
   };
 
+  useEffect(() => {
+    const pendingCode = state_aggregation.consumePendingSearchOpenCode();
+    if (pendingCode && state_aggregation.type_aggretion === 'speed') {
+      openAgregation({ dm: pendingCode, tail: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- одноразовый pending при входе из поиска
+  }, []);
+
   const allow6080 = () => {
     if (state_aggregation.type_aggretion === 'new') {
       state.setParameters('modal_60_80', false);

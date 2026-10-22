@@ -86,6 +86,13 @@ class routing {
       subscriptionCompany: false,
     },
     {
+      path: 'agregationSearch',
+      name: 'Поиск агрегата',
+      active: false,
+      subscription: 1,
+      subscriptionCompany: false,
+    },
+    {
       path: 'debug',
       name: 'Логирование',
       active: false,

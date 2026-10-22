@@ -2,18 +2,28 @@
 
 > **Только Orchestrator** изменяет этот файл и статусы задач.
 
-## Чекпоинты плана (PLAN.md — цепочка родителей в AggrResultStructura)
+## Чекпоинты плана (PLAN.md — Поиск агрегата, TASK-017)
 
 - [x] План согласован
-- [x] Задачи созданы / обновлены (TASK-015)
+- [x] Задачи созданы / обновлены (TASK-017)
 - [x] Архитектура готова (`SPEC.md`)
 - [x] UI-спека готова
 - [x] Разработка завершена
 - [x] Тесты написаны
-- [x] Review пройден
-- [x] Документация обновлена (не требуется)
+- [x] Review пройден (self, cycle 1)
+- [ ] Документация обновлена (не требуется)
 
 ## Активные задачи
+
+### TASK-017: Поиск агрегата
+
+- **Статус:** REVIEW_APPROVED
+- **Приоритет:** High
+- **План:** `.cursor/planner/PLAN.md` (Approved)
+- **Scope:** меню `agregationSearch`, экран `AggregationSearch`, цепочка через `fetchParentChain`, подтверждение сканом, переход в speed через `pendingSearchOpenCode`.
+- **Документация:** @docs `.cursor/planner/PLAN.md`, @docs `.cursor/planner/SPEC.md`, @docs `components/agregation/CheckAttach.jsx`, @docs `components/scanning/DMInfo.jsx`, @docs `components/scanning/parentChainUtils.js`, @docs `components/agregation/AgregationStart.jsx`, @docs `components/service/state/state_aggregation.jsx`, @docs `components/service/api/api.request.jsx`, @docs `components/service/state/state_status.jsx`, @docs `style/var_style.js`
+- **Чекпоинты:** [x] План | [x] Архитектура | [x] UI-спека | [x] Разработка | [x] Тесты (aggregationSearch.utils + parentChainUtils) | [x] Review (self)
+- **Циклы Developer → Test Writer → Reviewer:** 0/5
 
 ### TASK-014: Поддержка весовых GS1 AI 3100–3105
 

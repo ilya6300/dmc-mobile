@@ -33,9 +33,11 @@ class stateDebug {
   };
 
   getListTestDM = async () => {
-    const codeList = await apiRequest.allDMinTask(this.test_taskid);
+    const codeList = await apiRequest.allDMin(
+      `?size=${6000}&number=0&taskid=${this.test_taskid}`,
+    );
     if (codeList) {
-      this.arrayDebugBDDMC.d = codeList;
+      this.arrayDebugBDDMC.d = codeList.response;
     }
   };
 
