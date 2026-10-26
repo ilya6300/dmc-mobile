@@ -292,7 +292,7 @@ class StateVariableNew {
       return;
     }
     const package_weight_name =
-      state.version_server < 10470000 ? 'width_mm' : 'package_weight';
+      !state.checkVersionServer('1047') ? 'width_mm' : 'package_weight';
     if (state_aggregation.aggregationCollection.level !== 0) {
       const weight_count = state_aggregation.aggregationCollection.group.reduce(
         (acc, item) => acc + item.weight,

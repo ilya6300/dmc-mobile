@@ -12,10 +12,10 @@ import { error, tasksGreen } from '../../style/var_style';
 import state from '../service/state/state';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
+import { MyText } from '../UI/MyText';
 
 export const CheckAttach = observer(() => {
-  // let state_aggregation.parent_check_aggr_attach= '';
-  const [status, setStatus] = useState('check'); // check - Идёт проверка, error - не найден код, ok - код найден
+  const [status, setStatus] = useState('check');
   const [dimensions, setDimensions] = useState(null);
   const [dimensionLevel, setDimensionLevel] = useState(null);
   class renderObject {
@@ -253,19 +253,21 @@ export const CheckAttach = observer(() => {
   const ResultComponent = () => {
     if (status === 'ok') {
       return (
-        <Text style={{ color: tasksGreen, fontSize: 24 }}>{messageResult}</Text>
+        <MyText style={{ color: tasksGreen, fontSize: 24 }}>
+          {messageResult}
+        </MyText>
       );
     }
     if (status === 'error') {
       return (
-        <Text
+        <MyText
           style={{
             color: error,
             fontSize: listRender.filter(lf => lf.visible).length > 6 ? 18 : 24,
           }}
         >
           {messageResult}
-        </Text>
+        </MyText>
       );
     }
   };
@@ -288,7 +290,7 @@ export const CheckAttach = observer(() => {
               .map(l => (
                 <View key={l.id}>
                   {l.name !== '' ? (
-                    <Text
+                    <MyText
                       style={[
                         PublicCss.styles.backgroundTextMin,
                         {
@@ -304,101 +306,86 @@ export const CheckAttach = observer(() => {
                       ellipsizeMode="tail"
                     >
                       {l.name}
-                    </Text>
-                ) : (
-                  <></>
-                )}
+                    </MyText>
+                  ) : (
+                    <></>
+                  )}
 
-                {l.data === '|' && status === 'check' ? (
-                  <Text
-                    style={[
-                      PublicCss.styles.backgroundTextMin,
-                      {
-                        fontSize: 40,
-                        lineHeight:
-                          l.data === '|'
-                            ? calculationHeigth(state.wDisplay * 0.12)
-                            : calculationHeigth(22),
-                      },
-                    ]}
-                  >
-                    {l.data}
-                  </Text>
-                ) : l.data === '|' && status === 'error' ? (
-                  <Text
-                    style={[
-                      PublicCss.styles.backgroundTextMin,
-                      {
-                        color: error,
-                        fontSize: 40,
-                        lineHeight:
-                          l.data === '|'
-                            ? calculationHeigth(
-                                (state.hDisplay * 0.3) /
-                                  listRender.filter(lf => lf.visible).length,
-                              )
-                            : calculationHeigth(22),
-                      },
-                    ]}
-                  >
-                    {l.data}
-                  </Text>
-                ) : l.data === '|' && status === 'ok' ? (
-                  <Text
-                    style={[
-                      ,
-                      {
-                        color: tasksGreen,
-                        fontSize: 40,
-                        lineHeight:
-                          l.data === '|'
-                            ? calculationHeigth(state.wDisplay * 0.12)
-                            : calculationHeigth(22),
-                      },
-                    ]}
-                  >
-                    {l.data}
-                  </Text>
-                ) : (
-                  <Text
-                    style={[
-                      PublicCss.styles.backgroundTextMin,
-                      {
-                        fontSize:
-                          listRender.filter(lf => lf.visible).length > 6
-                            ? 13
-                            : 16,
-                        // lineHeight: l.data === '|' ? 12 : 22,
-                        color:
-                          status === 'error' && l.data !== listRender[0].data
-                            ? error
-                            : status === 'ok' && l.data !== listRender[0].data
-                            ? tasksGreen
-                            : 'none',
-                      },
-                    ]}
-                  >
-                    {l.data}
-                  </Text>
-                )}
-                {/* <Text
-                  style={{ fontSize: 16, lineHeight: l.data === '|' ? 12 : 22 }}
-                >
-                  {l.data}
-                </Text> */}
-              </View>
-            ))}
-          {!listRender[12].visible ? (
-            <GrayInfo
-              text={`Отсканируйте код штучной марки, чтобы проверить её наличие в агрегате ${listRender[0].data}`}
-            />
-          ) : (
-            <></>
-          )}
-
-          {/* <GrayInfo
-            text={`Отсканируйте код штучной марки, чтобы проверить её наличие в палеет ${listRender[0].data}`}
-          /> */}
+                  {l.data === '|' && status === 'check' ? (
+                    <MyText
+                      style={[
+                        PublicCss.styles.backgroundTextMin,
+                        {
+                          fontSize: 40,
+                          lineHeight:
+                            l.data === '|'
+                              ? calculationHeigth(state.wDisplay * 0.12)
+                              : calculationHeigth(22),
+                        },
+                      ]}
+                    >
+                      {l.data}
+                    </MyText>
+                  ) : l.data === '|' && status === 'error' ? (
+                    <MyText
+                      style={[
+                        PublicCss.styles.backgroundTextMin,
+                        {
+                          color: error,
+                          fontSize: 40,
+                          lineHeight:
+                            l.data === '|'
+                              ? calculationHeigth(
+                                  (state.hDisplay * 0.3) /
+                                    listRender.filter(lf => lf.visible).length,
+                                )
+                              : calculationHeigth(22),
+                        },
+                      ]}
+                    >
+                      {l.data}
+                    </MyText>
+                  ) : l.data === '|' && status === 'ok' ? (
+                    <MyText
+                      style={[
+                        ,
+                        {
+                          color: tasksGreen,
+                          fontSize: 40,
+                          lineHeight:
+                            l.data === '|'
+                              ? calculationHeigth(state.wDisplay * 0.12)
+                              : calculationHeigth(22),
+                        },
+                      ]}
+                    >
+                      {l.data}
+                    </MyText>
+                  ) : (
+                    <MyText
+                      style={[
+                        PublicCss.styles.backgroundTextMin,
+                        {
+                          fontSize:
+                            listRender.filter(lf => lf.visible).length > 6
+                              ? 13
+                              : 16,
+                          color: status === 'error' ? error : tasksGreen,
+                        },
+                      ]}
+                    >
+                      {l.data}
+                    </MyText>
+                  )}
+                </View>
+              ))}
+            {!listRender[12].visible ? (
+              <GrayInfo
+                text={`Отсканируйте код штучной марки, чтобы проверить её наличие в агрегате ${listRender[0].data}`}
+              />
+            ) : (
+              <></>
+            )}
           </View>
         </ScrollView>
       );
@@ -408,7 +395,6 @@ export const CheckAttach = observer(() => {
   return (
     <View style={PublicCss.styles.containerAgregation}>
       <BackHandlerComponent />
-      {/* <Button title="Сброс" onPress={resetComponent} /> */}
       <BtnStyle
         title="Сброс"
         style={{ width: state.wDisplay * 0.4 }}

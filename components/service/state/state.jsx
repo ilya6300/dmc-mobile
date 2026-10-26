@@ -586,6 +586,11 @@ class State {
     });
   };
 
+  checkVersionServer = ver => {
+    const version = String(this.version_server).includes(ver);
+    return version;
+  };
+
   setPrivateSettings = value => {
     runInAction(() => {
       this.private_settings = value;

@@ -9,11 +9,13 @@ import { mastBlue } from '../../style/var_style';
 
 const POLL_INTERVAL_MS = 10000;
 
+const isValidTaskId = taskId =>
+  taskId != null && taskId !== '' && Number(taskId) > 0;
+
 // отображение счётчиков
 export const RenderCount = observer(() => {
   const taskId = state_aggregation.aggregationCollection.task;
-  const showCounters =
-    async_state.visible_count_view && taskId != null && taskId !== '';
+  const showCounters = async_state.visible_count_view && isValidTaskId(taskId);
 
   useEffect(() => {
     if (!showCounters) {

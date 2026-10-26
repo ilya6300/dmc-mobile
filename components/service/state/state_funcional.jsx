@@ -115,7 +115,7 @@ class stateFuncional {
 
   getAttachments = async (lvl, code) => {
     // Версия сервера 1047 и выше
-    if (String(state.version_server).includes('1047')) {
+    if (state.checkVersionServer('1047')) {
       const attachments = await apiRequest.getAggregationID(code);
       if (attachments) {
         return attachments.content_count;

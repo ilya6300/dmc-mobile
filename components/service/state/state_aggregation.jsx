@@ -14,6 +14,7 @@ import state_variable from './state_variable';
 import {
   isParallelBuildForNew as isParallelBuildForNewUtil,
   isParallelBuildActive as isParallelBuildActiveUtil,
+  shouldUseGroupParentForBuild,
 } from '../../agregation/aggregationBuild.utils';
 import { parseGs1Weight } from '../utils/gs1Weight';
 
@@ -36,6 +37,35 @@ const parseFirstAvailableWeight = sources => {
     }
   }
   return parseGs1Weight('');
+};
+
+const getNextParentId = aggregate => {
+  const parentId = aggregate?.parent_id;
+  if (parentId !== null && parentId !== '' && parentId !== undefined) {
+    return parentId;
+  }
+  return null;
+};
+
+const resolveDeltaWeightFromCode = (code, id) => {
+  const backendWeight = toNonNegativeInteger(code?.weight);
+  if (backendWeight !== null) {
+    return backendWeight;
+  }
+  const fullCode =
+    code?.dm_tail && (code?.dm || id)
+      ? `${code?.dm || id}\x1D${String(code.dm_tail).replace(/^\x1D/, '')}`
+      : null;
+  const parsedWeight = parseFirstAvailableWeight([
+    fullCode,
+    id,
+    code?.dm,
+    code?.unit_id,
+  ]);
+  if (parsedWeight.found && parsedWeight.valid) {
+    return parsedWeight.grams;
+  }
+  return null;
 };
 
 class stateAggregation {
@@ -339,9 +369,7 @@ class stateAggregation {
 
   checkWeight = async tail => {
     const parsedWeight = parseGs1Weight(tail);
-    return parsedWeight.found && parsedWeight.valid
-      ? parsedWeight.grams
-      : null;
+    return parsedWeight.found && parsedWeight.valid ? parsedWeight.grams : null;
   };
 
   addDMGroup = async (el, tail) => {
@@ -729,10 +757,7 @@ class stateAggregation {
           if (backendWeight !== null) {
             item.weight = backendWeight;
           }
-          this.addDMGroup(
-            item,
-            info,
-          );
+          this.addDMGroup(item, info);
           this.auto_flag_aggregation = true;
         }
       }
@@ -1012,6 +1037,89 @@ class stateAggregation {
     };
   };
 
+  generationCodeAggregation = async (lvl, line) => {
+    try {
+      if (state.checkVersionServer('1047')) {
+        const useGroupParent = shouldUseGroupParentForBuild({
+          typeAggretion: this.type_aggretion,
+          typeSets: state_sets.type_sets,
+          parent: lvl,
+          buildTargetLevel: this.aggregationBuildTargetLevel,
+          workLevel: this.aggregationCollection.level,
+        });
+        const package_size = (
+          useGroupParent
+            ? this.aggregationCollection.groupParent
+            : this.aggregationCollection.group
+        ).length;
+
+        console.log(
+          '!this.aggregationCollection',
+          this.aggregationCollection,
+          this.structure_list_aggregation,
+          this.structure_list_aggregation[0],
+          package_size,
+          this.type_aggretion,
+          lvl,
+          this.type_aggretion !== 'serialization' && lvl !== 1,
+        );
+        this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrUnique(
+          this.aggregationCollection.task,
+          lvl,
+          this.weight,
+          this.aggregationCollection.factory || 0,
+          package_size,
+        );
+      } else {
+        if (line === 0) {
+          this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
+            lvl,
+            apiRequest.updateCountAggrPrinting(lvl),
+          );
+        } else if (line === 2 || line === 5) {
+          this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrSscc(
+            lvl,
+            line,
+          );
+          apiRequest.updateCountAggrPrinting(lvl);
+        } else if (line === 3 || line === 10) {
+          this.aggregationCollection.aggr_dm =
+            await apiRequest.codegenAggrBelarus(lvl, line === 10);
+          apiRequest.updateCountAggrPrinting(lvl);
+        } else if (line === 6) {
+          this.aggregationCollection.aggr_dm =
+            await apiRequest.codegenAggrKitu();
+          apiRequest.updateCountAggrPrinting(lvl);
+        } else if (line === 7) {
+          this.aggregationCollection.aggr_dm =
+            await apiRequest.codegenAggrKituAlt1();
+          apiRequest.updateCountAggrPrinting(lvl);
+        } else if (line === 99) {
+          this.aggregationCollection.aggr_dm =
+            await apiRequest.codegenAggrKigu();
+        }
+        if (line === 8) {
+          this.aggregationCollection.aggr_dm =
+            await apiRequest.codegenAggrKituAlt2();
+          apiRequest.updateCountAggrPrinting(lvl);
+        }
+        if (line === 9) {
+          this.aggregationCollection.aggr_dm =
+            await apiRequest.codegenAggrKituAlt3();
+          apiRequest.updateCountAggrPrinting(lvl);
+        }
+        if (line === 4) {
+          return state.visibleMessageServer(
+            true,
+            'Приложение на данный момент не работает с кодами агрегата "7 утра"',
+          );
+        }
+      }
+    } catch (e) {
+      console.error('Не удалось сгенерировать код агрегата', e);
+    }
+  };
+
   printCodeAggregation = async lvl => {
     if (async_state.aggr_tipografiya) {
       return this.setModalPrinterFlag(true);
@@ -1029,47 +1137,48 @@ class stateAggregation {
         }
         return state_status.showMessageStatusPrinter();
       }
-      if (line === 0) {
-        this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
-          lvl,
-          apiRequest.updateCountAggrPrinting(lvl),
-        );
-      } else if (line === 2 || line === 5) {
-        this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrSscc(
-          lvl,
-          line,
-        );
-        apiRequest.updateCountAggrPrinting(lvl);
-      } else if (line === 3 || line === 10) {
-        this.aggregationCollection.aggr_dm =
-          await apiRequest.codegenAggrBelarus(lvl, line === 10);
-        apiRequest.updateCountAggrPrinting(lvl);
-      } else if (line === 6) {
-        this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKitu();
-        apiRequest.updateCountAggrPrinting(lvl);
-      } else if (line === 7) {
-        this.aggregationCollection.aggr_dm =
-          await apiRequest.codegenAggrKituAlt1();
-        apiRequest.updateCountAggrPrinting(lvl);
-      } else if (line === 99) {
-        this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu();
-      }
-      if (line === 8) {
-        this.aggregationCollection.aggr_dm =
-          await apiRequest.codegenAggrKituAlt2();
-        apiRequest.updateCountAggrPrinting(lvl);
-      }
-      if (line === 9) {
-        this.aggregationCollection.aggr_dm =
-          await apiRequest.codegenAggrKituAlt3();
-        apiRequest.updateCountAggrPrinting(lvl);
-      }
-      if (line === 4) {
-        return state.visibleMessageServer(
-          true,
-          'Приложение на данный момент не работает с кодами агрегата "7 утра"',
-        );
-      }
+      await this.generationCodeAggregation(lvl, line);
+      // if (line === 0) {
+      //   this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
+      //     lvl,
+      //     apiRequest.updateCountAggrPrinting(lvl),
+      //   );
+      // } else if (line === 2 || line === 5) {
+      //   this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrSscc(
+      //     lvl,
+      //     line,
+      //   );
+      //   apiRequest.updateCountAggrPrinting(lvl);
+      // } else if (line === 3 || line === 10) {
+      //   this.aggregationCollection.aggr_dm =
+      //     await apiRequest.codegenAggrBelarus(lvl, line === 10);
+      //   apiRequest.updateCountAggrPrinting(lvl);
+      // } else if (line === 6) {
+      //   this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKitu();
+      //   apiRequest.updateCountAggrPrinting(lvl);
+      // } else if (line === 7) {
+      //   this.aggregationCollection.aggr_dm =
+      //     await apiRequest.codegenAggrKituAlt1();
+      //   apiRequest.updateCountAggrPrinting(lvl);
+      // } else if (line === 99) {
+      //   this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrKigu();
+      // }
+      // if (line === 8) {
+      //   this.aggregationCollection.aggr_dm =
+      //     await apiRequest.codegenAggrKituAlt2();
+      //   apiRequest.updateCountAggrPrinting(lvl);
+      // }
+      // if (line === 9) {
+      //   this.aggregationCollection.aggr_dm =
+      //     await apiRequest.codegenAggrKituAlt3();
+      //   apiRequest.updateCountAggrPrinting(lvl);
+      // }
+      // if (line === 4) {
+      //   return state.visibleMessageServer(
+      //     true,
+      //     'Приложение на данный момент не работает с кодами агрегата "7 утра"',
+      //   );
+      // }
       if (this.aggregationCollection.aggr_dm?.status === 404)
         return state.visibleMessageServer(
           true,
@@ -1296,36 +1405,97 @@ class stateAggregation {
     }
   };
 
+  resolveItemDeltaWeight = async dm_id => {
+    let code = null;
+    if (this?.aggregationCollection?.level === 0) {
+      code = await apiRequest.dmInfo(dm_id);
+    } else {
+      code = await apiRequest.getAggregationID(dm_id);
+    }
+    return resolveDeltaWeightFromCode(code, dm_id);
+  };
+
+  computeNetWeightDeltaFromCodes = async (addCodes = [], removeCodes = []) => {
+    let delta = 0;
+    let hasKnown = false;
+    for (const code of addCodes) {
+      const itemWeight = await this.resolveItemDeltaWeight(code.dm);
+      if (itemWeight !== null) {
+        delta += itemWeight;
+        hasKnown = true;
+      }
+    }
+    for (const code of removeCodes) {
+      const itemWeight = await this.resolveItemDeltaWeight(code.dm);
+      if (itemWeight !== null) {
+        delta -= itemWeight;
+        hasKnown = true;
+      }
+    }
+    return { delta, hasKnown };
+  };
+
+  captureParentWeightChain = async startParentId => {
+    const chain = [];
+    const visited = new Set();
+    let currentParentId = startParentId;
+    while (currentParentId) {
+      const parent = await apiRequest.getAggregationID(currentParentId);
+      if (!parent?.unit_id) {
+        break;
+      }
+      if (visited.has(parent.unit_id)) {
+        break;
+      }
+      visited.add(parent.unit_id);
+      const baseWeight = toNonNegativeInteger(parent.weight);
+      if (baseWeight === null) {
+        break;
+      }
+      chain.push({ unit_id: parent.unit_id, weight: baseWeight });
+      currentParentId = getNextParentId(parent);
+    }
+    return chain;
+  };
+
+  applyWeightDeltaToChainSnapshot = async (chain, delta) => {
+    for (const node of chain) {
+      const newWeight = node.weight + delta;
+      if (!Number.isInteger(newWeight) || newWeight < 0) {
+        return;
+      }
+      const res = await apiRequest.upDateAggregationID(node.unit_id, {
+        weight: newWeight,
+      });
+      if (!res) {
+        return;
+      }
+    }
+  };
+
+  beginCompositionWeightReconciliation = async (addCodes, removeCodes) => {
+    const { delta, hasKnown } = await this.computeNetWeightDeltaFromCodes(
+      addCodes,
+      removeCodes,
+    );
+    const snapshot = hasKnown
+      ? await this.captureParentWeightChain(
+          this.aggregationCollection.aggr_gtin,
+        )
+      : [];
+    return { delta, hasKnown, snapshot };
+  };
+
+  finishCompositionWeightReconciliation = async reconciliation => {
+    const { delta, hasKnown, snapshot } = reconciliation;
+    if (!hasKnown || !snapshot?.length) {
+      return;
+    }
+    await this.applyWeightDeltaToChainSnapshot(snapshot, delta);
+  };
+
   updateWeightAggr = async (dm_id, parent_id, increment) => {
-    const resolveDeltaWeight = (code, id) => {
-      const backendWeight = toNonNegativeInteger(code?.weight);
-      if (backendWeight !== null) {
-        return backendWeight;
-      }
-      const fullCode =
-        code?.dm_tail && (code?.dm || id)
-          ? `${code?.dm || id}\x1D${String(code.dm_tail).replace(/^\x1D/, '')}`
-          : null;
-      const parsedWeight = parseFirstAvailableWeight([
-        fullCode,
-        id,
-        code?.dm,
-        code?.unit_id,
-      ]);
-      if (parsedWeight.found && parsedWeight.valid) {
-        return parsedWeight.grams;
-      }
-      return null;
-    };
-
-    const getNextParentId = aggregate => {
-      const parentId = aggregate?.parent_id;
-      if (parentId !== null && parentId !== '' && parentId !== undefined) {
-        return parentId;
-      }
-      return null;
-    };
-
+    if (state.checkVersionServer('1047')) return;
     // 1. Получаем объект, чей вес является эталоном для изменения
     let code = null;
     if (this?.aggregationCollection?.level === 0) {
@@ -1333,7 +1503,7 @@ class stateAggregation {
     } else {
       code = await apiRequest.getAggregationID(dm_id);
     }
-    const deltaWeight = resolveDeltaWeight(code, dm_id);
+    const deltaWeight = resolveDeltaWeightFromCode(code, dm_id);
     if (deltaWeight === null || Number.isNaN(deltaWeight)) {
       return;
     }

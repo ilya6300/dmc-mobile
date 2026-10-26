@@ -27,7 +27,9 @@ jest.mock('../service/state/state_aggregation', () => ({
   removeDMGroup: jest.fn(),
   resetCountAggr: jest.fn(),
   setParameters: jest.fn(),
-  updateWeightAggr: jest.fn(),
+  resolveItemDeltaWeight: jest.fn().mockResolvedValue(null),
+  captureParentWeightChain: jest.fn().mockResolvedValue([]),
+  applyWeightDeltaToChainSnapshot: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('../service/state/async_state', () => ({
   scan_camera: false,
@@ -164,7 +166,6 @@ describe('AgregationSpeed: tail и backend weight', () => {
     stateAggregation.ignor_tasks = false;
     stateAggregation.save_ignor_tasks = false;
     stateAggregation.addDMGroup.mockResolvedValue(true);
-    stateAggregation.updateWeightAggr.mockResolvedValue(undefined);
     apiRequest.patchDM.mockResolvedValue(200);
     apiRequest.upDateAggregationID.mockResolvedValue(200);
     stateStatus.status_dm.error = false;
@@ -257,7 +258,9 @@ describe('AgregationSpeed: tail и backend weight', () => {
         expect(audioState.soundSeccess).not.toHaveBeenCalled();
         expect(apiRequest.patchDM).not.toHaveBeenCalled();
         expect(apiRequest.upDateAggregationID).not.toHaveBeenCalled();
-        expect(stateAggregation.updateWeightAggr).not.toHaveBeenCalled();
+        expect(
+          stateAggregation.applyWeightDeltaToChainSnapshot,
+        ).not.toHaveBeenCalled();
       },
     );
   });
@@ -355,7 +358,9 @@ describe('AgregationSpeed: tail и backend weight', () => {
         expect(audioState.soundSeccess).not.toHaveBeenCalled();
         expect(apiRequest.patchDM).not.toHaveBeenCalled();
         expect(apiRequest.upDateAggregationID).not.toHaveBeenCalled();
-        expect(stateAggregation.updateWeightAggr).not.toHaveBeenCalled();
+        expect(
+          stateAggregation.applyWeightDeltaToChainSnapshot,
+        ).not.toHaveBeenCalled();
       },
     );
   });

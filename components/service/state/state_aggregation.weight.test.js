@@ -254,4 +254,74 @@ describe('state_aggregation: вес в граммах', () => {
       expect(apiRequest.upDateAggregationID).not.toHaveBeenCalled();
     },
   );
+
+  it('applyWeightDeltaToChainSnapshot пишет вес от снимка, а не от уже изменённого сервера', async () => {
+    const chain = [
+      { unit_id: 'PARENT-1', weight: 1000 },
+      { unit_id: 'PARENT-2', weight: 2000 },
+    ];
+    apiRequest.upDateAggregationID.mockResolvedValue(true);
+
+    await stateAggregation.applyWeightDeltaToChainSnapshot(chain, 123);
+
+    expect(apiRequest.upDateAggregationID).toHaveBeenNthCalledWith(
+      1,
+      'PARENT-1',
+      { weight: 1123 },
+    );
+    expect(apiRequest.upDateAggregationID).toHaveBeenNthCalledWith(
+      2,
+      'PARENT-2',
+      { weight: 2123 },
+    );
+  });
+
+  it('finishCompositionWeightReconciliation применяет чистую дельту по снимку цепочки', async () => {
+    apiRequest.dmInfo.mockResolvedValue({ weight: 100 });
+    apiRequest.getAggregationID
+      .mockResolvedValueOnce({ unit_id: 'AGG', weight: 500, parent_id: null })
+      .mockResolvedValueOnce({ unit_id: 'AGG', weight: 500, parent_id: null });
+    apiRequest.upDateAggregationID.mockResolvedValue(true);
+    stateAggregation.aggregationCollection.aggr_gtin = 'AGG';
+
+    const reconciliation =
+      await stateAggregation.beginCompositionWeightReconciliation(
+        [{ dm: 'DM-NEW' }],
+        [],
+      );
+
+    expect(reconciliation).toEqual({
+      delta: 100,
+      hasKnown: true,
+      snapshot: [{ unit_id: 'AGG', weight: 500 }],
+    });
+
+    await stateAggregation.finishCompositionWeightReconciliation(reconciliation);
+
+    expect(apiRequest.upDateAggregationID).toHaveBeenCalledWith('AGG', {
+      weight: 600,
+    });
+  });
+
+  it('beginCompositionWeightReconciliation считает net delta добавления и изъятия', async () => {
+    apiRequest.dmInfo
+      .mockResolvedValueOnce({ weight: 100 })
+      .mockResolvedValueOnce({ weight: 40 });
+    apiRequest.getAggregationID.mockResolvedValue({
+      unit_id: 'AGG',
+      weight: 500,
+      parent_id: null,
+    });
+    stateAggregation.aggregationCollection.aggr_gtin = 'AGG';
+
+    const reconciliation =
+      await stateAggregation.beginCompositionWeightReconciliation(
+        [{ dm: 'DM-ADD' }],
+        [{ dm: 'DM-DROP' }],
+      );
+
+    expect(reconciliation.delta).toBe(60);
+    expect(reconciliation.hasKnown).toBe(true);
+    expect(reconciliation.snapshot).toEqual([{ unit_id: 'AGG', weight: 500 }]);
+  });
 });

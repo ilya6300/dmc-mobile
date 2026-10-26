@@ -105,11 +105,9 @@ class apiRequest {
     }
   };
 
-  allDMin = async (url) => {
+  allDMin = async url => {
     try {
-      const res = await req(
-        `dm/${url}`,
-      );
+      const res = await req(`dm/${url}`);
       if (res.status === 200) {
         return res.data.data;
       }
@@ -201,7 +199,7 @@ class apiRequest {
         lines += `lines=${line.lineid}&`;
       });
       let res = null;
-      if (!String(state.version_server).includes('1047')) {
+      if (!state.checkVersionServer('1047')) {
         res = await req(
           `tasks/unified_query?size=${size}&number=${countPage}&${lines}${statuses}`,
         );
@@ -270,10 +268,8 @@ class apiRequest {
   getTask = async task => {
     try {
       let res = null;
-      if (String(state.version_server).includes('1047')) {
-        res = await req(
-          `tasks/list?tasks=${task}&size=100&number=0&view=card`,
-        );
+      if (state.checkVersionServer('1047')) {
+        res = await req(`tasks/list?tasks=${task}&size=100&number=0&view=card`);
       } else {
         res = await req(`tasks/unified_query?tasks=${task}`);
       }
@@ -345,17 +341,6 @@ class apiRequest {
 
   patchDM = async (_dm_id, obj, event, task, cachedDmInfo = null) => {
     let dm_id = _dm_id;
-    // if (
-    //   (dm_id.length === 20 && obj.aggregate) ||
-    //   (dm_id.length === 18 && obj.aggregate)
-    // ) {
-    //   const checkSSCCDM = this.getAggregationID(dm_id);
-    //   if (checkSSCCDM.status === 200) {
-    //     dm_id = checkSSCCDM.unit_id;
-    //   } else {
-    //     console.error('patchDM, проверка checkSSCCDM', checkSSCCDM);
-    //   }
-    // }
     try {
       const resDm = cachedDmInfo ?? (await this.dmInfo(dm_id));
       const res = await req.patch(
@@ -414,13 +399,6 @@ class apiRequest {
           `Код ${dm_id} изъят из агрегата. Из агрегата ${state_aggregation.aggregationCollection.aggr_gtin}`,
         );
       }
-      // await state_debug.addRowDebugAction(
-      //   `Изменение кода ${encodeURIComponent(dm_id)}.`,
-      //   `Данные переданые на сервер ${JSON.stringify(
-      //     res.config.data,
-      //   )}. Данные ответа с сервер ${JSON.stringify(res.data)}`,
-      //   tasksGreen,
-      // );
       return res.status;
     } catch (e) {
       console.error('patchDM', e?.response?.data);
@@ -738,6 +716,7 @@ class apiRequest {
   };
 
   decrementWeigth = async resID => {
+    if (state.checkVersionServer('1047')) return;
     try {
       state_aggregation.aggregationCollection.task = resID.taskid;
       const resCount = await this.checkCountAggr(resID.taskid);
@@ -914,6 +893,20 @@ class apiRequest {
         }
 
         return res;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+  // Уникальный генератор 1.0.4.7
+  codegenAggrUnique = async (task_id, aggregation_level, weight, factory_number, package_size) => {
+    try {
+      const res = await req.post(
+        `http://10.76.10.102:8025/api/v2/tasks/${task_id}/aggregate_codes/next?aggregation_level=${aggregation_level}&weight=${weight}&factory_number=${factory_number}&package_size=${package_size}&aggregate_number=${state_aggregation.structure_list_aggregation[aggregation_level].verified + 1}`,
+      );
+      if (res) {
+        console.log('!res', res.data.data.code);
+        return res.data.data.code;
       }
     } catch (e) {
       console.error(e);
@@ -1290,7 +1283,10 @@ class apiRequest {
                   .verified + 1,
         };
 
-        if (weight !== 0) {
+        // const serverBuildsAggregateWeight = String(
+        //   state.version_server,
+        // ).includes('1047');
+        if (!state.checkVersionServer('1047') && weight !== 0) {
           data.weight = weight;
         }
         if (dm_91 != null) data.dm_91 = dm_91;

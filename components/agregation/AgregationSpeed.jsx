@@ -131,6 +131,14 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
       }
     }
 
+    const parentAggr = state_aggregation.aggregationCollection.aggr_gtin;
+    const increment = _value !== null;
+    const itemWeight = await state_aggregation.resolveItemDeltaWeight(dm_id);
+    const weightSnapshot =
+      itemWeight !== null
+        ? await state_aggregation.captureParentWeightChain(parentAggr)
+        : null;
+
     if (state_aggregation.aggregationCollection.level === 0) {
       await apiRequest.patchDM(
         dm_id,
@@ -144,11 +152,13 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
       });
     }
 
-    await state_aggregation.updateWeightAggr(
-      dm_id,
-      state_aggregation.aggregationCollection.aggr_gtin,
-      _value !== null,
-    );
+    if (itemWeight !== null && weightSnapshot?.length) {
+      const delta = increment ? itemWeight : -itemWeight;
+      await state_aggregation.applyWeightDeltaToChainSnapshot(
+        weightSnapshot,
+        delta,
+      );
+    }
   };
 
   const responsHandler = async () => {

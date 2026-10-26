@@ -393,7 +393,7 @@ class stateVariable {
     }
     // Берём значение веса в зависимости от версионности dmc сервера
     const package_weight_name =
-      state.version_server < 10470000 ? 'width_mm' : 'package_weight';
+      !state.checkVersionServer('1047') ? 'width_mm' : 'package_weight';
     // Если не повтор печати
     if (state_aggregation.aggregationCollection.level !== 0) {
       const weight_count = state_aggregation.aggregationCollection.group.reduce(
@@ -467,7 +467,6 @@ class stateVariable {
       }
       thisLevel = thisLevel - 1;
     }
-
     return count;
   };
   // count
@@ -493,7 +492,7 @@ class stateVariable {
     }
   };
   //cell
-  getCell = async code => {
+   getCell = async code => {
     try {
       const aggr = await apiRequest.getAggregationID(code.replace(/.*/, ''));
       let place_in_warehouse;

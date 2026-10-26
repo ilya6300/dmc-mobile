@@ -521,7 +521,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     </Pressable>
                   </Pressable>
                 </Modal>
-                <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" />
+                {/* <SwiftSettingComponent async_name="_1с" name="Обмен с 1С" /> */}
                 {state.subscriptionType >= 1 && async_state._1с
                   ? connection1C.map(parameter => (
                       <OptionsComponent

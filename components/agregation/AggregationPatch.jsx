@@ -138,7 +138,11 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
       }
       const removeData = await removeCodes();
       const newData = await newCodes();
-      const parentAggr = state_aggregation.aggregationCollection.aggr_gtin;
+      const weightReconciliation =
+        await state_aggregation.beginCompositionWeightReconciliation(
+          newData,
+          removeData,
+        );
 
       if (state_aggregation.aggregationCollection.level === 0) {
         if (removeData && removeData.length !== 0) {
@@ -148,13 +152,6 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             { aggregate: null },
             'drop',
           );
-          for (const code of removeData) {
-            await state_aggregation.updateWeightAggr(
-              code.dm,
-              parentAggr,
-              false,
-            );
-          }
         }
         if (newData && newData.length !== 0) {
           await apiRequest.patchDMGroup(
@@ -162,28 +159,18 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             state_aggregation.aggregationCollection.task,
             { aggregate: value },
           );
-          for (const code of newData) {
-            await state_aggregation.updateWeightAggr(code.dm, parentAggr, true);
-          }
         }
       } else {
         if (removeData && removeData.length !== 0) {
           await apiRequest.upDateAggregationIDGroup(removeData, null);
-          for (const code of removeData) {
-            await state_aggregation.updateWeightAggr(
-              code.dm,
-              parentAggr,
-              false,
-            );
-          }
         }
         if (newData && newData.length !== 0) {
           await apiRequest.upDateAggregationIDGroup(newData, value);
-          for (const code of newData) {
-            await state_aggregation.updateWeightAggr(code.dm, parentAggr, true);
-          }
         }
       }
+      await state_aggregation.finishCompositionWeightReconciliation(
+        weightReconciliation,
+      );
       if (
         state_aggregation.aggregationCollection.marking_system === 'UT' &&
         state_aggregation.aggregationCollection.aggregated
@@ -199,60 +186,60 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
     }
   };
 
-  const ungroupDm = async () => {
-    try {
-      for (const a of state_aggregation.aggregationCollection.group) {
-        if (a.new) return;
-        if (async_state.mode_scan_unit) {
-          if (a.check) {
-            if (state_aggregation.aggregationCollection.level === 0) {
-              await apiRequest.patchDM(
-                a.dm,
-                { aggregate: null },
-                'drop',
-                state_aggregation.aggregationCollection.task,
-              );
-            } else {
-              await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
-            }
-            await state_aggregation.updateWeightAggr(
-              a.dm,
-              state_aggregation.aggregationCollection.aggr_gtin,
-              false,
-            );
-          }
-        } else {
-          if (!a.check) {
-            if (state_aggregation.aggregationCollection.level === 0) {
-              await apiRequest.patchDM(
-                a.dm,
-                { aggregate: null },
-                'drop',
-                state_aggregation.aggregationCollection.task,
-              );
-            } else {
-              await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
-            }
-            await state_aggregation.updateWeightAggr(
-              a.dm,
-              state_aggregation.aggregationCollection.aggr_gtin,
-              false,
-            );
-          }
-        }
-      }
-      setConfirm(false);
-      state_aggregation.filterActiveGroupAggregation();
-    } catch (e) {
-      console.error(e);
-    } finally {
-      closedFinishedModal();
-      setConfirm(false);
-      state_aggregation.filterActiveGroupAggregation();
-      setDiscrepancyFinished(false);
-      return true;
-    }
-  };
+  // const ungroupDm = async () => {
+  //   try {
+  //     for (const a of state_aggregation.aggregationCollection.group) {
+  //       if (a.new) return;
+  //       if (async_state.mode_scan_unit) {
+  //         if (a.check) {
+  //           if (state_aggregation.aggregationCollection.level === 0) {
+  //             await apiRequest.patchDM(
+  //               a.dm,
+  //               { aggregate: null },
+  //               'drop',
+  //               state_aggregation.aggregationCollection.task,
+  //             );
+  //           } else {
+  //             await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
+  //           }
+  //           await state_aggregation.updateWeightAggr(
+  //             a.dm,
+  //             state_aggregation.aggregationCollection.aggr_gtin,
+  //             false,
+  //           );
+  //         }
+  //       } else {
+  //         if (!a.check) {
+  //           if (state_aggregation.aggregationCollection.level === 0) {
+  //             await apiRequest.patchDM(
+  //               a.dm,
+  //               { aggregate: null },
+  //               'drop',
+  //               state_aggregation.aggregationCollection.task,
+  //             );
+  //           } else {
+  //             await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
+  //           }
+  //           await state_aggregation.updateWeightAggr(
+  //             a.dm,
+  //             state_aggregation.aggregationCollection.aggr_gtin,
+  //             false,
+  //           );
+  //         }
+  //       }
+  //     }
+  //     setConfirm(false);
+  //     state_aggregation.filterActiveGroupAggregation();
+  //   } catch (e) {
+  //     console.error(e);
+  //   } finally {
+  //     closedFinishedModal();
+  //     setConfirm(false);
+  //     state_aggregation.filterActiveGroupAggregation();
+  //     setDiscrepancyFinished(false);
+  //     return true;
+  //   }
+  // };
 
   const AgregateInfo = observer(() => {
     return (
