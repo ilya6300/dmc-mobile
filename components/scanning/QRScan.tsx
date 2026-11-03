@@ -20,6 +20,7 @@ import state from '../service/state/state';
 import rebootCamIcon from '../images/icon_reboot_cam.png';
 import { observer } from 'mobx-react-lite';
 import state_scan_code from '../service/state/state_scan_code';
+import PublicCss from '../../style/PublicCss';
 
 const QRScan = observer(props => {
   const [history, setHistory] = useState('');
@@ -31,7 +32,7 @@ const QRScan = observer(props => {
   const device = useCameraDevice('back');
 
   const { hasPermission, requestPermission } = useCameraPermission();
-  const [reboot, setReboot] = useState(true);
+  // const [reboot, setReboot] = useState(true);
   useEffect(() => {
     requestPermission();
   }, [hasPermission]);
@@ -123,13 +124,13 @@ const QRScan = observer(props => {
     });
   };
 
-  const rebootRequestCamIn = () => {
-    setReboot(false);
-  };
-  const rebootRequestCamOut = () => {
-    state.visibleMessageServer(true, 'Камера перезагружается, подождите...');
-    setReboot(true);
-  };
+  // const rebootRequestCamIn = () => {
+  //   setReboot(false);
+  // };
+  // const rebootRequestCamOut = () => {
+  //   state.visibleMessageServer(true, 'Камера перезагружается, подождите...');
+  //   setReboot(true);
+  // };
 
   if (!async_state.scan_camera) {
     return;
@@ -141,13 +142,13 @@ const QRScan = observer(props => {
   if (hasPermission) {
     return (
       <View style={styles.camContainer}>
-        <Pressable
+        {/* <Pressable
           onPressIn={rebootRequestCamIn}
           onPressOut={rebootRequestCamOut}
           style={styles.rebootCam}
         >
           <Image style={styles.rebootIcon} source={rebootCamIcon} />
-        </Pressable>
+        </Pressable> */}
         <>
           <View style={styles.cam}>
             {scanBorder.visible ? (
@@ -195,8 +196,9 @@ const QRScan = observer(props => {
 
 const styles = StyleSheet.create({
   cam: {
+    // paddingBottom: PublicCss.getPaddingChildren(),
     position: 'absolute',
-    width: state.wDisplay * 1.05,
+    width: state.wDisplay,
     height: state.hDisplay,
     // alignItems: 'center',
     // borderWidth: 1, // ??
@@ -218,7 +220,7 @@ const styles = StyleSheet.create({
     // borderColor: '#b8b8b800', // ??
   },
   childrenContainer: {
-    width: '90%',
+    width: '100%',
     height: '100%',
   },
   rebootCam: {

@@ -131,7 +131,7 @@ export const ConteinerApp = observer(props => {
       ]}
     >
       {/* Изменяет полоску бар вверху андроида */}
-      <StatusBar hidden={!state.status_bar.visible} />
+      <StatusBar hidden={state.status_bar.visible} />
       {state.status_bar.visible ? (
         <View style={styles.headerContainer}>
           <View style={styles.titleContainer}>

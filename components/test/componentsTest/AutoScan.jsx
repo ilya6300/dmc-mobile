@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import stateDebug from '../state.debug';
-import { mastBlue65, mastBlue85, tasksGreen } from '../../../style/var_style';
+import { mastBlue65, tasksGreen } from '../../../style/var_style';
 import state from '../../service/state/state';
 import { SelectedBtn } from './SelectedBtn';
 

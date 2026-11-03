@@ -569,7 +569,10 @@ class stateAggregation {
           lifetime_unit: product.lifetime_unit,
           assortment_number: product.assortment_number,
           shift_number: resTask.shift_number,
-          stock_number: resTask.stock_number,
+          stock_number: resTask.stock_number.replace(
+            new RegExp(`^\\d{${product.gtin.length + 6}}`),
+            '',
+          ),
           boiler_number: resTask.boiler_number,
           factory: product.factory_number_id,
           product: product.short_name,
@@ -1039,6 +1042,12 @@ class stateAggregation {
 
   generationCodeAggregation = async (lvl, line) => {
     try {
+      if (line === 11) {
+        this.aggregationCollection.aggr_dm =
+          await apiRequest.codegenAggr7utrav2(lvl);
+        return;
+      }
+
       if (state.checkVersionServer('1047')) {
         const useGroupParent = shouldUseGroupParentForBuild({
           typeAggretion: this.type_aggretion,
@@ -1053,16 +1062,6 @@ class stateAggregation {
             : this.aggregationCollection.group
         ).length;
 
-        console.log(
-          '!this.aggregationCollection',
-          this.aggregationCollection,
-          this.structure_list_aggregation,
-          this.structure_list_aggregation[0],
-          package_size,
-          this.type_aggretion,
-          lvl,
-          this.type_aggretion !== 'serialization' && lvl !== 1,
-        );
         this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrUnique(
           this.aggregationCollection.task,
           lvl,
@@ -1111,7 +1110,7 @@ class stateAggregation {
         if (line === 4) {
           return state.visibleMessageServer(
             true,
-            'Приложение на данный момент не работает с кодами агрегата "7 утра"',
+            'Приложение на данный момент не работает с кодами агрегата "7 утра" версии 1',
           );
         }
       }

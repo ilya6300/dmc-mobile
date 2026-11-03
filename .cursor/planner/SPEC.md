@@ -62,3 +62,39 @@
 
 - `aggregationSearch.utils.test.js`
 - `parentChainUtils.test.js` — ожидание `taskid` в row
+
+---
+
+# SPEC.md — Проверка вложений, SSCC 20 цифр (TASK-018)
+
+**Статус:** DONE
+
+**План:** `.cursor/planner/PLAN-check-attach-sscc.md` (Approved)
+
+## Проблема
+
+В `CheckAttach.jsx` для SSCC успех проверялся только через `00` + код и код без `00`, без точного равенства. При `parent_id ===` отсканированному SSCC из 20 цифр цепочка поднималась выше корня и давала «Код НЕ найден».
+
+## Решение
+
+| Файл | Изменение |
+|------|-----------|
+| `components/agregation/checkAttach.utils.js` | `sameAggregateCode(scannedAggregate, candidate)` |
+| `components/agregation/CheckAttach.jsx` | успех и ветка «тот же уровень, другой код» через util |
+| `components/agregation/checkAttach.utils.test.js` | unit-тесты |
+
+## Контракт `sameAggregateCode`
+
+1. Пустой `candidate` или корень → `false`.
+2. `root === parent` → `true`.
+3. Корень не SSCC (не `reg_x_sscc18/20`) → только п.2.
+4. Корень SSCC → additionally `00`+root, root+`00`+parent, сравнение `replace(/^00/, '')` обеих сторон.
+
+## Риски регрессии
+
+- «Поиск агрегата» не затронут (`codeMatchesRow` отдельно).
+- Обход `joinRenderAggr` без изменений.
+
+## Тесты
+
+- `checkAttach.utils.test.js` — 6 кейсов.

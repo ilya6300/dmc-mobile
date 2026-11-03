@@ -4,6 +4,17 @@
 
 ## Задачи
 
+### TASK-018: Проверка вложений — SSCC 20 цифр
+
+- **Завершено:** 2026-10-30
+- **Краткий итог:** `sameAggregateCode` в `checkAttach.utils.js`; исправлено ложное «Код НЕ найден» при `parent_id`, совпадающем с отсканированным SSCC из 20 цифр (цепочка через КИГУ). Тесты: 6/6 `checkAttach.utils.test.js`.
+
+#### Изменённые файлы
+
+- `components/agregation/checkAttach.utils.js` (создан)
+- `components/agregation/checkAttach.utils.test.js` (создан)
+- `components/agregation/CheckAttach.jsx`
+
 ### TASK-016: Доработка таблицы цепочки (уровень 0, вес, nbr_in_tsk)
 
 - **Завершено:** 2026-10-20

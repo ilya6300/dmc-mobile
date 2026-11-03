@@ -394,6 +394,7 @@ class State {
   };
 
   setStatusBar = visible => {
+    return
     if (visible !== undefined) {
       this.status_bar.visible = visible;
     }

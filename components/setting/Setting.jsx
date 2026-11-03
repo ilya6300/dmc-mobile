@@ -340,7 +340,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
             <MyText>Версия приложения:</MyText>
             <MyText>{state_version.version_app}</MyText>
           </Pressable>
-          {state.subscriptionCompany != null && (
+
             <Pressable style={[PublicCss.styles.btnContainer_sb, styles.mb]}>
               <MyText>Подписка:</MyText>
               {state.subscriptionCompany?.is_valid ? (
@@ -359,7 +359,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                 <MyText style={{ color: error }}>неактивка</MyText>
               )}
             </Pressable>
-          )}
+
           <SubMenuSetting body="Настройки подключения" />
           {isLoadin ? (
             !modalInpt ? (

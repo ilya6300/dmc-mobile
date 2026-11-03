@@ -15,6 +15,16 @@
 
 ## Активные задачи
 
+### TASK-018: Проверка вложений — совпадение SSCC 20 цифр
+
+- **Статус:** DONE (см. `DONE.md`)
+- **Приоритет:** High
+- **План:** `.cursor/planner/PLAN-check-attach-sscc.md` (Approved)
+- **Scope:** `CheckAttach.jsx`, `checkAttach.utils.js` — сравнение корневого агрегата с `parent_check_aggr_attach` при обходе КМ → КИГУ → SSCC.
+- **Документация:** @docs `.cursor/planner/PLAN-check-attach-sscc.md`, @docs `.cursor/planner/SPEC.md` (TASK-018), @docs `components/agregation/CheckAttach.jsx`, @docs `components/service/state/state_aggregation.jsx`
+- **Чекпоинты:** [x] План | [x] Архитектура (SPEC TASK-018) | [x] UI-спека (не требуется) | [x] Разработка | [x] Тесты (6/6) | [x] Review (self, cycle 1) | [ ] Документация (не требуется)
+- **Циклы Developer → Test Writer → Reviewer:** 1/5
+
 ### TASK-017: Поиск агрегата
 
 - **Статус:** REVIEW_APPROVED

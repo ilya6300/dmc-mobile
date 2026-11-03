@@ -899,13 +899,21 @@ class apiRequest {
     }
   };
   // Уникальный генератор 1.0.4.7
-  codegenAggrUnique = async (task_id, aggregation_level, weight, factory_number, package_size) => {
+  codegenAggrUnique = async (
+    task_id,
+    aggregation_level,
+    weight,
+    factory_number,
+    package_size,
+  ) => {
     try {
       const res = await req.post(
-        `http://10.76.10.102:8025/api/v2/tasks/${task_id}/aggregate_codes/next?aggregation_level=${aggregation_level}&weight=${weight}&factory_number=${factory_number}&package_size=${package_size}&aggregate_number=${state_aggregation.structure_list_aggregation[aggregation_level].verified + 1}`,
+        `tasks/${task_id}/aggregate_codes/next?aggregation_level=${aggregation_level}&weight=${weight}&factory_number=${factory_number}&package_size=${package_size}&aggregate_number=${
+          state_aggregation.structure_list_aggregation[aggregation_level]
+            .verified + 1
+        }`,
       );
       if (res) {
-        console.log('!res', res.data.data.code);
         return res.data.data.code;
       }
     } catch (e) {
@@ -1092,6 +1100,31 @@ class apiRequest {
       }
     } catch (e) {
       console.error(e?.response?.data);
+    }
+  };
+
+  // 7 утра
+  codegenAggr7utrav2 = async lvl => {
+    try {
+      const col = state_aggregation.aggregationCollection;
+      const gtin = String(state_aggregation.getAggrGTIN()).padStart(14, '0');
+
+      const d = new Date(col.mandate);
+      const man_date =
+        String(d.getFullYear()).slice(2) +
+        String(d.getMonth() + 1).padStart(2, '0') +
+        String(d.getDate()).padStart(2, '0');
+
+      const stock = String(col.stock_number ?? '').slice(-7);
+
+      const numberInTask =
+        state_aggregation.structure_list_aggregation[lvl].verified + 1;
+      const number = String(numberInTask).padStart(4, '0');
+
+      const code = `01${gtin}11${man_date}10${stock}\u001d21${number}`;
+      return code;
+    } catch (e) {
+      console.error(e?.response?.data ?? e);
     }
   };
 

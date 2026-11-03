@@ -82,7 +82,14 @@ class PublicCss {
         gap: 0,
         justifyContent: 'space-between',
         padding: 10,
-        backgroundColor: async_state.black_theme ? 'black' : 'white',
+        backgroundColor:
+          async_state.black_theme && !async_state.scan_camera
+            ? 'black'
+            : !async_state.black_theme && !async_state.scan_camera
+            ? 'white'
+            : 'none',
+        alignItems: 'center',
+        alignContent: 'center',
       },
       containerAgregation: {
         width: state.wDisplay,

@@ -93,7 +93,7 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
           </MyText>
           <MyText style={styles.infoText}>
             Этикетка агрегата отправлена на печать. Проверьте, пожалуйста,
-            принтер и подтвердите, что этикетка успешно распечатана.
+            принтер и отсканируйте, подтвердив, что этикетка успешно распечатана.
           </MyText>
         </ScrollView>
         <BtnStyle
