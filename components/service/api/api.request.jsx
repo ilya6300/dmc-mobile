@@ -1723,7 +1723,6 @@ class apiRequest {
         } else {
           state.setParameters('subscriptionType', 0);
           console.log('Отсутствует лицензия!');
-          // state.setParameters('subscriptionType', 1);
           return 0;
         }
       }

@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Camera,
@@ -13,6 +13,15 @@ import async_state from '../service/state/async_state';
 import state from '../service/state/state';
 import { observer } from 'mobx-react-lite';
 import state_scan_code from '../service/state/state_scan_code';
+import CodeOverlayLayer, {
+  type CodeOverlayLayerItem,
+} from './CodeOverlayLayer';
+import {
+  ARRAY_CODE_SESSION_STALE_MS,
+  pruneStaleArrayCodeSessions,
+  touchArrayCodeSessionsFromFrame,
+} from './arrayScanSession';
+import { codeToOverlayRect, isOverlayRectVisible } from './codeOverlayGeometry';
 
 type LayoutCamDimensions = {
   x?: number;
@@ -31,81 +40,126 @@ type DetectedCodeOverlay = {
   h: number;
 };
 
+type OverlayPresentation = {
+  color: string;
+  label?: string;
+};
+
 type QRScanProps = {
   scanFunc: (payload: unknown) => void;
   color?: string;
   children?: React.ReactNode;
+  /** Массовая отправка scanFunc (только «Информация по коду») */
+  arrayScanDispatch?: boolean;
+  onArrayCodeLost?: (dm: string) => void;
+  onArrayCodeTap?: (payload: unknown) => void;
+  getOverlayPresentation?: (dm: string) => OverlayPresentation | undefined;
+  /** @deprecated используйте getOverlayPresentation */
+  getOverlayBorderColor?: (dm: string) => string | undefined;
+  /** Увеличивать при смене презентации рамок снаружи */
+  overlayPresentationRevision?: number;
 };
 
-/** Снять рамку, если код не попадал в кадр дольше этого интервала */
-const OVERLAY_STALE_MS = 700;
-const OVERLAY_PRUNE_MS = 200;
+const OVERLAY_MATCH_DISTANCE_PX = 48;
+const OVERLAY_GEOMETRY_SMOOTHING_MS = 120;
+const OVERLAY_MISS_RETENTION_MS = 300;
+const OVERLAY_MISS_CONFIRMATIONS = 2;
+const OVERLAY_STALE_MS = 600;
+const OVERLAY_PRUNE_MS = 100;
 
-type TrackedCodeOverlay = DetectedCodeOverlay & { lastSeenAt: number };
+type TrackedCodeOverlay = DetectedCodeOverlay & {
+  createdOrder: number;
+  observedX: number;
+  observedY: number;
+  observedW: number;
+  observedH: number;
+  lastSeenAt: number;
+  missedCallbacks: number;
+};
 
-/**
- * Vision Camera 4.7 (CodeScannerPipeline.kt):
- * - onCodeScanned вызывается только если barcodes.isNotEmpty()
- * - frame — размер буфера InputImage (часто 1280×720, альбомный сенсор)
- * - bounding box ML Kit уже в вертикальной системе после rotationDegrees
- * Preview по умолчанию resizeMode "cover": один scale и обрезка по центру.
- */
-const codeToOverlayRect = (
-  code: Code,
-  frame: CodeScannerFrame,
-  layout: LayoutCamDimensions,
-): Omit<DetectedCodeOverlay, 'id'> | null => {
-  if (code.value == null || !code.frame || !layout.w || !layout.h) {
-    return null;
-  }
-  if (!frame.width || !frame.height) {
-    return null;
-  }
+type MeasuredCodeOverlay = Omit<DetectedCodeOverlay, 'id'> & {
+  detectionIndex: number;
+};
 
-  const bufferIsLandscape = frame.width > frame.height;
-  const srcW = bufferIsLandscape ? frame.height : frame.width;
-  const srcH = bufferIsLandscape ? frame.width : frame.height;
-  const scale = Math.max(layout.w / srcW, layout.h / srcH);
-  const offsetX = (srcW * scale - layout.w) / 2;
-  const offsetY = (srcH * scale - layout.h) / 2;
-
-  return {
-    value: String(code.value),
-    type: String(code.type),
-    x: code.frame.x * scale - offsetX,
-    y: code.frame.y * scale - offsetY,
-    w: code.frame.width * scale,
-    h: code.frame.height * scale,
-  };
+type OverlayMatch = {
+  detection: MeasuredCodeOverlay;
+  registryKey: string;
+  entry: TrackedCodeOverlay;
+  distance: number;
 };
 
 const publishOverlays = (
   registry: Map<string, TrackedCodeOverlay>,
 ): DetectedCodeOverlay[] =>
-  Array.from(registry.values()).map(({ lastSeenAt: _seen, ...overlay }) => overlay);
+  Array.from(registry.values()).map(({ id, value, type, x, y, w, h }) => ({
+    id,
+    value,
+    type,
+    x,
+    y,
+    w,
+    h,
+  }));
+
+const buildSortedOverlayPairs = (
+  detections: MeasuredCodeOverlay[],
+  entries: Array<[string, TrackedCodeOverlay]>,
+): OverlayMatch[] =>
+  detections
+    .flatMap(detection =>
+      entries
+        .filter(([, entry]) => entry.value === detection.value)
+        .map(([registryKey, entry]) => ({
+          detection,
+          registryKey,
+          entry,
+          distance: Math.hypot(
+            entry.observedX - detection.x,
+            entry.observedY - detection.y,
+          ),
+        })),
+    )
+    .sort(
+      (a, b) =>
+        a.distance - b.distance ||
+        a.entry.createdOrder - b.entry.createdOrder ||
+        a.detection.detectionIndex - b.detection.detectionIndex,
+    );
 
 const QRScan = observer((props: QRScanProps) => {
   const [history, setHistory] = useState('');
   const [snapActive, setSnapActive] = useState(false);
-  const [scanFrame, setScanFrame] = useState<CodeScannerFrame>({
-    height: 1,
-    width: 1,
-  });
+  const snapActiveRef = useRef(false);
+  snapActiveRef.current = snapActive;
   const device = useCameraDevice('back');
 
   const { hasPermission, requestPermission } = useCameraPermission();
   useEffect(() => {
     requestPermission();
-  }, [hasPermission]);
+  }, [hasPermission, requestPermission]);
 
   const [codeCollections, setCodeCollections] = useState<string[]>([]);
   const [detectedOverlays, setDetectedOverlays] = useState<
     DetectedCodeOverlay[]
   >([]);
-  const overlayRegistryRef = useRef<Map<string, TrackedCodeOverlay>>(
-    new Map(),
-  );
+  const overlayRegistryRef = useRef<Map<string, TrackedCodeOverlay>>(new Map());
+  const overlayCreatedOrderRef = useRef(0);
   const layoutCamRef = useRef<LayoutCamDimensions>({});
+  const arraySessionByDmRef = useRef<
+    Map<string, { lastSeenAt: number; parsed: object }>
+  >(new Map());
+  const parsedByRawRef = useRef<Map<string, object>>(new Map());
+  const scanFuncRef = useRef(props.scanFunc);
+  scanFuncRef.current = props.scanFunc;
+  const arrayScanDispatchRef = useRef(props.arrayScanDispatch);
+  arrayScanDispatchRef.current = props.arrayScanDispatch;
+  const arrayScanCameraRef = useRef(async_state.array_scan_camera);
+  arrayScanCameraRef.current = async_state.array_scan_camera;
+  const onArrayCodeLostRef = useRef(props.onArrayCodeLost);
+  onArrayCodeLostRef.current = props.onArrayCodeLost;
+  const onArrayCodeTapRef = useRef(props.onArrayCodeTap);
+  onArrayCodeTapRef.current = props.onArrayCodeTap;
+  const isArrayScanMode = async_state.array_scan_camera;
 
   useEffect(() => {
     setCodeCollections([]);
@@ -114,16 +168,23 @@ const QRScan = observer((props: QRScanProps) => {
   useEffect(() => {
     const timer = setInterval(() => {
       const registry = overlayRegistryRef.current;
-      if (registry.size === 0) {
-        return;
-      }
       const now = Date.now();
       let changed = false;
-      for (const [key, entry] of registry) {
-        if (now - entry.lastSeenAt > OVERLAY_STALE_MS) {
-          registry.delete(key);
-          changed = true;
+      if (registry.size > 0) {
+        for (const [key, entry] of registry) {
+          if (now - entry.lastSeenAt >= OVERLAY_STALE_MS) {
+            registry.delete(key);
+            changed = true;
+          }
         }
+      }
+      if (arrayScanDispatchRef.current) {
+        const removed = pruneStaleArrayCodeSessions(
+          arraySessionByDmRef.current,
+          ARRAY_CODE_SESSION_STALE_MS,
+          now,
+        );
+        removed.forEach(dm => onArrayCodeLostRef.current?.(dm));
       }
       if (changed) {
         setDetectedOverlays(publishOverlays(registry));
@@ -131,6 +192,30 @@ const QRScan = observer((props: QRScanProps) => {
     }, OVERLAY_PRUNE_MS);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const registry = overlayRegistryRef.current;
+    if (!isArrayScanMode) {
+      registry.clear();
+      overlayCreatedOrderRef.current = 0;
+      setDetectedOverlays([]);
+    }
+
+    return () => {
+      registry.clear();
+      overlayCreatedOrderRef.current = 0;
+    };
+  }, [isArrayScanMode]);
+
+  const isArrayScanActive = () =>
+    Boolean(arrayScanCameraRef.current || async_state.array_scan_camera);
+
+  const canProcessCameraFrame = () => {
+    if (snapActiveRef.current || async_state.auto_camera) {
+      return true;
+    }
+    return isArrayScanActive() && Boolean(arrayScanDispatchRef.current);
+  };
 
   const [scanBorder, setScanBorder] = useState({
     x: 0,
@@ -155,89 +240,212 @@ const QRScan = observer((props: QRScanProps) => {
 
   layoutCamRef.current = layoutCamDimesions;
 
-  const syncStableArrayOverlays = (
-    codes: Code[],
-    frame: CodeScannerFrame,
-  ) => {
+  const syncStableArrayOverlays = (codes: Code[], frame: CodeScannerFrame) => {
     const now = Date.now();
     const registry = overlayRegistryRef.current;
-    const seen = new Set<string>();
+    const matchedRegistryKeys = new Set<string>();
+    const matchedDetectionIndexes = new Set<number>();
     let changed = false;
 
-    codes.forEach((code, index) => {
-      const overlay = codeToOverlayRect(code, frame, layoutCamRef.current);
-      if (!overlay) {
-        return;
-      }
-      const sameValue = Array.from(registry.entries()).filter(
-        ([key, entry]) => entry.value === overlay.value && !seen.has(key),
-      );
-      const match = sameValue.sort((a, b) => {
-        const da = Math.hypot(a[1].x - overlay.x, a[1].y - overlay.y);
-        const db = Math.hypot(b[1].x - overlay.x, b[1].y - overlay.y);
-        return da - db;
-      })[0];
-
-      if (match && Math.hypot(match[1].x - overlay.x, match[1].y - overlay.y) < 48) {
-        const [key, entry] = match;
-        seen.add(key);
-        entry.lastSeenAt = now;
-        entry.x = overlay.x;
-        entry.y = overlay.y;
-        entry.w = overlay.w;
-        entry.h = overlay.h;
-        entry.type = overlay.type;
+    for (const [key, entry] of registry) {
+      if (now - entry.lastSeenAt >= OVERLAY_STALE_MS) {
+        registry.delete(key);
         changed = true;
-        return;
       }
+    }
 
-      const id = `${overlay.value}#${index}`;
-      seen.add(id);
-      registry.set(id, { ...overlay, id, lastSeenAt: now });
+    const existingKeys = new Set(registry.keys());
+    const measuredOverlays = codes.reduce<MeasuredCodeOverlay[]>(
+      (result, code, detectionIndex) => {
+        const overlay = codeToOverlayRect(code, frame, layoutCamRef.current);
+        if (overlay) {
+          result.push({ ...overlay, detectionIndex });
+        }
+        return result;
+      },
+      [],
+    );
+
+    const applyMatch = (match: OverlayMatch, relocate: boolean) => {
+      const { detection, registryKey, entry } = match;
+      const typeChanged = entry.type !== detection.type;
+      const elapsed = Math.max(0, now - entry.lastSeenAt);
+      const alpha = Math.min(1, elapsed / OVERLAY_GEOMETRY_SMOOTHING_MS);
+      const nextX =
+        relocate || typeChanged
+          ? detection.x
+          : entry.x + (detection.x - entry.x) * alpha;
+      const nextY =
+        relocate || typeChanged
+          ? detection.y
+          : entry.y + (detection.y - entry.y) * alpha;
+      const nextW =
+        relocate || typeChanged
+          ? detection.w
+          : entry.w + (detection.w - entry.w) * alpha;
+      const nextH =
+        relocate || typeChanged
+          ? detection.h
+          : entry.h + (detection.h - entry.h) * alpha;
+      const displayChanged =
+        entry.x !== nextX ||
+        entry.y !== nextY ||
+        entry.w !== nextW ||
+        entry.h !== nextH;
+
+      entry.x = nextX;
+      entry.y = nextY;
+      entry.w = nextW;
+      entry.h = nextH;
+      entry.observedX = detection.x;
+      entry.observedY = detection.y;
+      entry.observedW = detection.w;
+      entry.observedH = detection.h;
+      entry.type = detection.type;
+      entry.lastSeenAt = now;
+      entry.missedCallbacks = 0;
+      matchedRegistryKeys.add(registryKey);
+      matchedDetectionIndexes.add(detection.detectionIndex);
+      if (displayChanged || typeChanged) {
+        changed = true;
+      }
+    };
+
+    const matchPairs = (maximumDistance?: number) => {
+      const unmatchedDetections = measuredOverlays.filter(
+        detection => !matchedDetectionIndexes.has(detection.detectionIndex),
+      );
+      const unmatchedEntries = Array.from(registry.entries()).filter(
+        ([key]) => !matchedRegistryKeys.has(key),
+      );
+      const pairs = buildSortedOverlayPairs(
+        unmatchedDetections,
+        unmatchedEntries,
+      );
+
+      for (const pair of pairs) {
+        if (
+          matchedDetectionIndexes.has(pair.detection.detectionIndex) ||
+          matchedRegistryKeys.has(pair.registryKey) ||
+          (maximumDistance !== undefined && pair.distance >= maximumDistance)
+        ) {
+          continue;
+        }
+        applyMatch(pair, maximumDistance === undefined);
+      }
+    };
+
+    matchPairs(OVERLAY_MATCH_DISTANCE_PX);
+    matchPairs();
+
+    for (const detection of measuredOverlays) {
+      if (matchedDetectionIndexes.has(detection.detectionIndex)) {
+        continue;
+      }
+      const createdOrder = overlayCreatedOrderRef.current;
+      overlayCreatedOrderRef.current += 1;
+      const id = `${detection.value}#${createdOrder}`;
+      registry.set(id, {
+        id,
+        createdOrder,
+        value: detection.value,
+        type: detection.type,
+        x: detection.x,
+        y: detection.y,
+        w: detection.w,
+        h: detection.h,
+        observedX: detection.x,
+        observedY: detection.y,
+        observedW: detection.w,
+        observedH: detection.h,
+        lastSeenAt: now,
+        missedCallbacks: 0,
+      });
+      matchedRegistryKeys.add(id);
+      matchedDetectionIndexes.add(detection.detectionIndex);
       changed = true;
-    });
+    }
+
+    for (const key of existingKeys) {
+      if (matchedRegistryKeys.has(key)) {
+        continue;
+      }
+      const entry = registry.get(key);
+      if (!entry) {
+        continue;
+      }
+      entry.missedCallbacks += 1;
+      if (
+        entry.missedCallbacks >= OVERLAY_MISS_CONFIRMATIONS &&
+        now - entry.lastSeenAt >= OVERLAY_MISS_RETENTION_MS
+      ) {
+        registry.delete(key);
+        changed = true;
+      }
+    }
 
     if (changed) {
       setDetectedOverlays(publishOverlays(registry));
     }
   };
 
+  const isCodeOnScreen = (code: Code, frame: CodeScannerFrame) => {
+    const layout = layoutCamRef.current;
+    const rect = codeToOverlayRect(code, frame, layout);
+    if (!rect || !layout.w || !layout.h) {
+      return false;
+    }
+    return isOverlayRectVisible(rect, layout);
+  };
+
   const codeScanner = useCodeScanner({
     codeTypes: ['qr', 'ean-13', 'data-matrix', 'code-128'],
     onCodeScanned: (codes: Code[], frame: CodeScannerFrame) => {
-      if (!snapActive && !async_state.auto_camera) {
+      if (!canProcessCameraFrame()) {
         return;
       }
-      setScanFrame(frame);
+      const visibleCodes = codes.filter(code => isCodeOnScreen(code, frame));
       try {
-        if (async_state.array_scan_camera) {
-          syncStableArrayOverlays(codes, frame);
+        if (isArrayScanActive()) {
+          syncStableArrayOverlays(visibleCodes, frame);
+          if (arrayScanDispatchRef.current) {
+            touchArrayCodeSessionsFromFrame(
+              visibleCodes,
+              arraySessionByDmRef.current,
+              parsed => scanFuncRef.current(parsed),
+              Date.now(),
+              parsedByRawRef.current,
+            );
+          }
+          return;
+        }
+        if (visibleCodes.length === 0) {
           return;
         }
 
-        if (!codes[0]?.value || !codes[0].frame) {
+        const scanned = visibleCodes[0];
+        if (!scanned?.value || !scanned.frame) {
           return;
         }
-        if (String(codes[0].value) === history) {
+        if (String(scanned.value) === history) {
           return;
         }
-        state.setParameters('dm', String(String(codes[0].value)));
-        setHistory(String(codes[0].value));
-        const dm_id = codes[0].value;
-        const layoutW = layoutCamDimesions.w ?? 0;
-        const layoutH = layoutCamDimesions.h ?? 0;
-        if (String(codes[0].type) === 'data-matrix') {
-          setScanBorder({
-            x: codes[0].frame.x * (layoutW / scanFrame.height),
-            y: codes[0].frame.y * (layoutH / scanFrame.width),
-            w: codes[0].frame.width * (layoutW / scanFrame.height),
-            h: codes[0].frame.height * (layoutW / scanFrame.height),
-            visible: true,
-          });
+        state.setParameters('dm', String(String(scanned.value)));
+        setHistory(String(scanned.value));
+        const dm_id = scanned.value;
+        if (String(scanned.type) === 'data-matrix') {
+          const rect = codeToOverlayRect(scanned, frame, layoutCamRef.current);
+          if (rect) {
+            setScanBorder({
+              x: rect.x,
+              y: rect.y,
+              w: rect.w,
+              h: rect.h,
+              visible: true,
+            });
+          }
           if (codeCollections.includes(String(dm_id))) {
-            return state.writeScanMessage(
-              `КМ "${dm_id}" - уже отсканирован!`,
-            );
+            return state.writeScanMessage(`КМ "${dm_id}" - уже отсканирован!`);
           }
           setCodeCollections([...codeCollections, String(dm_id)]);
           props.scanFunc(state_scan_code.scaningCode(String(dm_id)));
@@ -270,7 +478,34 @@ const QRScan = observer((props: QRScanProps) => {
     });
   };
 
-  const isArrayScanMode = async_state.array_scan_camera;
+  const buildOverlayItems = (): CodeOverlayLayerItem[] =>
+    detectedOverlays.map(overlay => {
+      const parsed = parsedByRawRef.current.get(overlay.value) as
+        | { dm?: string }
+        | undefined;
+      const dm = parsed?.dm;
+      let presentation: OverlayPresentation = {
+        color: props.color ?? '#28ad0d',
+      };
+      if (dm && props.getOverlayPresentation) {
+        presentation = props.getOverlayPresentation(dm) ?? presentation;
+      } else if (dm && props.getOverlayBorderColor) {
+        presentation = {
+          color: props.getOverlayBorderColor(dm) ?? props.color ?? '#28ad0d',
+        };
+      }
+      return {
+        id: overlay.id,
+        x: overlay.x,
+        y: overlay.y,
+        w: overlay.w,
+        h: overlay.h,
+        presentation,
+        payload: parsed ?? parsedByRawRef.current.get(overlay.value),
+      };
+    });
+
+  void props.overlayPresentationRevision;
 
   if (!async_state.scan_camera) {
     return;
@@ -317,24 +552,13 @@ const QRScan = observer((props: QRScanProps) => {
           </View>
           {isArrayScanMode ? (
             <View style={styles.overlayLayer} pointerEvents="box-none">
-              {detectedOverlays.map(overlay => (
-                <Pressable
-                  key={overlay.id}
-                  onPress={() => {
-                    console.log({ type: overlay.type, value: overlay.value });
-                  }}
-                  style={{
-                    position: 'absolute',
-                    borderWidth: 2,
-                    borderStyle: 'solid',
-                    borderColor: props.color,
-                    left: overlay.x - 5,
-                    top: overlay.y - 5,
-                    width: overlay.w + 10,
-                    height: overlay.h + 10,
-                  }}
-                />
-              ))}
+              <CodeOverlayLayer
+                overlays={buildOverlayItems()}
+                fallbackColor={props.color}
+                onOverlayPress={payload => {
+                  onArrayCodeTapRef.current?.(payload);
+                }}
+              />
             </View>
           ) : null}
           {async_state.auto_camera === false ? (

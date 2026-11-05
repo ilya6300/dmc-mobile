@@ -4,6 +4,38 @@
 
 ## Задачи
 
+### TASK-020: Массовая камера — стабильность рамок при пропусках детекции
+
+- **Завершено:** 2026-11-05
+- **Исполнитель:** React Native Developer (конвейер Orchestrator)
+- **Зависимость:** TASK-019; подтверждённая пользователем геометрия сохранена без изменений.
+- **Краткий итог:** Устранён flicker массовых рамок: measured-геометрия сопоставляется детерминированно, display-геометрия сглаживается с окном 120 мс, краткие пропуски удерживаются до подтверждения отсутствия, а при прекращении callback stale fallback удаляет рамку за 600–700 мс. Relocation дальше 48 px сохраняет identity и не создаёт ghost.
+- **Не изменено:** формула и округление координат, квадратность DataMatrix, visibility, UI/presentation, tap/payload, API/session TTL, `onArrayCodeLost` и single scan flow.
+- **Проверки:** lifecycle 12/12; scanning 9 suites / 73 tests passed; `npx tsc --noEmit`, IDE lint и diff-check passed; ESLint 0 errors / 2 existing warnings. Review cycle 1: `[APPROVED]`.
+- **Документация:** отдельное обновление `PROJECT_DOCS.md`, QA-документ и Release Notes не требуются: публичные API, stores, архитектура и бизнес-процессы не менялись; технический и ручной acceptance-контракт сохранён в `SPEC.md`; релиз версии не заявлен.
+
+#### Изменённые файлы
+
+- `components/scanning/QRScan.tsx`
+- `components/scanning/QRScan.overlayLifecycle.test.tsx`
+
+### TASK-019: Массовая камера — корректные рамки DataMatrix
+
+- **Завершено:** 2026-11-05
+- **Исполнитель:** React Native Developer (конвейер Orchestrator)
+- **Краткий итог:** Исправлено отображение массовых рамок камеры: Android landscape frame преобразуется в portrait preview с единым `cover` scale и center crop; DataMatrix получает квадратную рамку с ошибкой центра не более 0.5 px; полностью невидимые и stale overlay удаляются, при этом lifetime preview-сессии не изменён.
+- **Проверки:** 9 suites / 65 tests passed; `npx tsc --noEmit` passed; IDE lint clean; ESLint 0 errors / 2 existing warnings. Review cycle 2: `[APPROVED]`.
+- **Документация:** отдельное обновление `PROJECT_DOCS.md`, QA-документ и Release Notes не требуются: публичные API/архитектура/stores и бизнес-процессы не менялись; ручные acceptance-критерии сохранены в `SPEC.md`; релиз версии не заявлен.
+
+#### Изменённые файлы
+
+- `components/scanning/QRScan.tsx`
+- `components/scanning/codeOverlayGeometry.ts` (создан)
+- `components/scanning/CodeOverlayLayer.tsx` (создан)
+- `components/scanning/codeOverlayGeometry.test.ts` (создан)
+- `components/scanning/QRScan.overlayLifecycle.test.tsx` (создан)
+- `components/scanning/CodeOverlayLayer.test.tsx` (создан)
+
 ### TASK-018: Проверка вложений — SSCC 20 цифр
 
 - **Завершено:** 2026-10-30
