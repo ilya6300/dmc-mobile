@@ -184,6 +184,7 @@ class asyncState {
   log_ID = 0; // добавляется к имени созданию логов
   visible_count_view = false; // Показывать компонент счётчиков задания
   new_ui_set_info = true; // Включен новый UI информации по набору
+  array_scan_camera = true; // Массив сканированных кодов
 
   _1с = false; // Работа с 1С
   _1с_login = '';
@@ -237,6 +238,7 @@ class asyncState {
       await this.getStoreDataStart('_1с_port', '80');
       await this.getStoreDataStart('_1с_name_bd', 'ut11_mobile');
       await this.getStoreDataStart('new_ui_set_info', true);
+      await this.getStoreDataStart('array_scan_camera', true);
       this.updateValidServer();
       if (!this.valid_server) {
         state_template.setParameters('list_templates', []);
