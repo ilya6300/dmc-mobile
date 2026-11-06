@@ -227,6 +227,7 @@ class checkDM {
       if (
         code.status > 30 &&
         code.status !== 70 &&
+        !async_state.aggr_60_80 &&
         !boolean &&
         !state_aggregation.agregationLoading
       ) {
@@ -265,8 +266,11 @@ class checkDM {
         code.status !== 70 &&
         async_state.aggr_60_80 &&
         !state_aggregation.agregationLoading &&
-        state_aggregation.type_aggretion === 'new'
+        (state_aggregation.type_aggretion === 'new' ||
+          state_aggregation.type_aggretion === 'speed' ||
+          state_aggregation.type_aggretion === 'patch')
       ) {
+        state_status.setParametersStatusCode(false);
         return state.setParameters('modal_60_80', true);
       }
       if (

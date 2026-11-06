@@ -124,6 +124,9 @@ export const AgregationStart = observer(({ setLocation }) => {
 
       if (!state_status.status_dm.error) {
         state_aggregation.setParameters('agregationLoading', true);
+        if (state.modal_60_80) {
+          return;
+        }
         setFunc(true);
       }
     }

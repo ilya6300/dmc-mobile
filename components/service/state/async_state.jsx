@@ -22,7 +22,7 @@ class asyncState {
   getStoreDataStart = async (name, value) => {
     try {
       if (name === 'array_scan_camera') {
-        return (this.array_scan_camera = false);
+        // return (this.array_scan_camera = false);
       }
       if ((await AsyncStorage.getItem(name)) === null) {
         await AsyncStorage.setItem(name, String(value));
