@@ -21,6 +21,9 @@ class asyncState {
 
   getStoreDataStart = async (name, value) => {
     try {
+      if (name === 'array_scan_camera') {
+        // return (this.array_scan_camera = false);
+      }
       if ((await AsyncStorage.getItem(name)) === null) {
         await AsyncStorage.setItem(name, String(value));
         runInAction(() => {
@@ -184,7 +187,7 @@ class asyncState {
   log_ID = 0; // добавляется к имени созданию логов
   visible_count_view = false; // Показывать компонент счётчиков задания
   new_ui_set_info = true; // Включен новый UI информации по набору
-  array_scan_camera = true; // Массив сканированных кодов
+  array_scan_camera = false; // Массив сканированных кодов
 
   _1с = false; // Работа с 1С
   _1с_login = '';
@@ -238,7 +241,7 @@ class asyncState {
       await this.getStoreDataStart('_1с_port', '80');
       await this.getStoreDataStart('_1с_name_bd', 'ut11_mobile');
       await this.getStoreDataStart('new_ui_set_info', true);
-      await this.getStoreDataStart('array_scan_camera', true);
+      await this.getStoreDataStart('array_scan_camera', false);
       this.updateValidServer();
       if (!this.valid_server) {
         state_template.setParameters('list_templates', []);

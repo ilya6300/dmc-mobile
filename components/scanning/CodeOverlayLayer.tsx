@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { tasksGreen } from '../../style/var_style';
 
 export type OverlayPresentation = {
   color: string;
@@ -32,7 +33,12 @@ const CodeOverlayLayer = ({
 }: CodeOverlayLayerProps) => (
   <View style={styles.layer} pointerEvents="box-none">
     {overlays.map(item => {
-      const color = item.presentation?.color ?? fallbackColor;
+      const color =
+        item.presentation?.label !== 'ок' && item.presentation?.color
+          ? item.presentation?.color
+          : item.presentation?.label === 'ок' && item.presentation?.color
+          ? tasksGreen
+          : fallbackColor;
       const label = item.presentation?.label;
       return (
         <Pressable

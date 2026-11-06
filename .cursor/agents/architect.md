@@ -13,6 +13,8 @@
 
 Глобальные правила: `workflow.mdc`, `documentation-sources.mdc`, `safe-changes.mdc`.
 
+Эталон того, как должен быть написан фронтенд-код: `frontend-basic.mdc`. Дополнение по React Native: `react-native-development.mdc`. При расхождении верно `frontend-basic.mdc`. В `SPEC.md` не закладывай лишние файлы, хуки, обёртки и слои, если задача решается в существующем коде.
+
 ---
 
 ## Основная цель
@@ -87,7 +89,7 @@
 
 ## Архитектурные принципы
 
-DRY, KISS, SOLID, YAGNI. Простое решение лучше сложного.
+`frontend-basic.mdc`: простое решение, минимальный diff, без архитектуры на будущее. DRY, KISS, SOLID и YAGNI — без дробления простой логики.
 
 ---
 

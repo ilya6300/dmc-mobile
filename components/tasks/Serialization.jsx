@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native';
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { blackBack, error, tasksGreen, whiteBack } from '../../style/var_style';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
@@ -32,6 +32,9 @@ import dataUtils from '../service/utils/data.utils';
 import taskUtils from '../service/utils/task.utils';
 import { truncateText, TEXT_LIMIT } from '../service/utils/text.utils';
 import { parseGs1Weight } from '../service/utils/gs1Weight';
+import { SerializationArrayScanQueue } from '../scanning/serializationArrayScan';
+import { fullMessageForStatus } from '../scanning/serializationScanStatus.utils';
+import { serializationArrayUnit } from './serializationArrayMode';
 
 export const Serialization = observer(
   ({
@@ -49,6 +52,15 @@ export const Serialization = observer(
     const [closedModalFlag, setClosedModalFlag] = useState(false);
     const [loadingPage, setLoadingPage] = useState(false);
     const [inWork, setInWork] = useState(false);
+    const [arrayOverlayRevision, setArrayOverlayRevision] = useState(0);
+    const [queryNoComplete, setQueryNoComplete] = useState(false);
+    const [queryNoCompleteParent, setQueryNoCompleteParent] = useState(false);
+    const arrayScanQueueRef = useRef(null);
+    const serializationCtxRef = useRef({});
+
+    const bumpArrayOverlay = useCallback(() => {
+      setArrayOverlayRevision(v => v + 1);
+    }, []);
 
     useLayoutEffect(() => {
       // state_aggregation.setParameters('weight', 0);
@@ -398,9 +410,6 @@ export const Serialization = observer(
       }
     };
 
-    const [queryNoComplete, setQueryNoComplete] = useState(false);
-    const [queryNoCompleteParent, setQueryNoCompleteParent] = useState(false);
-
     const completeAgregateBtn = () => {
       console.log('Нажата кнопка сбора агрегата 0 уровня');
       completeAggrigate();
@@ -526,6 +535,155 @@ export const Serialization = observer(
         console.error('nextAggregationFunc e', e);
       }
     };
+
+    serializationCtxRef.current = {
+      task,
+      completeAggrigateNoComplect,
+      closedTasks,
+      scanSeccess,
+    };
+
+    useEffect(() => {
+      const useArraySerialization =
+        loadingPage &&
+        async_state.array_scan_camera &&
+        !task?.use_printed_dm;
+      if (!useArraySerialization) {
+        arrayScanQueueRef.current = null;
+        return;
+      }
+
+      arrayScanQueueRef.current = new SerializationArrayScanQueue({
+        onSessionUpdate: () => bumpArrayOverlay(),
+        canStartScan: dm_id => {
+          const queue = arrayScanQueueRef.current;
+          if (state_aggregation.modal_printer_flag) {
+            return { allowed: false, waitSlot: true };
+          }
+          if (
+            state.count_verification + (queue?.reservedSlots ?? 0) >=
+              task.amount &&
+            !task?.use_printed_dm
+          ) {
+            return {
+              allowed: false,
+              statusCode: 15,
+              fullMessage: fullMessageForStatus(15, dm_id?.dm),
+            };
+          }
+          if (
+            !state_aggregation.aggregationActive?.yes ||
+            JSON.stringify(task.dimensions) === '{}'
+          ) {
+            return { allowed: true };
+          }
+          const size0 =
+            state_aggregation.structure_list_aggregation[0]?.size ?? 0;
+          const groupUsed =
+            state_aggregation.aggregationCollection.group.length +
+            (queue?.reservedSlots ?? 0);
+          if (groupUsed >= size0) {
+            return { allowed: false, waitSlot: true };
+          }
+          if (state_aggregation.aggregationActive.level === 1) {
+            const parentSize =
+              state_aggregation.structure_list_aggregation[1]?.size ?? 0;
+            if (
+              state_aggregation.aggregationCollection.groupParent.length >=
+              parentSize
+            ) {
+              return { allowed: false, waitSlot: true };
+            }
+          }
+          return { allowed: true };
+        },
+        processScan: dm_id => {
+          const ctx = serializationCtxRef.current;
+          return serializationArrayUnit(dm_id, {
+            task: ctx.task,
+            onMarkAccepted: dm => {
+              arrayScanQueueRef.current?.markAccepted(dm);
+            },
+            onAggregateComplete: ctx.completeAggrigateNoComplect,
+            onScanSuccessMessage: dm => {
+              ctx.scanSeccess(dm);
+              state.writeScanMessage(`КМ ${dm} успешно отсканирован`);
+            },
+            onCompleteTasks: async () => {
+              if (
+                ctx.task.amount === state.count_verification &&
+                !ctx.task?.use_printed_dm
+              ) {
+                if (
+                  async_state.auto_task_complite &&
+                  !state_aggregation.modal_printer_flag &&
+                  !async_state.control_print_aggregation
+                ) {
+                  state.visibleMessageServer(
+                    true,
+                    'Задание завершено автоматически!',
+                  );
+                  await ctx.closedTasks();
+                }
+              }
+            },
+          });
+        },
+      });
+      if (autoScanBuffer?.dm) {
+        arrayScanQueueRef.current.setSeedDm(autoScanBuffer.dm);
+      }
+      state_aggregation.aggregationCollection.group?.forEach(item => {
+        if (item?.dm) {
+          arrayScanQueueRef.current?.markAccepted(item.dm);
+        }
+      });
+      bumpArrayOverlay();
+      return () => {
+        arrayScanQueueRef.current = null;
+      };
+    }, [
+      loadingPage,
+      task?.taskid,
+      task?.use_printed_dm,
+      autoScanBuffer?.dm,
+      bumpArrayOverlay,
+    ]);
+
+    const useArrayCameraSerialization =
+      loadingPage &&
+      async_state.array_scan_camera &&
+      !task?.use_printed_dm;
+
+    const onArraySerializationScan = useCallback(dm_id => {
+      arrayScanQueueRef.current?.touch(dm_id);
+    }, []);
+
+    const onArraySerializationLost = useCallback(dm => {
+      arrayScanQueueRef.current?.dropSession(dm);
+    }, []);
+
+    const getArraySerializationOverlay = useCallback(
+      dm =>
+        arrayScanQueueRef.current?.overlayPresentationFor(
+          dm,
+          clsBarcodeColor,
+        ) ?? { color: clsBarcodeColor, label: '…' },
+      [clsBarcodeColor, arrayOverlayRevision],
+    );
+
+    const onArraySerializationTap = useCallback(dm_id => {
+      const dm = dm_id?.dm;
+      if (!dm) {
+        return;
+      }
+      const text =
+        arrayScanQueueRef.current?.getSessionFullMessage(dm) ||
+        fullMessageForStatus(11, dm);
+      if (text) {
+        state.visibleMessageServer(true, text);
+      }
+    }, []);
 
     const ModalExitSerialization = () => {
       return (
@@ -926,7 +1084,35 @@ export const Serialization = observer(
               {async_state.scan_camera ? (
                 <>
                   {loadingPage ? (
-                    <QRScan scanFunc={serialization} color={clsBarcodeColor}>
+                    <QRScan
+                      scanFunc={
+                        useArrayCameraSerialization
+                          ? onArraySerializationScan
+                          : serialization
+                      }
+                      color={clsBarcodeColor}
+                      arrayScanDispatch={useArrayCameraSerialization}
+                      onArrayCodeLost={
+                        useArrayCameraSerialization
+                          ? onArraySerializationLost
+                          : undefined
+                      }
+                      onArrayCodeTap={
+                        useArrayCameraSerialization
+                          ? onArraySerializationTap
+                          : undefined
+                      }
+                      getOverlayPresentation={
+                        useArrayCameraSerialization
+                          ? getArraySerializationOverlay
+                          : undefined
+                      }
+                      overlayPresentationRevision={arrayOverlayRevision}
+                      forceSingleScan={
+                        async_state.array_scan_camera &&
+                        !useArrayCameraSerialization
+                      }
+                    >
                       <SerialisationInfo />
                     </QRScan>
                   ) : null}

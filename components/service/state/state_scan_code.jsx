@@ -6,6 +6,10 @@ import state from './state';
 import state_aggregation from './state_aggregation';
 import state_debug from './state_debug';
 import state_status from './state_status';
+import {
+  aggregateScanMatchesPrinted,
+  formatScannedAggregatePayload,
+} from '../utils/aggregateScanCompare.utils';
 
 class stateScanCode {
   constructor() {
@@ -253,18 +257,15 @@ class stateScanCode {
       );
     }
     if (
-      // (this.leader_remove
-      //   ? `${aggr_id.dm.replace(/^./, '')}`
-      //   : `${aggr_id.dm}${aggr_id.tail}`) !==
-      //   state_aggregation.aggregationCollection.aggr_dm &&
-      // checkGS
-      `${aggr_id.dm}${aggr_id.tail}` !==
-        state_aggregation.aggregationCollection.aggr_dm &&
+      !aggregateScanMatchesPrinted(
+        aggr_id,
+        state_aggregation.aggregationCollection.aggr_dm,
+      ) &&
       checkGS
     ) {
       console.error(
         `Контрольное окно печати c gs`,
-        `Отсканировано - ${aggr_id.dm}${aggr_id.tail}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
+        `Отсканировано - ${formatScannedAggregatePayload(aggr_id)}, напечатно - ${state_aggregation.aggregationCollection.aggr_dm}`,
       );
       // state_debug.addRowDebugAction(
       //   `Контрольное окно печати c gs`,

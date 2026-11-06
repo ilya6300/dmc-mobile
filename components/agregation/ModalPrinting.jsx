@@ -127,7 +127,11 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
       <View style={PublicCss.styles.flex1}>
         <BackHandlerComponent />
         {async_state.scan_camera ? (
-          <QRScan aggregat_check_print={true} scanFunc={completePrinting}>
+          <QRScan
+            aggregat_check_print
+            forceSingleScan={async_state.array_scan_camera}
+            scanFunc={completePrinting}
+          >
             <CompleteInfo />
           </QRScan>
         ) : (
@@ -148,7 +152,11 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
       <View style={styles.containerModalPrint}>
         <BackHandlerComponent />
         {async_state.scan_camera ? (
-          <QRScan aggregat_check_print={true} scanFunc={scanFuncTipografiya}>
+          <QRScan
+            aggregat_check_print
+            forceSingleScan={async_state.array_scan_camera}
+            scanFunc={scanFuncTipografiya}
+          >
             <CompleteInfoTipografiya />
           </QRScan>
         ) : (
@@ -169,7 +177,11 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
       <View style={styles.containerModalPrint}>
         <BackHandlerComponent />
         {async_state.scan_camera ? (
-          <QRScan aggregat_check_print={true} scanFunc={scanFuncTipografiya}>
+          <QRScan
+            aggregat_check_print
+            forceSingleScan={async_state.array_scan_camera}
+            scanFunc={scanFuncTipografiya}
+          >
             <MyText style={styles.infoTextHeader}>
               Контрольное окно проверки типографского агрегата
             </MyText>

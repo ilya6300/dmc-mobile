@@ -278,7 +278,8 @@ Orchestrator делегирует задачу, если затронуты:
 
 ## Используемые правила
 
+- `frontend-basic.mdc` — эталон, как разработчик пишет код; спека не требует лишних компонентов, хуков и файлов
+- `react-native-development.mdc` — дополнение по React Native; при расхождении верно `frontend-basic.mdc`
 - `ui-design.mdc`
 - `safe-changes.mdc`
-- `react-native-development.mdc`
 - `react-native-review.mdc`

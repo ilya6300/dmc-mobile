@@ -71,18 +71,6 @@ const writeErrorResponse = res => {
       'client_licencing/licencing',
       'clients',
     ];
-    console.log(
-      '!res',
-      res.status,
-      res?.response?.data,
-      res?.config,
-      res?.config?.method === 'get',
-      ignoredUrls.some(url => res.config.url.includes(url)),
-      !res?.success,
-      res?.config?.method === 'get' &&
-        ignoredUrls.some(url => res.config.url.includes(url)) &&
-        !res?.success,
-    );
     // Метод some() проверяет, проходит ли хотя бы один элемент массива тест, заданный в функции-колбэке.
     if (
       // res?.config?.method === 'get' &&

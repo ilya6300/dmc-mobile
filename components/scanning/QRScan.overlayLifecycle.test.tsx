@@ -91,6 +91,19 @@ jest.mock('./arrayScanSession', () => ({
   ARRAY_CODE_SESSION_STALE_MS: 5000,
   pruneStaleArrayCodeSessions: jest.fn(() => []),
   touchArrayCodeSessionsFromFrame: jest.fn(),
+  shouldDispatchSingleScanCode: (code: { value?: string; type?: string }) => {
+    if (code?.value == null) {
+      return false;
+    }
+    const type = String(code.type ?? '').toLowerCase();
+    if (type === 'data-matrix' || type.includes('matrix')) {
+      return true;
+    }
+    if (type === 'code-128' || type.includes('128')) {
+      return true;
+    }
+    return String(code.value).startsWith('01');
+  },
 }));
 
 jest.mock('./CodeOverlayLayer', () => {
@@ -110,12 +123,16 @@ import async_state from '../service/state/async_state';
 import {
   ARRAY_CODE_SESSION_STALE_MS,
   pruneStaleArrayCodeSessions,
+  touchArrayCodeSessionsFromFrame,
 } from './arrayScanSession';
 import QRScan from './QRScan';
 
 const mockAsyncState = async_state as unknown as MockAsyncState;
 const mockPruneStaleArrayCodeSessions = jest.mocked(
   pruneStaleArrayCodeSessions,
+);
+const mockTouchArrayCodeSessionsFromFrame = jest.mocked(
+  touchArrayCodeSessionsFromFrame,
 );
 const scannerFrame = { width: 1280, height: 720 };
 
@@ -189,6 +206,65 @@ describe('QRScan overlay lifecycle', () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it('uses single-scan path for aggregat_check_print when array_scan_camera is on', () => {
+    const scanFunc = jest.fn();
+    mockAsyncState.array_scan_camera = true;
+    mockAsyncState.auto_camera = false;
+    let renderer: ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <QRScan scanFunc={scanFunc} aggregat_check_print />,
+      );
+    });
+    if (!renderer) {
+      throw new Error('renderer was not created');
+    }
+    act(() => {
+      renderer.root.findByProps({ testID: 'mock-camera' }).props.onLayout({
+        nativeEvent: {
+          layout: { x: 0, y: 0, width: 360, height: 800 },
+        },
+      });
+    });
+    scan([code('010000000000000021ABC', 150)]);
+    expect(mockTouchArrayCodeSessionsFromFrame).not.toHaveBeenCalled();
+    expect(scanFunc).toHaveBeenCalled();
+    act(() => renderer.unmount());
+  });
+
+  it('aggregat_check_print accepts code-128 without camera layout', () => {
+    const scanFunc = jest.fn();
+    mockAsyncState.array_scan_camera = true;
+    mockAsyncState.auto_camera = false;
+    let renderer: ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <QRScan scanFunc={scanFunc} aggregat_check_print />,
+      );
+    });
+    if (!renderer) {
+      throw new Error('renderer was not created');
+    }
+    const callback = mockScannerCallback;
+    if (!callback) {
+      throw new Error('scanner callback was not registered');
+    }
+    act(() => {
+      callback(
+        [
+          {
+            value: '00123456789012345678',
+            type: 'code-128',
+            frame: { x: 10, y: 10, width: 40, height: 40 },
+          },
+        ],
+        scannerFrame,
+      );
+    });
+    expect(scanFunc).toHaveBeenCalled();
+    act(() => renderer.unmount());
   });
 
   it('retains a missed overlay while another code remains visible', () => {

@@ -24,6 +24,31 @@ export const shouldDispatchArrayScanCode = code => {
   return type === 'unknown' || type === '';
 };
 
+/** Коды для одиночного скана (контроль печати агрегата: SSCC, Code128, QR). */
+export const shouldDispatchSingleScanCode = code => {
+  if (code?.value == null) {
+    return false;
+  }
+  const type = String(code.type ?? '').toLowerCase();
+  if (type === 'ean-13' || type === 'ean_13') {
+    return false;
+  }
+  if (type === 'data-matrix' || type.includes('matrix')) {
+    return true;
+  }
+  if (type === 'code-128' || type.includes('128') || type === 'qr') {
+    return true;
+  }
+  const raw = String(code.value).trim();
+  if (/^00?\d{18,20}$/.test(raw) || /^\d{18,20}$/.test(raw)) {
+    return true;
+  }
+  if (raw.startsWith('01') && raw.length >= 20) {
+    return true;
+  }
+  return type === 'unknown' || type === '';
+};
+
 /**
  * Обновляет сессии кодов в кадре; для новых dm один раз вызывает scanFunc.
  * @param {import('react-native-vision-camera').Code[]} codes

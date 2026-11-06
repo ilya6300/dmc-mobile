@@ -1,6 +1,7 @@
 import { makeAutoObservable } from 'mobx';
 import state from './state';
 import state_aggregation from './state_aggregation';
+import { STATUS_DM_ENTRIES } from './status_dm_entries';
 
 class stateStatus {
   constructor() {
@@ -384,94 +385,7 @@ class stateStatus {
     error: false,
     type_event: '',
     message: '',
-    data: [
-      { status: 1, message: 'GTIN не соответствует заданию!', event: 'all' },
-      { status: 2, message: 'Код находится в другом агрегате', event: 'all' },
-      { status: 3, message: 'Неподходящий статус. Статус: ', event: 'all' },
-      {
-        status: 4,
-
-        message:
-          'Операция запрещена! Вы пытаетесь добавить код который нарушает структурную вложенность',
-        event: 'all',
-      },
-      { status: 5, message: 'Код не найден в базе данных', event: 'all' },
-      { status: 6, message: 'Неподходящий уровень агрегата', event: 'all' },
-      { status: 7, message: 'Код отбракован', event: 'all' },
-      { status: 8, message: 'Код не из текущего задания', event: 'all' },
-      {
-        status: 9,
-        message: 'Задание завершено, работа с кодами запрещена',
-        event: 'all',
-      },
-      {
-        status: 10,
-        message:
-          'Это последний уровень агрегации, последующая сборка невозможна',
-        event: 'all',
-      },
-      { status: 11, message: 'Код уже сериализован', event: 'serialization' },
-      {
-        status: 12,
-        message: 'Код не являестя кодом DataMatrix',
-        event: 'serialization',
-      },
-      { status: 13, message: 'Код не является набором', event: 'set' },
-      {
-        status: 14,
-        message: 'Недопустимый статус задания для сериализации',
-        event: 'serialization',
-      },
-      {
-        status: 15,
-        message: 'В задании сериализовано нужное количество КМ',
-        event: 'serialization',
-      },
-      { status: 16, message: 'Код уже отсканирован', event: 'all' },
-      {
-        status: 17,
-        message:
-          'Отсканированный код является штучным, отсканируйте код агрегата',
-        event: 'aggregate',
-      },
-      {
-        status: 18,
-        message: 'Код уже находится в составе',
-        event: 'all',
-      },
-      {
-        status: 19,
-        message: 'В состав запрещено добавлять агрегаты с нулевым вложением',
-        event: 'aggregate',
-      },
-      {
-        status: 20,
-        message: 'Вы отсканировали преагрегат вместо агрегата',
-        event: 'aggregate',
-      },
-      {
-        status: 21,
-        message:
-          'В один состав агрегата запрещено добавлять коды, которые имеют разный статус',
-        event: 'aggregate',
-      },
-      {
-        status: 22,
-        message: 'Код не верифицирован! Его агрегация невозможна!',
-        event: 'aggregate',
-      },
-      {
-        status: 23,
-        message: 'Отсканирован код текущего агрегата',
-        event: 'aggregate',
-      },
-      {
-        status: 24,
-        message:
-          'Операция запрещена! Вы пытаетесь собрать агергат из пустого агрегата',
-        event: 'aggregate',
-      },
-    ],
+    data: STATUS_DM_ENTRIES,
   };
 }
 

@@ -19,6 +19,7 @@ import CodeOverlayLayer, {
 import {
   ARRAY_CODE_SESSION_STALE_MS,
   pruneStaleArrayCodeSessions,
+  shouldDispatchSingleScanCode,
   touchArrayCodeSessionsFromFrame,
 } from './arrayScanSession';
 import { codeToOverlayRect, isOverlayRectVisible } from './codeOverlayGeometry';
@@ -58,6 +59,10 @@ type QRScanProps = {
   getOverlayBorderColor?: (dm: string) => string | undefined;
   /** Увеличивать при смене презентации рамок снаружи */
   overlayPresentationRevision?: number;
+  /** Один код как без array_scan_camera (старт сериализации, контроль печати) */
+  forceSingleScan?: boolean;
+  /** @deprecated используйте forceSingleScan */
+  aggregat_check_print?: boolean;
 };
 
 const OVERLAY_MATCH_DISTANCE_PX = 48;
@@ -159,7 +164,18 @@ const QRScan = observer((props: QRScanProps) => {
   onArrayCodeLostRef.current = props.onArrayCodeLost;
   const onArrayCodeTapRef = useRef(props.onArrayCodeTap);
   onArrayCodeTapRef.current = props.onArrayCodeTap;
-  const isArrayScanMode = async_state.array_scan_camera;
+  const forceSingleScanRef = useRef(
+    Boolean(props.forceSingleScan || props.aggregat_check_print),
+  );
+  forceSingleScanRef.current = Boolean(
+    props.forceSingleScan || props.aggregat_check_print,
+  );
+  const aggregatCheckPrintRef = useRef(Boolean(props.aggregat_check_print));
+  aggregatCheckPrintRef.current = Boolean(props.aggregat_check_print);
+  const isArrayScanMode =
+    async_state.array_scan_camera &&
+    !props.forceSingleScan &&
+    !props.aggregat_check_print;
 
   useEffect(() => {
     setCodeCollections([]);
@@ -207,12 +223,22 @@ const QRScan = observer((props: QRScanProps) => {
     };
   }, [isArrayScanMode]);
 
-  const isArrayScanActive = () =>
-    Boolean(arrayScanCameraRef.current || async_state.array_scan_camera);
+  const isArrayScanActive = () => {
+    if (forceSingleScanRef.current) {
+      return false;
+    }
+    return Boolean(arrayScanCameraRef.current || async_state.array_scan_camera);
+  };
 
   const canProcessCameraFrame = () => {
+    if (aggregatCheckPrintRef.current) {
+      return true;
+    }
     if (snapActiveRef.current || async_state.auto_camera) {
       return true;
+    }
+    if (forceSingleScanRef.current) {
+      return false;
     }
     return isArrayScanActive() && Boolean(arrayScanDispatchRef.current);
   };
@@ -398,6 +424,39 @@ const QRScan = observer((props: QRScanProps) => {
     return isOverlayRectVisible(rect, layout);
   };
 
+  const deliverSingleScan = (
+    scanned: Code,
+    frame: CodeScannerFrame,
+    acceptTypes: (code: Code) => boolean,
+  ) => {
+    if (!scanned?.value || !acceptTypes(scanned)) {
+      return;
+    }
+    if (String(scanned.value) === history) {
+      return;
+    }
+    state.setParameters('dm', String(scanned.value));
+    setHistory(String(scanned.value));
+    const dm_id = scanned.value;
+    if (String(scanned.type) === 'data-matrix' && scanned.frame) {
+      const rect = codeToOverlayRect(scanned, frame, layoutCamRef.current);
+      if (rect) {
+        setScanBorder({
+          x: rect.x,
+          y: rect.y,
+          w: rect.w,
+          h: rect.h,
+          visible: true,
+        });
+      }
+    }
+    if (codeCollections.includes(String(dm_id))) {
+      return state.writeScanMessage(`КМ "${dm_id}" - уже отсканирован!`);
+    }
+    setCodeCollections([...codeCollections, String(dm_id)]);
+    props.scanFunc(state_scan_code.scaningCode(String(dm_id)));
+  };
+
   const codeScanner = useCodeScanner({
     codeTypes: ['qr', 'ean-13', 'data-matrix', 'code-128'],
     onCodeScanned: (codes: Code[], frame: CodeScannerFrame) => {
@@ -419,6 +478,13 @@ const QRScan = observer((props: QRScanProps) => {
           }
           return;
         }
+        if (aggregatCheckPrintRef.current) {
+          const candidate = codes.find(c => shouldDispatchSingleScanCode(c));
+          if (candidate) {
+            deliverSingleScan(candidate, frame, shouldDispatchSingleScanCode);
+          }
+          return;
+        }
         if (visibleCodes.length === 0) {
           return;
         }
@@ -427,29 +493,11 @@ const QRScan = observer((props: QRScanProps) => {
         if (!scanned?.value || !scanned.frame) {
           return;
         }
-        if (String(scanned.value) === history) {
-          return;
-        }
-        state.setParameters('dm', String(String(scanned.value)));
-        setHistory(String(scanned.value));
-        const dm_id = scanned.value;
-        if (String(scanned.type) === 'data-matrix') {
-          const rect = codeToOverlayRect(scanned, frame, layoutCamRef.current);
-          if (rect) {
-            setScanBorder({
-              x: rect.x,
-              y: rect.y,
-              w: rect.w,
-              h: rect.h,
-              visible: true,
-            });
-          }
-          if (codeCollections.includes(String(dm_id))) {
-            return state.writeScanMessage(`КМ "${dm_id}" - уже отсканирован!`);
-          }
-          setCodeCollections([...codeCollections, String(dm_id)]);
-          props.scanFunc(state_scan_code.scaningCode(String(dm_id)));
-        }
+        deliverSingleScan(
+          scanned,
+          frame,
+          code => String(code.type) === 'data-matrix',
+        );
       } catch (e) {
         console.error(e);
       }

@@ -1,12 +1,11 @@
-import { View, StyleSheet, Button, Text } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import { View, StyleSheet, Text } from 'react-native';
+import React, { useEffect } from 'react';
 import apiRequest from '../service/api/api.request';
 import async_state from '../service/state/async_state';
 import QRScan from '../scanning/QRScan';
 import { GrayInfo } from '../UI/GrayInfo';
 import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import state from '../service/state/state';
-import auto_test_state from '../service/state/auto_test_state';
 import state_status from '../service/state/state_status';
 import state_aggregation from '../service/state/state_aggregation';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
@@ -93,7 +92,10 @@ export const TaskStart = ({
     <View style={PublicCss.styles.containerAgregation}>
       {async_state.scan_camera ? (
         <View style={styles.containerScaner}>
-          <QRScan scanFunc={beginAutoSerialization}>
+          <QRScan
+            scanFunc={beginAutoSerialization}
+            forceSingleScan={async_state.array_scan_camera}
+          >
             <Text style={styles.infoText}>
               Отсканируйте код маркировки или выберите задание из списка для
               начала сериализации
