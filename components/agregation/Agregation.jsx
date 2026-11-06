@@ -1,4 +1,10 @@
-import React, { useLayoutEffect, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { StyleSheet, View } from 'react-native';
 import { error, my_lite_grey, tasksGreen } from '../../style/var_style';
 import QRScan from '../scanning/QRScan';
@@ -39,6 +45,9 @@ import {
 } from './aggregationBuild.utils';
 import { runParallelBuildAfterUnit } from './parallelBuildAfterUnit';
 import { ParallelBuildParentPanel } from './ParallelBuildParentPanel';
+import { SerializationArrayScanQueue } from '../scanning/serializationArrayScan';
+import { aggregationArrayUnit } from './aggregationArrayMode';
+import { fullMessageForStatus } from '../scanning/serializationScanStatus.utils';
 
 export const Agregation = observer(({ setAgregationNew }) => {
   const [collectionIsFinished, setCollectionIsFinished] = useState(false);
@@ -52,6 +61,16 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const [aggregateUnit, setAggregateUnit] = useState(0);
   const [queryAggrTypografiya, setQueryAggrTypografiya] = useState(false);
   const [queryNoCompleteParent, setQueryNoCompleteParent] = useState(false);
+  const [arrayOverlayRevision, setArrayOverlayRevision] = useState(0);
+
+  const arrayScanQueueRef = useRef(null);
+  const pendingAlienModalRef = useRef(false);
+  const queryNoCompleteParentRef = useRef(false);
+  queryNoCompleteParentRef.current = queryNoCompleteParent;
+
+  const bumpArrayOverlay = useCallback(() => {
+    setArrayOverlayRevision(n => n + 1);
+  }, []);
 
   const getPrintLevel = () => {
     if (state_aggregation.isParallelBuildActive()) {
@@ -67,10 +86,10 @@ export const Agregation = observer(({ setAgregationNew }) => {
     state.setScanAllowed(true);
   };
 
-  const scanError = () => {
+  const scanError = (overrideMessage = null) => {
     audio_state.soundError();
     setClsMsg(error);
-    setMessage(state_status.status_dm.message);
+    setMessage(overrideMessage ?? state_status.status_dm.message);
     state.setScanAllowed(true);
   };
   const addOk = async (dm_id, tail, res) => {
@@ -114,6 +133,9 @@ export const Agregation = observer(({ setAgregationNew }) => {
     state.setParameters('modal_60_80', false);
   };
 
+  const addOkRef = useRef(addOk);
+  addOkRef.current = addOk;
+
   const nextAggregationFunc = async () => {
     try {
       setDiscrepancyFinished(false);
@@ -127,7 +149,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
   };
 
   const addDmAlienTask = async dm_id => {
-    setModalTadkCkeckFlag(true);
+    pendingAlienModalRef.current = false;
     await addOk(dm_id.dm, dm_id.tail, resultDM);
   };
 
@@ -367,6 +389,134 @@ export const Agregation = observer(({ setAgregationNew }) => {
     }
   };
 
+  const clsBarcodeColor = error;
+
+  const useArrayCameraAggregation =
+    async_state.scan_camera &&
+    async_state.array_scan_camera &&
+    !state_aggregation.modal_printer_flag;
+
+  useEffect(() => {
+    if (!useArrayCameraAggregation) {
+      arrayScanQueueRef.current = null;
+      return;
+    }
+
+    arrayScanQueueRef.current = new SerializationArrayScanQueue({
+      onSessionUpdate: () => bumpArrayOverlay(),
+      canStartScan: dm_id => {
+        const queue = arrayScanQueueRef.current;
+        if (state_aggregation.modal_printer_flag) {
+          return { allowed: false, waitSlot: true };
+        }
+        if (
+          state_aggregation.ignor_tasks &&
+          !state_aggregation.save_ignor_tasks &&
+          pendingAlienModalRef.current
+        ) {
+          return { allowed: false, waitSlot: true };
+        }
+        if (queryNoCompleteParentRef.current) {
+          return { allowed: false, waitSlot: true };
+        }
+        if (state.modal_60_80) {
+          return { allowed: false, waitSlot: true };
+        }
+
+        const groupUsed =
+          state_aggregation.aggregationCollection.group.length +
+          (queue?.reservedSlots ?? 0);
+        if (groupUsed >= state_aggregation.aggregationCollection.size) {
+          return { allowed: false, waitSlot: true };
+        }
+
+        return { allowed: true };
+      },
+      processScan: dm_id => {
+        return aggregationArrayUnit(dm_id, {
+          onMarkAccepted: dm => {
+            arrayScanQueueRef.current?.markAccepted(dm);
+          },
+          addAcceptedCode: async (dmToAdd, tail, res) => {
+            await addOkRef.current(dmToAdd, tail, res);
+          },
+          onNeedAlienConfirm: (scanned_dm_id, res) => {
+            pendingAlienModalRef.current = true;
+            setValueDm(scanned_dm_id);
+            setResultDm(res);
+            setModalTadkCkeckFlag(true);
+          },
+          onNeedModal6080: (scanned_dm_id, res) => {
+            setValueDm(scanned_dm_id);
+            setResultDm(res);
+          },
+        });
+      },
+    });
+
+    state_aggregation.aggregationCollection.group?.forEach(item => {
+      if (item?.dm) {
+        arrayScanQueueRef.current?.markAccepted(item.dm);
+      }
+    });
+    bumpArrayOverlay();
+
+    return () => {
+      arrayScanQueueRef.current = null;
+    };
+  }, [
+    useArrayCameraAggregation,
+    bumpArrayOverlay,
+    state_aggregation.modal_printer_flag,
+    state_aggregation.aggregationCollection.task,
+    state_aggregation.aggregationCollection.level,
+    state_aggregation.aggregationCollection.size,
+    state_aggregation.aggregation_counter,
+    state_aggregation.isParallelBuildActive(),
+    state_aggregation.ignor_tasks,
+    state_aggregation.save_ignor_tasks,
+    state.modal_60_80,
+  ]);
+
+  useEffect(() => {
+    if (!modalTadkCkeckFlag) {
+      pendingAlienModalRef.current = false;
+      if (useArrayCameraAggregation) {
+        bumpArrayOverlay();
+      }
+    }
+  }, [modalTadkCkeckFlag, useArrayCameraAggregation, bumpArrayOverlay]);
+
+  const onArrayAggregationScan = useCallback(dm_id => {
+    arrayScanQueueRef.current?.touch(dm_id);
+  }, []);
+
+  const onArrayAggregationLost = useCallback(dm => {
+    arrayScanQueueRef.current?.dropSession(dm);
+  }, []);
+
+  const getArrayAggregationOverlay = useCallback(
+    dm =>
+      arrayScanQueueRef.current?.overlayPresentationFor(
+        dm,
+        clsBarcodeColor,
+      ) ?? { color: clsBarcodeColor, label: '…' },
+    [clsBarcodeColor, arrayOverlayRevision],
+  );
+
+  const onArrayAggregationTap = useCallback(dm_id => {
+    const dm = dm_id?.dm;
+    if (!dm) {
+      return;
+    }
+    const text =
+      arrayScanQueueRef.current?.getSessionFullMessage(dm) ||
+      fullMessageForStatus(11, dm);
+    if (text) {
+      state.visibleMessageServer(true, text);
+    }
+  }, []);
+
   const AgregateInfo = observer(() => {
     return (
       <View style={styles.containerAgregateInfo}>
@@ -516,7 +666,34 @@ export const Agregation = observer(({ setAgregationNew }) => {
         {!state_aggregation.modal_printer_flag ? (
           <>
             {async_state.scan_camera ? (
-              <QRScan scanFunc={checkNewDM}>
+              <QRScan
+                scanFunc={
+                  useArrayCameraAggregation
+                    ? onArrayAggregationScan
+                    : checkNewDM
+                }
+                color={clsBarcodeColor}
+                arrayScanDispatch={useArrayCameraAggregation}
+                onArrayCodeLost={
+                  useArrayCameraAggregation
+                    ? onArrayAggregationLost
+                    : undefined
+                }
+                onArrayCodeTap={
+                  useArrayCameraAggregation
+                    ? onArrayAggregationTap
+                    : undefined
+                }
+                getOverlayPresentation={
+                  useArrayCameraAggregation
+                    ? getArrayAggregationOverlay
+                    : undefined
+                }
+                overlayPresentationRevision={arrayOverlayRevision}
+                forceSingleScan={
+                  async_state.array_scan_camera && !useArrayCameraAggregation
+                }
+              >
                 <AgregateInfo />
               </QRScan>
             ) : (

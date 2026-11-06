@@ -386,7 +386,10 @@ export const AgregationStart = observer(({ setLocation }) => {
           <Modal6080on ok={allow6080} cancel={cancel6080} />
         ) : null}
         {async_state.scan_camera ? (
-          <QRScan scanFunc={openAgregation}>
+          <QRScan
+            scanFunc={openAgregation}
+            forceSingleScan={async_state.array_scan_camera}
+          >
             {state_aggregation.type_aggretion === 'new' ? (
               <NewAggregation />
             ) : state_aggregation.type_aggretion === 'patch' ? (

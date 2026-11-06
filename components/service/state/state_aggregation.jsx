@@ -385,6 +385,14 @@ class stateAggregation {
       const tailWeight = await this.checkWeight(tail);
       const backendWeight = toNonNegativeInteger(el.weight);
       const itemWeight = tailWeight !== null ? tailWeight : backendWeight;
+      if (
+        this.type_aggretion === 'new' &&
+        this.aggregationCollection.size > 0 &&
+        this.aggregationCollection.group.length >=
+          this.aggregationCollection.size
+      ) {
+        return false;
+      }
       this.aggregation_counter = this.aggregation_counter + 1;
       this.aggregationCollection.group = [
         ...this.aggregationCollection.group,
