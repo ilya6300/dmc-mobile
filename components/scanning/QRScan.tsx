@@ -54,7 +54,11 @@ type QRScanProps = {
   arrayScanDispatch?: boolean;
   onArrayCodeLost?: (dm: string) => void;
   onArrayCodeTap?: (payload: unknown) => void;
-  getOverlayPresentation?: (dm: string) => OverlayPresentation | undefined;
+  getOverlayPresentation?: (
+    dm: string,
+  ) => OverlayPresentation | null | undefined;
+  /** Не рисовать рамку, пока scaningCode не вернул dm (проверка агрегата) */
+  skipOverlayWithoutParsedDm?: boolean;
   /** @deprecated используйте getOverlayPresentation */
   getOverlayBorderColor?: (dm: string) => string | undefined;
   /** Увеличивать при смене презентации рамок снаружи */
@@ -527,31 +531,42 @@ const QRScan = observer((props: QRScanProps) => {
   };
 
   const buildOverlayItems = (): CodeOverlayLayerItem[] =>
-    detectedOverlays.map(overlay => {
-      const parsed = parsedByRawRef.current.get(overlay.value) as
-        | { dm?: string }
-        | undefined;
-      const dm = parsed?.dm;
-      let presentation: OverlayPresentation = {
-        color: props.color ?? '#28ad0d',
-      };
-      if (dm && props.getOverlayPresentation) {
-        presentation = props.getOverlayPresentation(dm) ?? presentation;
-      } else if (dm && props.getOverlayBorderColor) {
-        presentation = {
-          color: props.getOverlayBorderColor(dm) ?? props.color ?? '#28ad0d',
+    detectedOverlays
+      .map(overlay => {
+        const parsed = parsedByRawRef.current.get(overlay.value) as
+          | { dm?: string }
+          | undefined;
+        const dm = parsed?.dm;
+        if (props.skipOverlayWithoutParsedDm && !dm) {
+          return null;
+        }
+        let presentation: OverlayPresentation = {
+          color: props.color ?? '#28ad0d',
         };
-      }
-      return {
-        id: overlay.id,
-        x: overlay.x,
-        y: overlay.y,
-        w: overlay.w,
-        h: overlay.h,
-        presentation,
-        payload: parsed ?? parsedByRawRef.current.get(overlay.value),
-      };
-    });
+        if (dm && props.getOverlayPresentation) {
+          const custom = props.getOverlayPresentation(dm);
+          if (custom === null) {
+            return null;
+          }
+          if (custom !== undefined) {
+            presentation = custom;
+          }
+        } else if (dm && props.getOverlayBorderColor) {
+          presentation = {
+            color: props.getOverlayBorderColor(dm) ?? props.color ?? '#28ad0d',
+          };
+        }
+        return {
+          id: overlay.id,
+          x: overlay.x,
+          y: overlay.y,
+          w: overlay.w,
+          h: overlay.h,
+          presentation,
+          payload: parsed ?? parsedByRawRef.current.get(overlay.value),
+        };
+      })
+      .filter((item): item is CodeOverlayLayerItem => item != null);
 
   void props.overlayPresentationRevision;
 
@@ -625,8 +640,10 @@ const QRScan = observer((props: QRScanProps) => {
 const styles = StyleSheet.create({
   cam: {
     position: 'absolute',
-    width: state.wDisplay,
-    height: state.hDisplay,
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   cam1: { width: '100%', flex: 1 },
   modalContainerScanning: {
@@ -647,10 +664,10 @@ const styles = StyleSheet.create({
   },
   overlayLayer: {
     position: 'absolute',
-    width: state.wDisplay,
-    height: state.hDisplay,
     top: 0,
     left: 0,
+    right: 0,
+    bottom: 0,
     zIndex: 1000,
   },
   rebootCam: {

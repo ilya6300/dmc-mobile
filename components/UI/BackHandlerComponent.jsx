@@ -11,7 +11,7 @@ export const BackHandlerComponent = () => {
       setVisibleMessage(true);
       return true;
     };
-    // hideNavigationBar();
+
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
       backAction,

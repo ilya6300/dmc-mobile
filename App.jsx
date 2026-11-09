@@ -44,8 +44,6 @@ const App = observer(() => {
   const [setsMenu, setSetsMenu] = useState(false);
   const [location, setLocation] = useState('');
 
-  const [_1s, set1S] = useState(false);
-
   const appState = useRef(AppState.currentState);
 
   const getStartPage = async () => {

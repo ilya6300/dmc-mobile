@@ -16,7 +16,6 @@ const SWIPE_UP_THRESHOLD = 28;
 
 export const HeaderInfoBar = observer(() => {
   const [modalVisible, setModalVisible] = useState(false);
-
   const styles = StyleSheet.create({
     barConteiner: {
       flexDirection: 'row',
@@ -57,9 +56,7 @@ export const HeaderInfoBar = observer(() => {
       color: whiteBack,
     },
   });
-
   const [listBar, setListBar] = useState(null);
-
   const activeBars = useMemo(
     () => (listBar ? listBar.filter(el => el.active) : []),
     [listBar],

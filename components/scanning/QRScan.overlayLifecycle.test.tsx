@@ -435,6 +435,114 @@ describe('QRScan overlay lifecycle', () => {
     consoleError.mockRestore();
   });
 
+  const fillParsedByRawFromFrame = () => {
+    mockTouchArrayCodeSessionsFromFrame.mockImplementation(
+      (codes, _sessionByDm, _scanFunc, _now, parsedByRaw) => {
+        codes.forEach(code => {
+          parsedByRaw?.set(String(code.value), { dm: String(code.value) });
+        });
+      },
+    );
+  };
+
+  it('hides overlay when getOverlayPresentation returns null', () => {
+    fillParsedByRawFromFrame();
+    const getOverlayPresentation = jest.fn((dm: string) =>
+      dm === 'member-dm'
+        ? { color: '#28ad0d', label: 'ст 30' }
+        : null,
+    );
+    let renderer: ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <QRScan
+          scanFunc={jest.fn()}
+          arrayScanDispatch
+          getOverlayPresentation={getOverlayPresentation}
+        />,
+      );
+    });
+    if (!renderer) {
+      throw new Error('renderer was not created');
+    }
+    act(() => {
+      renderer.root.findByProps({ testID: 'mock-camera' }).props.onLayout({
+        nativeEvent: {
+          layout: { x: 0, y: 0, width: 360, height: 800 },
+        },
+      });
+    });
+    scan([code('member-dm', 150)]);
+    expect(overlays(renderer)).toHaveLength(1);
+    expect(
+      (overlayLayer(renderer).props.overlays as { presentation: { label: string } }[])[0]
+        ?.presentation?.label,
+    ).toBe('ст 30');
+    act(() => renderer.unmount());
+  });
+
+  it('hides overlay for non-member code when getOverlayPresentation returns null', () => {
+    fillParsedByRawFromFrame();
+    const getOverlayPresentation = jest.fn(() => null);
+    let renderer: ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <QRScan
+          scanFunc={jest.fn()}
+          arrayScanDispatch
+          getOverlayPresentation={getOverlayPresentation}
+        />,
+      );
+    });
+    if (!renderer) {
+      throw new Error('renderer was not created');
+    }
+    act(() => {
+      renderer.root.findByProps({ testID: 'mock-camera' }).props.onLayout({
+        nativeEvent: {
+          layout: { x: 0, y: 0, width: 360, height: 800 },
+        },
+      });
+    });
+    scan([code('stranger-dm', 150)]);
+    expect(overlays(renderer)).toHaveLength(0);
+    expect(getOverlayPresentation).toHaveBeenCalledWith('stranger-dm');
+    act(() => renderer.unmount());
+  });
+
+  it('hides overlay when skipOverlayWithoutParsedDm and scaningCode has no dm', () => {
+    mockTouchArrayCodeSessionsFromFrame.mockImplementation(
+      (codes, _sessionByDm, _scanFunc, _now, parsedByRaw) => {
+        codes.forEach(code => {
+          parsedByRaw?.set(String(code.value), {});
+        });
+      },
+    );
+    let renderer: ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <QRScan
+          scanFunc={jest.fn()}
+          arrayScanDispatch
+          skipOverlayWithoutParsedDm
+        />,
+      );
+    });
+    if (!renderer) {
+      throw new Error('renderer was not created');
+    }
+    act(() => {
+      renderer.root.findByProps({ testID: 'mock-camera' }).props.onLayout({
+        nativeEvent: {
+          layout: { x: 0, y: 0, width: 360, height: 800 },
+        },
+      });
+    });
+    scan([code('unparsed-raw', 150)]);
+    expect(overlays(renderer)).toHaveLength(0);
+    act(() => renderer.unmount());
+  });
+
   it('purges overlays without losing sessions and keeps session TTL at 5000ms', () => {
     const onArrayCodeLost = jest.fn();
     const renderer = renderScanner({ onArrayCodeLost });

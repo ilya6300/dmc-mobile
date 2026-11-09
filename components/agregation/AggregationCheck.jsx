@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native';
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useState } from 'react';
 import { error, tasksGreen } from '../../style/var_style';
 import state_aggregation from '../service/state/state_aggregation';
 import { ProgressBarSeccess } from '../UI/ProgressBarSeccess';
@@ -15,6 +15,7 @@ import audio_state from '../service/state/audio_state';
 import PublicCss from '../../style/PublicCss';
 import state_scan_code from '../service/state/state_scan_code';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
+import { overlayPresentationFromDmInfo } from '../scanning/dmInfoOverlayPresentation';
 
 export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
   useLayoutEffect(() => {
@@ -74,6 +75,19 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
   const [clsMsg, setClsMsg] = useState('');
   const [message, setMessage] = useState('');
 
+  const useArrayCameraCheck =
+    async_state.scan_camera && async_state.array_scan_camera;
+
+  const getCheckOverlayPresentation = useCallback(dm => {
+    const item = state_aggregation.aggregationCollection.group.find(
+      g => g.dm === dm || g.dm === state_scan_code.checkSsccOr(dm),
+    );
+    if (!item) {
+      return null;
+    }
+    return overlayPresentationFromDmInfo({ status: item.status });
+  }, []);
+
   const AgregateInfo = observer(() => {
     return (
       <>
@@ -112,7 +126,15 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
       </View>
       {async_state.scan_camera ? (
         state.loadingPage ? (
-          <QRScan scanFunc={checkDM}>
+          <QRScan
+            scanFunc={checkDM}
+            color={error}
+            arrayScanDispatch={useArrayCameraCheck}
+            getOverlayPresentation={
+              useArrayCameraCheck ? getCheckOverlayPresentation : undefined
+            }
+            skipOverlayWithoutParsedDm={useArrayCameraCheck}
+          >
             <AgregateInfo />
           </QRScan>
         ) : null
