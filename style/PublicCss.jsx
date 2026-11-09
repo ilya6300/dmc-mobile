@@ -143,7 +143,12 @@ class PublicCss {
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: async_state.black_theme ? 'black' : 'white',
+        backgroundColor:
+          async_state.black_theme && !async_state.scan_camera
+            ? 'black'
+            : !async_state.black_theme && !async_state.scan_camera
+            ? 'white'
+            : 'none',
         paddingLeft: 15,
         paddingRight: 15,
         width: '100%',

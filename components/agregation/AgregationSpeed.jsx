@@ -1,5 +1,11 @@
 import { View, Text, Button, StyleSheet } from 'react-native';
-import React, { useLayoutEffect, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 // import {
 //   hideNavigationBar,
 //   showNavigationBar,
@@ -7,7 +13,7 @@ import React, { useLayoutEffect, useState } from 'react';
 import state_aggregation from '../service/state/state_aggregation';
 import PublicCss from '../../style/PublicCss';
 import audio_state from '../service/state/audio_state';
-import { error, tasksGreen } from '../../style/var_style';
+import { error, mastBlue, tasksGreen } from '../../style/var_style';
 import { MyText } from '../UI/MyText';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 import { ListChecAgrDm } from './ListChecAgrDm';
@@ -25,6 +31,7 @@ import IgnoreTasks from './IgnoreTasks';
 import state_scan_code from '../service/state/state_scan_code';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state_status from '../service/state/state_status';
+import { AggregateEditArrayPreviewQueue } from './aggregateEditArrayPreview';
 
 export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   const [dubleAgregate, setDubleAgregate] = useState(agrCode);
@@ -36,6 +43,39 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   const [flagMessageModal, setFlagMessageModal] = useState(false);
   const [removeFlagModal, setRemoveFlagModal] = useState(false);
   const [modalTadkCkeckFlag, setModalTadkCkeckFlag] = useState(false);
+
+  const aggregateSpeedPreviewRef = useRef(null);
+  const checkDMRef = useRef(() => {});
+  const [aggregateSpeedOverlayRev, setAggregateSpeedOverlayRev] = useState(0);
+
+  useEffect(() => {
+    aggregateSpeedPreviewRef.current = new AggregateEditArrayPreviewQueue({
+      fetchDmInfo: dm => apiRequest.dmInfo(dm),
+      onSessionUpdate: () => setAggregateSpeedOverlayRev(v => v + 1),
+      accentBlue: mastBlue,
+      modeScanUnit: true,
+      speedMode: true,
+      matchGroupItem: dm =>
+        state_aggregation.aggregationCollection.group.find(
+          g => g.dm === dm || g.dm === state_scan_code.checkSsccOr(dm),
+        ),
+      getAggr6080: () => async_state.aggr_60_80,
+    });
+  }, []);
+
+  useEffect(() => {
+    const q = aggregateSpeedPreviewRef.current;
+    if (!q) {
+      return;
+    }
+    q.setGetAggr6080(() => async_state.aggr_60_80);
+    q.setMatchGroupItem(dm =>
+      state_aggregation.aggregationCollection.group.find(
+        g => g.dm === dm || g.dm === state_scan_code.checkSsccOr(dm),
+      ),
+    );
+    setAggregateSpeedOverlayRev(v => v + 1);
+  }, [async_state.aggr_60_80, state_aggregation.aggregationCollection.group]);
 
   useLayoutEffect(() => {
     state.setStatusBar(false);
@@ -175,6 +215,54 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     return res;
   };
 
+  const useArrayCameraEdit =
+    async_state.scan_camera &&
+    async_state.array_scan_camera &&
+    !state_aggregation.modal_printer_flag;
+
+  const onArraySpeedScan = useCallback(dm_id => {
+    aggregateSpeedPreviewRef.current?.touch(dm_id);
+  }, []);
+
+  const onArraySpeedLost = useCallback(dm => {
+    aggregateSpeedPreviewRef.current?.dropSession(dm);
+  }, []);
+
+  const getArraySpeedOverlay = useCallback(
+    dm =>
+      aggregateSpeedPreviewRef.current?.overlayPresentationFor(dm, error) ?? {
+        color: error,
+        label: '…',
+      },
+    [aggregateSpeedOverlayRev],
+  );
+
+  const onArraySpeedTap = useCallback(
+    payload => {
+      if (
+        state.modal_60_80 ||
+        modalTadkCkeckFlag ||
+        flagMessageModal ||
+        removeFlagModal
+      ) {
+        return;
+      }
+      const dm = payload?.dm;
+      if (!dm) {
+        return;
+      }
+      const cachedId = aggregateSpeedPreviewRef.current?.getCachedDmId(dm);
+      const dm_id = cachedId ?? payload;
+      checkDMRef.current(dm_id);
+    },
+    [
+      modalTadkCkeckFlag,
+      flagMessageModal,
+      removeFlagModal,
+      state.modal_60_80,
+    ],
+  );
+
   const checkDM = async _dm_id => {
     let dm_id = _dm_id;
     if (!state.scan_allowed) return;
@@ -234,6 +322,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
       }
     }
   };
+  checkDMRef.current = checkDM;
 
   const cancel6080 = () => {
     closedFinishedModal();
@@ -362,7 +451,20 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
       {async_state.scan_camera && !state_aggregation.modal_printer_flag ? (
         <>
           {state.loadingPage ? (
-            <QRScan scanFunc={checkDM}>
+            <QRScan
+              scanFunc={useArrayCameraEdit ? onArraySpeedScan : checkDM}
+              color={error}
+              arrayScanDispatch={useArrayCameraEdit}
+              onArrayCodeLost={useArrayCameraEdit ? onArraySpeedLost : undefined}
+              onArrayCodeTap={useArrayCameraEdit ? onArraySpeedTap : undefined}
+              getOverlayPresentation={
+                useArrayCameraEdit ? getArraySpeedOverlay : undefined
+              }
+              overlayPresentationRevision={aggregateSpeedOverlayRev}
+              forceSingleScan={
+                async_state.array_scan_camera && !useArrayCameraEdit
+              }
+            >
               <AgregateInfo />
             </QRScan>
           ) : null}

@@ -5,7 +5,6 @@ import { makeAutoObservable, runInAction } from 'mobx';
 import state_template from './state_template';
 import apiRequest from '../api/api.request';
 import state_diagostik from './state_diagostik';
-import routing from '../routing/routing';
 import state from './state';
 import { req1C } from '../api/api.config1C';
 import { applyElementColors } from '../../../style/var_style';

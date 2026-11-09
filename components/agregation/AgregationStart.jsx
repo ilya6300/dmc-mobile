@@ -56,6 +56,12 @@ export const AgregationStart = observer(({ setLocation }) => {
     }
   };
 
+  const checkAndPreaggr = dm => {
+    return (
+      state_aggregation.type_aggretion !== 'check' && !checkDm.checkPreaggr(dm)
+    );
+  };
+
   const openWorkAreaNew = () => {
     setShowLevelChoice(false);
     setAgregationNew(true);
@@ -170,7 +176,7 @@ export const AgregationStart = observer(({ setLocation }) => {
       }
       if (
         state_aggregation.aggregationCollection.error_state &&
-        state_aggregation.type_aggretion !== 'check'
+        checkAndPreaggr(dm_id)
       ) {
         return state.visibleMessageServer(
           false,
@@ -216,10 +222,8 @@ export const AgregationStart = observer(({ setLocation }) => {
       }
       // Проверка на статус задания не 16 и 17
       if (
-        (state_task.task_status === 16 &&
-          state_aggregation.type_aggretion !== 'check') ||
-        (state_task.task_status === 17 &&
-          state_aggregation.type_aggretion !== 'check')
+        (state_task.task_status === 16 && checkAndPreaggr(dm_id)) ||
+        (state_task.task_status === 17 && checkAndPreaggr(dm_id))
       ) {
         return state.visibleMessageServer(
           false,

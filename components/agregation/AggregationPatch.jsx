@@ -1,5 +1,11 @@
 import { View, Text, StyleSheet, Modal, Pressable } from 'react-native';
-import React, { useLayoutEffect, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { error, mastBlue, tasksGreen } from '../../style/var_style';
 import { MyText } from '../UI/MyText';
 import state_aggregation from '../service/state/state_aggregation';
@@ -23,6 +29,7 @@ import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state_status from '../service/state/state_status';
 import IgnorTasksModal from './IgnorTasksModal';
 import IgnoreTasks from './IgnoreTasks';
+import { AggregateEditArrayPreviewQueue } from './aggregateEditArrayPreview';
 
 export const AggregationPatch = observer(({ setAgregationPatch }) => {
   const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
@@ -33,6 +40,43 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
 
   const [modalSwiftFlag, setModalSwiftFlag] = useState(false);
   const [modalTadkCkeckFlag, setModalTadkCkeckFlag] = useState(false);
+
+  const aggregateEditPreviewRef = useRef(null);
+  const checkDMRef = useRef(() => {});
+  const [aggregateEditOverlayRev, setAggregateEditOverlayRev] = useState(0);
+
+  useEffect(() => {
+    aggregateEditPreviewRef.current = new AggregateEditArrayPreviewQueue({
+      fetchDmInfo: dm => apiRequest.dmInfo(dm),
+      onSessionUpdate: () => setAggregateEditOverlayRev(v => v + 1),
+      accentBlue: mastBlue,
+      modeScanUnit: async_state.mode_scan_unit,
+      matchGroupItem: dm =>
+        state_aggregation.aggregationCollection.group.find(
+          g => g.dm === dm || g.dm === state_scan_code.checkSsccOr(dm),
+        ),
+      getAggr6080: () => async_state.aggr_60_80,
+    });
+  }, []);
+
+  useEffect(() => {
+    const q = aggregateEditPreviewRef.current;
+    if (!q) {
+      return;
+    }
+    q.setModeScanUnit(async_state.mode_scan_unit);
+    q.setGetAggr6080(() => async_state.aggr_60_80);
+    q.setMatchGroupItem(dm =>
+      state_aggregation.aggregationCollection.group.find(
+        g => g.dm === dm || g.dm === state_scan_code.checkSsccOr(dm),
+      ),
+    );
+    setAggregateEditOverlayRev(v => v + 1);
+  }, [
+    async_state.mode_scan_unit,
+    async_state.aggr_60_80,
+    state_aggregation.aggregationCollection.group,
+  ]);
 
   const swiftModeAggr = () => {
     dataUtils.cloneStucture(baseGroup, state_aggregation.saveCollectionGroup);
@@ -301,6 +345,44 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
     return unitCollection.length;
   };
 
+  const useArrayCameraEdit =
+    async_state.scan_camera &&
+    async_state.array_scan_camera &&
+    !state_aggregation.modal_printer_flag;
+
+  const onArrayEditScan = useCallback(dm_id => {
+    aggregateEditPreviewRef.current?.touch(dm_id);
+  }, []);
+
+  const onArrayEditLost = useCallback(dm => {
+    aggregateEditPreviewRef.current?.dropSession(dm);
+  }, []);
+
+  const getArrayEditOverlay = useCallback(
+    dm =>
+      aggregateEditPreviewRef.current?.overlayPresentationFor(dm, error) ?? {
+        color: error,
+        label: '…',
+      },
+    [aggregateEditOverlayRev],
+  );
+
+  const onArrayEditTap = useCallback(
+    payload => {
+      if (state.modal_60_80 || modalTadkCkeckFlag) {
+        return;
+      }
+      const dm = payload?.dm;
+      if (!dm) {
+        return;
+      }
+      const cachedId = aggregateEditPreviewRef.current?.getCachedDmId(dm);
+      const dm_id = cachedId ?? payload;
+      checkDMRef.current(dm_id);
+    },
+    [modalTadkCkeckFlag, state.modal_60_80],
+  );
+
   const checkDM = async dm_id => {
     try {
       if (
@@ -354,6 +436,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
       console.error(e);
     }
   };
+  checkDMRef.current = checkDM;
   const responsHandler = async dm_id => {
     const aggregationItem = {
       dm: dm_id.dm,
@@ -554,7 +637,22 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
         {async_state.scan_camera && !state_aggregation.modal_printer_flag ? (
           <>
             {state.loadingPage ? (
-              <QRScan scanFunc={checkDM}>
+              <QRScan
+                scanFunc={
+                  useArrayCameraEdit ? onArrayEditScan : checkDM
+                }
+                color={error}
+                arrayScanDispatch={useArrayCameraEdit}
+                onArrayCodeLost={useArrayCameraEdit ? onArrayEditLost : undefined}
+                onArrayCodeTap={useArrayCameraEdit ? onArrayEditTap : undefined}
+                getOverlayPresentation={
+                  useArrayCameraEdit ? getArrayEditOverlay : undefined
+                }
+                overlayPresentationRevision={aggregateEditOverlayRev}
+                forceSingleScan={
+                  async_state.array_scan_camera && !useArrayCameraEdit
+                }
+              >
                 <AgregateInfo />
               </QRScan>
             ) : null}

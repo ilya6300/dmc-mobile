@@ -309,7 +309,9 @@ class checkDM {
     if (
       /PREAGGR_/.test(dm?.unit_id) ||
       /PREAGGR_/.test(dm?.parent_id) ||
-      /PREAGGR_/.test(dm?.aggregate)
+      /PREAGGR_/.test(dm?.aggregate) ||
+      /PREAGGR_/.test(dm?.dm) ||
+      /PREAGGR_/.test(dm?.all_dm)
     ) {
       return true;
     } else {
