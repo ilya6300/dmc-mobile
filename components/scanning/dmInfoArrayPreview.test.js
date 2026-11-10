@@ -108,6 +108,54 @@ describe('DmInfoArrayPreviewQueue', () => {
     });
   });
 
+  it('does not call fetchAggregate when unit dm exists', async () => {
+    const fetchDmInfo = jest.fn().mockResolvedValue({ dm: 'u1', status: 30 });
+    const fetchAggregate = jest.fn();
+    const queue = new DmInfoArrayPreviewQueue({
+      fetchDmInfo,
+      fetchAggregate,
+      onSessionUpdate: jest.fn(),
+    });
+    queue.touch({ dm: 'u1' });
+    await flushPromises();
+    expect(fetchAggregate).not.toHaveBeenCalled();
+  });
+
+  it('resolves aggregate status when dmInfo is empty', async () => {
+    const fetchDmInfo = jest.fn().mockResolvedValue({});
+    const fetchAggregate = jest
+      .fn()
+      .mockResolvedValue({ unit_id: 'aggr1', status: 30 });
+    const queue = new DmInfoArrayPreviewQueue({
+      fetchDmInfo,
+      fetchAggregate,
+      onSessionUpdate: jest.fn(),
+    });
+    queue.touch({ dm: 'aggr1' });
+    await flushPromises();
+    expect(fetchAggregate).toHaveBeenCalledWith('aggr1');
+    expect(queue.overlayPresentationFor('aggr1', '#fff')).toEqual({
+      color: tasksGreen,
+      label: 'ст 30',
+    });
+  });
+
+  it('maps missing unit and aggregate to Нет', async () => {
+    const fetchDmInfo = jest.fn().mockResolvedValue({});
+    const fetchAggregate = jest.fn().mockResolvedValue(undefined);
+    const queue = new DmInfoArrayPreviewQueue({
+      fetchDmInfo,
+      fetchAggregate,
+      onSessionUpdate: jest.fn(),
+    });
+    queue.touch({ dm: 'ghost' });
+    await flushPromises();
+    expect(queue.overlayPresentationFor('ghost', '#fff')).toEqual({
+      color: error,
+      label: 'Нет',
+    });
+  });
+
   it('uses accent blue for status 60+', async () => {
     const fetchDmInfo = jest.fn().mockResolvedValue({ dm: 'x', status: 70 });
     const queue = new DmInfoArrayPreviewQueue({

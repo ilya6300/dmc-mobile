@@ -35,6 +35,7 @@ import {
   resolveChainStartIdFromUnit,
 } from './aggregationSearch.utils';
 import state_funcional from '../service/state/state_funcional';
+import { useDmInfoArrayCameraOverlay } from '../scanning/useDmInfoArrayCameraOverlay';
 
 const mapRowsWithConfirmed = chain =>
   chain.map(row => ({ ...row, confirmed: false }));
@@ -160,6 +161,9 @@ export const AggregationSearch = observer(() => {
     }
   };
 
+  const { scanFunc: searchScanFunc, arrayOverlayProps: searchArrayOverlay } =
+    useDmInfoArrayCameraOverlay(onScan, tasksGreen);
+
   const openSpeedForRow = row => {
     if (!row.confirmed) {
       state.visibleMessageServer(
@@ -233,7 +237,7 @@ export const AggregationSearch = observer(() => {
 
   const ScanBlock = () =>
     async_state.scan_camera ? (
-      <QRScan scanFunc={onScan}>
+      <QRScan scanFunc={searchScanFunc} {...searchArrayOverlay}>
         <Text style={styles.cameraHint}>
           {rows.length === 0
             ? 'Для поиска агрегата отсканируйте код вложения'

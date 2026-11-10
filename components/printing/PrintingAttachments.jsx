@@ -16,6 +16,8 @@ import { RadioBtn_v1 } from '../UI/buttons/RadioBtn_v1';
 import state_template from '../service/state/state_template';
 import { observer } from 'mobx-react-lite';
 import state_printing from '../service/state/state_printing';
+import { tasksGreen } from '../../style/var_style';
+import { useDmInfoArrayCameraOverlay } from '../scanning/useDmInfoArrayCameraOverlay';
 
 export const PrintingAttachments = observer(() => {
   const [listPrintersFlag, setlistPrintersFlag] = useState(false);
@@ -148,6 +150,9 @@ export const PrintingAttachments = observer(() => {
     ));
   };
 
+  const { scanFunc: attachPrintScanFunc, arrayOverlayProps: attachPrintOverlay } =
+    useDmInfoArrayCameraOverlay(scanDM, tasksGreen);
+
   return (
     <View style={PublicCss.styles.containerAgregation}>
       <LanguePrinter />
@@ -168,7 +173,7 @@ export const PrintingAttachments = observer(() => {
 
       <View style={styles.containerRe}>
         {async_state.scan_camera ? (
-          <QRScan scanFunc={scanDM}>
+          <QRScan scanFunc={attachPrintScanFunc} {...attachPrintOverlay}>
             <Text style={styles.scanInfo}>
               Отсканируйте код агрегата-упаковки для печати вложений. Печать
               произойдёт автоматически

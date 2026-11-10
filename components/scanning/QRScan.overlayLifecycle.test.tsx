@@ -38,10 +38,14 @@ jest.mock('react-native-vision-camera', () => {
   const ReactModule = require('react');
   const { View } = require('react-native');
   return {
-    Camera: (props: { onLayout: (event: unknown) => void }) =>
+    Camera: (props: {
+      onLayout: (event: unknown) => void;
+      androidPreviewViewType?: string;
+    }) =>
       ReactModule.createElement(View, {
         testID: 'mock-camera',
         onLayout: props.onLayout,
+        androidPreviewViewType: props.androidPreviewViewType,
       }),
     useCameraDevice: () => ({ id: 'back' }),
     useCameraPermission: () => ({
@@ -194,6 +198,21 @@ const scan = (codes: ReturnType<typeof code>[]) => {
 };
 
 describe('QRScan overlay lifecycle', () => {
+  it('renders Camera with androidPreviewViewType texture-view', () => {
+    let renderer: ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(<QRScan scanFunc={jest.fn()} />);
+    });
+    if (!renderer) {
+      throw new Error('renderer was not created');
+    }
+    expect(
+      renderer.root.findByProps({ testID: 'mock-camera' }).props
+        .androidPreviewViewType,
+    ).toBe('texture-view');
+    act(() => renderer.unmount());
+  });
+
   beforeEach(() => {
     jest.useFakeTimers();
     jest.setSystemTime(0);

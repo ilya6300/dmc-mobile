@@ -1,4 +1,5 @@
 import {
+  isDmInfoMissing,
   overlayPresentationFromDmInfo,
   PENDING_OVERLAY,
 } from './dmInfoOverlayPresentation';
@@ -31,15 +32,17 @@ export const ARRAY_CODE_SESSION_STALE_MS = 5000;
  */
 export class DmInfoArrayPreviewQueue {
   /**
-   * @param {{ fetchDmInfo: (dm: string) => Promise<unknown>, onSessionUpdate: (dm: string) => void, maxConcurrent?: number, accentBlue?: string }} options
+   * @param {{ fetchDmInfo: (dm: string) => Promise<unknown>, fetchAggregate?: (dm: string) => Promise<unknown>, onSessionUpdate: (dm: string) => void, maxConcurrent?: number, accentBlue?: string }} options
    */
   constructor({
     fetchDmInfo,
+    fetchAggregate,
     onSessionUpdate,
     maxConcurrent = ARRAY_PREVIEW_MAX_CONCURRENT,
     accentBlue,
   }) {
     this.fetchDmInfo = fetchDmInfo;
+    this.fetchAggregate = fetchAggregate;
     this.onSessionUpdate = onSessionUpdate;
     this.maxConcurrent = maxConcurrent;
     this.accentBlue = accentBlue;
@@ -131,12 +134,23 @@ export class DmInfoArrayPreviewQueue {
       const gen = session.gen;
       this.inflight += 1;
       this.fetchDmInfo(dm)
-        .then(data => {
+        .then(async data => {
+          let resolved = data;
+          if (isDmInfoMissing(resolved) && this.fetchAggregate) {
+            try {
+              const aggr = await this.fetchAggregate(dm);
+              if (!isDmInfoMissing(aggr)) {
+                resolved = aggr;
+              }
+            } catch {
+              // оставляем resolved как ответ dmInfo
+            }
+          }
           const current = this.sessions.get(dm);
           if (!current || current.gen !== gen) {
             return;
           }
-          current.dmInfo = data;
+          current.dmInfo = resolved;
           current.previewStatus = 'resolved';
           current.fetchFailed = false;
           this.onSessionUpdate(dm);

@@ -8,7 +8,8 @@ import { GrayInfo } from '../UI/GrayInfo';
 import state_aggregation from '../service/state/state_aggregation';
 import apiRequest from '../service/api/api.request';
 import { observer } from 'mobx-react-lite';
-import { error, mastBlue, whiteBack } from '../../style/var_style';
+import { error, mastBlue, tasksGreen, whiteBack } from '../../style/var_style';
+import { useDmInfoArrayCameraOverlay } from '../scanning/useDmInfoArrayCameraOverlay';
 import { ListPrinters } from '../agregation/ListPrinters';
 import state_debug from '../service/state/state_debug';
 import auto_test_state from '../service/state/auto_test_state';
@@ -216,6 +217,9 @@ const RePrinting = observer(() => {
     }
   };
 
+  const { scanFunc: reprintScanFunc, arrayOverlayProps: reprintArrayOverlay } =
+    useDmInfoArrayCameraOverlay(scanDM, tasksGreen);
+
   return (
     <View style={PublicCss.styles.containerAgregation}>
       <SwiftSettingComponent
@@ -231,7 +235,7 @@ const RePrinting = observer(() => {
       {!defineVisible ? (
         <View style={styles.containerRe}>
           {async_state.scan_camera ? (
-            <QRScan scanFunc={scanDM}>
+            <QRScan scanFunc={reprintScanFunc} {...reprintArrayOverlay}>
               <Text style={styles.scanInfo}>
                 Отсканируйте код для повторной печати этикетки агрегата
               </Text>

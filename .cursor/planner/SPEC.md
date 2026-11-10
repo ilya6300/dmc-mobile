@@ -467,3 +467,41 @@ Production-код не менять. Расширить только `QRScan.ove
 - Геометрия TASK-019, UI/presentation, tap/payload, session TTL, `onArrayCodeLost` и single scan flow не изменены.
 - Проверки: 9 suites / 73 tests passed; `npx tsc --noEmit`, IDE lint и diff-check passed; ESLint 0 errors / 2 existing warnings.
 - Документация: `PROJECT_DOCS.md`, отдельный QA-документ и Release Notes не требуются — публичные API, stores, архитектура и бизнес-процессы не менялись; технический и ручной acceptance-контракт сохранён в этой SPEC; релиз версии не заявлен.
+
+---
+
+# SPEC.md — расположение камеры QRScan (TASK-021)
+
+**Статус:** DONE
+
+**План:** `.cursor/planner/PLAN-qrscan-camera-layout.md` (Approved)
+
+## Проблема
+
+После «Отбраковка» → меню → «Информация по коду» превью камеры смещено. `QRScan` размонтируется и монтируется снова. `camContainer` задаёт `width: state.wDisplay` внутри родителя с padding, а `Camera` стоит на `flex: 1` во вложенном absolute-блоке. Пустое состояние «Отбраковки» добавляет ребёнка `flex: 1` и `width: state.wDisplay`, контейнер вырастает выше экрана. Android `surface-view` сохраняет этот прямоугольник на следующем экране.
+
+## UI / Design
+
+Сохранить текущий вид: текст подсказок по центру, кнопка съёмки, рамки кодов, диалоги отбраковки. Меняется только привязка превью к контейнеру экрана.
+
+## Изменения
+
+### `components/scanning/QRScan.tsx`
+
+- `cam1`: `StyleSheet.absoluteFillObject` вместо `{ width: '100%', flex: 1 }`.
+- `Camera`: `androidPreviewViewType="texture-view"`.
+- `camContainer`: `width: '100%'`, `minHeight: 0`, `overflow: 'hidden'`. Убрать `width: state.wDisplay`. Остальные поля `camContainer` не менять.
+
+### `components/defect/DefectComponent.jsx`
+
+Только пустая ветка `InfoComponent` (нет `dmDefected`, `aggrDefected`, `query`). Отдельный стиль, общий `infoContainer` не трогать:
+
+- `width: '100%'`
+- `flexGrow: 1`, `flexShrink: 1`, `minHeight: 0`
+- `padding: 10`, `gap: '5%'`, `justifyContent: 'center'`
+- без `width: state.wDisplay` и без `flex: 1`
+
+## Запрещено
+
+- `PublicCss`, логика сканера, `codeOverlayGeometry`, диалоги `QueryThisOrParrent`, `DefectedDMCompoent`, `DefectedAggrComponent`.
+- Новые файлы и компоненты.

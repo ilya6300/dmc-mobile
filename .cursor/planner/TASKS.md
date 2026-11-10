@@ -26,6 +26,17 @@
 
 ## Активные задачи
 
+### TASK-021: Камера QRScan после перехода из «Отбраковки»
+
+- **Статус:** DONE (см. `DONE.md`)
+- **Приоритет:** High
+- **План:** `.cursor/planner/PLAN-qrscan-camera-layout.md` (Approved)
+- **Scope:** стили `QRScan` и пустое состояние «Отбраковки». Диалоги отбраковки и `PublicCss` не менять.
+- **Документация:** @docs `.cursor/planner/PLAN-qrscan-camera-layout.md`, @docs `.cursor/planner/SPEC.md`, @docs `components/scanning/QRScan.tsx`, @docs `components/defect/DefectComponent.jsx`, @docs `node_modules/react-native-vision-camera/src/types/CameraProps.ts`
+- **Чекпоинты:** [x] План | [x] Архитектура | [x] UI-спека | [x] Разработка | [x] Тесты (18/18 overlay) | [x] Review | [x] Документация (не требуется)
+- **Циклы Developer → Test Writer → Reviewer:** 1/5
+- **История:** Reviewer cycle 1 вернул [CHANGES_REQUESTED] по `infoContainer` и `useDmInfoArrayCameraOverlay`. Эти строки уже были в файле до TASK-021 и к правке стилей не относятся. Откат не делался. Diff задачи: `cam1`, `texture-view`, `camContainer`, `scanHintContainer`, тест пропа камеры.
+
 ### TASK-018: Проверка вложений — совпадение SSCC 20 цифр
 
 - **Статус:** DONE (см. `DONE.md`)

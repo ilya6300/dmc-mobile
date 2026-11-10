@@ -5,7 +5,8 @@ import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
 import async_state from '../service/state/async_state';
 import { GrayInfo } from '../UI/GrayInfo';
 import apiRequest from '../service/api/api.request';
-import { error, mastBlue } from '../../style/var_style';
+import { error, mastBlue, tasksGreen } from '../../style/var_style';
+import { useDmInfoArrayCameraOverlay } from '../scanning/useDmInfoArrayCameraOverlay';
 import { MyText } from '../UI/MyText';
 import state_debug from '../service/state/state_debug';
 import state from '../service/state/state';
@@ -461,7 +462,7 @@ export const DefectComponent = observer(() => {
   const InfoComponent = () => {
     if (!dmDefected && !aggrDefected && !query) {
       return (
-        <View style={styles.infoContainer}>
+        <View style={styles.scanHintContainer}>
           <RenderCount />
           <GrayInfo text="Отсканируйте код маркировки, для его отбраковки" />
           <GrayInfo text="Отсканируйте код агрегации, и вы сможете:" />
@@ -481,11 +482,14 @@ export const DefectComponent = observer(() => {
 
   const defectFlowActive = dmDefected || aggrDefected || query;
 
+  const { scanFunc: defectScanFunc, arrayOverlayProps: defectArrayOverlay } =
+    useDmInfoArrayCameraOverlay(scanDefected, tasksGreen);
+
   return (
     <View style={PublicCss.styles.containerAgregation}>
       {defectFlowActive ? <BackHandlerComponent /> : null}
       {async_state.scan_camera ? (
-        <QRScan scanFunc={scanDefected}>
+        <QRScan scanFunc={defectScanFunc} {...defectArrayOverlay}>
           <InfoComponent />
         </QRScan>
       ) : (
@@ -503,23 +507,24 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 1,
     width: '100%',
-    // alignItems: 'center',
-    // justifyContent: 'center',
   },
   infoContainer: {
     color: 'white',
-    width: state.wDisplay * 0.9,
-    // height: '94%',
+    width: state.wDisplay,
     gap: '5%',
-    // height: '98%',
     flex: 1,
-    // alignItems: 'space-between',
+    padding: 10,
     justifyContent: 'center',
-    // justifyContent: 'space-between',
   },
-  // infoText: {
-  //   fontSize: 17,
-  // },
+  scanHintContainer: {
+    width: '100%',
+    flexGrow: 1,
+    flexShrink: 1,
+    minHeight: 0,
+    padding: 10,
+    gap: '5%',
+    justifyContent: 'center',
+  },
   textDMValue: {
     color: mastBlue,
     fontSize: 16,

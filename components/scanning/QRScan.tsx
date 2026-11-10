@@ -605,6 +605,7 @@ const QRScan = observer((props: QRScanProps) => {
               device={device}
               isActive={state.appActive}
               codeScanner={codeScanner}
+              androidPreviewViewType="texture-view"
             />
           </View>
           <View
@@ -645,7 +646,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
-  cam1: { width: '100%', flex: 1 },
+  cam1: StyleSheet.absoluteFillObject,
   modalContainerScanning: {
     flex: 1,
     alignItems: 'center',
@@ -654,7 +655,10 @@ const styles = StyleSheet.create({
   camContainer: {
     position: 'relative',
     flex: 1,
+    // width: '100%',
     width: state.wDisplay,
+    minHeight: 0,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'space-between',
   },

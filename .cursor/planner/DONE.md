@@ -4,6 +4,21 @@
 
 ## Задачи
 
+### TASK-021: Камера QRScan после перехода из «Отбраковки»
+
+- **Завершено:** 2026-11-10
+- **Исполнитель:** React Native Developer (конвейер Orchestrator)
+- **Краткий итог:** Превью камеры заполняет контейнер текущего экрана (`absoluteFill`, `texture-view`, ширина 100%, обрезка). Пустая подсказка «Отбраковки» больше не растягивает камеру на ширину окна.
+- **Не изменено:** `PublicCss`, логика сканера, общий `infoContainer` диалогов отбраковки, мультикамера отбраковки.
+- **Проверки:** `QRScan.overlayLifecycle.test.tsx` 18/18. Reviewer отметил уже существовавшие до задачи строки `infoContainer` и `useDmInfoArrayCameraOverlay`; откат не делался.
+- **Документация:** `PROJECT_DOCS.md` не требуется — публичные API и бизнес-процесс не менялись.
+
+#### Изменённые файлы
+
+- `components/scanning/QRScan.tsx`
+- `components/defect/DefectComponent.jsx`
+- `components/scanning/QRScan.overlayLifecycle.test.tsx`
+
 ### TASK-020: Массовая камера — стабильность рамок при пропусках детекции
 
 - **Завершено:** 2026-11-05

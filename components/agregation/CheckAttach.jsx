@@ -1,5 +1,6 @@
 import { View, Text, ScrollView } from 'react-native';
 import React, { use, useEffect, useLayoutEffect, useState } from 'react';
+import { useDmInfoArrayCameraOverlay } from '../scanning/useDmInfoArrayCameraOverlay';
 import PublicCss from '../../style/PublicCss';
 import QRScan from '../scanning/QRScan';
 import { BroadcastReceiverScaner } from '../scanning/BroadcastReceiverScaner';
@@ -385,6 +386,9 @@ export const CheckAttach = observer(() => {
     }
   };
 
+  const { scanFunc: attachScanFunc, arrayOverlayProps: attachArrayOverlay } =
+    useDmInfoArrayCameraOverlay(checkDM, tasksGreen);
+
   return (
     <View style={PublicCss.styles.containerAgregation}>
       <BackHandlerComponent />
@@ -394,7 +398,7 @@ export const CheckAttach = observer(() => {
         onPress={resetComponent}
       />
       {async_state.scan_camera ? (
-        <QRScan scanFunc={checkDM}>
+        <QRScan scanFunc={attachScanFunc} {...attachArrayOverlay}>
           <AgregateInfo />
         </QRScan>
       ) : (

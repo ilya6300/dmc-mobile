@@ -19,6 +19,7 @@ import {
   buildAggregateBarcode,
   buildUnitBarcodeFromDmRecord,
 } from './dmInfoDetailHelpers';
+import { isDmInfoMissing } from './dmInfoOverlayPresentation';
 
 const finalizeStructureAndCrpt = async (dm_id, context) => {
   if (!async_state.check_structure_dm || !dm_id?.all_dm) return;
@@ -90,6 +91,7 @@ const DMInfo = observer(() => {
   useEffect(() => {
     previewQueueRef.current = new DmInfoArrayPreviewQueue({
       fetchDmInfo: dm => apiRequest.dmInfo(dm),
+      fetchAggregate: dm => apiRequest.getAggregationID(dm),
       onSessionUpdate: () => setPreviewVersion(v => v + 1),
       accentBlue: mastBlue,
     });
@@ -129,7 +131,13 @@ const DMInfo = observer(() => {
       }
 
       setModalInfo(false);
-      if (JSON.stringify(dm) !== '{}' && dm !== undefined) {
+      const isUnitDmRecord =
+        dm !== undefined &&
+        dm !== null &&
+        !isDmInfoMissing(dm) &&
+        dm.dm != null &&
+        dm.dm !== '';
+      if (isUnitDmRecord) {
         classifyContext.dbKind = 'unit';
         try {
           const built = await buildUnitBarcodeFromDmRecord(dm);
@@ -163,7 +171,10 @@ const DMInfo = observer(() => {
       } else {
         try {
           state_aggregation.setParameters('type_aggretion', 'dm_info');
-          const aggregatInfo = await apiRequest.getAggregationID(dm_id.dm);
+          const aggregatInfo =
+            dm?.unit_id != null && dm?.unit_id !== ''
+              ? dm
+              : await apiRequest.getAggregationID(dm_id.dm);
           const aggregate = await state_aggregation.createListAgrehate(
             dm_id.dm,
             true,
