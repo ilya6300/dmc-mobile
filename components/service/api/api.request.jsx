@@ -1115,7 +1115,7 @@ class apiRequest {
         String(d.getMonth() + 1).padStart(2, '0') +
         String(d.getDate()).padStart(2, '0');
 
-      const stock = String(col.stock_number ?? '').slice(-7);
+      const stock = String(col.stock_number ?? '').slice(-6);
 
       const numberInTask =
         state_aggregation.structure_list_aggregation[lvl].verified + 1;
