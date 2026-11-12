@@ -26,6 +26,16 @@
 
 ## Активные задачи
 
+### TASK-022: Обработка брака (aggregate_rejects)
+
+- **Статус:** DONE (см. `DONE.md`)
+- **Приоритет:** High
+- **План:** `.cursor/planner/PLAN.md` (п. 1–4)
+- **Scope:** маршрут `rejectProcess`, API `getAggregateRejects`, экран `RejectProcessing`, utils, меню, `App.jsx`. Не менять `ItemCheckDm`.
+- **Документация:** @docs `.cursor/planner/PLAN.md`, @docs `components/agregation/AggregationSearch.jsx`, @docs `components/agregation/aggregationSearch.utils.js`, @docs `components/service/api/api.request.jsx`, @docs `components/defect/DefectComponent.jsx`
+- **Чекпоинты:** [x] План | [x] Архитектура (SPEC TASK-022) | [x] UI-спека (в SPEC) | [x] Разработка | [x] Тесты (12/12 utils) | [x] Review (self) | [ ] Документация (не требуется)
+- **Циклы Developer → Test Writer → Reviewer:** 1/5
+
 ### TASK-021: Камера QRScan после перехода из «Отбраковки»
 
 - **Статус:** DONE (см. `DONE.md`)

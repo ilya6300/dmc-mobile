@@ -19,6 +19,7 @@ import state_funcional from './components/service/state/state_funcional';
 import { observer } from 'mobx-react-lite';
 import { SelectStartPage } from './components/setting/SelectStartPage';
 import { DefectComponent } from './components/defect/DefectComponent';
+import { RejectProcessing } from './components/reject/RejectProcessing';
 import { DebugPage } from './components/debug/DebugPage';
 // import { NotFoundLicenging } from './components/error/NotFoundLicenging';
 import { SetsStart } from './components/sets/SetsStart';
@@ -358,6 +359,10 @@ const App = observer(() => {
           ) : null}
           {routing.pages.find(p => p.path === 'defect' && p.active) && !menu ? (
             <DefectComponent />
+          ) : null}
+          {routing.pages.find(p => p.path === 'rejectProcess' && p.active) &&
+          !menu ? (
+            <RejectProcessing />
           ) : null}
           {routing.pages.find(p => p.path === 'debug' && p.active) && !menu ? (
             <DebugPage />

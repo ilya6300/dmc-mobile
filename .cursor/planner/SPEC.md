@@ -505,3 +505,92 @@ Production-код не менять. Расширить только `QRScan.ove
 
 - `PublicCss`, логика сканера, `codeOverlayGeometry`, диалоги `QueryThisOrParrent`, `DefectedDMCompoent`, `DefectedAggrComponent`.
 - Новые файлы и компоненты.
+
+---
+
+# SPEC.md — Обработка брака (TASK-022)
+
+**План:** `.cursor/planner/PLAN.md`
+
+## Маршрутизация
+
+| path | Компонент |
+|------|-----------|
+| `rejectProcess` | `RejectProcessing` |
+
+Меню: `collectionMenu`, `event: 'rejectProcess'`, после «Отбраковка». `routing.pages`: subscription 1.
+
+## API
+
+`apiRequest.getAggregateRejects(code)` → `GET aggregate_rejects?code=` (`encodeURIComponent`). Ответ: массив `data` при `success`.
+
+Размер уровня: `getTask(taskid)` → `dimensions[String(level)].size`.
+
+## Экран
+
+Файлы: `components/reject/RejectProcessing.jsx`, `components/reject/rejectProcessing.utils.js`.
+
+Скан: broadcast / `QRScan` + `useDmInfoArrayCameraOverlay`, как `AggregationSearch`.
+
+Состояние локальное: массив отказов с `items[].check`, `levelSize`, `activeTab`. Первый скан — загрузка; далее — отметка кода в активной вкладке (`codeMatchesRow`). Кнопки «Собрать»/«Забыть» — заглушки.
+
+Вкладки при `data.length > 1`. Список: укороченный код (`01`+14 GTIN+`21`), `[live_status]`, «i» → fullscreen `Modal`.
+
+## UI / Design
+
+Цвета проверенной строки `#28ad0d96` как `ItemCheckDm`. Шапка полей по PLAN. `GrayInfo` до загрузки данных.
+
+## Запрещено
+
+- Менять `ItemCheckDm`, `state_aggregation.getInfoThisAggregate`.
+
+---
+
+# SPEC.md — UX-улучшения экрана «Обработка брака» (TASK-023)
+
+**Статус:** DONE — Review cycle 1 `[APPROVED]`
+
+**План:** UX-ревью пользователя (вне функциональных изменений `PLAN.md`)
+
+## Scope
+
+Только `components/reject/RejectProcessing.jsx`, `components/reject/rejectProcessing.utils.js` (и тесты utils при смене контракта вкладок). Без изменений API, routing, скана, flex-раскладки камеры и структуры строки списка.
+
+## Не делать (явно отклонено)
+
+1. Фиксированный блок скана / перестройка flex layout экрана.
+3. Перестройка строки списка (flex/column, новая иерархия колонок).
+
+## П.2 — Компактная шапка
+
+- **Причина** — крупный заголовок (`getReasonLabel(activeReject.reason)`).
+- **Прогресс** — «Проверено X из Y»: X = `items.filter(check).length`, Y = `levelSize` если задан, иначе `items.length`.
+- **Агрегат** — одна строка с укорочением (`numberOfLines={1}`, `ellipsizeMode="tail"`); полный код в раскрытии «Подробнее».
+- **Вторичные поля** под раскрытием «Подробнее» (локальный `useState`): дата создания, задание, уровень, `reason_detail`, полный код агрегата.
+- **Кнопки:** «Собрать» — основная (`BtnStyle`, полная ширина или визуальный акцент); «Забыть» — `disabled={true}`, вторичный вид; «Очистить» — компактнее (меньше отступы/ширина, не доминирует).
+
+## П.4 — Вкладки в одну строку
+
+- Заголовок вкладки без `\n`; `numberOfLines={1}`, `ellipsizeMode="tail"`.
+- При дублирующихся причинах — короткий дискриминатор (дата/время в одну строку через утилиту, например обновить `rejectTabTitle` или добавить `rejectTabTitleShort`).
+
+## П.5 — Модалка деталей позиции
+
+- Подпись поля: `color: my_lite_grey` (как `modalTitle`).
+- Значение: `textColor` темы (`blackBack` / `whiteBack`).
+- Длинные коды (`code`, `parent_id`, `live_parent_id`): `Text` с `selectable={true}`.
+
+## П.6 — Контраст строк списка (светлая тема ТСД, `!black_theme`, без `scan_camera` не менять камеру)
+
+- Текст кода и статуса не `color: 'white'` на светлом фоне строки.
+- Использовать `textColor` или тёмные оттенки на `itemDefault`; на `itemChecked` сохранить читаемость (как `ItemCheckDm` / `#28ad0d96`).
+- Структура строки (row, порядок элементов, кнопка «i») без изменений.
+
+## UI / Design
+
+- Сохранить `PublicCss.containerAgregation`, порядок блоков (вкладки → шапка → список → скан).
+- Тёмная тема: без регрессии существующих цветов.
+
+## Тесты
+
+- При изменении `rejectTabTitle` / новой утилиты вкладок — обновить `rejectProcessing.utils.test.js` (Test Writer).

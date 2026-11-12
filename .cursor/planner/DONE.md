@@ -4,6 +4,39 @@
 
 ## Задачи
 
+### TASK-023: UX — экран «Обработка брака»
+
+- **Завершено:** 2026-11-11
+- **Исполнитель:** Orchestrator → React Native Developer → Test Writer → Reviewer
+- **Краткий итог:** Компактная шапка (причина, прогресс, «Подробнее»), однострочные вкладки, модалка с selectable-кодами, контраст строк на светлой теме. П.1 и п.3 UX-ревью не делались.
+- **Проверки:** `rejectProcessing.utils.test.js` 12/12.
+- **Документация:** не требуется.
+
+#### Изменённые файлы
+
+- `components/reject/RejectProcessing.jsx`
+- `components/reject/rejectProcessing.utils.js`
+- `components/reject/rejectProcessing.utils.test.js`
+
+### TASK-022: Обработка брака (aggregate_rejects)
+
+- **Завершено:** 2026-11-11
+- **Исполнитель:** Orchestrator → React Native Developer
+- **Краткий итог:** Пункт меню «Обработка брака», экран со сканом, `GET aggregate_rejects`, шапка отказа, вкладки при нескольких отказах, список вложений с проверкой сканом и модалкой деталей. «Собрать»/«Забыть» — заглушки.
+- **Проверки:** `rejectProcessing.utils.test.js` 12/12.
+- **Документация:** `PROJECT_DOCS.md` не требуется.
+
+#### Изменённые / новые файлы
+
+- `components/reject/RejectProcessing.jsx`
+- `components/reject/rejectProcessing.utils.js`
+- `components/reject/rejectProcessing.utils.test.js`
+- `components/service/api/api.request.jsx`
+- `components/service/routing/routing.jsx`
+- `components/menu/Menu.jsx`
+- `App.jsx`
+- `.cursor/planner/SPEC.md` (раздел TASK-022)
+
 ### TASK-021: Камера QRScan после перехода из «Отбраковки»
 
 - **Завершено:** 2026-11-10

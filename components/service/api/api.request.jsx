@@ -687,6 +687,38 @@ class apiRequest {
     }
   };
 
+  getAggregateRejects = async code => {
+    try {
+      const res = await req(
+        `aggregate_rejects?code=${encodeURIComponent(code)}`,
+      );
+      if (res?.status === 200 && res.data?.success) {
+        return res.data.data ?? [];
+      }
+      state.visibleMessageServer(true, 'Не удалось получить отказы агрегации');
+      return [];
+    } catch (e) {
+      console.error('getAggregateRejects', e?.response?.data);
+      state.visibleMessageServer(true, 'Не удалось получить отказы агрегации');
+      return [];
+    }
+  };
+
+  deleteAggregateReject = async eventId => {
+    try {
+      const res = await req.delete(`aggregate_rejects/${eventId}`);
+      if (res?.status === 200 && res.data?.success) {
+        return true;
+      }
+      state.visibleMessageServer(true, 'Не удалось удалить событие отказа');
+      return false;
+    } catch (e) {
+      console.error('deleteAggregateReject', e?.response?.data);
+      state.visibleMessageServer(true, 'Не удалось удалить событие отказа');
+      return false;
+    }
+  };
+
   getAggregationID = async id => {
     try {
       const resAggr = await req(

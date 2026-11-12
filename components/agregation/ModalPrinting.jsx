@@ -13,7 +13,7 @@ import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state_printing from '../service/state/state_printing';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
 
-export const ModalPrinting = observer(({ completePrinting, lvl }) => {
+export const ModalPrinting = observer(({ completePrinting, lvl, verifyMode }) => {
   const [queryTipografiya, setQueryTipografiya] = useState(false);
   const [scanAggr, setScanAggr] = useState('');
 
@@ -104,6 +104,45 @@ export const ModalPrinting = observer(({ completePrinting, lvl }) => {
       </View>
     );
   });
+
+  const CompleteInfoExistingAggregate = observer(() => {
+    return (
+      <View style={styles.containerModalPrint}>
+        <MyText style={styles.infoTextHeader}>
+          Контрольное окно проверки агрегата
+        </MyText>
+        <MyText style={styles.infoText}>
+          Отсканируйте код агрегата. Если кода ещё нет в базе, он будет
+          добавлен при сборке.
+        </MyText>
+      </View>
+    );
+  });
+
+  if (verifyMode === 'existing') {
+    return (
+      <View style={PublicCss.styles.flex1}>
+        <BackHandlerComponent />
+        {async_state.scan_camera ? (
+          <QRScan
+            aggregat_check_print
+            forceSingleScan={async_state.array_scan_camera}
+            scanFunc={completePrinting}
+          >
+            <CompleteInfoExistingAggregate />
+          </QRScan>
+        ) : (
+          <>
+            <BroadcastReceiverScaner
+              aggregat_check_print={true}
+              scanFunc={completePrinting}
+            />
+            <CompleteInfoExistingAggregate />
+          </>
+        )}
+      </View>
+    );
+  }
 
   const CompleteInfoTipografiya = observer(() => {
     return (

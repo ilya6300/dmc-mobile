@@ -6,6 +6,7 @@ import { BtnStyle } from '../buttons/BtnStyle';
 import {
   blackBack,
   error,
+  my_lite_grey,
   tasksGreen,
   whiteBack,
 } from '../../../style/var_style';
@@ -37,6 +38,14 @@ const ModalUI_noAbs_v1 = props => {
           onPress={props.cancel}
         />
       </View>
+      {props.abort ? (
+        <BtnStyle
+          title={props.textAbort ? props.textAbort : 'Отмена'}
+          style={{ width: state.wDisplay * 0.6 }}
+          color={my_lite_grey}
+          onPress={props.abort}
+        />
+      ) : null}
     </View>
   );
 };

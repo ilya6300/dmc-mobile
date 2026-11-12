@@ -42,6 +42,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
           event: 'defect',
         },
         {
+          id: 11,
+          name: 'Обработка брака',
+          event: 'rejectProcess',
+        },
+        {
           id: 6,
           name: 'Повтор печати',
           event: 'printing',
@@ -103,6 +108,11 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
           id: 5,
           name: 'Отбраковка',
           event: 'defect',
+        },
+        {
+          id: 11,
+          name: 'Обработка брака',
+          event: 'rejectProcess',
         },
         {
           id: 6,
@@ -257,7 +267,9 @@ export const Menu = observer(({ selectMenu, aggregateMenu, setsMenu }) => {
                   state_write_off.write_off_menu_visible) ||
                 (c.event !== 'debug' &&
                   c.event !== '_1с' &&
-                  c.event !== 'write_off'),
+                  c.event !== 'write_off' &&
+                  (c.event !== 'rejectProcess' ||
+                    state.checkVersionServer('1047'))),
             )
             .map(c => {
               const hasLicense = menuHasDeviceLicense(c);

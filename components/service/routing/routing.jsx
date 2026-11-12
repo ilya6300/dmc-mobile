@@ -37,6 +37,13 @@ class routing {
       subscriptionCompany: false,
     },
     {
+      path: 'rejectProcess',
+      name: 'Обработка брака',
+      active: false,
+      subscription: 1,
+      subscriptionCompany: false,
+    },
+    {
       path: 'printing',
       name: 'Повтор печати',
       active: false,
