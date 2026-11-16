@@ -12,8 +12,6 @@ jest.mock('react-native', () => ({
   },
 }));
 jest.mock('../service/state/state_aggregation', () => ({
-  save_ignor_tasks: false,
-  ignor_tasks: false,
   modal_printer_flag: false,
   status_scan_dm: 0,
   aggregationCollection: {
@@ -99,13 +97,6 @@ jest.mock('../UI/buttons/BtnStyle', () => {
     BtnStyle: props => React.createElement('BtnStyle', props),
   };
 });
-jest.mock('./IgnorTasksModal', () => {
-  const React = require('react');
-  return {
-    __esModule: true,
-    default: props => React.createElement('IgnorTasksModal', props),
-  };
-});
 jest.mock('./IgnoreTasks', () => ({
   __esModule: true,
   default: () => null,
@@ -163,8 +154,6 @@ describe('AgregationSpeed: tail и backend weight', () => {
     stateAggregation.aggregationCollection.group = [];
     stateAggregation.aggregationCollection.size = 10;
     stateAggregation.aggregationCollection.level = 0;
-    stateAggregation.ignor_tasks = false;
-    stateAggregation.save_ignor_tasks = false;
     stateAggregation.addDMGroup.mockResolvedValue(true);
     apiRequest.patchDM.mockResolvedValue(200);
     apiRequest.upDateAggregationID.mockResolvedValue(200);
@@ -368,8 +357,6 @@ describe('AgregationSpeed: tail и backend weight', () => {
   describe('alien', () => {
     it('передаёт original tail и backend weight через checkDMnextAdd', async () => {
       asyncState.check_modal_speed_aggr = true;
-      stateAggregation.ignor_tasks = true;
-      stateAggregation.save_ignor_tasks = true;
       checkDm.checkResultCodeAggregate.mockResolvedValue({
         _dm: {
           dm: 'DM-ALIEN',

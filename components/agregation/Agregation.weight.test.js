@@ -13,8 +13,6 @@ jest.mock('react-native', () => ({
 jest.mock('../service/state/state_aggregation', () => ({
   aggregation_counter: 0,
   weight: 0,
-  save_ignor_tasks: false,
-  ignor_tasks: false,
   modal_printer_flag: false,
   aggregationCollection: {
     aggr_gtin: 'PARENT',
@@ -135,10 +133,6 @@ jest.mock('../UI/buttons/BtnStyle', () => ({
 }));
 jest.mock('../UI/buttons/BtnTimer', () => ({
   BtnTimer: () => null,
-}));
-jest.mock('./IgnorTasksModal', () => ({
-  __esModule: true,
-  default: () => null,
 }));
 jest.mock('./IgnoreTasks', () => ({
   __esModule: true,

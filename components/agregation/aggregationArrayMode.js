@@ -43,7 +43,6 @@ const fail = (statusCode, dm) => ({
  * @param {{
  *   onMarkAccepted?: (dm: string) => void,
  *   addAcceptedCode: (dm: string, tail: unknown, res: object) => Promise<void>,
- *   onNeedAlienConfirm?: (dm_id: object, res: object) => void,
  *   onNeedModal6080?: (dm_id: object, res: object) => void,
  * }} ctx
  */
@@ -51,7 +50,6 @@ export async function aggregationArrayUnit(dm_id, ctx) {
   const {
     onMarkAccepted,
     addAcceptedCode,
-    onNeedAlienConfirm,
     onNeedModal6080,
   } = ctx;
   const dmStr = dm_id?.dm;
@@ -262,7 +260,7 @@ export async function aggregationArrayUnit(dm_id, ctx) {
 
     if (
       state_aggregation.aggregationCollection.task !== code.taskid &&
-      !state_aggregation.ignor_tasks
+      !async_state.ignor_tasks
     ) {
       return fail(8, code.taskid);
     }
@@ -271,7 +269,7 @@ export async function aggregationArrayUnit(dm_id, ctx) {
 
     if (
       state_aggregation.aggregationCollection.task !== code.taskid &&
-      state_aggregation.ignor_tasks
+      async_state.ignor_tasks
     ) {
       state_debug.addRowDebugAction(
         `Агрегация ${state_aggregation.aggregationCollection.task}`,
@@ -279,10 +277,6 @@ export async function aggregationArrayUnit(dm_id, ctx) {
         tasksGreen,
       );
       resultShape.alienTask = true;
-      if (!state_aggregation.save_ignor_tasks) {
-        onNeedAlienConfirm?.(dm_id, resultShape);
-        return fail(8, code.taskid);
-      }
     } else {
       state_debug.addRowDebugAction(
         `Агрегация ${state_aggregation.aggregationCollection.task}`,

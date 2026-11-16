@@ -32,7 +32,6 @@ import { MyText } from '../UI/MyText';
 import { ProgressBarSeccess } from '../UI/ProgressBarSeccess';
 import checkDm from './check.dm';
 import IgnoreTasks from './IgnoreTasks';
-import IgnorTasksModal from './IgnorTasksModal';
 import { InputBruttoPackage } from './InputBruttoPackage';
 import { ModalPrinting } from './ModalPrinting';
 import { ModeAggregatePrinter } from './ModeAggregatePrinter';
@@ -53,7 +52,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const [collectionIsFinished, setCollectionIsFinished] = useState(false);
   const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
   const [finishedProgreeFlag, setFinishedProgreeFlag] = useState(false);
-  const [modalTadkCkeckFlag, setModalTadkCkeckFlag] = useState(false);
   const [valueDm, setValueDm] = useState('');
   const [message, setMessage] = useState('');
   const [clsMsg, setClsMsg] = useState('');
@@ -64,7 +62,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
   const [arrayOverlayRevision, setArrayOverlayRevision] = useState(0);
 
   const arrayScanQueueRef = useRef(null);
-  const pendingAlienModalRef = useRef(false);
   const queryNoCompleteParentRef = useRef(false);
   queryNoCompleteParentRef.current = queryNoCompleteParent;
 
@@ -148,26 +145,11 @@ export const Agregation = observer(({ setAgregationNew }) => {
     }
   };
 
-  const addDmAlienTask = async dm_id => {
-    pendingAlienModalRef.current = false;
-    await addOk(dm_id.dm, dm_id.tail, resultDM);
-  };
-
   const checkDMnextAdd = async dm_id => {
     const res = await checkDm.checkResultCodeAggregate(dm_id.dm);
     setResultDm(res);
     if (!state_status.status_dm.error) {
-      if (state_aggregation.ignor_tasks && state_aggregation.save_ignor_tasks) {
-        await addOk(dm_id.dm, dm_id.tail, res);
-      } else if (
-        state_aggregation.ignor_tasks &&
-        !state_aggregation.save_ignor_tasks &&
-        res.alienTask
-      ) {
-        setModalTadkCkeckFlag(true);
-      } else {
-        await addOk(res._dm.dm, dm_id.tail, res);
-      }
+      await addOk(res._dm.dm, dm_id.tail, res);
     } else {
       scanError();
     }
@@ -409,13 +391,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
         if (state_aggregation.modal_printer_flag) {
           return { allowed: false, waitSlot: true };
         }
-        if (
-          state_aggregation.ignor_tasks &&
-          !state_aggregation.save_ignor_tasks &&
-          pendingAlienModalRef.current
-        ) {
-          return { allowed: false, waitSlot: true };
-        }
         if (queryNoCompleteParentRef.current) {
           return { allowed: false, waitSlot: true };
         }
@@ -439,12 +414,6 @@ export const Agregation = observer(({ setAgregationNew }) => {
           },
           addAcceptedCode: async (dmToAdd, tail, res) => {
             await addOkRef.current(dmToAdd, tail, res);
-          },
-          onNeedAlienConfirm: (scanned_dm_id, res) => {
-            pendingAlienModalRef.current = true;
-            setValueDm(scanned_dm_id);
-            setResultDm(res);
-            setModalTadkCkeckFlag(true);
           },
           onNeedModal6080: (scanned_dm_id, res) => {
             setValueDm(scanned_dm_id);
@@ -473,19 +442,9 @@ export const Agregation = observer(({ setAgregationNew }) => {
     state_aggregation.aggregationCollection.size,
     state_aggregation.aggregation_counter,
     state_aggregation.isParallelBuildActive(),
-    state_aggregation.ignor_tasks,
-    state_aggregation.save_ignor_tasks,
+    async_state.ignor_tasks,
     state.modal_60_80,
   ]);
-
-  useEffect(() => {
-    if (!modalTadkCkeckFlag) {
-      pendingAlienModalRef.current = false;
-      if (useArrayCameraAggregation) {
-        bumpArrayOverlay();
-      }
-    }
-  }, [modalTadkCkeckFlag, useArrayCameraAggregation, bumpArrayOverlay]);
 
   const onArrayAggregationScan = useCallback(dm_id => {
     arrayScanQueueRef.current?.touch(dm_id);
@@ -521,14 +480,7 @@ export const Agregation = observer(({ setAgregationNew }) => {
     return (
       <View style={styles.containerAgregateInfo}>
         <BackHandlerComponent />
-        {!state_aggregation.save_ignor_tasks && modalTadkCkeckFlag ? (
-          <IgnorTasksModal
-            funcOk={() => addDmAlienTask(valueDm)}
-            setModalTadkCkeckFlag={setModalTadkCkeckFlag}
-          />
-        ) : null}
-
-        <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
+        <IgnoreTasks />
         {state_aggregation?.weight !== 0 ? (
           <View>
             <MyText>

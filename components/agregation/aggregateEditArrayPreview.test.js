@@ -10,6 +10,7 @@ jest.mock('../service/api/api.request', () => ({
   __esModule: true,
   default: {
     dmInfo: jest.fn(),
+    getAggregationID: jest.fn(),
   },
 }));
 
@@ -18,6 +19,7 @@ describe('AggregateEditArrayPreviewQueue', () => {
 
   beforeEach(() => {
     apiRequest.dmInfo.mockReset();
+    apiRequest.getAggregationID?.mockReset?.();
   });
 
   it('shows изъять for existing group member when mode_scan_unit', () => {
@@ -253,6 +255,58 @@ describe('AggregateEditArrayPreviewQueue', () => {
     expect(maxInflight).toBeLessThanOrEqual(AGGREGATE_EDIT_PREVIEW_MAX_CONCURRENT);
     await new Promise(r => setTimeout(r, 200));
     expect(apiRequest.dmInfo).toHaveBeenCalledTimes(6);
+  });
+
+  it('nested scan overlay shows изъять via parent aggregate in group', async () => {
+    apiRequest.dmInfo.mockResolvedValue({
+      dm: 'nested-inner',
+      status: 30,
+      aggregate: 'direct-child',
+    });
+    const group = [{ dm: 'direct-child', check: false, new: false }];
+    const queue = new AggregateEditArrayPreviewQueue({
+      fetchDmInfo: apiRequest.dmInfo,
+      fetchAggregate: apiRequest.getAggregationID,
+      onSessionUpdate: jest.fn(),
+      modeScanUnit: true,
+      matchGroupItem: dm =>
+        group.find(g => g.dm === dm),
+      getWorkLevel: () => 1,
+      getGroup: () => group,
+      checkSsccOr: dm => dm,
+    });
+    queue.touch({ dm: 'nested-inner' });
+    await flushPromises();
+    expect(queue.overlayPresentationFor('nested-inner', '#fff')).toEqual({
+      color: tasksGreen,
+      label: 'изъять',
+    });
+  });
+
+  it('falls back to fetchAggregate when dmInfo empty', async () => {
+    apiRequest.dmInfo.mockResolvedValue({});
+    apiRequest.getAggregationID.mockResolvedValue({
+      unit_id: 'agg-x',
+      level: 0,
+      parent_id: 'direct-child',
+      status: 30,
+    });
+    const group = [{ dm: 'direct-child', check: false, new: false }];
+    const onSessionUpdate = jest.fn();
+    const queue = new AggregateEditArrayPreviewQueue({
+      fetchDmInfo: apiRequest.dmInfo,
+      fetchAggregate: id => apiRequest.getAggregationID(id),
+      onSessionUpdate,
+      modeScanUnit: true,
+      matchGroupItem: () => undefined,
+      getWorkLevel: () => 2,
+      getGroup: () => group,
+      checkSsccOr: dm => dm,
+    });
+    queue.touch({ dm: 'agg-x' });
+    await flushPromises();
+    expect(apiRequest.getAggregationID).toHaveBeenCalledWith('agg-x');
+    expect(queue.overlayPresentationFor('agg-x', '#fff').label).toBe('изъять');
   });
 
   it('switch from remote to group uses local label without fetch', async () => {

@@ -7,6 +7,7 @@ jest.mock('../service/api/api.request', () => ({
 
 jest.mock('../service/state/async_state', () => ({
   aggr_60_80: false,
+  ignor_tasks: false,
 }));
 
 jest.mock('../service/state/state', () => ({
@@ -32,8 +33,6 @@ jest.mock('../service/state/state_aggregation', () => ({
     group: [],
     currentDimension: true,
   },
-  ignor_tasks: false,
-  save_ignor_tasks: false,
   aggregation_counter: 0,
   setParameters: jest.fn(),
 }));
@@ -48,7 +47,6 @@ describe('aggregationArrayUnit', () => {
   const baseCtx = () => ({
     onMarkAccepted: jest.fn(),
     addAcceptedCode: jest.fn().mockResolvedValue(undefined),
-    onNeedAlienConfirm: jest.fn(),
     onNeedModal6080: jest.fn(),
   });
 
@@ -64,8 +62,7 @@ describe('aggregationArrayUnit', () => {
       { level: 0, size: 2 },
       { level: 1, size: 2 },
     ];
-    state_aggregation.ignor_tasks = false;
-    state_aggregation.save_ignor_tasks = false;
+    async_state.ignor_tasks = false;
     async_state.aggr_60_80 = false;
 
     apiRequest.dmInfo.mockResolvedValue(null);
@@ -136,9 +133,8 @@ describe('aggregationArrayUnit', () => {
     expect(ctx.onNeedModal6080).toHaveBeenCalled();
   });
 
-  it('alien task without save calls onNeedAlienConfirm', async () => {
-    state_aggregation.ignor_tasks = true;
-    state_aggregation.save_ignor_tasks = false;
+  it('adds alien task code when ignor_tasks enabled', async () => {
+    async_state.ignor_tasks = true;
     apiRequest.dmInfo.mockResolvedValue({
       gtin: 'GTIN-X',
       status: 30,
@@ -149,8 +145,7 @@ describe('aggregationArrayUnit', () => {
     });
     const ctx = baseCtx();
     const r = await aggregationArrayUnit({ dm: 'DM-ALIEN', tail: '' }, ctx);
-    expect(r.ok).toBe(false);
-    expect(ctx.onNeedAlienConfirm).toHaveBeenCalled();
-    expect(ctx.addAcceptedCode).not.toHaveBeenCalled();
+    expect(r.ok).toBe(true);
+    expect(ctx.addAcceptedCode).toHaveBeenCalled();
   });
 });

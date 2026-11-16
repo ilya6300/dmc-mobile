@@ -275,13 +275,13 @@ class checkDM {
       }
       if (
         state_aggregation.aggregationCollection.task !== code.taskid &&
-        !state_aggregation.ignor_tasks
+        !async_state.ignor_tasks
       ) {
         return state_status.writeErrorCode(8, code.taskid);
       }
       if (
         state_aggregation.aggregationCollection.task !== code.taskid &&
-        state_aggregation.ignor_tasks
+        async_state.ignor_tasks
       ) {
         state.setScanAllowed(true);
         state_debug.addRowDebugAction(

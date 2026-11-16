@@ -26,12 +26,12 @@ import { ProgressBarSeccess } from '../UI/ProgressBarSeccess';
 import checkDm from './check.dm';
 import apiRequest from '../service/api/api.request';
 import Modal6080on from '../UI/Modal6080on';
-import IgnorTasksModal from './IgnorTasksModal';
 import IgnoreTasks from './IgnoreTasks';
 import state_scan_code from '../service/state/state_scan_code';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state_status from '../service/state/state_status';
 import { AggregateEditArrayPreviewQueue } from './aggregateEditArrayPreview';
+import { resolveDirectChildByNestedCode } from './aggregateNestedRemoval';
 
 export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   const [dubleAgregate, setDubleAgregate] = useState(agrCode);
@@ -42,8 +42,6 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   const [messageModal, setMessageModal] = useState('');
   const [flagMessageModal, setFlagMessageModal] = useState(false);
   const [removeFlagModal, setRemoveFlagModal] = useState(false);
-  const [modalTadkCkeckFlag, setModalTadkCkeckFlag] = useState(false);
-
   const aggregateSpeedPreviewRef = useRef(null);
   const checkDMRef = useRef(() => {});
   const [aggregateSpeedOverlayRev, setAggregateSpeedOverlayRev] = useState(0);
@@ -51,6 +49,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
   useEffect(() => {
     aggregateSpeedPreviewRef.current = new AggregateEditArrayPreviewQueue({
       fetchDmInfo: dm => apiRequest.dmInfo(dm),
+      fetchAggregate: id => apiRequest.getAggregationID(id),
       onSessionUpdate: () => setAggregateSpeedOverlayRev(v => v + 1),
       accentBlue: mastBlue,
       modeScanUnit: true,
@@ -60,6 +59,9 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
           g => g.dm === dm || g.dm === state_scan_code.checkSsccOr(dm),
         ),
       getAggr6080: () => async_state.aggr_60_80,
+      getWorkLevel: () => state_aggregation.aggregationCollection.level,
+      getGroup: () => state_aggregation.aggregationCollection.group,
+      checkSsccOr: dm => state_scan_code.checkSsccOr(dm),
     });
   }, []);
 
@@ -74,6 +76,9 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
         g => g.dm === dm || g.dm === state_scan_code.checkSsccOr(dm),
       ),
     );
+    q.setGetWorkLevel(() => state_aggregation.aggregationCollection.level);
+    q.setGetGroup(() => state_aggregation.aggregationCollection.group);
+    q.setCheckSsccOr(dm => state_scan_code.checkSsccOr(dm));
     setAggregateSpeedOverlayRev(v => v + 1);
   }, [async_state.aggr_60_80, state_aggregation.aggregationCollection.group]);
 
@@ -123,13 +128,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     return (
       <>
         <BackHandlerComponent />
-        {!state_aggregation.save_ignor_tasks && modalTadkCkeckFlag ? (
-          <IgnorTasksModal
-            funcOk={() => checkDMnextAdd(valueDM)}
-            setModalTadkCkeckFlag={setModalTadkCkeckFlag}
-          />
-        ) : null}
-        <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
+        <IgnoreTasks />
         <ProgressBarSeccess
           counter={state_aggregation.aggregationCollection.group.length}
           size={state_aggregation.aggregationCollection.size}
@@ -239,12 +238,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
 
   const onArraySpeedTap = useCallback(
     payload => {
-      if (
-        state.modal_60_80 ||
-        modalTadkCkeckFlag ||
-        flagMessageModal ||
-        removeFlagModal
-      ) {
+      if (state.modal_60_80 || flagMessageModal || removeFlagModal) {
         return;
       }
       const dm = payload?.dm;
@@ -255,12 +249,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
       const dm_id = cachedId ?? payload;
       checkDMRef.current(dm_id);
     },
-    [
-      modalTadkCkeckFlag,
-      flagMessageModal,
-      removeFlagModal,
-      state.modal_60_80,
-    ],
+    [flagMessageModal, removeFlagModal, state.modal_60_80],
   );
 
   const checkDM = async _dm_id => {
@@ -276,10 +265,30 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     }
 
     setDuble(dm_id.dm);
-    const dmID = state_aggregation.aggregationCollection.group.find(
+    let dmID = state_aggregation.aggregationCollection.group.find(
       dm =>
         dm.dm === dm_id.dm || dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
     );
+    if (
+      !dmID &&
+      state_aggregation.aggregationCollection.level > 0
+    ) {
+      const workLevel = state_aggregation.aggregationCollection.level;
+      const dmInfoRow = await apiRequest.dmInfo(dm_id.dm);
+      const nestedChild = await resolveDirectChildByNestedCode({
+        code: dm_id.dm,
+        level: workLevel,
+        group: state_aggregation.aggregationCollection.group,
+        dmInfo: dmInfoRow,
+        getAggregationID: id => apiRequest.getAggregationID(id),
+        checkSsccOr: code => state_scan_code.checkSsccOr(code),
+      });
+      if (nestedChild) {
+        dmID = nestedChild;
+        dm_id = { ...dm_id, dm: nestedChild.dm };
+        setValueDM(dm_id);
+      }
+    }
 
     if (dmID) {
       if (state_aggregation.aggregationCollection.group.length === 1) {
@@ -381,16 +390,7 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
     const res = await checkDm.checkResultCodeAggregate(dm_id.dm);
     if (!state_status.status_dm.error) {
       const resolvedDm = { ...res._dm, tail: dm_id.tail };
-      if (state_aggregation.ignor_tasks && state_aggregation.save_ignor_tasks) {
-        await addOk(resolvedDm);
-      } else if (
-        state_aggregation.ignor_tasks &&
-        !state_aggregation.save_ignor_tasks
-      ) {
-        setModalTadkCkeckFlag(true);
-      } else {
-        await addOk(resolvedDm);
-      }
+      await addOk(resolvedDm);
     } else {
       scanError();
     }

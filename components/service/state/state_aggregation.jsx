@@ -81,8 +81,6 @@ class stateAggregation {
   aggr_dm_status = true;
   tasks = null;
   request_is_resolved = true;
-  ignor_tasks = false;
-  save_ignor_tasks = false;
   printer_free = null;
   printer_line = null;
   kigu = false;

@@ -27,9 +27,9 @@ import state_scan_code from '../service/state/state_scan_code';
 import dataUtils from '../service/utils/data.utils';
 import { BtnStyle } from '../UI/buttons/BtnStyle';
 import state_status from '../service/state/state_status';
-import IgnorTasksModal from './IgnorTasksModal';
 import IgnoreTasks from './IgnoreTasks';
 import { AggregateEditArrayPreviewQueue } from './aggregateEditArrayPreview';
+import { resolveDirectChildByNestedCode } from './aggregateNestedRemoval';
 
 export const AggregationPatch = observer(({ setAgregationPatch }) => {
   const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
@@ -39,7 +39,6 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   const [baseGroup, setBaseGroup] = useState([]);
 
   const [modalSwiftFlag, setModalSwiftFlag] = useState(false);
-  const [modalTadkCkeckFlag, setModalTadkCkeckFlag] = useState(false);
 
   const aggregateEditPreviewRef = useRef(null);
   const checkDMRef = useRef(() => {});
@@ -48,6 +47,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
   useEffect(() => {
     aggregateEditPreviewRef.current = new AggregateEditArrayPreviewQueue({
       fetchDmInfo: dm => apiRequest.dmInfo(dm),
+      fetchAggregate: id => apiRequest.getAggregationID(id),
       onSessionUpdate: () => setAggregateEditOverlayRev(v => v + 1),
       accentBlue: mastBlue,
       modeScanUnit: async_state.mode_scan_unit,
@@ -56,6 +56,9 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
           g => g.dm === dm || g.dm === state_scan_code.checkSsccOr(dm),
         ),
       getAggr6080: () => async_state.aggr_60_80,
+      getWorkLevel: () => state_aggregation.aggregationCollection.level,
+      getGroup: () => state_aggregation.aggregationCollection.group,
+      checkSsccOr: dm => state_scan_code.checkSsccOr(dm),
     });
   }, []);
 
@@ -71,6 +74,9 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
         g => g.dm === dm || g.dm === state_scan_code.checkSsccOr(dm),
       ),
     );
+    q.setGetWorkLevel(() => state_aggregation.aggregationCollection.level);
+    q.setGetGroup(() => state_aggregation.aggregationCollection.group);
+    q.setCheckSsccOr(dm => state_scan_code.checkSsccOr(dm));
     setAggregateEditOverlayRev(v => v + 1);
   }, [
     async_state.mode_scan_unit,
@@ -230,72 +236,11 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
     }
   };
 
-  // const ungroupDm = async () => {
-  //   try {
-  //     for (const a of state_aggregation.aggregationCollection.group) {
-  //       if (a.new) return;
-  //       if (async_state.mode_scan_unit) {
-  //         if (a.check) {
-  //           if (state_aggregation.aggregationCollection.level === 0) {
-  //             await apiRequest.patchDM(
-  //               a.dm,
-  //               { aggregate: null },
-  //               'drop',
-  //               state_aggregation.aggregationCollection.task,
-  //             );
-  //           } else {
-  //             await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
-  //           }
-  //           await state_aggregation.updateWeightAggr(
-  //             a.dm,
-  //             state_aggregation.aggregationCollection.aggr_gtin,
-  //             false,
-  //           );
-  //         }
-  //       } else {
-  //         if (!a.check) {
-  //           if (state_aggregation.aggregationCollection.level === 0) {
-  //             await apiRequest.patchDM(
-  //               a.dm,
-  //               { aggregate: null },
-  //               'drop',
-  //               state_aggregation.aggregationCollection.task,
-  //             );
-  //           } else {
-  //             await apiRequest.upDateAggregationID(a.dm, { parent_id: null });
-  //           }
-  //           await state_aggregation.updateWeightAggr(
-  //             a.dm,
-  //             state_aggregation.aggregationCollection.aggr_gtin,
-  //             false,
-  //           );
-  //         }
-  //       }
-  //     }
-  //     setConfirm(false);
-  //     state_aggregation.filterActiveGroupAggregation();
-  //   } catch (e) {
-  //     console.error(e);
-  //   } finally {
-  //     closedFinishedModal();
-  //     setConfirm(false);
-  //     state_aggregation.filterActiveGroupAggregation();
-  //     setDiscrepancyFinished(false);
-  //     return true;
-  //   }
-  // };
-
   const AgregateInfo = observer(() => {
     return (
       <>
         <BackHandlerComponent />
-        {!state_aggregation.save_ignor_tasks && modalTadkCkeckFlag ? (
-          <IgnorTasksModal
-            funcOk={() => addOk(valueDM)}
-            setModalTadkCkeckFlag={setModalTadkCkeckFlag}
-          />
-        ) : null}
-        <IgnoreTasks setModalTadkCkeckFlag={setModalTadkCkeckFlag} />
+        <IgnoreTasks />
         <ProgressBarSeccess
           counter={state_aggregation.aggregation_counter}
           size={state_aggregation.aggregationCollection.size}
@@ -369,7 +314,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
 
   const onArrayEditTap = useCallback(
     payload => {
-      if (state.modal_60_80 || modalTadkCkeckFlag) {
+      if (state.modal_60_80) {
         return;
       }
       const dm = payload?.dm;
@@ -380,7 +325,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
       const dm_id = cachedId ?? payload;
       checkDMRef.current(dm_id);
     },
-    [modalTadkCkeckFlag, state.modal_60_80],
+    [state.modal_60_80],
   );
 
   const checkDM = async dm_id => {
@@ -394,10 +339,30 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
 
       setValueDM(dm_id);
 
-      const dmID = state_aggregation.aggregationCollection.group.find(
+      let dmID = state_aggregation.aggregationCollection.group.find(
         dm =>
           dm.dm === dm_id.dm || dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
       );
+      if (
+        !dmID &&
+        state_aggregation.aggregationCollection.level > 0
+      ) {
+        const workLevel = state_aggregation.aggregationCollection.level;
+        const dmInfoRow = await apiRequest.dmInfo(dm_id.dm);
+        const nestedChild = await resolveDirectChildByNestedCode({
+          code: dm_id.dm,
+          level: workLevel,
+          group: state_aggregation.aggregationCollection.group,
+          dmInfo: dmInfoRow,
+          getAggregationID: id => apiRequest.getAggregationID(id),
+          checkSsccOr: code => state_scan_code.checkSsccOr(code),
+        });
+        if (nestedChild) {
+          dmID = nestedChild;
+          dm_id = { ...dm_id, dm: nestedChild.dm };
+          setValueDM(dm_id);
+        }
+      }
       if (dmID) {
         if (dmID.new) return scanError(`Код уже был отсканирован ${dm_id.dm}`);
         if (!dmID.check) {

@@ -14,7 +14,6 @@ jest.mock('react-native', () => ({
 }));
 jest.mock('../service/state/state_aggregation', () => ({
   aggregation_counter: 0,
-  save_ignor_tasks: false,
   saveCollectionGroup: [],
   modal_printer_flag: false,
   aggregationCollection: {
@@ -97,10 +96,6 @@ jest.mock('../UI/Modal6080on', () => ({
 }));
 jest.mock('../UI/buttons/BtnStyle', () => ({
   BtnStyle: () => null,
-}));
-jest.mock('./IgnorTasksModal', () => ({
-  __esModule: true,
-  default: () => null,
 }));
 jest.mock('./IgnoreTasks', () => ({
   __esModule: true,

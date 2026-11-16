@@ -187,6 +187,7 @@ class asyncState {
   visible_count_view = false; // Показывать компонент счётчиков задания
   new_ui_set_info = true; // Включен новый UI информации по набору
   array_scan_camera = false; // Массив сканированных кодов
+  ignor_tasks = false; // Игнорировать проверку на задание
 
   _1с = false; // Работа с 1С
   _1с_login = '';
@@ -241,6 +242,7 @@ class asyncState {
       await this.getStoreDataStart('_1с_name_bd', 'ut11_mobile');
       await this.getStoreDataStart('new_ui_set_info', true);
       await this.getStoreDataStart('array_scan_camera', false);
+      await this.getStoreDataStart('ignor_tasks', false);
       this.updateValidServer();
       if (!this.valid_server) {
         state_template.setParameters('list_templates', []);

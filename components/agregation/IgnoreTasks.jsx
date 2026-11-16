@@ -1,16 +1,13 @@
 import { StyleSheet,  TouchableOpacity } from 'react-native';
 import React from 'react';
 import { MyText } from '../UI/MyText';
-import state_aggregation from '../service/state/state_aggregation';
-import { observer } from 'mobx-react';
+import async_state from '../service/state/async_state';
+import { observer } from 'mobx-react-lite';
 import { SwitchBtn } from '../UI/buttons/SwitchBtn';
 
 const IgnoreTasks = observer(() => {
   const toggleSwitch = () => {
-    state_aggregation.setParameters(
-      'ignor_tasks',
-      !state_aggregation.ignor_tasks,
-    );
+    async_state.getStoreData('ignor_tasks', !async_state.ignor_tasks);
   };
   return (
     <TouchableOpacity onPress={toggleSwitch} style={[styles.containerSwitch]}>
@@ -19,7 +16,7 @@ const IgnoreTasks = observer(() => {
       </MyText>
       <SwitchBtn
         onValueChange={toggleSwitch}
-        active={state_aggregation.ignor_tasks}
+        active={async_state.ignor_tasks}
       />
     </TouchableOpacity>
   );

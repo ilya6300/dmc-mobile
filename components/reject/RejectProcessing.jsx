@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import {
   View,
   ScrollView,
@@ -406,6 +406,33 @@ export const RejectProcessing = observer(() => {
     );
   };
 
+  const appendRejectItem = (tabIndex, code, dmInfo) => {
+    const liveParent = dmInfo?.parent_id ?? dmInfo?.aggregate ?? null;
+    setRejects(prev =>
+      prev.map((rej, ri) => {
+        if (ri !== tabIndex) {
+          return rej;
+        }
+        const position = rej.items?.length ?? 0;
+        return {
+          ...rej,
+          items: [
+            ...(rej.items ?? []),
+            {
+              position,
+              code,
+              check: true,
+              live_status: dmInfo?.status ?? null,
+              live_parent_id: liveParent,
+              status: dmInfo?.status ?? null,
+              parent_id: liveParent,
+            },
+          ],
+        };
+      }),
+    );
+  };
+
   const openDetail = (item, index) => {
     setDetailItem(item);
     setDetailItemIndex(index);
@@ -447,7 +474,9 @@ export const RejectProcessing = observer(() => {
     audio_state.soundError();
     setReplaceScanMsgColor(error);
     setReplaceScanMessage(
-      overrideMessage ?? state_status.status_dm.message ?? 'Ошибка сканирования',
+      overrideMessage ??
+        state_status.status_dm.message ??
+        'Ошибка сканирования',
     );
     state.setScanAllowed(true);
   };
@@ -487,8 +516,11 @@ export const RejectProcessing = observer(() => {
     state.setScanAllowed(true);
   };
 
+  const replaceModalOpenRef = useRef(replaceModalOpen);
+  replaceModalOpenRef.current = replaceModalOpen;
+
   const onReplaceScan = async parsed => {
-    if (!parsed?.dm || !replaceModalOpen) {
+    if (!parsed?.dm || !replaceModalOpenRef.current) {
       return;
     }
     if (!state.scan_allowed) {
@@ -516,6 +548,12 @@ export const RejectProcessing = observer(() => {
       replaceScanError('Не удалось проверить код');
     }
   };
+
+  const onReplaceScanRef = useRef(onReplaceScan);
+  onReplaceScanRef.current = onReplaceScan;
+  const stableOnReplaceScan = useCallback(async parsed => {
+    await onReplaceScanRef.current(parsed);
+  }, []);
 
   const loadRejects = async code => {
     if (loading) {
@@ -585,7 +623,51 @@ export const RejectProcessing = observer(() => {
     const items = activeReject?.items ?? [];
     const idx = findItemIndexByScan(items, parsed.dm, parsed.all_dm);
     if (idx < 0) {
-      state.visibleMessageServer(true, 'Отсканирован не верный код');
+      const levelSize = activeReject?.levelSize;
+      const isCompositionFull =
+        levelSize != null && items.length >= Number(levelSize);
+      const canAddExtra =
+        levelSize != null && items.length < Number(levelSize);
+      if (isCompositionFull) {
+        state.visibleMessageServer(true, 'Состав агрегата укомплектован');
+        return;
+      }
+      if (!canAddExtra) {
+        state.visibleMessageServer(true, 'Отсканирован не верный код');
+        return;
+      }
+      state.setScanAllowed(false);
+      state_status.setParametersStatusCode(false);
+      try {
+        const ready = await ensureRejectCheckContext(activeReject);
+        if (!ready) {
+          state.setScanAllowed(true);
+          return;
+        }
+        await checkDm.checkResultCodeAggregate(parsed.dm);
+        if (state_status.status_dm.error) {
+          audio_state.soundError();
+          state.visibleMessageServer(
+            true,
+            state_status.status_dm.message ?? 'Код не прошёл проверку',
+          );
+          state.setScanAllowed(true);
+          return;
+        }
+        const dmInfo = checkDm.result?._dm;
+        const tail =
+          parsed.tail && parsed.tail !== 'null' ? parsed.tail : '';
+        const scannedCode = `${parsed.dm}${tail}`.replace(/null$/, '');
+        appendRejectItem(activeTab, scannedCode, dmInfo);
+        audio_state.soundSeccess();
+        restoreReplaceContext();
+      } catch (e) {
+        console.error('onScan addExtra', e);
+        audio_state.soundError();
+        state.visibleMessageServer(true, 'Не удалось проверить код');
+      } finally {
+        state.setScanAllowed(true);
+      }
       return;
     }
     if (items[idx].check) {
@@ -618,7 +700,8 @@ export const RejectProcessing = observer(() => {
       : '—';
     const items = activeReject.items ?? [];
     const compositionWithCode = countItemsWithCode(items);
-    const compositionTotal = items.length;
+    const compositionTotal =
+      activeReject.levelSize != null ? activeReject.levelSize : '—';
     const aggregateFull = aggregateCodeLabel(activeReject);
 
     return (
@@ -762,165 +845,7 @@ export const RejectProcessing = observer(() => {
     );
   };
 
-  const DetailModal = () => (
-    <Modal
-      visible={detailItem != null && !replaceModalOpen}
-      animationType="slide"
-      onRequestClose={closeDetail}
-    >
-      <View
-        style={[
-          styles.modalRoot,
-          {
-            backgroundColor: !async_state.black_theme ? whiteBack : blackBack,
-          },
-        ]}
-      >
-        <ScrollView
-          style={styles.modalScroll}
-          contentContainerStyle={styles.modalContent}
-        >
-          <MyText style={styles.modalTitle}>Код</MyText>
-          <Text style={[styles.modalValue, { color: textColor }]} selectable>
-            {detailItem?.code ?? '—'}
-          </Text>
-          <MyText style={styles.modalTitle}>Причина</MyText>
-          <MyText style={{ color: textColor }}>
-            {getReasonLabel(detailItem?.reason)}
-          </MyText>
-          {detailItem?.reason_detail ? (
-            <>
-              <MyText style={styles.modalTitle}>Детали</MyText>
-              <MyText style={{ color: textColor }}>
-                {detailItem.reason_detail}
-              </MyText>
-            </>
-          ) : null}
-          <MyText style={styles.modalTitle}>Исторический статус</MyText>
-          <MyText style={{ color: textColor }}>
-            {detailItem?.status ?? '—'}
-          </MyText>
-          <MyText style={styles.modalTitle}>Текущий статус</MyText>
-          <MyText style={{ color: textColor }}>
-            {detailItem?.live_status ?? '—'}
-          </MyText>
-          <MyText style={styles.modalTitle}>Исторический агрегат</MyText>
-          <Text style={[styles.modalValue, { color: textColor }]} selectable>
-            {detailItem?.parent_id ?? '—'}
-          </Text>
-          <MyText style={styles.modalTitle}>Текущий агрегат</MyText>
-          <Text style={[styles.modalValue, { color: textColor }]} selectable>
-            {detailItem?.live_parent_id ?? '—'}
-          </Text>
-        </ScrollView>
-        <View style={styles.modalFooter}>
-          <View style={PublicCss.styles.btnContainer_sb}>
-            <BtnStyle
-              title="Заменить"
-              onPress={onReplacePress}
-              color={tasksGreen}
-              style={{ width: state.wDisplay * 0.45 }}
-            />
-            <BtnStyle
-              title="Закрыть"
-              onPress={closeDetail}
-              style={{ width: state.wDisplay * 0.45 }}
-            />
-          </View>
-
-          <BtnStyle
-            title="Удалить из агрегата"
-            onPress={removeItemFromReject}
-            color={error}
-            style={{ width: '100%' }}
-          />
-        </View>
-      </View>
-    </Modal>
-  );
-
-  const ReplaceModal = () => (
-    <Modal
-      visible={replaceModalOpen}
-      animationType="slide"
-      onRequestClose={cancelReplace}
-    >
-      <View
-        style={[
-          styles.modalRoot,
-          {
-            backgroundColor: !async_state.black_theme ? whiteBack : blackBack,
-          },
-        ]}
-      >
-        <BackHandlerComponent />
-        {async_state.scan_camera ? (
-          <QRScan scanFunc={onReplaceScan} forceSingleScan>
-            <MyText style={styles.cameraHint}>
-              Отсканируйте код для замены
-            </MyText>
-            {replaceScanMessage ? (
-              <MyText
-                style={[
-                  styles.replaceScanMessage,
-                  { color: replaceScanMsgColor },
-                ]}
-              >
-                {replaceScanMessage.split('').join('\u200B')}
-              </MyText>
-            ) : null}
-          </QRScan>
-        ) : (
-          <View style={[styles.containerScaner, { flex: 1 }]}>
-            <BroadcastReceiverScaner scanFunc={onReplaceScan} />
-            <GrayInfo text="Отсканируйте код для замены" />
-            {replaceScanMessage ? (
-              <MyText
-                style={[
-                  styles.replaceScanMessageBroadcast,
-                  { color: replaceScanMsgColor },
-                ]}
-              >
-                {replaceScanMessage.split('').join('\u200B')}
-              </MyText>
-            ) : null}
-          </View>
-        )}
-        <View style={styles.modalFooter}>
-          <BtnStyle
-            title="Отмена"
-            onPress={cancelReplace}
-            style={{ width: state.wDisplay * 0.9 }}
-            color={my_lite_grey}
-          />
-        </View>
-      </View>
-    </Modal>
-  );
-
-  const ScanBlock = () =>
-    replaceModalOpen ? null : async_state.scan_camera ? (
-      <QRScan scanFunc={rejectScanFunc} {...rejectArrayOverlay}>
-        {rejects.length === 0 ? (
-          <MyText style={styles.cameraHint}>
-            Отсканируйте код вложения, чтобы обработать его состав
-          </MyText>
-        ) : (
-          <MyText style={styles.cameraHint}>
-            Отсканируйте код из списка для проверки
-          </MyText>
-        )}
-      </QRScan>
-    ) : (
-      <View style={styles.containerScaner}>
-        <BroadcastReceiverScaner scanFunc={onScan} />
-        {rejects.length === 0 ? (
-          <GrayInfo text="Отсканируйте код вложения, чтобы обработать его состав" />
-        ) : (
-          <GrayInfo text="Отсканируйте код из списка для проверки" />
-        )}
-      </View>
-    );
+  const detailModalBg = !async_state.black_theme ? whiteBack : blackBack;
 
   if (assemblePhase === 'ask') {
     return (
@@ -987,9 +912,140 @@ export const RejectProcessing = observer(() => {
           <ListBlock />
         </ScrollView>
       ) : null}
-      <ScanBlock />
-      <DetailModal />
-      <ReplaceModal />
+      {!replaceModalOpen ? (
+        async_state.scan_camera ? (
+          <QRScan scanFunc={rejectScanFunc} {...rejectArrayOverlay}>
+            {rejects.length === 0 ? (
+              <MyText style={styles.cameraHint}>
+                Отсканируйте код вложения, чтобы обработать его состав
+              </MyText>
+            ) : (
+              <MyText style={styles.cameraHint}>
+                Отсканируйте код из списка для проверки
+              </MyText>
+            )}
+          </QRScan>
+        ) : (
+          <View style={styles.containerScaner}>
+            <BroadcastReceiverScaner scanFunc={onScan} />
+            {rejects.length === 0 ? (
+              <GrayInfo text="Отсканируйте код вложения, чтобы обработать его состав" />
+            ) : (
+              <GrayInfo text="Отсканируйте код из списка для проверки" />
+            )}
+          </View>
+        )
+      ) : null}
+      <Modal
+        visible={detailItem != null && !replaceModalOpen}
+        animationType="slide"
+        onRequestClose={closeDetail}
+      >
+        <View style={[styles.modalRoot, { backgroundColor: detailModalBg }]}>
+          <ScrollView
+            style={styles.modalScroll}
+            contentContainerStyle={styles.modalContent}
+          >
+            <MyText style={styles.modalTitle}>Код</MyText>
+            <Text style={[styles.modalValue, { color: textColor }]} selectable>
+              {detailItem?.code ?? '—'}
+            </Text>
+            <MyText style={styles.modalTitle}>Причина</MyText>
+            <MyText style={{ color: textColor }}>
+              {getReasonLabel(detailItem?.reason)}
+            </MyText>
+            {detailItem?.reason_detail ? (
+              <>
+                <MyText style={styles.modalTitle}>Детали</MyText>
+                <MyText style={{ color: textColor }}>
+                  {detailItem.reason_detail}
+                </MyText>
+              </>
+            ) : null}
+            <MyText style={styles.modalTitle}>Исторический статус</MyText>
+            <MyText style={{ color: textColor }}>
+              {detailItem?.status ?? '—'}
+            </MyText>
+            <MyText style={styles.modalTitle}>Текущий статус</MyText>
+            <MyText style={{ color: textColor }}>
+              {detailItem?.live_status ?? '—'}
+            </MyText>
+            <MyText style={styles.modalTitle}>Исторический агрегат</MyText>
+            <Text style={[styles.modalValue, { color: textColor }]} selectable>
+              {detailItem?.parent_id ?? '—'}
+            </Text>
+            <MyText style={styles.modalTitle}>Текущий агрегат</MyText>
+            <Text style={[styles.modalValue, { color: textColor }]} selectable>
+              {detailItem?.live_parent_id ?? '—'}
+            </Text>
+          </ScrollView>
+          <View style={styles.modalFooter}>
+            <View style={PublicCss.styles.btnContainer_sb}>
+              <BtnStyle
+                title="Заменить"
+                onPress={onReplacePress}
+                color={tasksGreen}
+                style={{ width: state.wDisplay * 0.45 }}
+              />
+              <BtnStyle
+                title="Закрыть"
+                onPress={closeDetail}
+                style={{ width: state.wDisplay * 0.45 }}
+              />
+            </View>
+            <BtnStyle
+              title="Удалить из агрегата"
+              onPress={removeItemFromReject}
+              color={error}
+              style={{ width: '100%' }}
+            />
+          </View>
+        </View>
+      </Modal>
+      <Modal
+        visible={replaceModalOpen}
+        animationType="slide"
+        onRequestClose={cancelReplace}
+      >
+        <View style={[styles.modalRoot, { backgroundColor: detailModalBg }]}>
+          <BackHandlerComponent />
+          <View style={styles.replaceModalScanArea}>
+            {replaceScanMessage ? (
+              <MyText
+                style={[
+                  async_state.scan_camera
+                    ? styles.replaceScanMessage
+                    : styles.replaceScanMessageBroadcast,
+                  { color: replaceScanMsgColor },
+                ]}
+              >
+                {replaceScanMessage.split('').join('\u200B')}
+              </MyText>
+            ) : null}
+            {async_state.scan_camera ? (
+              <QRScan scanFunc={stableOnReplaceScan} forceSingleScan>
+                <MyText style={styles.cameraHint}>
+                  Отсканируйте код для замены
+                </MyText>
+              </QRScan>
+            ) : (
+              <View
+                style={[styles.containerScaner, styles.replaceScanBroadcast]}
+              >
+                <BroadcastReceiverScaner scanFunc={stableOnReplaceScan} />
+                <GrayInfo text="Отсканируйте код для замены" />
+              </View>
+            )}
+            <BtnStyle
+              title="Отмена"
+              onPress={cancelReplace}
+              style={{ width: '100%' }}
+              color={my_lite_grey}
+            />
+          </View>
+          {/* <View style={styles.modalFooter}></View> */}
+        </View>
+      </Modal>
     </View>
   );
 });
@@ -1111,12 +1167,23 @@ const styles = StyleSheet.create({
     fontSize: 22,
     marginTop: 25,
   },
+  replaceModalScanArea: {
+    flex: 1,
+    width: state.wDisplay * 0.96,
+    padding: 10,
+    alignItems: 'center',
+  },
+  replaceScanBroadcast: {
+    flex: 1,
+  },
   replaceScanMessage: {
     backgroundColor: '#00000030',
     padding: 5,
     borderRadius: 7,
     fontSize: 18,
     marginTop: 8,
+    alignSelf: 'center',
+    maxWidth: state.wDisplay * 0.95,
   },
   replaceScanMessageBroadcast: {
     fontSize: 16,
@@ -1124,6 +1191,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingHorizontal: 8,
     width: state.wDisplay * 0.95,
+    alignSelf: 'center',
   },
   modalRoot: {
     flex: 1,

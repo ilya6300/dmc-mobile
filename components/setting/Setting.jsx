@@ -341,24 +341,24 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
             <MyText>{state_version.version_app}</MyText>
           </Pressable>
 
-            <Pressable style={[PublicCss.styles.btnContainer_sb, styles.mb]}>
-              <MyText>Подписка:</MyText>
-              {state.subscriptionCompany?.is_valid ? (
-                <MyText>
-                  активна до{' '}
-                  {(() => {
-                    const validTo = state.subscriptionCompany?.valid_to;
-                    if (!validTo) {
-                      return '—';
-                    }
-                    const [year, month, day] = validTo.split('-');
-                    return `${day}.${month}.${year?.slice(-2) ?? ''}`;
-                  })()}
-                </MyText>
-              ) : (
-                <MyText style={{ color: error }}>неактивка</MyText>
-              )}
-            </Pressable>
+          <Pressable style={[PublicCss.styles.btnContainer_sb, styles.mb]}>
+            <MyText>Подписка:</MyText>
+            {state.subscriptionCompany?.is_valid ? (
+              <MyText>
+                активна до{' '}
+                {(() => {
+                  const validTo = state.subscriptionCompany?.valid_to;
+                  if (!validTo) {
+                    return '—';
+                  }
+                  const [year, month, day] = validTo.split('-');
+                  return `${day}.${month}.${year?.slice(-2) ?? ''}`;
+                })()}
+              </MyText>
+            ) : (
+              <MyText style={{ color: error }}>неактивка</MyText>
+            )}
+          </Pressable>
 
           <SubMenuSetting body="Настройки подключения" />
           {isLoadin ? (
@@ -414,6 +414,10 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     <SwiftSettingComponent
                       async_name="control_print_aggregation"
                       name="Контролировать печать агрегата"
+                    />
+                    <SwiftSettingComponent
+                      async_name="ignor_tasks"
+                      name="Игнорировать проверку на задание"
                     />
                     <SwiftSettingComponent
                       style={{ height: 'fit-content', marginBottom: 15 }}

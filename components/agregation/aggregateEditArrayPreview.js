@@ -4,16 +4,17 @@ import {
   overlayPresentationFromDmInfo,
   PENDING_OVERLAY,
 } from '../scanning/dmInfoOverlayPresentation';
+import {
+  isDmInfoHit,
+  isEmptyLinkage,
+  resolveNestedChildInGroup,
+} from './aggregateNestedRemoval';
 
 /** @typedef {'pending' | 'resolved'} PreviewPhase */
 
 export const AGGREGATE_EDIT_PREVIEW_MAX_CONCURRENT = 3;
 
 const PREAGGR_RE = /PREAGGR_/;
-
-/** @param {unknown} value */
-const isEmptyLinkage = value =>
-  value === null || value === undefined || value === '';
 
 /** @param {unknown} dmInfo */
 const isPreaggrCode = dmInfo => {
@@ -73,6 +74,7 @@ export class AggregateEditArrayPreviewQueue {
   /**
    * @param {{
    *   fetchDmInfo: (dm: string) => Promise<unknown>,
+   *   fetchAggregate?: (dm: string) => Promise<unknown>,
    *   onSessionUpdate: (dm: string) => void,
    *   maxConcurrent?: number,
    *   accentBlue?: string,
@@ -80,10 +82,14 @@ export class AggregateEditArrayPreviewQueue {
  *   speedMode?: boolean,
  *   matchGroupItem: (dm: string) => { check?: boolean, new?: boolean } | undefined,
  *   getAggr6080?: () => boolean,
+ *   getWorkLevel?: () => number,
+ *   getGroup?: () => Array<{ dm?: string }>,
+ *   checkSsccOr?: (dm: string) => string,
  * }} options
- */
+   */
   constructor({
     fetchDmInfo,
+    fetchAggregate,
     onSessionUpdate,
     maxConcurrent = AGGREGATE_EDIT_PREVIEW_MAX_CONCURRENT,
     accentBlue = mastBlue,
@@ -91,8 +97,12 @@ export class AggregateEditArrayPreviewQueue {
     speedMode = false,
     matchGroupItem,
     getAggr6080 = () => false,
+    getWorkLevel = () => 0,
+    getGroup = () => [],
+    checkSsccOr = dm => dm,
   }) {
     this.fetchDmInfo = fetchDmInfo;
+    this.fetchAggregate = fetchAggregate;
     this.onSessionUpdate = onSessionUpdate;
     this.maxConcurrent = maxConcurrent;
     this.accentBlue = accentBlue;
@@ -100,6 +110,9 @@ export class AggregateEditArrayPreviewQueue {
     this.speedMode = speedMode;
     this.matchGroupItem = matchGroupItem;
     this.getAggr6080 = getAggr6080;
+    this.getWorkLevel = getWorkLevel;
+    this.getGroup = getGroup;
+    this.checkSsccOr = checkSsccOr;
     /** @type {Map<string, { gen: number, previewStatus: PreviewPhase, kind: 'group' | 'remote', dmInfo?: unknown, dm_id: object, fetchFailed?: boolean }>} */
     this.sessions = new Map();
     /** @type {string[]} */
@@ -121,6 +134,18 @@ export class AggregateEditArrayPreviewQueue {
 
   setGetAggr6080(getAggr6080) {
     this.getAggr6080 = getAggr6080;
+  }
+
+  setGetWorkLevel(getWorkLevel) {
+    this.getWorkLevel = getWorkLevel;
+  }
+
+  setGetGroup(getGroup) {
+    this.getGroup = getGroup;
+  }
+
+  setCheckSsccOr(checkSsccOr) {
+    this.checkSsccOr = checkSsccOr;
   }
 
   /** @param {object} dm_id parsed scan payload */
@@ -226,6 +251,30 @@ export class AggregateEditArrayPreviewQueue {
         accentBlue: this.accentBlue,
       });
     }
+    const nestedChild = resolveNestedChildInGroup({
+      level: this.getWorkLevel(),
+      group: this.getGroup(),
+      dmInfo: session.dmInfo,
+      checkSsccOr: this.checkSsccOr,
+    });
+    if (nestedChild) {
+      if (this.speedMode) {
+        if (nestedChild.new) {
+          return { color: error, label: 'уже' };
+        }
+        return { color: tasksGreen, label: 'изъять' };
+      }
+      if (nestedChild.new) {
+        return { color: error, label: 'уже' };
+      }
+      if (!nestedChild.check) {
+        return {
+          color: tasksGreen,
+          label: this.modeScanUnit ? 'изъять' : 'проверить',
+        };
+      }
+      return { color: error, label: 'уже' };
+    }
     const addHint = overlayAddLabelFromDmInfo(
       session.dmInfo,
       Boolean(this.getAggr6080()),
@@ -247,7 +296,17 @@ export class AggregateEditArrayPreviewQueue {
       }
       const gen = session.gen;
       this.inflight += 1;
-      this.fetchDmInfo(dm)
+      const resolveRemoteInfo = async () => {
+        let data = await this.fetchDmInfo(dm);
+        if (!isDmInfoHit(data) && this.fetchAggregate) {
+          const aggr = await this.fetchAggregate(dm);
+          if (isDmInfoHit(aggr)) {
+            data = aggr;
+          }
+        }
+        return data;
+      };
+      resolveRemoteInfo()
         .then(data => {
           const current = this.sessions.get(dm);
           if (!current || current.gen !== gen || current.kind !== 'remote') {
