@@ -29,7 +29,10 @@ class stateVariable {
         processed: false,
       }));
     } catch (e) {
-      console.error('initTemplateVariables', e);
+      console.error(
+        'Переменные печати: ошибка инициализации шаблона',
+        e?.message ?? e,
+      );
       this.templateVariables = [];
     }
   };
@@ -301,7 +304,10 @@ class stateVariable {
         weight = _code.weight;
       }
     } catch (e) {
-      console.error('getWeight', e);
+      console.error(
+        'Переменные печати: ошибка получения веса',
+        e?.message ?? e,
+      );
       weight = 0;
     }
     const weightGrams = Number(weight);
@@ -797,7 +803,10 @@ class stateVariable {
 
       return this.notifyUnknownVariables();
     } catch (e) {
-      console.error('writeVariable', e);
+      console.error(
+        'Переменные печати: ошибка записи переменных',
+        e?.message ?? e,
+      );
       state_debug.addRowDebugAction(`writeVariable`, `${e}`, error);
       return false;
     }

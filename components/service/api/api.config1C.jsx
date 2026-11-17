@@ -5,10 +5,11 @@ import axiosRetry from 'axios-retry';
 
 // обработка успешных ответов с сервера
 const writeResponse = response => {
+  const url = response?.config?.url ?? 'неизвестный endpoint';
   if (response?.data) {
-    console.log('Ответ от сервера', response);
+    console.log(`Ответ от сервера 1С (${url})`, response);
   } else {
-    console.log('Ответ от сервера', response);
+    console.log(`Ответ от сервера 1С (${url})`, response);
   }
 };
 

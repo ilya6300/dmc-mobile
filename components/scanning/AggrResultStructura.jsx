@@ -23,13 +23,20 @@ export const AggrResultStructura = observer(({ result }) => {
 
     const loadParentChain = async () => {
       const aggregate = result?.aggregate;
-      console.log('!aggregate', aggregate);
       if (!aggregate || aggregate === '' || aggregate === 'Не в агрегате') {
         if (!cancelled) {
           setParentChain([]);
         }
         return;
       }
+
+      const codePreview =
+        String(aggregate).length > 24
+          ? `${String(aggregate).slice(0, 24)}…`
+          : String(aggregate);
+      console.log(
+        `Структура агрегата: загрузка состава цепочки, код ${codePreview}`,
+      );
 
       try {
         if (!cancelled) {
@@ -46,7 +53,10 @@ export const AggrResultStructura = observer(({ result }) => {
           setParentChain(chain);
         }
       } catch (e) {
-        console.error(e);
+        console.error(
+          'Структура агрегата: не удалось загрузить состав цепочки',
+          e?.message ?? e,
+        );
         if (!cancelled) {
           setParentChain([]);
         }

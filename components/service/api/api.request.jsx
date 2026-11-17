@@ -693,12 +693,16 @@ class apiRequest {
         `aggregate_rejects?code=${encodeURIComponent(code)}`,
       );
       if (res?.status === 200 && res.data?.success) {
-        return res.data.data ?? [];
+        const list = res.data.data ?? [];
+        return list;
       }
       state.visibleMessageServer(true, 'Не удалось получить отказы агрегации');
       return [];
     } catch (e) {
-      console.error('getAggregateRejects', e?.response?.data);
+      console.error(
+        `API aggregate_rejects: ошибка запроса, код ${code}`,
+        e?.response?.data ?? e?.message,
+      );
       state.visibleMessageServer(true, 'Не удалось получить отказы агрегации');
       return [];
     }
@@ -713,7 +717,10 @@ class apiRequest {
       state.visibleMessageServer(true, 'Не удалось удалить событие отказа');
       return false;
     } catch (e) {
-      console.error('deleteAggregateReject', e?.response?.data);
+      console.error(
+        `API aggregate_rejects/{eventId}: ошибка удаления, eventId=${eventId}`,
+        e?.response?.data ?? e?.message,
+      );
       state.visibleMessageServer(true, 'Не удалось удалить событие отказа');
       return false;
     }
@@ -1565,7 +1572,10 @@ class apiRequest {
       showTemplateError(res.data);
       return false;
     } catch (e) {
-      console.log('getCodeTemplate', e?.response?.data || e?.message);
+      console.error(
+        `API printing/str_template: не удалось получить шаблон, id шаблона - ${id}`,
+        e?.response?.data ?? e?.message,
+      );
       showTemplateError(e?.response?.data);
       return false;
     }
@@ -1632,7 +1642,10 @@ class apiRequest {
       }
       return res.data.data;
     } catch (e) {
-      console.log('pingRePrinter', e?.response?.data || e?.message);
+      console.error(
+        `API trial_printing/ping: принтер не ответил, хост - ${host}, порт - ${port}`,
+        e?.response?.data ?? e?.message,
+      );
       showPrinterPingError(e?.response?.data);
       return false;
     }

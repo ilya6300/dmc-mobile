@@ -48,10 +48,11 @@ import state_printing from '../state/state_printing';
 
 // обработка успешных ответов с сервера
 const writeResponse = response => {
+  const url = response?.config?.url ?? 'неизвестный endpoint';
   if (response?.data) {
-    console.log('Ответ от сервера', response?.data);
+    console.log(`Ответ от сервера (${url})`, response?.data);
   } else {
-    console.log('Ответ от сервера', response);
+    console.log(`Ответ от сервера (${url})`, response);
   }
 };
 

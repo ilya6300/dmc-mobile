@@ -118,7 +118,10 @@ export const PrintingAttachments = observer(() => {
         );
       }
     } catch (e) {
-      console.error('scanDM', e);
+      console.error(
+        'Печать вложений: ошибка при сканировании кода',
+        e?.message ?? e,
+      );
     }
   };
 
@@ -131,7 +134,7 @@ export const PrintingAttachments = observer(() => {
       printer.map(pr => {
         pr.active = e === pr.name;
         if (e === pr.name) {
-          console.log('язык принтера изменен на', pr.name);
+          console.log(`Печать вложений: язык принтера изменён на ${pr.name}`);
           state_template.setParameters('lang_printer_attach', pr.name);
         }
 

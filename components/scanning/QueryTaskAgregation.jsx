@@ -71,7 +71,10 @@ export const QueryTaskAgregation = observer(
           );
         }
       } catch (e) {
-        console.error('QueryTaskAgregation', e);
+        console.error(
+          'Выбор задания агрегации: не удалось установить уровень агрегации',
+          e?.message ?? e,
+        );
       }
 
       setAutoFlag(false);

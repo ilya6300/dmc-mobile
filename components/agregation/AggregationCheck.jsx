@@ -43,6 +43,7 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
   const [dubleAgregate, setDubleAgregate] = useState(agrCode);
 
   const checkDM = async dm_id => {
+    console.log(`Проверка агрегата: сканирование кода ${dm_id?.dm}`);
     if (dm_id.dm === dubleAgregate) {
       return;
     }

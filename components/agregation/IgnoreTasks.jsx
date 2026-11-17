@@ -7,7 +7,11 @@ import { SwitchBtn } from '../UI/buttons/SwitchBtn';
 
 const IgnoreTasks = observer(() => {
   const toggleSwitch = () => {
-    async_state.getStoreData('ignor_tasks', !async_state.ignor_tasks);
+    const next = !async_state.ignor_tasks;
+    console.log(
+      `Агрегация: игнорировать проверку задания — ${next ? 'включено' : 'выключено'}`,
+    );
+    async_state.getStoreData('ignor_tasks', next);
   };
   return (
     <TouchableOpacity onPress={toggleSwitch} style={[styles.containerSwitch]}>

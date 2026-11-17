@@ -120,7 +120,10 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
       await updateParent(dm.dm_id ? dm.dm_id : dm.dm, agrCode);
       return true;
     } catch (e) {
-      console.error('addOk', e);
+      console.error(
+        'Быстрая агрегация: не удалось добавить код',
+        e?.message ?? e,
+      );
     }
   };
 
@@ -347,7 +350,10 @@ export const AgregationSpeed = observer(({ setAgregationSpeed, agrCode }) => {
       setRemoveFlagModal(false);
       scanSeccess(`Код ${dm.dm} изъят из агрегата`);
     } catch (e) {
-      console.log(e);
+      console.error(
+        'Быстрая агрегация: не удалось изъять код из агрегата',
+        e?.message ?? e,
+      );
     }
   };
 

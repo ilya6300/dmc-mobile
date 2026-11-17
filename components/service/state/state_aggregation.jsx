@@ -402,7 +402,7 @@ class stateAggregation {
       }, 0);
       return true;
     } catch (e) {
-      console.error('addDMGroup', e);
+      console.error('Агрегация: не удалось агрегировать код', e?.message ?? e);
       return false;
     }
   };
@@ -430,7 +430,9 @@ class stateAggregation {
       el => el.dm === dm.replace(state.reg_x_tail, ''),
     );
     if (el) {
-      console.log(`!addDMGroupParent: ${dm} already exists`, dm, lvl);
+      console.warn(
+        `Агрегация: код ${dm} уже находится в агрегате`,
+      );
       return;
     }
 
@@ -468,7 +470,10 @@ class stateAggregation {
       );
       return true;
     } catch (e) {
-      console.error('addDMGroupParent', e);
+      console.error(
+        `Агрегация: не удалось агрегировать код. Уровень агрегата ${lvl}`,
+        e?.message ?? e,
+      );
     }
   };
 
@@ -502,7 +507,10 @@ class stateAggregation {
         return this.aggregationCollection.group;
       }
     } catch (e) {
-      console.error(e);
+      console.error(
+        'Агрегация: не удалось изъять код из агрегата',
+        e?.message ?? e,
+      );
     }
   };
 
@@ -631,7 +639,10 @@ class stateAggregation {
         return this.aggregationCollection.group;
       }
     } catch (e) {
-      console.error(e);
+      console.error(
+        'Агрегация: не удалось получить информацию о агрегатах',
+        e?.message ?? e,
+      );
     } finally {
       state.setLoadingPage(true);
     }
@@ -639,23 +650,23 @@ class stateAggregation {
 
   searchTail = aggr_dm => {
     this.tail = '';
-    console.log('Поиск крипто-хвоста ', aggr_dm);
-    if (!aggr_dm) return;
+    if (!aggr_dm) {
+      console.log('Агрегация: крипто-хвост не найден');
+      return;
+    }
     if (aggr_dm.dm_91 !== '' && aggr_dm.dm_91 !== null) {
       this.tail += `${aggr_dm.dm_91}`;
-      console.log('Поиск крипто-хвоста 91', aggr_dm.dm_91, this.tail);
     }
     if (aggr_dm.dm_92 !== '' && aggr_dm.dm_92 !== null) {
       this.tail += `${aggr_dm.dm_92}`;
-      console.log('Поиск крипто-хвоста 92', aggr_dm.dm_92, this.tail);
     }
     if (aggr_dm.dm_93 !== '' && aggr_dm.dm_93 !== null) {
       this.tail = `${aggr_dm.dm_93}`;
     }
     if (this.tail !== '') {
-      console.log(`Получен крипто-хвост - ${this.tail}`);
+      console.log(`Агрегация: крипто-хвост получен - ${this.tail}`);
     } else {
-      console.log('Крипто-хвост не найден');
+      console.log('Агрегация: крипто-хвост не найден');
     }
   };
 
@@ -880,7 +891,10 @@ class stateAggregation {
         return undefined;
       }
     } catch (e) {
-      console.error('getTemplate', e);
+      console.error(
+        'Агрегация: не удалось получить шаблон для печати',
+        e?.message ?? e,
+      );
     } finally {
       state_printing.setParameters('template_is_update', false);
     }
@@ -1018,7 +1032,7 @@ class stateAggregation {
       }
     } catch (e) {
       state_debug.addRowDebugAction(`Ошибка! getLine`, `${e}`, error);
-      console.error('getLine e', e);
+      console.error(`Агрегация: Не удалось получить тип кода агрегата`, e?.message ?? e);
     }
   };
 
@@ -1272,7 +1286,10 @@ class stateAggregation {
         }`,
       ]);
       state.setParamrtersRetry('modal', true);
-      console.error('printCodeAggregation', e);
+      console.error(
+        `Агрегация: ошибка печати кода агрегата, level=${this.aggregationCollection?.level}`,
+        e?.message ?? e,
+      );
     }
   };
 
@@ -1309,7 +1326,10 @@ class stateAggregation {
         }, 200);
       }
     } catch (e) {
-      console.error(e);
+      console.error(
+        `Агрегация: ошибка повторной печати, unit_id=${dm_id}`,
+        e?.message ?? e,
+      );
       state_debug.addRowDebugAction(`rePrinting`, `${e}`, error);
     } finally {
       state.setRePrinting(false);
@@ -1406,7 +1426,10 @@ class stateAggregation {
         );
       }
     } catch (e) {
-      console.error('nextAggregation', e);
+      console.error(
+        `Агрегация: ошибка перехода на следующий агрегата, level=${parent}`,
+        e?.message ?? e,
+      );
     }
   };
 

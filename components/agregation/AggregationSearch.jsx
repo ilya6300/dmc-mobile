@@ -54,17 +54,21 @@ export const AggregationSearch = observer(() => {
     state.setScanAllowed(true);
   };
 
-  const enrichRowsWithAttachmentCounts = async chain =>
-    Promise.all(
+  const enrichRowsWithAttachmentCounts = async chain => {
+    const rows = await Promise.all(
       chain.map(async row => {
         const count = await state_funcional.getAttachments(row.level, row.code);
-        console.log('!enrichRowsWithAttachmentCounts', chain, count);
         return {
           ...row,
           attachmentsCount: count ?? null,
         };
       }),
     );
+    console.log(
+      `Поиск агрегации: сбор цепочки состава ${rows.length}`,
+    );
+    return rows;
+  };
 
   const loadChain = async startId => {
     const visited = new Set();

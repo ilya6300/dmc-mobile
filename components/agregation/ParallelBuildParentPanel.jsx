@@ -45,7 +45,12 @@ export const ParallelBuildParentPanel = observer(
           title="Собрать"
           color={tasksGreen}
           style={{ width: state.wDisplay * 0.4, marginTop: 6 }}
-          onPress={onPressAssemble}
+          onPress={() => {
+            console.log(
+              `Агрегация: параллельная сборка родителя, уровень - ${parentLevel}, заполнено ${filled} из ${parentPack.size}`,
+            );
+            onPressAssemble?.();
+          }}
           disabled={disableAssemble}
         />
       </View>

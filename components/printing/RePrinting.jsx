@@ -57,7 +57,10 @@ const RePrinting = observer(() => {
         return '{}';
       }
     } catch (e) {
-      console.error(e);
+      console.error(
+        'Повторная печать: не удалось определить код',
+        e?.message ?? e,
+      );
     }
   };
 
@@ -93,7 +96,10 @@ const RePrinting = observer(() => {
         }
       }, 300);
     } catch (e) {
-      console.error(e);
+      console.error(
+        'Повторная печать: ошибка обновления структуры уровней',
+        e?.message ?? e,
+      );
     }
   };
 
@@ -140,11 +146,12 @@ const RePrinting = observer(() => {
   };
 
   const selectRePrinting = async item => {
-    if (Number(dmState.level) === Number(item.level)) {
-      console.log('Да');
-    } else {
-      console.log('Нет');
-    }
+    const dmLevel = Number(dmState.level);
+    const itemLevel = Number(item.level);
+    const levelsMatch = dmLevel === itemLevel;
+    console.log(
+      `Повторная печать: выбор уровня, уровень кода - ${dmLevel}, уровень упаоквки - ${itemLevel}`,
+    );
 
     try {
       if (Number(dmState.level) === Number(item.level)) {

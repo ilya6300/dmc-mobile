@@ -170,6 +170,10 @@ export const RejectProcessing = observer(() => {
     const deleted = await apiRequest.deleteAggregateReject(eventId);
     if (deleted) {
       removeRejectFromList(eventId);
+    } else {
+      console.warn(
+        `Обработка брака: не удалось удалить событие, eventId=${eventId}`,
+      );
     }
     await finishAssembleCleanup();
   };
@@ -207,11 +211,21 @@ export const RejectProcessing = observer(() => {
 
   const completeRejectBuild = async () => {
     const level = assembleLevelRef.current;
+    const eventId = assembleRejectIdRef.current;
+    console.log(
+      `Обработка брака: завершение сборки агрегата, eventId=${eventId}`,
+    );
     const ok = await state_aggregation.nextAggregation(level);
-    if (ok && assembleRejectIdRef.current != null) {
-      await afterRejectEventHandled(assembleRejectIdRef.current);
+    if (ok && eventId != null) {
+      console.log(
+        `Обработка брака: сборка агрегата успешна, eventId=${eventId}`,
+      );
+      await afterRejectEventHandled(eventId);
       return true;
     }
+    console.warn(
+      `Обработка брака: сборка не завершена, eventId=${eventId}`,
+    );
     await finishAssembleCleanup();
     return false;
   };
@@ -245,6 +259,9 @@ export const RejectProcessing = observer(() => {
     if (!activeReject) {
       return;
     }
+    console.log(
+      `Обработка брака: сборка с печатью, eventId=${activeReject.id}, taskid=${activeReject.taskid}, level=${activeReject.level}`,
+    );
     setAssembleBusy(true);
     try {
       const ready = await prepareRejectBuild(activeReject);
@@ -265,7 +282,10 @@ export const RejectProcessing = observer(() => {
         setAssemblePhase(null);
       }
     } catch (e) {
-      console.error('onCollectPrint', e);
+      console.error(
+        `Обработка брака: ошибка сборки с печатью, eventId=${activeReject?.id}, taskid=${activeReject?.taskid}`,
+        e?.message ?? e,
+      );
       await finishAssembleCleanup();
       setAssemblePhase(null);
     }
@@ -275,6 +295,9 @@ export const RejectProcessing = observer(() => {
     if (!activeReject) {
       return;
     }
+    console.log(
+      `Обработка брака: сборка без печати, eventId=${activeReject.id}, taskid=${activeReject.taskid}, level=${activeReject.level}`,
+    );
     setAssembleBusy(true);
     try {
       const ready = await prepareRejectBuild(activeReject);
@@ -286,7 +309,10 @@ export const RejectProcessing = observer(() => {
       state_aggregation.setModalPrinterFlag(true);
       setAssemblePhase('existing');
     } catch (e) {
-      console.error('onCollectWithoutPrint', e);
+      console.error(
+        `Обработка брака: ошибка сборки без печати, eventId=${activeReject?.id}, taskid=${activeReject?.taskid}`,
+        e?.message ?? e,
+      );
       await finishAssembleCleanup();
       setAssemblePhase(null);
     }
@@ -318,11 +344,14 @@ export const RejectProcessing = observer(() => {
     if (!activeReject?.id || loading || assembleBusy) {
       return;
     }
+    const eventId = activeReject.id;
     setLoading(true);
     try {
-      const deleted = await apiRequest.deleteAggregateReject(activeReject.id);
+      const deleted = await apiRequest.deleteAggregateReject(eventId);
       if (deleted) {
-        removeRejectFromList(activeReject.id);
+        removeRejectFromList(eventId);
+      } else {
+        console.warn(`Обработка брака: не удалось удалить группу, eventId=${eventId}`);
       }
     } finally {
       setLoading(false);
@@ -544,7 +573,10 @@ export const RejectProcessing = observer(() => {
       const scannedCode = `${parsed.dm}${tail}`.replace(/null$/, '');
       finishReplaceSuccess(scannedCode, dmInfo);
     } catch (e) {
-      console.error('onReplaceScan', e);
+      console.error(
+        `Обработка брака: ошибка замены кода, eventId=${activeReject?.id}`,
+        e?.message ?? e,
+      );
       replaceScanError('Не удалось проверить код');
     }
   };
@@ -662,7 +694,10 @@ export const RejectProcessing = observer(() => {
         audio_state.soundSeccess();
         restoreReplaceContext();
       } catch (e) {
-        console.error('onScan addExtra', e);
+        console.error(
+          `Обработка брака: ошибка добавления кода в состав, eventId=${activeReject?.id}, taskid=${activeReject?.taskid}`,
+          e?.message ?? e,
+        );
         audio_state.soundError();
         state.visibleMessageServer(true, 'Не удалось проверить код');
       } finally {
