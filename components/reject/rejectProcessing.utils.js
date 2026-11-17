@@ -33,9 +33,11 @@ export const formatItemCodeShort = code => {
   if (code == null || code === '') {
     return 'нет кода';
   }
+  return `...${code.slice(6, -1)}`;
   const str = String(code);
   const match = str.match(/^01\d{14}21(.+)$/);
   if (match) {
+    console.log('!match', match);
     return `...${match[1]}`;
   }
   return str;
@@ -103,8 +105,7 @@ export const isRejectItemProblem = item => {
     return false;
   }
   const status50 = item.status === 50 || item.live_status === 50;
-  const hasParent =
-    hasParentValue(item.parent_id) || hasParentValue(item.live_parent_id);
+  const hasParent = hasParentValue(item.live_parent_id);
   const missingCode = item.code == null || item.code === '';
   return status50 || hasParent || missingCode;
 };

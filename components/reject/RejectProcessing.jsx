@@ -223,9 +223,7 @@ export const RejectProcessing = observer(() => {
       await afterRejectEventHandled(eventId);
       return true;
     }
-    console.warn(
-      `Обработка брака: сборка не завершена, eventId=${eventId}`,
-    );
+    console.warn(`Обработка брака: сборка не завершена, eventId=${eventId}`);
     await finishAssembleCleanup();
     return false;
   };
@@ -351,7 +349,9 @@ export const RejectProcessing = observer(() => {
       if (deleted) {
         removeRejectFromList(eventId);
       } else {
-        console.warn(`Обработка брака: не удалось удалить группу, eventId=${eventId}`);
+        console.warn(
+          `Обработка брака: не удалось удалить группу, eventId=${eventId}`,
+        );
       }
     } finally {
       setLoading(false);
@@ -658,8 +658,7 @@ export const RejectProcessing = observer(() => {
       const levelSize = activeReject?.levelSize;
       const isCompositionFull =
         levelSize != null && items.length >= Number(levelSize);
-      const canAddExtra =
-        levelSize != null && items.length < Number(levelSize);
+      const canAddExtra = levelSize != null && items.length < Number(levelSize);
       if (isCompositionFull) {
         state.visibleMessageServer(true, 'Состав агрегата укомплектован');
         return;
@@ -687,8 +686,7 @@ export const RejectProcessing = observer(() => {
           return;
         }
         const dmInfo = checkDm.result?._dm;
-        const tail =
-          parsed.tail && parsed.tail !== 'null' ? parsed.tail : '';
+        const tail = parsed.tail && parsed.tail !== 'null' ? parsed.tail : '';
         const scannedCode = `${parsed.dm}${tail}`.replace(/null$/, '');
         appendRejectItem(activeTab, scannedCode, dmInfo);
         audio_state.soundSeccess();
@@ -873,6 +871,7 @@ export const RejectProcessing = observer(() => {
               <MyText style={[styles.itemStatusText, { color: rowTextColor }]}>
                 статус: {item.live_status ?? '—'}
               </MyText>
+              <MyText style={styles.infoBtnText}>инфо</MyText>
             </TouchableOpacity>
           );
         })}
@@ -1190,9 +1189,9 @@ const styles = StyleSheet.create({
     // width: '15%',
   },
   infoBtnText: {
-    color: whiteBack,
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '400',
+    paddingRight: 2,
   },
   cameraHint: {
     color: 'white',
