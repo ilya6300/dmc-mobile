@@ -64,6 +64,7 @@ export const AggregationCheck = ({ agrCode, setAgregationCheck }) => {
       // КМ есть в списке агрегата
       if (!dmID.check) {
         state_aggregation.editDMGroup(dmID);
+        
         scanSeccess(`Код ${dm_id.dm} проверен`);
       } else if (dmID.check) {
         return scanError(`Код ${dm_id.dm} уже отсканирован ранее`);

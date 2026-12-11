@@ -29,9 +29,9 @@ alwaysApply: true
 
 ```tsx
 const color =
-  item.presentation?.label !== 'ок' && item.presentation?.color
+  item.presentation?.label !== "ок" && item.presentation?.color
     ? item.presentation.color
-    : item.presentation?.label === 'ок' && item.presentation?.color
+    : item.presentation?.label === "ок" && item.presentation?.color
       ? tasksGreen
       : fallbackColor;
 ```
@@ -160,13 +160,13 @@ export const req = axios.create({
   baseURL: async_state.url,
 });
 
-req.interceptors.request.use(async request => {
+req.interceptors.request.use(async (request) => {
   return request;
 });
 
 req.interceptors.response.use(
-  response => response,
-  error => Promise.reject(error)
+  (response) => response,
+  (error) => Promise.reject(error),
 );
 ```
 
@@ -193,23 +193,28 @@ req.interceptors.response.use(
 Применяй инженерные принципы без фанатизма.
 
 **SOLID**
+
 - Разделяй ответственность там, где это действительно улучшает поддержку кода.
 - Не разделяй простую логику на отдельные слои искусственно.
 
 **DRY**
+
 - Устраняй реальное дублирование.
 - Не создавай универсальные утилиты ради устранения нескольких похожих строк.
 
 **KISS**
+
 - Всегда предпочитай самое простое решение, которое корректно выполняет задачу.
 - Простота и читаемость важнее количества архитектурных абстракций.
 
 **YAGNI**
+
 - Не реализуй функциональность, которая не была запрошена.
 - Не добавляй возможности на будущее.
 - Не создавай универсальные решения для частного случая.
 
 **OCP**
+
 - Не изменяй несвязанные модули.
 - Не переписывай существующую архитектуру ради локальной задачи.
 

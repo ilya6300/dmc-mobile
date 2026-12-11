@@ -205,6 +205,7 @@ jest.mock('./state_scan_code', () => ({
 
 jest.mock('./state', () => ({
   version_server: 10470000,
+  checkVersionServer: jest.fn(() => true),
   list_months: [
     'январь',
     'февраль',
@@ -258,6 +259,27 @@ describe('stateVariable', () => {
       await expect(
         stateVariable.getWeightLiderZero(6, 0, 'AGGR'),
       ).resolves.toBe('000800');
+    });
+
+    it('сохраняет целые граммы 15830 без ошибки float при kg и weight_3103', async () => {
+      state_aggregation.weight = 15830;
+      state_aggregation.aggregationCollection.printing_date.template_str.template =
+        '{weight_g}{weight_3103}';
+
+      await expect(stateVariable.getWeightGramm(0, 'AGGR')).resolves.toBe(15830);
+      await expect(stateVariable.getWeight(0, 'AGGR')).resolves.toBe(15.83);
+
+      const result = await stateVariable.writeVariable(0, 'AGGR');
+
+      expect(result).toBe(true);
+      expect(
+        state_aggregation.aggregationCollection.printing_date.template_str
+          .variable.weight_g,
+      ).toBe(15830);
+      expect(
+        state_aggregation.aggregationCollection.printing_date.template_str
+          .variable.weight_3103,
+      ).toBe('015830');
     });
 
     it('сохраняет форматы weight_04 и weight_05', async () => {

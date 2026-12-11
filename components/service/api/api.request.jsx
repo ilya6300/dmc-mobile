@@ -957,6 +957,13 @@ class apiRequest {
       }
     } catch (e) {
       console.error(e);
+      const status = e?.response?.status ?? e?.status;
+      const text = String(
+        e?.response?.data?.message ?? e?.response?.data?.data ?? '',
+      );
+      if (status === 404 || text.includes('Нет подходящих КИГУ')) {
+        return { status: 404 };
+      }
     }
   };
 

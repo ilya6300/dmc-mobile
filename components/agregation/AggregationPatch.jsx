@@ -30,6 +30,22 @@ import state_status from '../service/state/state_status';
 import IgnoreTasks from './IgnoreTasks';
 import { AggregateEditArrayPreviewQueue } from './aggregateEditArrayPreview';
 import { resolveDirectChildByNestedCode } from './aggregateNestedRemoval';
+import { ModalPrinting } from './ModalPrinting';
+
+const groupWeightSum = group =>
+  group.reduce((sum, item) => {
+    const w = Number(item.weight);
+    if (
+      item.weight !== undefined &&
+      item.weight !== null &&
+      item.weight !== '' &&
+      Number.isInteger(w) &&
+      w >= 0
+    ) {
+      return sum + w;
+    }
+    return sum;
+  }, 0);
 
 export const AggregationPatch = observer(({ setAgregationPatch }) => {
   const [discrepancyFinished, setDiscrepancyFinished] = useState(false);
@@ -42,7 +58,9 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
 
   const aggregateEditPreviewRef = useRef(null);
   const checkDMRef = useRef(() => {});
+  const preaggrSnapshotRef = useRef(null);
   const [aggregateEditOverlayRev, setAggregateEditOverlayRev] = useState(0);
+  const [preaggrPrintPhase, setPreaggrPrintPhase] = useState(false);
 
   useEffect(() => {
     aggregateEditPreviewRef.current = new AggregateEditArrayPreviewQueue({
@@ -128,10 +146,10 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
     setConfirm(false);
   };
 
-  const writeNameAction = name => {
-    setConfirm(true);
-    setConfirmName(name);
-  };
+  // const writeNameAction = name => {
+  //   setConfirm(true);
+  //   setConfirmName(name);
+  // };
 
   const removeCodes = async () => {
     try {
@@ -174,6 +192,162 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
         'Ошибка добавления кода из агрегата в режиме "Изменение агрегата"',
         e,
       );
+    }
+  };
+
+  const preaggrGreenCodes = () =>
+    state_aggregation.aggregationCollection.group.filter(code =>
+      async_state.mode_scan_unit
+        ? !(code.check && !code.new)
+        : code.check || code.new,
+    );
+
+  const restorePreaggrSnapshot = () => {
+    const snap = preaggrSnapshotRef.current;
+    if (!snap) {
+      return;
+    }
+    state_aggregation.aggregationCollection.group = snap.group.map(g => ({
+      ...g,
+    }));
+    state_aggregation.weight = snap.weight;
+    state_aggregation.updateItemAggregationCollection('aggr_gtin', snap.aggr_gtin);
+    state_aggregation.aggregationCollection.aggr_dm = snap.aggr_dm;
+    state_aggregation.aggregation_counter = snap.aggregation_counter;
+    preaggrSnapshotRef.current = null;
+  };
+
+  const completePreaggrBuildAfterPrint = async () => {
+    const level = state_aggregation.aggregationCollection.level;
+    const snap = preaggrSnapshotRef.current;
+    const markedForRestore =
+      snap?.markedCodes?.map(c => ({
+        ...c,
+        check: false,
+        new: false,
+      })) ?? [];
+
+    try {
+      if (!state_aggregation.sscc_from_db) {
+        await apiRequest.postAggregation(level);
+      }
+      const parentCode = state_aggregation.aggregationCollection.aggr_dm.replace(
+        state.reg_x_tail,
+        '',
+      );
+      const built = await apiRequest.buildAggregate(parentCode, level);
+      if (!built) {
+        restorePreaggrSnapshot();
+        state.visibleMessageServer(
+          false,
+          'Сборка агрегата не удалась',
+          'error',
+        );
+        return false;
+      }
+      state_aggregation.updateItemAggregationCollection('aggr_gtin', parentCode);
+      const getCountAgg = await apiRequest.checkCountAggr(
+        state_aggregation.aggregationCollection.task,
+        level,
+      );
+      if (getCountAgg) {
+        state_aggregation.weight = 0;
+        const patchRes = await apiRequest.patchAggrCount(
+          { verified: getCountAgg.verified + 1 },
+          level,
+        );
+        if (patchRes) {
+          state_aggregation.setCompleteSizeAggregation(
+            level,
+            patchRes.data.data.verified,
+          );
+        }
+      }
+      state_aggregation.aggregationCollection.group = markedForRestore;
+      state_aggregation.weight = groupWeightSum(markedForRestore);
+      state_aggregation.aggregation_counter = 0;
+      dataUtils.cloneStucture(markedForRestore, setBaseGroup);
+      preaggrSnapshotRef.current = null;
+      setPreaggrPrintPhase(false);
+      state_aggregation.setModalPrinterFlag(false);
+      setDiscrepancyFinished(false);
+      return true;
+    } catch (e) {
+      console.error(
+        'Ошибка сборки агрегата из преагрегата в режиме "Изменение агрегата"',
+        e,
+      );
+      restorePreaggrSnapshot();
+      setPreaggrPrintPhase(false);
+      state_aggregation.setModalPrinterFlag(false);
+      return false;
+    }
+  };
+
+  const cancelPreaggrControl = () => {
+    state_aggregation.setModalPrinterFlag(false);
+    setPreaggrPrintPhase(false);
+    restorePreaggrSnapshot();
+  };
+
+  const completePrintingPreaggr = async aggr_id => {
+    const print = await state_scan_code.completePrinting(
+      aggr_id,
+      state_aggregation.aggregationCollection.level,
+    );
+    if (print?.status === 200) {
+      await completePreaggrBuildAfterPrint();
+    }
+  };
+
+  const completePreaggrFromPreaggr = async () => {
+    const marked = preaggrGreenCodes();
+    if (!marked?.length) {
+      state.visibleMessageServer(
+        true,
+        'Нет зелёных кодов для сборки из преагрегата',
+      );
+      return;
+    }
+    preaggrSnapshotRef.current = {
+      group: state_aggregation.aggregationCollection.group.map(g => ({ ...g })),
+      weight: state_aggregation.weight,
+      aggr_gtin: state_aggregation.aggregationCollection.aggr_gtin,
+      aggr_dm: state_aggregation.aggregationCollection.aggr_dm,
+      aggregation_counter: state_aggregation.aggregation_counter,
+      markedCodes: marked.map(c => ({ ...c })),
+    };
+    const markedOnly = marked.map(c => ({ ...c }));
+    state_aggregation.aggregationCollection.group = markedOnly;
+    state_aggregation.weight = groupWeightSum(markedOnly);
+
+    const level = state_aggregation.aggregationCollection.level;
+    try {
+      const res = await state_aggregation.printCodeAggregation(level);
+      if (!res) {
+        restorePreaggrSnapshot();
+        return;
+      }
+      const needsControl =
+        async_state.control_print_aggregation || async_state.aggr_tipografiya;
+      if (needsControl) {
+        if (
+          async_state.control_print_aggregation &&
+          !async_state.aggr_tipografiya
+        ) {
+          state_aggregation.setModalPrinterFlag(true);
+        }
+        setPreaggrPrintPhase(true);
+        setDiscrepancyFinished(false);
+        return;
+      }
+      await completePreaggrBuildAfterPrint();
+    } catch (e) {
+      console.error(
+        'Ошибка печати при сборке из преагрегата в режиме "Изменение агрегата"',
+        e,
+      );
+      restorePreaggrSnapshot();
     }
   };
 
@@ -343,10 +517,7 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
         dm =>
           dm.dm === dm_id.dm || dm.dm === state_scan_code.checkSsccOr(dm_id.dm),
       );
-      if (
-        !dmID &&
-        state_aggregation.aggregationCollection.level > 0
-      ) {
+      if (!dmID && state_aggregation.aggregationCollection.level > 0) {
         const workLevel = state_aggregation.aggregationCollection.level;
         const dmInfoRow = await apiRequest.dmInfo(dm_id.dm);
         const nestedChild = await resolveDirectChildByNestedCode({
@@ -455,6 +626,25 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
     state.setParameters('modal_60_80', false);
   };
 
+  if (preaggrPrintPhase && state_aggregation.modal_printer_flag) {
+    return (
+      <View style={PublicCss.styles.containerAgregation}>
+        <BackHandlerComponent />
+        <View style={PublicCss.styles.infoList1}>
+          <BtnStyle
+            title="Вернуться"
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={cancelPreaggrControl}
+          />
+        </View>
+        <ModalPrinting
+          lvl={state_aggregation.aggregationCollection.level}
+          completePrinting={completePrintingPreaggr}
+        />
+      </View>
+    );
+  }
+
   if (discrepancyFinished && !confirm) {
     return (
       <View style={styles.containerAgregationFinished}>
@@ -470,11 +660,17 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             <Text style={{ color: tasksGreen }}>Изъять</Text> -
             неотсканированные марки будут изъяты из текущего агрегата
           </MyText> */}
-
+          {checkDm.checkPreaggr({
+            unit_id: state_aggregation.aggregationCollection.aggr_gtin,
+          }) && <MyText style={styles.infoText}>
+          <Text style={{ color: tasksGreen }}>Из преагрегата</Text> - Пересобирает из текущего преагрегата все зелёные коды в агрегат
+        </MyText>}
           <MyText style={styles.infoText}>
             <Text style={{ color: mastBlue }}>Продолжить</Text> - продолжить
             работу с агрегированием
           </MyText>
+
+
         </View>
         <View style={PublicCss.styles.btnContainerRow}>
           <BtnStyle
@@ -483,6 +679,14 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
             style={{ width: state.wDisplay * 0.4 }}
             onPress={completeAggrigate}
           />
+          {checkDm.checkPreaggr({
+            unit_id: state_aggregation.aggregationCollection.aggr_gtin,
+          }) && <BtnStyle
+            title="Из преагрегат."
+            color={tasksGreen}
+            style={{ width: state.wDisplay * 0.4 }}
+            onPress={completePreaggrFromPreaggr}
+          />}
           <BtnStyle
             title="Продолжить"
             style={{ width: state.wDisplay * 0.4 }}
@@ -603,12 +807,12 @@ export const AggregationPatch = observer(({ setAgregationPatch }) => {
           <>
             {state.loadingPage ? (
               <QRScan
-                scanFunc={
-                  useArrayCameraEdit ? onArrayEditScan : checkDM
-                }
+                scanFunc={useArrayCameraEdit ? onArrayEditScan : checkDM}
                 color={error}
                 arrayScanDispatch={useArrayCameraEdit}
-                onArrayCodeLost={useArrayCameraEdit ? onArrayEditLost : undefined}
+                onArrayCodeLost={
+                  useArrayCameraEdit ? onArrayEditLost : undefined
+                }
                 onArrayCodeTap={useArrayCameraEdit ? onArrayEditTap : undefined}
                 getOverlayPresentation={
                   useArrayCameraEdit ? getArrayEditOverlay : undefined

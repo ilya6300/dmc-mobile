@@ -259,8 +259,8 @@ class stateVariable {
     }
   };
 
-  // Вес
-  getWeight = async (lvl, code) => {
+  // Вес в граммах из стора/API (без перевода в кг)
+  resolveWeightGrams = async (lvl, code) => {
     let weight = 0;
     try {
       // для повтора печати
@@ -310,7 +310,12 @@ class stateVariable {
       );
       weight = 0;
     }
-    const weightGrams = Number(weight);
+    return Number(weight);
+  };
+
+  // Вес
+  getWeight = async (lvl, code) => {
+    const weightGrams = await this.resolveWeightGrams(lvl, code);
     if (!Number.isInteger(weightGrams) || weightGrams < 0) {
       throw new Error('Вес должен быть целым неотрицательным числом граммов');
     }
@@ -329,16 +334,11 @@ class stateVariable {
   };
   // Вес в граммах
   getWeightGramm = async (lvl, code) => {
-    const weight = await this.getWeight(lvl, code);
-    if (weight !== 0 && weight) {
-      const gramm = Number(weight) * 1000;
-      if (!Number.isInteger(gramm) || gramm < 0) {
-        throw new Error('Вес должен быть целым неотрицательным числом граммов');
-      }
-      return gramm;
-    } else {
-      return 0;
+    const weightGrams = await this.resolveWeightGrams(lvl, code);
+    if (!Number.isInteger(weightGrams) || weightGrams < 0) {
+      throw new Error('Вес должен быть целым неотрицательным числом граммов');
     }
+    return weightGrams;
   };
   // EAN 13
   generatorEAN13 = async (

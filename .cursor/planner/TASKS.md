@@ -26,6 +26,27 @@
 
 ## Активные задачи
 
+### TASK-025: Печать — вес агрегата (float kg↔g)
+
+- **Статус:** REVIEW_APPROVED
+- **Приоритет:** High
+- **План:** баг-репорт пользователя (15830 г → 15.83 / ошибка печати)
+- **Scope:** `state_variable.jsx`, `state_variable_new.js` — `resolveWeightGrams`, без round-trip `÷1000`→`×1000`. Тест 15830.
+- **Документация:** @docs `components/service/state/state_variable.jsx`
+- **Чекпоинты:** [x] План (баг-репорт) | [x] Архитектура (устно) | [x] UI-спека (не требуется) | [x] Разработка | [x] Тесты (`state_variable.test.js`, 12/12) | [x] Review (self) | [ ] Документация (не требуется)
+- **Циклы Developer → Test Writer → Reviewer:** 1/5
+
+### TASK-024: Отбраковка набора через КМ — счётчики задания-набора
+
+- **Статус:** REVIEW_APPROVED
+- **Приоритет:** High
+- **План:** баг-репорт пользователя (сценарий «Его агрегат» → «ОТБР. ТОЛЬКО АГРЕГАТ»)
+- **Scope:** `DefectComponent.jsx` — синхронизация `aggregationCollection.task` и `taskId` для счётчиков. `RenderCount.jsx` без изменений.
+- **Документация:** @docs `components/defect/DefectComponent.jsx`, @docs `components/defect/RenderCount.jsx`, @docs `components/service/state/state_task.jsx`
+- **Чекпоинты:** [x] План (баг-репорт) | [x] Архитектура (устно) | [x] UI-спека (не требуется) | [x] Разработка | [x] Тесты (`defectCountTask.utils.test.js`, 7 кейсов) | [x] Review (cycle 1, APPROVED) | [x] Документация (не требуется)
+- **Циклы Developer → Test Writer → Reviewer:** 1/5
+- **История:** При скане агрегата набора `task` выставлялся в `scanDefected`; при переходе с КМ на родительский агрегат — нет, из‑за чего `RenderCount` не получал валидный `taskId`.
+
 ### TASK-022: Обработка брака (aggregate_rejects)
 
 - **Статус:** DONE (см. `DONE.md`)

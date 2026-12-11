@@ -23,6 +23,9 @@ export const SwiftSettingComponent = observer(props => {
   }, [async_state.aggr_tipografiya, async_state.control_print_aggregation]);
 
   const toggleSwitch = async () => {
+    if (props.disabled) {
+      return;
+    }
     let bool;
     !isEnabled ? (bool = true) : (bool = false);
     setIsEnabled(bool);
@@ -32,10 +35,15 @@ export const SwiftSettingComponent = observer(props => {
   return (
     <TouchableOpacity
       onPress={toggleSwitch}
+      disabled={props.disabled}
       style={[styles.containerSwitch, props.style]}
     >
       <MyText style={[styles.textSwift, props.styleText]}>{props.name}</MyText>
-      <SwitchBtn active={isEnabled} onValueChange={toggleSwitch} />
+      <SwitchBtn
+        active={isEnabled}
+        onValueChange={toggleSwitch}
+        disabled={props.disabled}
+      />
     </TouchableOpacity>
   );
 });

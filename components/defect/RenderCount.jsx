@@ -6,16 +6,15 @@ import state_aggregation from '../service/state/state_aggregation';
 import state_task from '../service/state/state_task';
 import async_state from '../service/state/async_state';
 import { mastBlue } from '../../style/var_style';
+import { isValidDefectCountTaskId } from './defectCountTask.utils';
 
 const POLL_INTERVAL_MS = 10000;
-
-const isValidTaskId = taskId =>
-  taskId != null && taskId !== '' && Number(taskId) > 0;
 
 // отображение счётчиков
 export const RenderCount = observer(() => {
   const taskId = state_aggregation.aggregationCollection.task;
-  const showCounters = async_state.visible_count_view && isValidTaskId(taskId);
+  const showCounters =
+    async_state.visible_count_view && isValidDefectCountTaskId(taskId);
 
   useEffect(() => {
     if (!showCounters) {

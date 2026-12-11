@@ -184,7 +184,7 @@ class StateVariableNew {
     return bodyProducts[index] ?? '';
   };
 
-  getWeight = async (lvl, code) => {
+  resolveWeightGrams = async (lvl, code) => {
     try {
       let weight = 0;
       if (
@@ -216,27 +216,28 @@ class StateVariableNew {
         const _code = await apiRequest.dmInfo(code.replace(/\u001d.*/, ''));
         weight = _code.weight;
       }
-      return weight / 1000;
+      return Number(weight);
     } catch (e) {
       console.error('getWeight', e);
       return 0;
     }
   };
 
+  getWeight = async (lvl, code) => {
+    const weightGrams = await this.resolveWeightGrams(lvl, code);
+    return weightGrams / 1000;
+  };
+
   getWeightLiderZero = async (len, lvl, code) => {
-    const weight = String((await this.getWeight(lvl, code)) * 1000);
-    if (weight === '0') {
-      return 0;
+    const weight = await this.getWeightGramm(lvl, code);
+    if (weight === 0) {
+      return len === 6 ? '000000' : 0;
     }
-    return weight.padStart(len, '0');
+    return String(weight).padStart(len, '0');
   };
 
   getWeightGramm = async (lvl, code) => {
-    const weight = await this.getWeight(lvl, code);
-    if (weight !== 0 && weight) {
-      return Number(weight) * 1000;
-    }
-    return 0;
+    return this.resolveWeightGrams(lvl, code);
   };
 
   generatorEAN13 = async (

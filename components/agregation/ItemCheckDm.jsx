@@ -49,12 +49,13 @@ export const ItemCheckDm = observer(props => {
       <Animated.View
         style={{
           flex: 1,
-          transform: [{ translateX: transleteX }],
+          transform: [{ translateX: transleteX }], width: '100%' 
         }}
       >
-        <Text
+  
+        <View
           {...panResponder.panHandlers}
-          style={
+          style={[styles.containerItemRow,
             (!props.agrdm.check &&
               !props.agrdm.new &&
               !async_state.mode_scan_unit &&
@@ -95,11 +96,13 @@ export const ItemCheckDm = observer(props => {
                   !props.agrdm.new &&
                   state_sets.type_sets === 'patch')
               ? styles.containerItemAgrDmErrorColor
-              : styles.containerItemAgrDmCheck
+              : styles.containerItemAgrDmCheck]
           }
-        >
-          {props.agrdm.dm}
-        </Text>
+        ><Text style={{ color: 'white' }}>{props.agrdm.dm}</Text>
+        {props.agrdm.number_in_task != null ? (
+          <Text style={{ color: 'white' }}>№ {props.agrdm.number_in_task}</Text>
+        ) : null}
+        </View>
         <TouchableOpacity
           onPress={() => state_aggregation.removeDMGroup(props.agrdm.dm)}
           style={styles.btnDelete}
@@ -112,6 +115,15 @@ export const ItemCheckDm = observer(props => {
 });
 
 const styles = StyleSheet.create({
+  containerItemRow: {
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '100%',
+    flexDirection: 'row',
+    paddingLeft: 4,
+    paddingRight: 4,
+
+  }, 
   containerItemAgrDm: {
     backgroundColor: '#0000004f',
     borderColor: '#b8b8b8d1',
@@ -119,10 +131,10 @@ const styles = StyleSheet.create({
     marginBottom: 2,
     paddingTop: 5,
     paddingBottom: 5,
-    paddingLeft: 4,
+
     borderRadius: 3,
     color: 'white',
-  },
+    },
   containerItemAgrDmCheck: {
     backgroundColor: '#28ad0d96',
     borderColor: '#28ad0d96',
@@ -130,9 +142,10 @@ const styles = StyleSheet.create({
     marginBottom: 2,
     paddingTop: 5,
     paddingBottom: 5,
-    paddingLeft: 4,
+
     borderRadius: 3,
     color: 'white',
+    
   },
   containerItemAgrDmErrorColor: {
     backgroundColor: '#df2727e0',
@@ -141,13 +154,13 @@ const styles = StyleSheet.create({
     marginBottom: 2,
     paddingTop: 5,
     paddingBottom: 5,
-    paddingLeft: 4,
+
     borderRadius: 3,
     color: 'white',
   },
   itemContainer: {
     width: '100%',
-    height: 32.5,
+    minHeight: 32.5,
   },
   btnDelete: {
     position: 'absolute',

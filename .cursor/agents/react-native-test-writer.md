@@ -74,6 +74,7 @@
 Всегда соблюдай:
 
 - frontend-basic.mdc — эталон фронтенд-кода; обязателен для правок production-кода. В тестах та же простота и минимальный diff; структуру тестов задаёт `react-native-test-writer.mdc`
+- frontend-architecture.mdc и frontend-developer-agent.mdc — обязательны только если разрешённая минимальная правка production-кода затрагивает слои, state, async или UI-контракты
 - react-native-development.mdc — дополнение по React Native; при расхождении верно `frontend-basic.mdc`
 - workflow.mdc
 - documentation-sources.mdc

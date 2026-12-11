@@ -60,6 +60,15 @@ jest.mock('../state/state', () => ({
   },
 }));
 
+jest.mock('../state/state_sets', () => ({
+  __esModule: true,
+  default: {},
+}));
+
+jest.mock('../../agregation/aggregationBuild.utils', () => ({
+  shouldUseGroupParentForBuild: jest.fn(),
+}));
+
 jest.mock('../state/state_aggregation', () => ({
   __esModule: true,
   default: {
@@ -69,6 +78,9 @@ jest.mock('../state/state_aggregation', () => ({
       level: 0,
     },
     tasks: null,
+    structure_list_aggregation: {
+      0: { verified: 0 },
+    },
     checkLifeCodeKigu: (...args) => mockCheckLifeCodeKigu(...args),
     setParameters: (...args) => mockSetParametersAggr(...args),
   },
@@ -106,11 +118,15 @@ jest.mock('../state/state_write_off', () => ({
   default: {},
 }));
 
+const mockReqPost = jest.fn();
+
 jest.mock('./api.config', () => ({
   reqAggr: {
     post: (...args) => mockReqAggrPost(...args),
   },
-  req: {},
+  req: {
+    post: (...args) => mockReqPost(...args),
+  },
   reqPrinter: {},
   reqWithoutV2: {},
 }));
@@ -291,5 +307,53 @@ describe('apiRequest.codegenAggrKigu', () => {
     );
     expect(mockSetParametersAggr).toHaveBeenCalledWith('data_kigu', validBaseCode);
     expect(result).toBe(validBaseCode);
+  });
+});
+
+describe('apiRequest.codegenAggrUnique', () => {
+  const AGG_CODE = '0107665585002295215UNIQ00001';
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    state_aggregation.structure_list_aggregation = {
+      0: { verified: 2 },
+    };
+  });
+
+  it('должен вернуть строку кода при успешном ответе', async () => {
+    mockReqPost.mockResolvedValue({
+      data: { data: { code: AGG_CODE } },
+    });
+
+    const result = await apiRequest.codegenAggrUnique(1, 0, 100, 0, 6);
+
+    expect(result).toBe(AGG_CODE);
+    expect(mockReqPost).toHaveBeenCalledTimes(1);
+  });
+
+  it('должен вернуть { status: 404 } при отсутствии КИГУ в БД', async () => {
+    mockReqPost.mockRejectedValue({
+      response: {
+        status: 404,
+        data: {
+          message: 'Нет подходящих КИГУ в БД для этого задания',
+        },
+      },
+    });
+
+    const result = await apiRequest.codegenAggrUnique(1, 0, 100, 0, 6);
+
+    expect(result).toEqual({ status: 404 });
+  });
+
+  it('должен вернуть undefined при сетевой ошибке', async () => {
+    mockReqPost.mockRejectedValue({
+      code: 'ERR_NETWORK',
+      message: 'Network Error',
+    });
+
+    const result = await apiRequest.codegenAggrUnique(1, 0, 100, 0, 6);
+
+    expect(result).toBeUndefined();
   });
 });

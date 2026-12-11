@@ -109,6 +109,7 @@ export const buildAggregateBarcode = (dm_id, aggregatInfo) => {
   }
   barcode.status_dm = _dm_status_task?.info ?? '';
   barcode.aggregate = aggregatInfo.parent_id;
+  barcode.number_in_task = aggregatInfo.number_in_task;
   return barcode;
 };
 

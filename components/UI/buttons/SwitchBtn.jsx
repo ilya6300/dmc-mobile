@@ -12,6 +12,7 @@ export const SwitchBtn = observer((props) => {
       trackColor={{ true: '#545455', false: '#545455' }}
       onValueChange={props.onValueChange}
       value={props.active}
+      disabled={props.disabled}
     />
   );
 });

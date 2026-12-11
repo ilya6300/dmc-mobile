@@ -17,6 +17,7 @@ import state_task from '../service/state/state_task';
 import { observer } from 'mobx-react-lite';
 import { RenderCount } from './RenderCount';
 import { BackHandlerComponent } from '../UI/BackHandlerComponent';
+import { resolveDefectCountTaskId } from './defectCountTask.utils';
 
 export const DefectComponent = observer(() => {
   const [dmDefected, setDmDefected] = useState(false);
@@ -105,14 +106,16 @@ export const DefectComponent = observer(() => {
     try {
       const res = await apiRequest.deffectedAggregate(dmValue.dm, discard_dm);
       if (res) {
+        const taskId = resolveDefectCountTaskId(
+          aggregate,
+          state_aggregation.aggregationCollection.task,
+        );
         if (discard_dm) {
-          const resCountDM = await apiRequest.checkCountDM(
-            state_aggregation.aggregationCollection.task,
-          );
+          const resCountDM = await apiRequest.checkCountDM(taskId);
           if (resCountDM) {
             console.log('resCountDM', resCountDM, res);
             await apiRequest.updateCountTask(
-              state_aggregation.aggregationCollection.task,
+              taskId,
               {
                 defects: resCountDM.defects + res.updated_dm,
                 verified: resCountDM.verified - res.updated_dm,
@@ -121,10 +124,7 @@ export const DefectComponent = observer(() => {
           }
         }
         for (const [level, count] of Object.entries(res.updated_aggregates)) {
-          const resCountAggr = await apiRequest.checkCountAggr(
-            state_aggregation.aggregationCollection.task,
-            level,
-          );
+          const resCountAggr = await apiRequest.checkCountAggr(taskId, level);
           state_aggregation.updateItemAggregationCollection('level', level);
           if (resCountAggr) {
             await apiRequest.patchAggrCount(
@@ -136,9 +136,7 @@ export const DefectComponent = observer(() => {
             );
           }
         }
-        await state_task.createStructureCounts(
-          state_aggregation.aggregationCollection.task,
-        );
+        await state_task.createStructureCounts(taskId);
         setAggrDefected(false);
         resetDefectSession();
       } else {
@@ -239,6 +237,7 @@ export const DefectComponent = observer(() => {
 
       if (res) {
         state_aggregation.updateItemAggregationCollection('level', res.level);
+        state_aggregation.updateItemAggregationCollection('task', res.taskid);
         setAggregate(res);
         setDmValue(prev => ({
           ...prev,

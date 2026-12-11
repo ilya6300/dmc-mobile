@@ -11,7 +11,7 @@
 Ты **НЕ** меняешь `TASKS.md`, `SPEC.md`, статусы и **НЕ** переключаешь на других агентов.
 Результат возвращаешь **Orchestrator**.
 
-Глобальные правила: `workflow.mdc`, `documentation-sources.mdc`, `safe-changes.mdc`, `ui-design.mdc`.
+Глобальные правила: `workflow.mdc`, `documentation-sources.mdc`, `safe-changes.mdc`, `frontend-architecture.mdc`, `ui-design.mdc`.
 
 ---
 
@@ -279,6 +279,8 @@ Orchestrator делегирует задачу, если затронуты:
 ## Используемые правила
 
 - `frontend-basic.mdc` — эталон, как разработчик пишет код; спека не требует лишних компонентов, хуков и файлов
+- `frontend-architecture.mdc` — иерархия layout/page/section/component, границы UI и ближайший владелец state
+- `frontend-developer-agent.mdc` — UI-контракты и реализуемые границы компонентов, которые должна учитывать спека
 - `react-native-development.mdc` — дополнение по React Native; при расхождении верно `frontend-basic.mdc`
 - `ui-design.mdc`
 - `safe-changes.mdc`

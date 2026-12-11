@@ -358,11 +358,21 @@ class stateAggregation {
     }
     // Режим ДЛЯ ПРОВЕРКИ агрегата
     if (this.type_aggretion === 'check') {
+      console.log('!dmID 1', dmID);
       if (dmID) {
+        console.log('!dmID 2', dmID);
+        let code = await apiRequest.getAggregationID(dmID.dm);
+        if (!code) {
+          code = await apiRequest.dmInfo(dmID.dm)
+        }
+        console.log('!dmID 3', code);
         this.aggregation_counter = this.aggregation_counter + 1;
         dmID.check = true;
+        dmID.number_in_task = code.number_in_task;
+        console.log('!code', code, dmID);
       }
     }
+    console.log('!dmID 4', dmID);
   };
 
   checkWeight = async tail => {
@@ -1082,13 +1092,20 @@ class stateAggregation {
             : this.aggregationCollection.group
         ).length;
 
-        this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrUnique(
+        const uniqueCode = await apiRequest.codegenAggrUnique(
           this.aggregationCollection.task,
           lvl,
           this.weight,
           this.aggregationCollection.factory || 0,
           package_size,
         );
+        if (uniqueCode?.status === 404) {
+          return false;
+        }
+        if (this.kigu && typeof uniqueCode !== 'string') {
+          return false;
+        }
+        this.aggregationCollection.aggr_dm = uniqueCode;
       } else {
         if (line === 0) {
           this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
@@ -1156,7 +1173,7 @@ class stateAggregation {
         }
         return state_status.showMessageStatusPrinter();
       }
-      await this.generationCodeAggregation(lvl, line);
+      const generationOk = await this.generationCodeAggregation(lvl, line);
       // if (line === 0) {
       //   this.aggregationCollection.aggr_dm = await apiRequest.codegenAggrDmc(
       //     lvl,
@@ -1198,11 +1215,19 @@ class stateAggregation {
       //     'Приложение на данный момент не работает с кодами агрегата "7 утра"',
       //   );
       // }
-      if (this.aggregationCollection.aggr_dm?.status === 404)
-        return state.visibleMessageServer(
-          true,
-          'Нет подходящих КИГУ в БД для этого задания',
-        );
+      if (
+        generationOk === false ||
+        this.aggregationCollection.aggr_dm?.status === 404
+      ) {
+        state.setPrintingInProgress(false);
+        if (this.kigu && !state.server_msg_modal) {
+          state.visibleMessageServer(
+            true,
+            'Нет подходящих КИГУ в БД для этого задания',
+          );
+        }
+        return;
+      }
       if (
         !this.aggregationCollection.printing_date.template_str.template ||
         this.aggregationCollection.printing_date.template_str.template ===

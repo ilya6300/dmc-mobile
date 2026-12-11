@@ -194,6 +194,12 @@ class State {
         'Если включена настройка "Автосканирование через камеру" камера андроида будет считывать коды мгновенно, если обнаружит код. Если данная настройка отключена, то сканирование происходит по кнопке на экране',
     },
     {
+      name: 'array_scan_camera',
+      nameRu: 'Мультикамера',
+      description:
+        'Режим одновременного считывания нескольких кодов через камеру смартфона',
+    },
+    {
       name: 'auto_task_complite',
       nameRu: 'Автоматически завершать задание',
       description:
@@ -394,7 +400,7 @@ class State {
   };
 
   setStatusBar = visible => {
-    return
+    // return
     if (visible !== undefined) {
       this.status_bar.visible = visible;
     }

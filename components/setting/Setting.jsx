@@ -386,6 +386,11 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                       async_name="auto_camera"
                       name="Автоматическое считывание через камеру"
                     />
+                    <SwiftSettingComponent
+                      async_name="array_scan_camera"
+                      name="Мультикамера"
+                      disabled={!state.subscriptionCompany?.is_valid}
+                    />
                   </>
                 ) : (
                   <NoSubscription />

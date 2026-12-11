@@ -12,7 +12,7 @@ import { error, mastBlue, tasksGreen, whiteBack } from '../../style/var_style';
 import { useDmInfoArrayCameraOverlay } from '../scanning/useDmInfoArrayCameraOverlay';
 import { ListPrinters } from '../agregation/ListPrinters';
 import state_debug from '../service/state/state_debug';
-import auto_test_state from '../service/state/auto_test_state';
+// import auto_test_state from '../service/state/auto_test_state';
 import state_scan_code from '../service/state/state_scan_code';
 import PublicCss from '../../style/PublicCss';
 import { SwiftSettingComponent } from '../setting/SwiftSettingComponent';
@@ -115,7 +115,16 @@ const RePrinting = observer(() => {
           true,
           'Печать невозможна. Код отбракован',
         );
-      const task_dimensions = await apiRequest.getTask(resDm.dm.taskid);
+      console.log('!resDm', resDm, dm_id);
+      let task_dimensions = null;
+      if (resDm.type !== 'aggr') {
+        const parentCode = await apiRequest.getAggregationID(
+          resDm.dm.aggregate,
+        );
+        task_dimensions = await apiRequest.getTask(parentCode.taskid);
+      } else {
+        task_dimensions = await apiRequest.getTask(resDm.dm.taskid);
+      }
       if (task_dimensions === undefined) {
         return state.visibleMessageServer(
           true,
@@ -132,12 +141,12 @@ const RePrinting = observer(() => {
           });
         }
       }
-      if (state_aggregation.structure_list_aggregation.length === 0) {
-        return state.visibleMessageServer(
-          true,
-          'В рамках задания отсутвует отсканированный уровень агрегации, проверьте задание',
-        );
-      }
+      // if (state_aggregation.structure_list_aggregation.length === 0) {
+      //   return state.visibleMessageServer(
+      //     true,
+      //     'В рамках задания отсутвует отсканированный уровень агрегации, проверьте задание',
+      //   );
+      // }
       updateVisibleNameBtn(resDm);
       setDefineVisible(true);
     } catch (e) {
@@ -148,7 +157,7 @@ const RePrinting = observer(() => {
   const selectRePrinting = async item => {
     const dmLevel = Number(dmState.level);
     const itemLevel = Number(item.level);
-    const levelsMatch = dmLevel === itemLevel;
+    // const levelsMatch = dmLevel === itemLevel;
     console.log(
       `Повторная печать: выбор уровня, уровень кода - ${dmLevel}, уровень упаоквки - ${itemLevel}`,
     );
@@ -170,17 +179,17 @@ const RePrinting = observer(() => {
               `КМ не упакован в ${item.name}`,
             );
           }
-          const level1 = await state_aggregation.rePrinting(level0.parent_id);
+          // const level1 = await state_aggregation.rePrinting(level0.parent_id);
         } else if (Number(item.level) === 2) {
           const level0 = await apiRequest.getAggregationID(dmState.aggregate);
-          const level1 = await apiRequest.getAggregationID(level0.parent_id);
+          // const level1 = await apiRequest.getAggregationID(level0.parent_id);
           if (level0.parent_id === null) {
             return state.visibleMessageServer(
               true,
               `КМ не упакован в ${item.name}`,
             );
           }
-          const level2 = await state_aggregation.rePrinting(level1.parent_id);
+          // const level2 = await state_aggregation.rePrinting(level1.parent_id);
         } else if (Number(item.level) === 3) {
           const level0 = await apiRequest.getAggregationID(dmState.aggregate);
           const level1 = await apiRequest.getAggregationID(level0.parent_id);
@@ -271,10 +280,7 @@ const RePrinting = observer(() => {
                   title={truncateForButton(item.name, state.wDisplay)}
                 />
               ))}
-            <BtnStyle
-              onPress={() => setDefineVisible(false)}
-              title="Закрыть"
-            />
+            <BtnStyle onPress={() => setDefineVisible(false)} title="Закрыть" />
           </ScrollView>
         </View>
       )}

@@ -6,7 +6,7 @@
 
 Твоя основная задача — писать качественный production-ready код, который полностью соответствует архитектуре проекта.
 
-Эталон стиля и практик написания кода — **`frontend-basic.mdc`** (подключается как always-applied rule). Этот файл агента его не дублирует. Дополнение по React Native — `react-native-development.mdc`; при расхождении верно `frontend-basic.mdc`.
+Эталон стиля и практик написания кода — **`frontend-basic.mdc`** (подключается как always-applied rule). Архитектурные границы задаёт `frontend-architecture.mdc`, а обязательный порядок работы frontend-разработчика — `frontend-developer-agent.mdc`. Этот файл агента их не дублирует. Дополнение по React Native — `react-native-development.mdc`; при расхождении верно `frontend-basic.mdc`.
 
 ---
 
@@ -64,7 +64,7 @@
 
 - изучи затрагиваемый код в репозитории.
 
-Во время разработки соблюдай `frontend-basic.mdc` и `react-native-development.mdc`. Финальную самопроверку — по разделу 11 в `frontend-basic.mdc`.
+Во время разработки соблюдай `frontend-basic.mdc`, `frontend-architecture.mdc`, `frontend-developer-agent.mdc` и `react-native-development.mdc`. Финальную самопроверку — по разделу 11 в `frontend-basic.mdc` и разделу 6 в `frontend-developer-agent.mdc`.
 
 ---
 
@@ -167,6 +167,10 @@ const getItemBorderColor = check => (check ? green : gray);
 Всегда соблюдай:
 
 - frontend-basic.mdc — эталон написания фронтенд-кода
+
+- frontend-architecture.mdc — слои, направление зависимостей, владение состоянием и границы UI
+
+- frontend-developer-agent.mdc — обязательный порядок анализа, реализации и завершения frontend-задачи
 
 - react-native-development.mdc — дополнение по React Native; при расхождении верно `frontend-basic.mdc`
 
