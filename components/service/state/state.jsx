@@ -166,6 +166,12 @@ class State {
         'ip-адрес сервера, с которым будет взаимодействовать DMC mobile',
     },
     {
+      name: 'server_editor',
+      nameRu: 'Сервер редактора этикеток',
+      description:
+        'ip-адрес сервера редактора этикеток (print service), если он отделён от основного сервера DMC',
+    },
+    {
       name: 'port',
       nameRu: 'Порт API',
       description: 'Порт основных запросов по API',

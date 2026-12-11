@@ -138,7 +138,7 @@ class asyncState {
   };
 
   setUrlPrinter = async () => {
-    this.url_printer = `http://${this.server}:${this.port_print_station}/api/v1/`;
+    this.url_printer = `http://${this.server_editor}:${this.port_print_station}/api/v1/`;
     reqPrinter.defaults.baseURL = this.url_printer;
   };
 
@@ -155,6 +155,7 @@ class asyncState {
   url_printer = '';
   _loaded = false;
   server = '';
+  server_editor = '';
   port = '8025';
   port_print_station = '8033';
   printer_reprinting = JSON.stringify({ name: null });
@@ -201,6 +202,7 @@ class asyncState {
   checkSettings = async () => {
     try {
       await this.getStoreDataStart('server', '0.0.0.0');
+      await this.getStoreDataStart('server_editor', this.server);
       await this.getStoreDataStart('port', '8025');
       await this.getStoreDataStart('port_print_station', '8033');
       await this.getStoreDataStart(

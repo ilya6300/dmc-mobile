@@ -226,7 +226,7 @@ const App = observer(() => {
     if (async_state._loaded === true) {
       console.log('Настройки подключения:');
       console.log(
-        `Адрес сервера ${async_state.server}, порт сервера ${async_state.port}, порт сервера печати ${async_state.port_print_station}`,
+        `Адрес сервера ${async_state.server}, сервер редактора этикеток ${async_state.server_editor}, порт сервера ${async_state.port}, порт сервера печати ${async_state.port_print_station}`,
       );
     }
   }, [async_state._loaded]);

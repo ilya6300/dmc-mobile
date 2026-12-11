@@ -144,6 +144,13 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
     },
     {
       id: 2,
+      name: 'Сервер редактора этикеток:',
+      body: '',
+      nameStorage: 'server_editor',
+      placeholder: 'Введите адрес сервера редактора этикеток',
+    },
+    {
+      id: 3,
       name: 'Порт сервера:',
       body: '8025',
       nameStorage: 'port',
@@ -151,7 +158,7 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
       type: 'port_api',
     },
     {
-      id: 3,
+      id: 4,
       name: 'Порт сервиса печати:',
       body: '8033',
       nameStorage: 'port_print_station',
@@ -270,8 +277,33 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
       }
     }
   };
+  const persistServerEditor = async value => {
+    const param = connectionParameters.find(p => p.nameStorage === 'server_editor');
+    if (param) {
+      param.body = value;
+      setConnectionParameters([...connectionParameters]);
+    }
+    await async_state.getStoreData('server_editor', value);
+  };
+
   const changeOptions = async e => {
     setBodyInpt(e);
+    if (idInpt === 'server_editor' && e.length > 0) {
+      await persistServerEditor(e);
+    }
+  };
+
+  const applyMainServerAsEditor = async () => {
+    const value = async_state.server;
+    if (!value || value.length === 0) {
+      return state.visibleMessageServer(
+        true,
+        'Сначала укажите адрес основного сервера',
+        'info',
+      );
+    }
+    setBodyInpt(value);
+    await persistServerEditor(value);
   };
 
   const closedResetModal = async () => {
@@ -586,6 +618,14 @@ export const Setting = observer(({ setAutoOpenSettings }) => {
                     onChangeText={changeOptions}
                     value={bodyInpt}
                   />
+                  {idInpt === 'server_editor' ? (
+                    <View style={styles.btnConnect}>
+                      <BtnStyle
+                        title="url сервера"
+                        onPress={applyMainServerAsEditor}
+                      />
+                    </View>
+                  ) : null}
                   <View style={styles.btnContainer}>
                     <BtnStyle
                       title="Отменить"

@@ -12,9 +12,12 @@ import { error } from '../../style/var_style';
 import async_state from '../service/state/async_state';
 import state_aggregation from '../service/state/state_aggregation';
 import state_sets from '../service/state/state_sets';
+import state_structure_dm from '../service/state/state_structure_dm';
 
 export const ItemCheckDm = observer(props => {
   const transleteX = new Animated.Value(0);
+  const dm = props.agrdm.dm;
+  const serial = state_structure_dm.parseDmStructure(dm).serial;
 
   const panResponder = PanResponder.create({
     onStartShouldSetPanResponder: () => true,
@@ -49,13 +52,14 @@ export const ItemCheckDm = observer(props => {
       <Animated.View
         style={{
           flex: 1,
-          transform: [{ translateX: transleteX }], width: '100%' 
+          transform: [{ translateX: transleteX }],
+          width: '100%',
         }}
       >
-  
         <View
           {...panResponder.panHandlers}
-          style={[styles.containerItemRow,
+          style={[
+            styles.containerItemRow,
             (!props.agrdm.check &&
               !props.agrdm.new &&
               !async_state.mode_scan_unit &&
@@ -96,12 +100,20 @@ export const ItemCheckDm = observer(props => {
                   !props.agrdm.new &&
                   state_sets.type_sets === 'patch')
               ? styles.containerItemAgrDmErrorColor
-              : styles.containerItemAgrDmCheck]
-          }
-        ><Text style={{ color: 'white' }}>{props.agrdm.dm}</Text>
-        {props.agrdm.number_in_task != null ? (
-          <Text style={{ color: 'white' }}>№ {props.agrdm.number_in_task}</Text>
-        ) : null}
+              : styles.containerItemAgrDmCheck,
+          ]}
+        >
+          <Text style={{ color: 'white' }}>{serial || dm}</Text>
+          {props.agrdm.parent_item_no != null ? (
+            <Text style={{ color: 'white' }}>
+              № {props.agrdm.parent_item_no}
+            </Text>
+          ) : null}
+          {props.agrdm.parent_layer_no != null ? (
+            <Text style={{ color: 'white' }}>
+              {'\u25A4'} {props.agrdm.parent_layer_no}
+            </Text>
+          ) : null}
         </View>
         <TouchableOpacity
           onPress={() => state_aggregation.removeDMGroup(props.agrdm.dm)}
@@ -122,8 +134,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingLeft: 4,
     paddingRight: 4,
-
-  }, 
+  },
   containerItemAgrDm: {
     backgroundColor: '#0000004f',
     borderColor: '#b8b8b8d1',
@@ -134,7 +145,7 @@ const styles = StyleSheet.create({
 
     borderRadius: 3,
     color: 'white',
-    },
+  },
   containerItemAgrDmCheck: {
     backgroundColor: '#28ad0d96',
     borderColor: '#28ad0d96',
@@ -145,7 +156,6 @@ const styles = StyleSheet.create({
 
     borderRadius: 3,
     color: 'white',
-    
   },
   containerItemAgrDmErrorColor: {
     backgroundColor: '#df2727e0',

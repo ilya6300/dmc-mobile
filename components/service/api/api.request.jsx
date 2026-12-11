@@ -1207,13 +1207,13 @@ class apiRequest {
     try {
       console.log(
         `Отправка на печать`,
-        `api печати: url - ${async_state.server}, порт - ${
+        `api печати: url - ${async_state.server_editor}, порт - ${
           async_state.port_print_station
         }, концигурация принтера - ${JSON.stringify(print)}`,
       );
       state_debug.addRowDebugAction(
         `Отправка на печать`,
-        `api печати: url - ${async_state.server}, порт - ${
+        `api печати: url - ${async_state.server_editor}, порт - ${
           async_state.port_print_station
         }, концигурация принтера - ${JSON.stringify(print)}`,
         tasksGreen,
@@ -1239,7 +1239,7 @@ class apiRequest {
       if (res) {
         state_debug.addRowDebugAction(
           `Печать`,
-          `api печати: url - ${async_state.server}, порт - ${
+          `api печати: url - ${async_state.server_editor}, порт - ${
             async_state.port_print_station
           }, концигурация принтера - ${JSON.stringify(print)}`,
           tasksGreen,

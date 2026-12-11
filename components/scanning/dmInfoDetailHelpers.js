@@ -85,10 +85,9 @@ export const buildUnitBarcodeFromDmRecord = async dm => {
 };
 
 /**
- * @param {object} dm_id
  * @param {object} aggregatInfo
  */
-export const buildAggregateBarcode = (dm_id, aggregatInfo) => {
+export const buildAggregateBarcode = (aggregatInfo) => {
   const barcode = emptyBarcode();
   barcode.code = aggregatInfo.unit_id;
   barcode.weight = aggregatInfo.weight;
@@ -109,7 +108,8 @@ export const buildAggregateBarcode = (dm_id, aggregatInfo) => {
   }
   barcode.status_dm = _dm_status_task?.info ?? '';
   barcode.aggregate = aggregatInfo.parent_id;
-  barcode.number_in_task = aggregatInfo.number_in_task;
+  barcode.parent_item_no = aggregatInfo.parent_item_no;
+  barcode.parent_layer_no = aggregatInfo.parent_layer_no;
   return barcode;
 };
 
