@@ -369,6 +369,8 @@ class stateAggregation {
         this.aggregation_counter = this.aggregation_counter + 1;
         dmID.check = true;
         dmID.number_in_task = code.number_in_task;
+        dmID.parent_item_no = code.parent_item_no;
+        dmID.parent_layer_no = code.parent_layer_no;
         console.log('!code', code, dmID);
       }
     }

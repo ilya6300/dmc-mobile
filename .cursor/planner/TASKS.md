@@ -26,6 +26,23 @@
 
 ## Активные задачи
 
+### TASK-026: Экран «Информация по коду» — отображение агрегата (в т.ч. 0-го уровня и EAN-128)
+
+- **Статус:** DONE (см. `DONE.md`)
+- **Приоритет:** High
+- **Зависимости:** нет
+- **План:** утверждённый баг-репорт / требования из диалога (без изменения существующего `.cursor/planner/PLAN.md`)
+- **Описание и критерии готовности:**
+  1. Исправить вызов/сигнатуру `buildAggregateBarcode`: в `components/scanning/DMInfo.jsx` передаётся `(dm_id, aggregatInfo)`, а в `components/scanning/dmInfoDetailHelpers.js` функция принимает `(aggregatInfo)`. После исправления в `ResultAggregate` / `AggrResultStructura` корректно заполняются «Код:», «Статус агрегата:», `aggregate` (`parent_id`), `parent_item_no`, `parent_layer_no`, `weight`, `unit`, и загружается структура/цепочка родителей.
+  2. Исправить приоритет логических операторов в `components/scanning/AggrResultStructura.jsx` (строка 81): `{result.aggregate === null || result.aggregate === '' || result.aggregate === 'Не в агрегате' && (` → корректно сгруппировать условие `(result.aggregate === null || result.aggregate === '' || result.aggregate === 'Не в агрегате')`, чтобы для агрегата 0-го уровня вложения (без `parent_id`) отображался блок «Не в агрегате» без рендера сырого `true` и при `undefined` не ломался рендер.
+  3. Проверить и при необходимости исправить смежные места при сканировании EAN-128, схожего по структуре с GS1 (`components/service/state/state_scan_code.jsx`, `components/service/state/state_structure_dm.js` / `identifyCode`, `finalizeStructureAndCrpt` в `DMInfo.jsx`), если агрегат найден в таблице `aggregate` (корректная классификация `dbKind: 'aggregate'`, отсутствие ложных ошибок структуры/ЦРПТ и сохранение карточки).
+- **Scope:**
+  - **Входит:** `components/scanning/DMInfo.jsx` (`buildAggregateBarcode`, `finalizeStructureAndCrpt`), `components/scanning/dmInfoDetailHelpers.js` (`buildAggregateBarcode`), `components/scanning/AggrResultStructura.jsx` (условие блока «Не в агрегате»), проверка/минимальная правка смежной обработки EAN-128 при найденном агрегате в `components/service/state/state_scan_code.jsx` и `components/service/state/state_structure_dm.js` (`identifyCode`), unit-тесты для затронутых хелперов/сценариев.
+  - **НЕ входит / запрещено:** менять дизайн/вёрстку `ResultAggregate.jsx`, `ResultComponent.jsx`, `ParentAggregateChainTable.jsx` и `CheckStructureDM.jsx` вне исправления бага; менять логику штучных КМ (`buildUnitBarcodeFromDmRecord`), цепочки предков (`fetchParentChain`) и другие экраны (агрегация, отбраковка, списание, печать); менять существующие API-контракты.
+- **Документация:** @docs `components/scanning/DMInfo.jsx`, @docs `components/scanning/dmInfoDetailHelpers.js`, @docs `components/scanning/AggrResultStructura.jsx`, @docs `components/scanning/ResultAggregate.jsx`, @docs `components/service/state/state_structure_dm.js`, @docs `components/service/state/state_scan_code.jsx`, @docs `components/service/state/state_aggregation.jsx`, @docs `components/scanning/parentChainUtils.js`, @web https://reactnative.dev/docs/getting-started, @web https://mobx.js.org/README.html, @web https://jestjs.io/docs/getting-started
+- **Чекпоинты:** [x] План (утверждён в диалоге) | [x] Архитектура (`SPEC.md`) | [x] UI-спека (не требуется) | [x] Разработка | [x] Тесты | [x] Review (cycle 1, APPROVED) | [x] Документация (не требуется)
+- **Циклы Developer → Test Writer → Reviewer:** 1/5
+
 ### TASK-025: Печать — вес агрегата (float kg↔g)
 
 - **Статус:** REVIEW_APPROVED

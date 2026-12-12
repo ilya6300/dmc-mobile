@@ -12,12 +12,9 @@ import { error } from '../../style/var_style';
 import async_state from '../service/state/async_state';
 import state_aggregation from '../service/state/state_aggregation';
 import state_sets from '../service/state/state_sets';
-import state_structure_dm from '../service/state/state_structure_dm';
 
 export const ItemCheckDm = observer(props => {
   const transleteX = new Animated.Value(0);
-  const dm = props.agrdm.dm;
-  const serial = state_structure_dm.parseDmStructure(dm).serial;
 
   const panResponder = PanResponder.create({
     onStartShouldSetPanResponder: () => true,
@@ -103,7 +100,8 @@ export const ItemCheckDm = observer(props => {
               : styles.containerItemAgrDmCheck,
           ]}
         >
-          <Text style={{ color: 'white' }}>{serial || dm}</Text>
+          <Text style={{ color: 'white' }}>...{props.agrdm.dm.slice(10, -1)}</Text>
+
           {props.agrdm.parent_item_no != null ? (
             <Text style={{ color: 'white' }}>
               № {props.agrdm.parent_item_no}

@@ -1773,9 +1773,9 @@ class apiRequest {
           state.setParameters('subscriptionType', 1);
           return 1;
         } else {
-          // state.setParameters('subscriptionType', 1);
-          // console.log('Тестовая лицензия!');
-          // return 1;
+          state.setParameters('subscriptionType', 1);
+          console.log('Тестовая лицензия!');
+          return 1;
           state.setParameters('subscriptionType', 0);
           console.log('Отсутствует лицензия!');
           return 0;

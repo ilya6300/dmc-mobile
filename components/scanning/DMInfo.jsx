@@ -192,7 +192,7 @@ const DMInfo = observer(() => {
           if (aggregate !== null && aggregate) {
             classifyContext.dbKind = 'aggregate';
             classifyContext.task = state_aggregation.tasks;
-            const barcode = buildAggregateBarcode(dm_id, aggregatInfo);
+            const barcode = buildAggregateBarcode(aggregatInfo, dm_id);
             setResult(barcode);
             setAggregateFlag(true);
             setModalInfo(true);

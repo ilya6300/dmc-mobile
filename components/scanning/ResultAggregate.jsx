@@ -104,8 +104,8 @@ export const ResultAggregate = observer(
               {state_aggregation.aggregationCollection.pack_name}
             </Text>
           </MyText>
-          {
-            result.number_in_task && (          <MyText style={styles.textMargin}>
+          {result.number_in_task && (
+            <MyText style={styles.textMargin}>
               Номер агрегата:{' '}
               <Text
                 style={styles.textResult}
@@ -114,8 +114,32 @@ export const ResultAggregate = observer(
               >
                 {result.number_in_task}
               </Text>
-            </MyText>)
-          }
+            </MyText>
+          )}
+          {result.parent_item_no && (
+            <MyText style={styles.textMargin}>
+              № вложения в агрегате:{' '}
+              <Text
+                style={styles.textResult}
+                numberOfLines={2}
+                ellipsizeMode="tail"
+              >
+                {result.parent_item_no}
+              </Text>
+            </MyText>
+          )}
+          {result.parent_layer_no && (
+            <MyText style={styles.textMargin}>
+              Номер Слоя:{' '}
+              <Text
+                style={styles.textResult}
+                numberOfLines={2}
+                ellipsizeMode="tail"
+              >
+                {result.parent_layer_no}
+              </Text>
+            </MyText>
+          )}
           <MyText style={styles.textMargin}>
             Статус агрегата:{' '}
             <Text

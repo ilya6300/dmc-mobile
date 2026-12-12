@@ -4,6 +4,23 @@
 
 ## Задачи
 
+### TASK-026: Экран «Информация по коду» — отображение агрегата (в т.ч. 0-го уровня и EAN-128)
+
+- **Завершено:** 2026-12-12
+- **Исполнитель:** Orchestrator → Planner → Architect → React Native Developer → React Native Test Writer → React Native Reviewer
+- **Краткий итог:** Исправлен порядок аргументов `buildAggregateBarcode(aggregatInfo, dm_id)` в `DMInfo.jsx` и добавлена null-safe защита с fallback `dm_id?.dm` в `dmInfoDetailHelpers.js`; исправлен приоритет операторов `||`/`&&` в условии блока «Не в агрегате» в `AggrResultStructura.jsx`; проверена сквозная обработка EAN-128 при найденном агрегате.
+- **Проверки:** `dmInfoDetailHelpers.test.js` (4), `AggrResultStructura.test.js` (5), `DMInfo.finalizeStructureAndCrpt.test.js` (8), `state_structure_dm.identifyCode.test.js` (19) — 4 suites / 36 tests passed; Review cycle 1 `[APPROVED]`.
+- **Документация:** `PROJECT_DOCS.md` не требуется.
+
+#### Изменённые / новые файлы
+
+- `components/scanning/DMInfo.jsx`
+- `components/scanning/dmInfoDetailHelpers.js`
+- `components/scanning/AggrResultStructura.jsx`
+- `components/scanning/dmInfoDetailHelpers.test.js`
+- `components/scanning/AggrResultStructura.test.js`
+- `.cursor/planner/SPEC.md` (раздел TASK-026)
+
 ### TASK-023: UX — экран «Обработка брака»
 
 - **Завершено:** 2026-11-11

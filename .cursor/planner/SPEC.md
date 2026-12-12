@@ -594,3 +594,75 @@ Production-код не менять. Расширить только `QRScan.ove
 ## Тесты
 
 - При изменении `rejectTabTitle` / новой утилиты вкладок — обновить `rejectProcessing.utils.test.js` (Test Writer).
+
+---
+
+# SPEC.md — Экран «Информация по коду»: агрегаты и EAN-128 (TASK-026)
+
+**Статус:** DONE — Review cycle 1 `[APPROVED]`
+
+**План:** утверждённый баг-репорт / требования из диалога (без изменения существующего `.cursor/planner/PLAN.md`)
+
+## 1. Обзор решения
+
+Исправляются два дефекта отображения карточки агрегата (включая агрегаты 0-го уровня вложения и GS1/EAN-128 агрегаты) на экране «Информация по коду» (`@components/scanning/DMInfo.jsx`), а также фиксируется поведение смежной обработки EAN-128:
+
+1. **Несоответствие сигнатуры и вызова `buildAggregateBarcode`**: в `DMInfo.jsx` передаётся `(dm_id, aggregatInfo)`, тогда как в `dmInfoDetailHelpers.js` функция принимает один параметр `(aggregatInfo)`. Из-за этого карточка агрегата строится по объекту скана `dm_id` вместо записи агрегата из БД.
+2. **Приоритет логических операторов в `AggrResultStructura.jsx` (строка 81)**: `||` и `&&` без группирующих скобок приводят к вычислению выражения в булево `true` при `result.aggregate === null` или `''` вместо рендера блока «Не в агрегате», а также не обрабатывается `undefined`.
+3. **Сквозной разбор EAN-128 при найденном агрегате**: проверена цепочка `state_scan_code.scaningCode` → `DMInfo.loadDmInfoCard` → `state_structure_dm.identifyCode` / `finalizeStructureAndCrpt`. Поиск и открытие карточки `ResultAggregate` для EAN-128 работают штатно без изменений в `state_scan_code.jsx` и `state_structure_dm.js`.
+
+## 2. Детальный разбор дефектов и минимальные исправления
+
+### 2.1. `buildAggregateBarcode` (`DMInfo.jsx` и `dmInfoDetailHelpers.js`)
+
+1. В `components/scanning/DMInfo.jsx` (строка 195) передавать аргументы в порядке `(aggregatInfo, dm_id)`:
+   `const barcode = buildAggregateBarcode(aggregatInfo, dm_id);`
+2. В `components/scanning/dmInfoDetailHelpers.js` обновить `buildAggregateBarcode = (aggregatInfo, dm_id) => { ... }`:
+   - `barcode.code = aggregatInfo?.unit_id ?? dm_id?.dm ?? '';`
+   - `barcode.weight = aggregatInfo?.weight ?? 0;`
+   - `barcode.aggregate = aggregatInfo?.parent_id ?? null;`
+   - безопасное обращение `aggregatInfo?.status`, `aggregatInfo?.parent_item_no`, `aggregatInfo?.parent_layer_no` через `?.`
+   - логику `state_aggregation.all_product?.measure_unit ?? ''` и маппинга цветов статуса (`tasksGreen` / `error` / `''`) сохранить без изменений.
+
+### 2.2. `AggrResultStructura.jsx` (строка 81)
+
+Сгруппировать дизъюнкцию в скобки и учесть `null` и `undefined` через `== null`:
+```jsx
+{(result?.aggregate == null ||
+  result.aggregate === '' ||
+  result.aggregate === 'Не в агрегате') && (
+```
+
+## 3. Границы задачи (Scope)
+
+### In Scope
+- `components/scanning/DMInfo.jsx`: исправление порядка аргументов в вызове `buildAggregateBarcode(aggregatInfo, dm_id)` (строка 195).
+- `components/scanning/dmInfoDetailHelpers.js`: обновление сигнатуры `buildAggregateBarcode(aggregatInfo, dm_id)` и защита от `aggregatInfo == null` с fallback `dm_id?.dm ?? ''` и `parent_id ?? null`.
+- `components/scanning/AggrResultStructura.jsx`: исправление приоритета операторов в условии отображения блока «Не в агрегате» (строка 81) с поддержкой `null`, `undefined`, `''`, `'Не в агрегате'`.
+- Автотесты в `components/scanning/` для `buildAggregateBarcode` и условия/рендера `AggrResultStructura`.
+
+### Out of Scope (запрещено менять)
+- Дизайн и вёрстка `ResultAggregate.jsx`, `ResultComponent.jsx`, `ParentAggregateChainTable.jsx`, `CheckStructureDM.jsx`.
+- Логика `buildUnitBarcodeFromDmRecord` и `fetchParentChain`.
+- Логика `state_scan_code.jsx`, `state_structure_dm.js` (`identifyCode`) и `state_aggregation.jsx`.
+- Другие экраны и контракты API.
+
+## 4. Инструкции для исполнителей
+
+### React Native Developer
+1. В `components/scanning/DMInfo.jsx` (строка 195) заменить `buildAggregateBarcode(dm_id, aggregatInfo)` на `buildAggregateBarcode(aggregatInfo, dm_id)`.
+2. В `components/scanning/dmInfoDetailHelpers.js` обновить `buildAggregateBarcode = (aggregatInfo, dm_id) => { ... }` с защитой от `aggregatInfo == null` и fallback `dm_id?.dm ?? ''`, `aggregatInfo?.weight ?? 0`, `aggregatInfo?.parent_id ?? null`.
+3. В `components/scanning/AggrResultStructura.jsx` (строка 81) заменить условие на `{(result?.aggregate == null || result.aggregate === '' || result.aggregate === 'Не в агрегате') && (`.
+4. Не вносить правок в другие файлы.
+
+### React Native Test Writer
+1. Добавить unit-тесты в `components/scanning/` (`dmInfoDetailHelpers.test.js` и `AggrResultStructura.test.js`):
+   - `buildAggregateBarcode`: агрегат 0-го уровня (`parent_id: null`, включая EAN-128 `unit_id` с `\x1D`), вложенный агрегат (`parent_id`, `parent_item_no`, `parent_layer_no`), `aggregatInfo == null` при переданном `dm_id`.
+   - `AggrResultStructura`: рендер блока «Не в агрегате» при `result.aggregate` = `null`, `undefined`, `''`, `'Не в агрегате'`; отсутствие блока «Не в агрегате» и вызов `fetchParentChain` при заданном `result.aggregate`.
+2. Прогнать существующие тесты `components/scanning/DMInfo.finalizeStructureAndCrpt.test.js` и `components/service/state/state_structure_dm.identifyCode.test.js`.
+
+### Чек-лист React Native Reviewer
+- Diff затрагивает только `DMInfo.jsx`, `dmInfoDetailHelpers.js`, `AggrResultStructura.jsx` и тесты в `components/scanning/`.
+- `buildAggregateBarcode` корректно принимает `(aggregatInfo, dm_id)` и защищён от `aggregatInfo == null`.
+- В `AggrResultStructura.jsx` условие в скобках покрывает `null`, `undefined`, `''`, `'Не в агрегате'`, не ломая `ParentAggregateChainTable` при непустом `result.aggregate`.
+- Все тесты проходят без ошибок.

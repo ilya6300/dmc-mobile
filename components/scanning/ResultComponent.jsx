@@ -94,6 +94,18 @@ export const ResultComponent = observer(
             Статус задания:{' '}
             <Text style={styles.textResult}>{result.status_task}</Text>
           </MyText>
+          {result.parent_item_no && (
+            <MyText style={styles.textMargin}>
+              № вложения в агрегате:{' '}
+              <Text
+                style={styles.textResult}
+                numberOfLines={2}
+                ellipsizeMode="tail"
+              >
+                {result.parent_item_no}
+              </Text>
+            </MyText>
+          )}
         </ScrollView>
         <BtnStyle
           onPress={closeResultContainer}

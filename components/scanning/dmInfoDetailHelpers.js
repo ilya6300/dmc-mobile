@@ -40,7 +40,9 @@ export const buildUnitBarcodeFromDmRecord = async dm => {
     dm.scandate !== '' && dm.scandate !== null && dm.scandate
       ? new Date(dm.scandate).toLocaleDateString()
       : '';
-  const _dm_status = state_status.status_dm_info.find(s => dm.status === s.status);
+  const _dm_status = state_status.status_dm_info.find(
+    s => dm.status === s.status,
+  );
   barcode.status = _dm_status?.info ?? '';
   barcode.emission_date =
     dm.emission_date !== '' && dm.emission_date !== null && dm.emission_date
@@ -80,36 +82,38 @@ export const buildUnitBarcodeFromDmRecord = async dm => {
   } else {
     barcode.aggregate = 'Не в агрегате';
   }
+  barcode.parent_item_no = dm.parent_item_no;
   classifyContext.task = taskObj;
   return { barcode, classifyContext, taskObj };
 };
 
 /**
- * @param {object} aggregatInfo
+ * @param {object | null | undefined} aggregatInfo
+ * @param {object | null | undefined} dm_id
  */
-export const buildAggregateBarcode = (aggregatInfo) => {
+export const buildAggregateBarcode = (aggregatInfo, dm_id) => {
   const barcode = emptyBarcode();
-  barcode.code = aggregatInfo.unit_id;
-  barcode.weight = aggregatInfo.weight;
+  barcode.code = aggregatInfo?.unit_id ?? dm_id?.dm ?? '';
+  barcode.weight = aggregatInfo?.weight ?? 0;
   barcode.unit = state_aggregation.all_product?.measure_unit ?? '';
   const _dm_status_task = state_status.status_dm_info.find(
-    s => aggregatInfo.status === s.status,
+    s => aggregatInfo?.status === s.status,
   );
-  if (aggregatInfo.status >= 30 && aggregatInfo.status !== 50) {
+  if (aggregatInfo?.status >= 30 && aggregatInfo?.status !== 50) {
     barcode.status_dm_color = tasksGreen;
   } else if (
-    aggregatInfo.status === 50 ||
-    aggregatInfo.status === 70 ||
-    aggregatInfo.status === 75
+    aggregatInfo?.status === 50 ||
+    aggregatInfo?.status === 70 ||
+    aggregatInfo?.status === 75
   ) {
     barcode.status_dm_color = error;
   } else {
     barcode.status_dm_color = '';
   }
   barcode.status_dm = _dm_status_task?.info ?? '';
-  barcode.aggregate = aggregatInfo.parent_id;
-  barcode.parent_item_no = aggregatInfo.parent_item_no;
-  barcode.parent_layer_no = aggregatInfo.parent_layer_no;
+  barcode.aggregate = aggregatInfo?.parent_id ?? null;
+  barcode.parent_item_no = aggregatInfo?.parent_item_no;
+  barcode.parent_layer_no = aggregatInfo?.parent_layer_no;
   return barcode;
 };
 

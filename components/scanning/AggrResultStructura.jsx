@@ -78,7 +78,7 @@ export const AggrResultStructura = observer(({ result }) => {
           {result.code}
         </Text>
       </MyText>
-      {result.aggregate === null || result.aggregate === '' || result.aggregate === 'Не в агрегате' && (
+      {(result?.aggregate == null || result.aggregate === '' || result.aggregate === 'Не в агрегате') && (
         <MyText>
           <View style={styles.structureZero}>
             <Image
